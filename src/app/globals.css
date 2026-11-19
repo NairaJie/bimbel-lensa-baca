@@ -1,22 +1,125 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #fbf8ff;
+  --lilac: #ece6fd;
+  --ink: #2b2350;
+  --muted: #4a4470;
+  --violet: #6a4be0;
+  --violet-dark: #4b32b5;
+  --pink: #ffd1e3;
+  --mint: #cdf3e5;
+  --lemon: #ffe66d;
+  --ok: #0c7a52;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-lilac: var(--lilac);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-violet: var(--violet);
+  --color-violet-dark: var(--violet-dark);
+  --color-pink: var(--pink);
+  --color-mint: var(--mint);
+  --color-lemon: var(--lemon);
+  --color-ok: var(--ok);
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-heading), system-ui, sans-serif;
+  --radius-panel: 20px;
+  --radius-card: 28px;
+  --shadow-pop: 0 8px 18px -6px rgb(106 75 224 / 0.55);
+  --shadow-card: 0 8px 24px -8px rgb(43 35 80 / 0.28);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Di atas panel violet atau latar gelap, cincin fokus ink tidak terbaca */
+.on-violet :focus-visible {
+  outline-color: var(--lemon);
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Kata kunci di judul: garis bergelombang kuning */
+.gelombang {
+  text-decoration: underline wavy var(--lemon) 3px;
+  text-underline-offset: 8px;
+  text-decoration-skip-ink: none;
+}
+
+/* Latar hero: halaman buku tulis, garis mendatar tiap --jarak */
+.kertas {
+  --jarak: 48px;
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--jarak) - 1px),
+    #dcd2f6 calc(var(--jarak) - 1px),
+    #dcd2f6 var(--jarak)
+  );
+}
+
+/* Garis tepi merah muda khas buku tulis, hanya di layar lebar supaya tidak menabrak isi */
+@media (min-width: 1280px) {
+  .margin-buku {
+    position: relative;
+  }
+  .margin-buku::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 2.5rem;
+    width: 2px;
+    background: #ffb3cc;
+  }
+}
+
+/* Tombol dan kartu yang bisa dipencet: naik saat hover, turun saat ditekan */
+@media (prefers-reduced-motion: no-preference) {
+  .pop {
+    transition:
+      transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 0.15s;
+  }
+  .pop:hover {
+    transform: translateY(-2px);
+  }
+  .pop:active {
+    transform: translateY(2px);
+  }
+  .goyang svg {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .goyang:hover svg {
+    transform: rotate(-8deg) scale(1.1);
+  }
+  .kartu-miring {
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .kartu-miring:hover {
+    transform: rotate(0deg) translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

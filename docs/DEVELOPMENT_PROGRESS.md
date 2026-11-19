@@ -38,7 +38,42 @@
 - [ ] Perubahan belum di-commit.
 - [ ] Putuskan tech stack (lihat `SYSTEM_ARCHITECTURE.md` bagian 8).
 
+## Keputusan baru: pendaftaran berbasis slot sesi (permintaan user, 20 November 2026)
+
+- Tiap hari ada beberapa sesi (contoh: 5 sesi mulai pukul 10.00 sampai sore). Tiap sesi punya kapasitas tetap.
+- Pendaftaran hanya dibuka untuk sesi yang masih punya slot kosong. Slot kosong baru muncul saat siswa lulus atau keluar.
+- Landing page sekarang menampilkan papan slot per hari (`src/components/SlotBoard.tsx`). Datanya DUMMY di `src/content/lembaga.ts`.
+- **Belum masuk PRD dan Bab II.** Perlu keputusan tim: tambah FR baru (ketersediaan slot, aturan pendaftaran per sesi),
+  tabel database sesi/kapasitas/siswa-aktif, dan siapa yang menandai siswa lulus/keluar (admin).
+- Perlu dikonfirmasi ke lembaga: jam sesi, kapasitas tiap sesi, kelas per sesi, apakah satu anak mengambil lebih dari satu sesi per minggu.
+
 ## Log sesi
+
+### 20 November 2026 (data dari foto spanduk lembaga)
+- Data asli dari spanduk masuk ke `src/content/lembaga.ts` (bertanda `SPANDUK`): alamat Ruko Tiban Global Blok E No. 5 (Sekupang, Batam),
+  dua kontak WhatsApp (Rina, Nini), maks. 6 murid per sesi, 5 fasilitas, 4 bonus gratis (biaya pendaftaran, test class, buku belajar, perlengkapan tulis), kelas pra sekolah.
+- Kapasitas semua sesi jadi 6 (sebelumnya Lanjutan 8, itu dummy). Bagian baru "Fasilitas dan bonus", dua tombol WhatsApp, tombol Google Maps dari alamat.
+- Perlu dicek ke lembaga: apa itu "test class" dan apa bedanya dengan tes langsung; nama dan usia kelas selain pra sekolah; jam buka; foto spanduk dipakai untuk publik atau tidak.
+- Landing page: ditambah bagian "Slot kosong per sesi" (tab hari, kotak kursi terisi/kosong, tombol daftar per sesi, sesi penuh ditutup).
+- Hero diperkaya (ilustrasi balok huruf + kartu slot kosong terdekat), footer dibuat 4 kolom seimbang, bagian kontak diberi peta ilustrasi contoh.
+- Gaya visual tetap ungu/pastel (Baloo 2 + DM Sans) sesuai pilihan user. Sempat dicoba gaya lain, dibatalkan.
+- Data dummy kelas diubah: jadwal tidak lagi per hari, tapi per sesi (lihat `jadwal` di `lembaga.ts`).
+
+### 20 November 2026 (hero dibersihkan, halaman dipanjangkan)
+- Bubble dekoratif di hero dihapus (permintaan user).
+- Tiga bagian baru di `page.tsx`: "Begini anak belajar di sini" (`alurBelajar`), "Pre-test singkat" (`preTest`, label "Segera hadir", sesuai D9: dua jalur, ringkasan per aspek, bukan penentu), "Suasana belajar" (`galeri`, tile placeholder `[ISI-FOTO]`), plus ajakan penutup sebelum Kontak. Data baru ada di `src/content/lembaga.ts`.
+- `alurBelajar` masih DUMMY (cocokkan dengan cara mengajar Miss Rina); soal pre-test tetap menunggu lembaga (Q-G); foto galeri menunggu dokumentasi lembaga.
+
+### 20 November 2026 (revisi palet dan font)
+- **Palet dan font diganti ke arah "Permen"** (dipilih user): violet `#6a4be0`, pink `#ffd1e3`, mint `#cdf3e5`, lemon `#ffe66d`, latar `#fbf8ff`/`#ece6fd`, teks `#2b2350`; font Baloo 2 (judul) + DM Sans (isi). Menggantikan palet hijau/oranye dan Fraunces/Plus Jakarta Sans.
+- **Semua border dan garis dihapus** (permintaan user): kartu, header, FAQ, tombol dipisahkan oleh warna isi dan bayangan lembut (`shadow-card`, `shadow-pop`). Garis buku di kartu kemampuan juga dihapus.
+- File berubah: `globals.css`, `layout.tsx`, `page.tsx`. Isi dan data lembaga tidak diubah. Lint dan build lolos.
+- Catatan kontras: teks di panel violet memakai putih penuh (bukan transparan); `violet` di atas `pink`/`lilac` hanya untuk teks besar atau tebal.
+
+### 20 November 2026 (versi awal playful, sudah digantikan)
+- **Gaya visual landing page dibuat lebih playful** (mengikuti design system "Design System Lensa Baca" di claude.ai): tombol, navigasi, stiker dan harga berbentuk pil; kartu bersudut besar dengan border 2px dan bayangan tebal; tint pastel baru `blush`, `mint`, `butter` (Membaca, Menulis, Berhitung); judul Fraunces dengan sumbu SOFT/WONK dan kata kunci bergaris gelombang; header pil melayang; gerak pegas pada tombol dan kartu (mati bila reduced-motion).
+- File berubah: `globals.css`, `layout.tsx` (axes font), `page.tsx`. Isi dan data lembaga tidak diubah. Usia kelas dipindah dari daftar detail ke stiker di atas nama kelas.
+- Lint dan `npm run build` lolos.
 
 ### 19 November 2026
 - **Landing page satu halaman** (`src/app/page.tsx`): header + navigasi, hero, Tentang, Program, Cara Mendaftar, Kontak, footer. Responsif, warna amber.

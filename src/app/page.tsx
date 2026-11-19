@@ -1,15 +1,22 @@
-import { aspek, alurDaftar, isPlaceholder, kontak, lembaga, program } from "@/content/lembaga";
-
-function Teks({ children, className = "" }: { children: string; className?: string }) {
-  if (isPlaceholder(children)) {
-    return (
-      <span className={`rounded border border-dashed border-rose-300 bg-rose-50 px-1.5 text-sm text-rose-600 ${className}`}>
-        {children}
-      </span>
-    );
-  }
-  return <span className={className}>{children}</span>;
-}
+import FaqTabs from "@/components/FaqTabs";
+import SlotBoard from "@/components/SlotBoard";
+import {
+  alurBelajar,
+  alurDaftar,
+  aspek,
+  bonusGratis,
+  fasilitas,
+  galeri,
+  jadwal,
+  jamKelas,
+  kontak,
+  kosongPerKelas,
+  lembaga,
+  preTest,
+  program,
+  ringkasSlot,
+  tanyaKelompok,
+} from "@/content/lembaga";
 
 async function Tahun() {
   "use cache";
@@ -17,205 +24,633 @@ async function Tahun() {
 }
 
 const nav = [
+  { href: "#slot", label: "Slot" },
+  { href: "#program", label: "Kelas" },
   { href: "#tentang", label: "Tentang" },
-  { href: "#program", label: "Program" },
-  { href: "#pendaftaran", label: "Pendaftaran" },
+  { href: "#daftar", label: "Pendaftaran" },
   { href: "#kontak", label: "Kontak" },
 ];
 
+const tombolUtama =
+  "pop inline-flex items-center justify-center rounded-full bg-violet px-7 py-3 font-bold text-white shadow-pop hover:bg-violet-dark";
+const tombolSekunder =
+  "pop inline-flex items-center justify-center rounded-full bg-pink px-7 py-3 font-bold text-ink hover:bg-lemon";
+const tombolTerang =
+  "pop inline-flex items-center justify-center rounded-full bg-lemon px-7 py-3 font-bold text-ink hover:bg-paper";
+
+const judul = "font-display text-3xl font-bold text-ink sm:text-4xl";
+
+// Warna dan kemiringan tetap per kemampuan: Membaca, Menulis, Berhitung
+const kartuKemampuan = [
+  { latar: "bg-pink", huruf: "text-violet", miring: "-rotate-[1.5deg]" },
+  { latar: "bg-mint", huruf: "text-violet", miring: "rotate-1" },
+  { latar: "bg-lemon", huruf: "text-ink", miring: "-rotate-1" },
+];
+
+const warnaStatistik = ["bg-pink", "bg-mint", "bg-lemon", "bg-paper"];
+const warnaLangkah = ["bg-pink", "bg-mint", "bg-lemon", "bg-lilac"];
+const warnaGaleri = ["bg-pink", "bg-mint", "bg-lemon", "bg-lilac"];
+
+const fontSvg = { fontFamily: "var(--font-heading), system-ui, sans-serif" } as const;
+
+function Logo({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden>
+      <circle cx="13" cy="13" r="9" fill="var(--lemon)" stroke="currentColor" strokeWidth="3" />
+      <line x1="20" y1="20" x2="28" y2="28" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="13" cy="13" r="3" fill="currentColor" />
+    </svg>
+  );
+}
+
+function IlustrasiLensa() {
+  const baris = [
+    "a i u e o  b c d f g",
+    "h j k l m  n p r s t",
+    "ba bi bu be bo  ca ci",
+    "da di du de do  fa fi",
+    "ka ki ku ke ko  la li",
+    "ma mi mu me mo  na ni",
+  ];
+  return (
+    <svg
+      viewBox="0 0 520 480"
+      className="h-auto w-full"
+      role="img"
+      aria-label="Kaca pembesar memperbesar kata baca di atas halaman latihan huruf, dikelilingi balok huruf"
+    >
+      {/* Bentuk datar di belakang */}
+      <circle cx="270" cy="240" r="230" fill="var(--lilac)" />
+      <circle cx="58" cy="96" r="22" fill="var(--pink)" />
+      <circle cx="486" cy="420" r="16" fill="var(--mint)" />
+      <path
+        d="M20 430 q12 -16 24 0 t24 0 t24 0 t24 0"
+        fill="none"
+        stroke="var(--lemon)"
+        strokeWidth="7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Halaman latihan */}
+      <g transform="rotate(-3 230 250)">
+        <rect x="60" y="76" width="370" height="340" rx="40" fill="var(--lemon)" />
+        {baris.map((t, i) => (
+          <text key={t} x="88" y={128 + i * 46} fontSize="22" letterSpacing="3" fill="rgba(43,35,80,0.28)" style={fontSvg}>
+            {t}
+          </text>
+        ))}
+      </g>
+
+      {/* Balok huruf */}
+      <g transform="translate(402 36) rotate(9)">
+        <rect width="84" height="84" rx="20" fill="var(--pink)" />
+        <text x="42" y="62" textAnchor="middle" fontSize="58" fontWeight="700" fill="var(--violet)" style={fontSvg}>
+          A
+        </text>
+      </g>
+      <g transform="translate(14 292) rotate(-10)">
+        <rect width="76" height="76" rx="18" fill="var(--mint)" />
+        <text x="38" y="56" textAnchor="middle" fontSize="48" fontWeight="700" fill="var(--ink)" style={fontSvg}>
+          7
+        </text>
+      </g>
+      <g transform="translate(430 150) rotate(6)">
+        <rect width="70" height="70" rx="18" fill="var(--violet)" />
+        <text x="35" y="52" textAnchor="middle" fontSize="44" fontWeight="700" fill="#fff" style={fontSvg}>
+          b
+        </text>
+      </g>
+
+      {/* Kaca pembesar */}
+      <line x1="372" y1="338" x2="452" y2="418" stroke="var(--violet)" strokeWidth="30" strokeLinecap="round" />
+      <circle cx="270" cy="228" r="140" fill="var(--paper)" stroke="var(--violet)" strokeWidth="16" />
+      <text x="270" y="262" textAnchor="middle" fontSize="118" fontWeight="700" fill="var(--violet)" style={fontSvg}>
+        baca
+      </text>
+      <path
+        d="M168 292 q10 -12 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"
+        fill="none"
+        stroke="var(--pink)"
+        strokeWidth="7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <text x="270" y="172" textAnchor="middle" fontSize="22" letterSpacing="6" fill="var(--muted)" style={fontSvg}>
+        ba · ca
+      </text>
+    </svg>
+  );
+}
+
 export default function Home() {
-  const waLink = kontak.whatsapp ? `https://wa.me/${kontak.whatsapp}` : null;
+  const waLink = `https://wa.me/${kontak.whatsapp}`;
+  const { kosong, kapasitas, sesiTerdekat: t, hariAwal } = ringkasSlot;
+  const pesanTerdekat = t ? `Halo Lensa Baca, saya mau daftar sesi ${t.hari} ${t.mulai}–${t.selesai} (${t.kelas}).` : "";
 
   return (
-    <div className="bg-amber-50 text-stone-800">
-      {/* Header */}
-      <header className="sticky top-0 z-10 border-b border-amber-100 bg-amber-50/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
-          <a href="#" className="flex items-center gap-2 text-xl font-extrabold text-amber-700">
-            <span aria-hidden>🔍</span> {lembaga.nama}
+    <>
+      <header className="sticky top-3 z-30 px-3 sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-lilac py-2 pl-5 pr-2 shadow-card">
+          <a href="#" className="goyang flex items-center gap-2 text-violet" aria-label={`${lembaga.nama}, ke atas`}>
+            <Logo className="h-8 w-8" />
+            <span className="whitespace-nowrap font-display text-[22px] font-bold leading-none">{lembaga.nama}</span>
           </a>
-          <nav className="hidden gap-6 text-sm font-medium text-stone-600 sm:flex">
+
+          <nav className="hidden items-center gap-1 text-sm font-medium text-muted md:flex" aria-label="Utama">
             {nav.map((n) => (
-              <a key={n.href} href={n.href} className="hover:text-amber-700">
+              <a
+                key={n.href}
+                href={n.href}
+                className="rounded-full px-3.5 py-2 transition-colors duration-150 hover:bg-lemon hover:text-ink"
+              >
                 {n.label}
               </a>
             ))}
           </nav>
-          <a
-            href="#pendaftaran"
-            className="rounded-full bg-amber-600 px-5 py-2 text-sm font-semibold text-white hover:bg-amber-700"
-          >
-            Daftar
-          </a>
+
+          <div className="flex items-center gap-2">
+            <a href="#slot" className={`${tombolUtama} whitespace-nowrap px-4 py-2 text-sm sm:px-5`}>
+              Cek slot
+            </a>
+            <details className="group relative md:hidden">
+              <summary
+                className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full bg-paper"
+                aria-label="Buka menu"
+              >
+                <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+                  <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+                </svg>
+              </summary>
+              <nav className="absolute right-0 mt-3 w-56 rounded-panel bg-paper p-2 shadow-card" aria-label="Menu seluler">
+                {nav.map((n) => (
+                  <a key={n.href} href={n.href} className="block rounded-full px-4 py-3 font-medium hover:bg-lemon">
+                    {n.label}
+                  </a>
+                ))}
+              </nav>
+            </details>
+          </div>
         </div>
       </header>
 
       <main>
         {/* Hero */}
-        <section className="mx-auto grid max-w-5xl items-center gap-10 px-5 py-16 sm:py-24 md:grid-cols-2">
+        <section className="kertas margin-buku">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-24 pt-12 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:pb-32 md:pt-16">
           <div>
-            <p className="font-semibold text-amber-700">{lembaga.tagline}</p>
-            <h1 className="mt-2 text-4xl font-extrabold leading-tight sm:text-5xl">
-              Belajar calistung, dari belum bisa sampai lancar
+            <h1 className="font-display text-5xl font-bold leading-[1.02] text-violet sm:text-6xl lg:text-7xl">
+              Dari belum kenal huruf sampai <span className="gelombang">lancar membaca</span>
             </h1>
-            <p className="mt-4 text-lg text-stone-600">{lembaga.deskripsi}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                href="#pendaftaran"
-                className="rounded-full bg-amber-600 px-6 py-3 font-semibold text-white hover:bg-amber-700"
-              >
-                Daftarkan Anak
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{lembaga.deskripsi}</p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <a href="#slot" className={tombolUtama}>
+                Cek slot kosong
               </a>
-              <a
-                href="#program"
-                className="rounded-full border-2 border-amber-600 px-6 py-3 font-semibold text-amber-700 hover:bg-amber-100"
-              >
-                Lihat Program
+              <a href="#program" className={tombolSekunder}>
+                Lihat kelas
               </a>
             </div>
+            <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3 font-medium text-muted">
+              <li>
+                <span className="font-display text-2xl font-bold text-ink">{lembaga.statistik[0].angka}</span> siswa
+              </li>
+              <li>
+                <span className="font-display text-2xl font-bold text-ink">{lembaga.statistik[1].angka}</span> pengajar
+              </li>
+              <li>
+                <span className="font-display text-2xl font-bold text-ink">{lembaga.statistik[2].angka}</span> anak maks. per sesi
+              </li>
+            </ul>
           </div>
-          <div className="grid grid-cols-3 gap-3" aria-hidden>
-            {["A", "B", "C", "1", "2", "3"].map((h, i) => (
-              <div
-                key={h}
-                className={`flex aspect-square items-center justify-center rounded-3xl text-5xl font-extrabold text-white shadow-sm ${
-                  ["bg-amber-500", "bg-sky-500", "bg-emerald-500", "bg-rose-400", "bg-violet-500", "bg-orange-500"][i]
-                }`}
-              >
-                {h}
+
+          <div className="relative mx-auto w-full max-w-md md:max-w-none">
+            <IlustrasiLensa />
+            {t && (
+              <div className="mt-2 rounded-card bg-white p-5 shadow-card md:absolute md:-bottom-10 md:-left-12 md:mt-0 md:w-72 md:-rotate-2">
+                <p className="inline-block rounded-full bg-mint px-3 py-1 text-sm font-bold text-ok">Slot kosong terdekat</p>
+                <p className="mt-3 font-display text-3xl font-bold leading-none text-ink">
+                  {t.hari}, {t.mulai}
+                </p>
+                <p className="mt-1 text-muted">
+                  {t.kelas}, tersisa {t.kosong} slot
+                </p>
+                <a
+                  href={`${waLink}?text=${encodeURIComponent(pesanTerdekat)}`}
+                  className={`${tombolUtama} mt-4 w-full px-5 py-2.5 text-sm`}
+                >
+                  Daftar sesi ini
+                </a>
+                <p className="mt-3 text-center text-sm text-muted">
+                  Minggu ini {kosong} dari {kapasitas} slot masih kosong
+                </p>
               </div>
-            ))}
+            )}
+          </div>
+          </div>
+        </section>
+
+        {/* Slot */}
+        <section id="slot" className="scroll-mt-24 bg-lilac/70">
+          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[0.8fr_1.6fr] lg:gap-14">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <h2 className={judul}>Slot kosong per sesi</h2>
+              <ul className="mt-6 space-y-4 text-lg leading-relaxed text-muted">
+                <li>Setiap sesi hanya menerima anak sebanyak kapasitasnya, supaya pengajar bisa mendampingi satu per satu.</li>
+                <li>Pendaftaran hanya dibuka untuk sesi yang masih punya slot kosong.</li>
+                <li>Sesi yang penuh dibuka lagi saat ada siswa yang lulus atau keluar.</li>
+              </ul>
+              <div className="mt-7 flex gap-6 text-sm font-medium">
+                <span className="flex items-center gap-2">
+                  <span className="h-4 w-4 rounded-full border-2 border-violet bg-violet" aria-hidden />
+                  Terisi
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="h-4 w-4 rounded-full border-2 border-ink bg-lemon" aria-hidden />
+                  Kosong
+                </span>
+              </div>
+            </div>
+            <SlotBoard jadwal={jadwal} waBase={waLink} awal={hariAwal} />
+          </div>
+        </section>
+
+        {/* Tiga kemampuan */}
+        <section id="kemampuan" className="scroll-mt-24">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+            <h2 className={judul}>Tiga kemampuan dasar</h2>
+            <div className="mt-12 grid gap-8 md:grid-cols-3">
+              {aspek.map((a, i) => {
+                const k = kartuKemampuan[i % kartuKemampuan.length];
+                return (
+                  <article key={a.judul} className={`kartu-miring rounded-card p-6 shadow-card ${k.latar} ${k.miring}`}>
+                    <div className={`flex h-24 items-center font-display text-6xl font-bold ${k.huruf}`} aria-hidden>
+                      {a.contoh}
+                    </div>
+                    <h3 className="mt-4 text-xl font-bold">{a.judul}</h3>
+                    <p className="mt-1.5 leading-relaxed text-muted">{a.teks}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Kelas */}
+        <section id="program" className="scroll-mt-24 bg-lilac/70">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+            <h2 className={judul}>Pilihan kelas</h2>
+            <ul className="mt-10 space-y-5">
+              {program.map((p) => {
+                const sisa = p.kelasId ? kosongPerKelas(p.kelasId) : null;
+                return (
+                  <li
+                    key={p.nama}
+                    className="kartu-miring grid items-center gap-5 rounded-card bg-white p-6 shadow-card md:grid-cols-[1.3fr_1fr_1fr_auto] md:gap-8 md:px-8"
+                  >
+                    <div>
+                      <span className="mb-2.5 inline-block -rotate-3 rounded-full bg-lemon px-3 py-1.5 text-sm font-bold leading-none">
+                        {p.usia}
+                      </span>
+                      <h3 className="font-display text-2xl font-bold leading-tight">{p.nama}</h3>
+                      <p className="mt-1 text-muted">{p.ringkas}</p>
+                    </div>
+                    <dl className="space-y-3 text-sm">
+                      <div>
+                        <dt className="text-muted">Format</dt>
+                        <dd className="font-bold">{p.format}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted">Sesi dimulai</dt>
+                        <dd className="font-bold">{p.kelasId ? `Pukul ${jamKelas(p.kelasId)}` : "Disepakati bersama"}</dd>
+                      </div>
+                    </dl>
+                    <div className="text-sm">
+                      <p className="text-muted">Slot minggu ini</p>
+                      <p
+                        className={`mt-1 inline-block rounded-full px-3 py-1.5 font-bold ${
+                          sisa === null ? "bg-lilac" : sisa > 0 ? "bg-mint text-ok" : "bg-lilac text-muted"
+                        }`}
+                      >
+                        {sisa === null ? "Tanya lewat WhatsApp" : sisa > 0 ? `${sisa} kosong` : "Penuh"}
+                      </p>
+                    </div>
+                    <p className="justify-self-start whitespace-nowrap rounded-full bg-violet px-5 py-2.5 font-display text-[22px] font-bold leading-[1.1] text-white shadow-pop md:justify-self-end">
+                      {p.biaya}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+
+        {/* Alur belajar */}
+        <section id="belajar" className="scroll-mt-24">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+            <h2 className={judul}>Begini anak belajar di sini</h2>
+            <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {alurBelajar.map((l, i) => (
+                <li key={l.judul} className="rounded-card bg-white p-6 shadow-card">
+                  <span
+                    className={`flex h-12 w-12 items-center justify-center rounded-full font-display text-2xl font-bold leading-none text-ink ${warnaLangkah[i % warnaLangkah.length]}`}
+                    aria-hidden
+                  >
+                    {i + 1}
+                  </span>
+                  <h3 className="mt-4 text-xl font-bold">{l.judul}</h3>
+                  <p className="mt-1.5 leading-relaxed text-muted">{l.teks}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Fasilitas dan bonus */}
+        <section id="fasilitas" className="scroll-mt-24 bg-lilac/70">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+            <h2 className={judul}>Fasilitas dan bonus</h2>
+            <div className="mt-12 grid items-start gap-8 md:grid-cols-2">
+              <div className="rounded-card bg-white p-7 shadow-card">
+                <h3 className="font-display text-2xl font-bold">Fasilitas</h3>
+                <ul className="mt-5 space-y-4">
+                  {fasilitas.map((f) => (
+                    <li key={f} className="flex items-start gap-3 text-lg leading-snug">
+                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mint" aria-hidden>
+                        <svg viewBox="0 0 20 20" className="h-4 w-4 text-ok">
+                          <path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="on-violet kartu-miring rounded-card bg-violet p-7 text-white shadow-pop md:rotate-1">
+                <h3 className="font-display text-2xl font-bold">Gratis untuk pendaftar baru</h3>
+                <ul className="mt-5 space-y-3">
+                  {bonusGratis.map((b) => (
+                    <li key={b} className="flex items-center gap-3 rounded-panel bg-white/12 px-4 py-3 text-lg font-medium">
+                      <span className="rounded-full bg-lemon px-3 py-1 text-sm font-bold leading-none text-ink">Gratis</span>
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Pre-test */}
+        <section id="pretest" className="scroll-mt-24">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 md:grid-cols-2 md:gap-20">
+            <div>
+              <span className="inline-block rounded-full bg-lemon px-3 py-1.5 text-sm font-bold leading-none">Segera hadir</span>
+              <h2 className={`${judul} mt-4`}>{preTest.judul}</h2>
+              <p className="mt-5 text-lg leading-relaxed text-muted">{preTest.teks}</p>
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {preTest.aspek.map((a) => (
+                  <li key={a} className="rounded-full bg-white px-4 py-2 text-sm font-bold">
+                    {a}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 leading-relaxed text-muted">{preTest.catatan}</p>
+            </div>
+            <div className="grid gap-5">
+              {preTest.jalur.map((j, i) => (
+                <div key={j.judul} className={`rounded-card p-6 shadow-card ${i === 0 ? "bg-pink" : "bg-mint"}`}>
+                  <h3 className="text-xl font-bold">{j.judul}</h3>
+                  <p className="mt-1.5 leading-relaxed text-muted">{j.teks}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
         {/* Tentang */}
-        <section id="tentang" className="scroll-mt-20 bg-white px-5 py-16">
-          <div className="mx-auto max-w-5xl">
-            <h2 className="text-3xl font-bold">Tentang {lembaga.namaLengkap}</h2>
-            <p className="mt-4 max-w-3xl text-stone-600">
-              {lembaga.namaLengkap} didirikan dan dikelola oleh {lembaga.pendiri}.{" "}
-              <Teks>{lembaga.sejarah}</Teks>
-            </p>
-            <p className="mt-3 max-w-3xl text-stone-600">
-              <Teks>{lembaga.visiMisi}</Teks>
-            </p>
-            <div className="mt-8 flex gap-4">
-              {lembaga.statistik.map((s) => (
-                <div key={s.label} className="rounded-2xl bg-amber-100 px-6 py-4 text-center">
-                  <div className="text-3xl font-extrabold text-amber-700">{s.angka}</div>
-                  <div className="text-sm text-stone-600">{s.label}</div>
+        <section id="tentang" className="scroll-mt-24 bg-lilac/70">
+          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 md:grid-cols-2 md:gap-20">
+            <div>
+              <h2 className={judul}>Dikelola langsung {lembaga.pendiri}</h2>
+              <div className="mt-6 space-y-4 text-lg leading-relaxed text-muted">
+                {lembaga.cerita.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </div>
+            <dl className="grid grid-cols-2 gap-4 self-center">
+              {lembaga.statistik.map((s, i) => (
+                <div key={s.label} className={`rounded-card p-5 ${warnaStatistik[i % warnaStatistik.length]}`}>
+                  <dt className="sr-only">{s.label}</dt>
+                  <dd>
+                    <span className="block font-display text-5xl font-bold leading-none text-violet">{s.angka}</span>
+                    <span className="mt-2 block text-muted">{s.label}</span>
+                  </dd>
                 </div>
               ))}
-            </div>
-            <div className="mt-10 grid gap-5 sm:grid-cols-3">
-              {aspek.map((a) => (
-                <div key={a.judul} className="rounded-2xl border border-amber-100 bg-amber-50 p-6">
-                  <div className="text-3xl" aria-hidden>{a.ikon}</div>
-                  <h3 className="mt-3 text-lg font-bold">{a.judul}</h3>
-                  <p className="mt-1 text-stone-600">{a.teks}</p>
-                </div>
-              ))}
-            </div>
+            </dl>
           </div>
         </section>
 
-        {/* Program */}
-        <section id="program" className="scroll-mt-20 px-5 py-16">
-          <div className="mx-auto max-w-5xl">
-            <h2 className="text-3xl font-bold">Program</h2>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2">
-              {program.map((p, i) => (
-                <div key={i} className="rounded-2xl bg-white p-6 shadow-sm">
-                  <h3 className="text-lg font-bold text-amber-700">
-                    <Teks>{p.nama}</Teks>
-                  </h3>
-                  <dl className="mt-3 space-y-2 text-sm">
-                    {[
-                      ["Untuk", p.sasaran],
-                      ["Format", p.format],
-                      ["Jadwal", p.jadwal],
-                    ].map(([k, v]) => (
-                      <div key={k} className="flex gap-2">
-                        <dt className="w-16 shrink-0 font-semibold text-stone-500">{k}</dt>
-                        <dd><Teks>{v}</Teks></dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
+        {/* Galeri */}
+        <section id="galeri" className="scroll-mt-24">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+            <h2 className={judul}>Suasana belajar</h2>
+            <ul className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+              {galeri.map((g, i) => (
+                <li
+                  key={g}
+                  className={`flex aspect-[4/5] flex-col justify-between rounded-card p-4 ${warnaGaleri[i % warnaGaleri.length]}`}
+                >
+                  <svg viewBox="0 0 24 24" className="h-9 w-9 text-ink/40" aria-hidden>
+                    <rect x="3" y="5" width="18" height="14" rx="4" fill="none" stroke="currentColor" strokeWidth="2" />
+                    <circle cx="9" cy="11" r="2" fill="currentColor" />
+                    <path d="M4 17l5-4 4 3 3-2 4 3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                  </svg>
+                  <span className="text-sm font-medium text-muted">Foto: {g.toLowerCase()}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
 
         {/* Pendaftaran */}
-        <section id="pendaftaran" className="scroll-mt-20 bg-amber-100 px-5 py-16">
-          <div className="mx-auto max-w-5xl">
-            <h2 className="text-3xl font-bold">Cara Mendaftar</h2>
-            <p className="mt-2 text-stone-600">Daftar dari rumah, tanpa perlu datang ke lokasi.</p>
-            <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <section id="daftar" className="scroll-mt-24 px-3 py-16 sm:px-6">
+          <div className="on-violet mx-auto max-w-6xl rounded-card bg-violet px-6 py-14 text-white sm:px-10">
+            <h2 className="font-display text-3xl font-bold sm:text-4xl">
+              Cara <span className="gelombang">mendaftar</span>
+            </h2>
+            <ol className="mt-12 grid gap-10 md:grid-cols-4 md:gap-8">
               {alurDaftar.map((l, i) => (
-                <li key={l.judul} className="rounded-2xl bg-white p-6">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-600 font-bold text-white">
+                <li key={l.judul} className="md:even:translate-y-4">
+                  <span
+                    className={`flex h-14 w-14 items-center justify-center rounded-full bg-lemon font-display text-3xl font-bold leading-none text-ink ${i % 2 === 0 ? "-rotate-6" : "rotate-6"}`}
+                    aria-hidden
+                  >
                     {i + 1}
                   </span>
-                  <h3 className="mt-3 font-bold">{l.judul}</h3>
-                  <p className="mt-1 text-sm text-stone-600"><Teks>{l.teks}</Teks></p>
+                  <h3 className="mt-4 text-lg font-bold">{l.judul}</h3>
+                  <p className="mt-1.5 leading-relaxed">{l.teks}</p>
                 </li>
               ))}
             </ol>
-            <p className="mt-6 rounded-xl bg-white/70 p-4 text-sm text-stone-600">
-              Pre-test hanya memberi gambaran awal kemampuan anak. Hasilnya bukan penentu diterima atau tidak,
-              dan kemampuan anak tetap dinilai langsung oleh pengajar.
-            </p>
-            <div className="mt-8">
-              <span
-                aria-disabled
-                className="inline-block cursor-not-allowed rounded-full bg-stone-300 px-6 py-3 font-semibold text-stone-600"
-                title="Formulir dibuat di Sprint 1"
-              >
-                Formulir pendaftaran segera hadir
-              </span>
+            <div className="mt-16 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-xl">
+                Formulir online sedang disiapkan. Sementara itu, pilih sesi yang masih punya slot lalu daftar lewat WhatsApp.
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <a href="#slot" className={tombolTerang}>
+                  Pilih sesi
+                </a>
+                <a href={waLink} className="pop inline-flex items-center justify-center rounded-full bg-white/15 px-7 py-3 font-bold text-white hover:bg-white/25">
+                  Chat WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="tanya" className="scroll-mt-24">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+            <h2 className={`${judul} text-center`}>Pertanyaan orang tua</h2>
+            <div className="mt-10">
+              <FaqTabs kelompok={tanyaKelompok} />
+            </div>
+          </div>
+        </section>
+
+        {/* Ajakan penutup */}
+        <section className="px-3 pb-20 sm:px-6">
+          <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 rounded-card bg-lemon px-6 py-14 text-center">
+            <h2 className="max-w-2xl font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">
+              Belajar ceria bersama Lensa Baca. Ayo, daftar sekarang juga.
+            </h2>
+            <div className="flex flex-wrap justify-center gap-4">
+              <a href="#slot" className={tombolUtama}>
+                Cek slot kosong
+              </a>
             </div>
           </div>
         </section>
 
         {/* Kontak */}
-        <section id="kontak" className="scroll-mt-20 px-5 py-16">
-          <div className="mx-auto max-w-5xl">
-            <h2 className="text-3xl font-bold">Hubungi Kami</h2>
-            <dl className="mt-6 grid gap-5 sm:grid-cols-3">
-              {[
-                ["📍 Alamat", kontak.alamat],
-                ["🕒 Jam operasional", kontak.jam],
-                ["📞 Telepon / WhatsApp", kontak.telepon],
-              ].map(([k, v]) => (
-                <div key={k} className="rounded-2xl bg-white p-6 shadow-sm">
-                  <dt className="font-semibold">{k}</dt>
-                  <dd className="mt-2 text-stone-600"><Teks>{v}</Teks></dd>
+        <section id="kontak" className="scroll-mt-24 bg-lilac/70">
+          <div className="mx-auto grid max-w-6xl items-stretch gap-10 px-4 py-20 sm:px-6 md:grid-cols-2 md:gap-14">
+            <div>
+              <h2 className={judul}>Kontak</h2>
+              <dl className="mt-8 space-y-6">
+                <div>
+                  <dt className="text-sm font-medium text-muted">Alamat</dt>
+                  <dd className="mt-1 text-lg">{kontak.alamat}</dd>
                 </div>
-              ))}
-            </dl>
-            <div className="mt-6 flex flex-wrap gap-3">
-              {waLink && (
-                <a href={waLink} target="_blank" rel="noopener noreferrer"
-                   className="rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white hover:bg-emerald-700">
+                <div>
+                  <dt className="text-sm font-medium text-muted">Jam buka</dt>
+                  <dd className="mt-1 text-lg">{kontak.jam}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-medium text-muted">Info lengkap</dt>
+                  <dd className="mt-1 space-y-1 text-lg">
+                    {kontak.hubungi.map((h) => (
+                      <p key={h.nama}>
+                        <a href={`https://wa.me/${h.whatsapp}`} className="underline decoration-violet/40 underline-offset-4 hover:decoration-violet">
+                          {h.telepon}
+                        </a>{" "}
+                        <span className="text-muted">({h.nama})</span>
+                      </p>
+                    ))}
+                  </dd>
+                </div>
+              </dl>
+              <div className="mt-8 flex flex-wrap gap-4">
+                <a href={waLink} className={tombolUtama}>
                   Chat WhatsApp
                 </a>
-              )}
-              {kontak.mapsUrl && (
-                <a href={kontak.mapsUrl} target="_blank" rel="noopener noreferrer"
-                   className="rounded-full border-2 border-stone-400 px-6 py-3 font-semibold hover:bg-white">
-                  Buka di Google Maps
-                </a>
-              )}
+                {kontak.mapsUrl && (
+                  <a href={kontak.mapsUrl} className={tombolTerang}>
+                    Buka di Google Maps
+                  </a>
+                )}
+              </div>
+            </div>
+            <div className="min-h-80 overflow-hidden rounded-card bg-white shadow-card">
+              <iframe
+                src={kontak.mapsEmbed}
+                title="Peta lokasi Lensa Baca di Google Maps"
+                className="h-full min-h-80 w-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="bg-stone-800 px-5 py-8 text-center text-sm text-stone-300">
-        © <Tahun /> {lembaga.namaLengkap}
+      <footer className="on-violet bg-ink text-white/80">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
+          <div>
+            <a href="#" className="flex items-center gap-2 text-white" aria-label={`${lembaga.nama}, ke atas`}>
+              <Logo className="h-9 w-9" />
+              <span className="font-display text-2xl font-bold leading-none">{lembaga.nama}</span>
+            </a>
+            <p className="mt-5 max-w-xs leading-relaxed">{lembaga.deskripsi}</p>
+          </div>
+
+          <nav aria-label="Jelajahi">
+            <p className="font-display text-lg font-bold text-white">Jelajahi</p>
+            <ul className="mt-4 space-y-3">
+              {[...nav, { href: "#tanya", label: "Tanya jawab" }].map((n) => (
+                <li key={n.href}>
+                  <a href={n.href} className="transition-colors duration-150 hover:text-lemon">
+                    {n.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Kelas">
+            <p className="font-display text-lg font-bold text-white">Kelas</p>
+            <ul className="mt-4 space-y-3">
+              {program.map((p) => (
+                <li key={p.nama}>
+                  <a href="#program" className="transition-colors duration-150 hover:text-lemon">
+                    {p.nama}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div>
+            <p className="font-display text-lg font-bold text-white">Kontak</p>
+            <ul className="mt-4 space-y-3">
+              <li>{kontak.alamat}</li>
+              <li>{kontak.jam}</li>
+              {kontak.hubungi.map((h) => (
+                <li key={h.nama}>
+                  <a href={`https://wa.me/${h.whatsapp}`} className="font-bold text-lemon underline underline-offset-4">
+                    {h.telepon}
+                  </a>{" "}
+                  ({h.nama})
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="border-t border-white/15">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-white/65 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <p>
+              © <Tahun /> {lembaga.namaLengkap}
+            </p>
+            <p>Prototipe: sebagian besar isi masih data contoh.</p>
+          </div>
+        </div>
       </footer>
-    </div>
+    </>
   );
 }
