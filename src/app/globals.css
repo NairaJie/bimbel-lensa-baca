@@ -11,6 +11,7 @@
   --mint: #cdf3e5;
   --lemon: #ffe66d;
   --ok: #0c7a52;
+  --lilac-soft: #f0ebfe;
 }
 
 @theme inline {
@@ -24,6 +25,7 @@
   --color-mint: var(--mint);
   --color-lemon: var(--lemon);
   --color-ok: var(--ok);
+  --color-lilac-soft: var(--lilac-soft);
   --font-sans: var(--font-body), system-ui, sans-serif;
   --font-display: var(--font-heading), system-ui, sans-serif;
   --radius-panel: 20px;
@@ -91,8 +93,69 @@ summary::-webkit-details-marker {
   }
 }
 
+
+/* Tombol "tebal" 3D: ada tepi bawah yang ikut turun saat ditekan. Warna tepi lewat --edge. */
+.chunky {
+  box-shadow: 0 5px 0 0 var(--edge, #3b2594);
+  transition:
+    transform 0.12s ease-out,
+    box-shadow 0.12s ease-out,
+    background-color 0.15s;
+}
+.chunky:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 0 0 var(--edge, #3b2594);
+}
+.chunky:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 0 var(--edge, #3b2594);
+}
+
+/* Kartu berlapis: tepi bawah tebal berwarna + bayangan lembut yang jatuh jauh */
+.lapis {
+  box-shadow:
+    0 7px 0 0 var(--edge, #bba8f2),
+    0 24px 32px -18px rgb(43 35 80 / 0.38);
+}
+
+/* Titik-titik halus di latar gelap */
+.titik {
+  background-image: radial-gradient(rgb(255 255 255 / 0.09) 1.5px, transparent 1.5px);
+  background-size: 26px 26px;
+}
+
+@keyframes melayang {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-12px) rotate(calc(var(--r, 0deg) + 6deg));
+  }
+}
+
+@keyframes berjalan {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 /* Tombol dan kartu yang bisa dipencet: naik saat hover, turun saat ditekan */
 @media (prefers-reduced-motion: no-preference) {
+  .melayang {
+    animation: melayang 6s ease-in-out infinite;
+  }
+  .pita-jalan {
+    animation: berjalan 38s linear infinite;
+  }
+  /* Pita berhenti saat disorot atau difokus (WCAG 2.2.2) */
+  .pita-jalan:hover,
+  .pita-wadah:focus-within .pita-jalan {
+    animation-play-state: paused;
+  }
   .pop {
     transition:
       transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -110,11 +173,15 @@ summary::-webkit-details-marker {
   .goyang:hover svg {
     transform: rotate(-8deg) scale(1.1);
   }
+  /* Tailwind 4 memakai properti rotate dan translate, bukan transform */
   .kartu-miring {
-    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition:
+      translate 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+      rotate 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   .kartu-miring:hover {
-    transform: rotate(0deg) translateY(-4px);
+    rotate: 0deg;
+    translate: 0 -4px;
   }
 }
 

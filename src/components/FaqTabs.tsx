@@ -57,7 +57,7 @@ export default function FaqTabs({ kelompok }: { kelompok: Kelompok[] }) {
               onClick={() => setAktif(i)}
               onKeyDown={(e) => tombol(e, i)}
               className={`pop rounded-full px-6 py-2.5 font-bold ${
-                dipilih ? "bg-violet text-white shadow-pop" : "bg-lilac hover:bg-lemon"
+                dipilih ? "bg-violet text-white shadow-[0_4px_0_0_#3b2594]" : "bg-lilac hover:bg-lemon"
               }`}
             >
               {k.nama}

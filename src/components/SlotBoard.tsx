@@ -34,7 +34,7 @@ export default function SlotBoard({ jadwal, waBase, awal }: Props) {
   }
 
   return (
-    <div className="rounded-card bg-white p-4 shadow-card sm:p-6">
+    <div className="rounded-card bg-white p-4 text-ink shadow-[0_8px_0_0_var(--violet),0_30px_50px_-20px_rgb(0_0_0/0.55)] sm:p-6">
       <div role="tablist" aria-label="Hari" className="grid grid-cols-6 gap-1.5 sm:gap-2">
         {jadwal.map((d, i) => {
           const dipilih = i === aktif;
@@ -52,7 +52,7 @@ export default function SlotBoard({ jadwal, waBase, awal }: Props) {
               onClick={() => setAktif(i)}
               onKeyDown={(e) => tombol(e, i)}
               className={`pop flex flex-col items-center gap-1.5 rounded-panel px-1 py-3 ${
-                dipilih ? "bg-violet text-white shadow-pop" : "bg-lilac hover:bg-lemon"
+                dipilih ? "bg-violet text-white shadow-[0_4px_0_0_#3b2594]" : "bg-lilac hover:bg-lemon"
               }`}
             >
               <span className="font-display text-base font-bold leading-none sm:text-lg">
@@ -66,7 +66,7 @@ export default function SlotBoard({ jadwal, waBase, awal }: Props) {
                 className={`min-w-6 rounded-full px-2 py-1 text-xs font-bold leading-none ${
                   d.kosong === 0
                     ? dipilih
-                      ? "text-white/75"
+                      ? "text-white"
                       : "text-muted"
                     : dipilih
                       ? "bg-lemon text-ink"
@@ -132,7 +132,7 @@ export default function SlotBoard({ jadwal, waBase, awal }: Props) {
                 ) : (
                   <a
                     href={`${waBase}?text=${encodeURIComponent(pesan)}`}
-                    className="pop inline-flex items-center justify-center rounded-full bg-violet px-4 py-2.5 text-sm font-bold text-white shadow-pop hover:bg-violet-dark"
+                    className="chunky inline-flex min-h-11 items-center justify-center rounded-full bg-violet px-4 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark"
                     aria-label={`Daftar sesi ${hari.hari} ${s.mulai} sampai ${s.selesai}, ${s.kelas}`}
                   >
                     Daftar sesi ini
