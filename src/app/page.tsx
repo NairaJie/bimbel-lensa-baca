@@ -1,4 +1,9 @@
+import Link from "next/link";
+import { Bintang, tombolSekunder, tombolTerang, tombolUtama } from "@/components/BrandMark";
 import FaqTabs from "@/components/FaqTabs";
+import PastelBackdrop from "@/components/PastelBackdrop";
+import SiteFooter from "@/components/SiteFooter";
+import SiteHeader from "@/components/SiteHeader";
 import SlotBoard from "@/components/SlotBoard";
 import {
   alurBelajar,
@@ -18,26 +23,6 @@ import {
   tanyaKelompok,
 } from "@/content/lembaga";
 
-async function Tahun() {
-  "use cache";
-  return <>{new Date().getFullYear()}</>;
-}
-
-const nav = [
-  { href: "#slot", label: "Slot" },
-  { href: "#program", label: "Kelas" },
-  { href: "#tentang", label: "Tentang" },
-  { href: "#daftar", label: "Pendaftaran" },
-  { href: "#kontak", label: "Kontak" },
-];
-
-const tombolUtama =
-  "chunky inline-flex items-center justify-center rounded-full bg-violet px-7 py-3 font-bold text-white [--edge:#3b2594] hover:bg-violet-dark";
-const tombolSekunder =
-  "chunky inline-flex items-center justify-center rounded-full bg-pink px-7 py-3 font-bold text-ink [--edge:#e08db3] hover:bg-lemon";
-const tombolTerang =
-  "chunky inline-flex items-center justify-center rounded-full bg-lemon px-7 py-3 font-bold text-ink [--edge:#cfa91c] hover:bg-paper";
-
 const judul = "font-display text-4xl font-bold leading-[1.05] text-ink sm:text-5xl";
 
 // Warna dan kemiringan tetap per kemampuan: Membaca, Menulis, Berhitung
@@ -52,14 +37,6 @@ const warnaLangkah = ["bg-pink", "bg-mint", "bg-lemon", "bg-lilac"];
 const warnaGaleri = ["bg-pink", "bg-mint", "bg-lemon", "bg-lilac"];
 
 const fontSvg = { fontFamily: "var(--font-heading), system-ui, sans-serif" } as const;
-
-function Bintang({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden>
-      <path d="M12 1.5l2.9 6.6 7.1.7-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 8.8l7.1-.7z" fill="currentColor" />
-    </svg>
-  );
-}
 
 const itemPita = [
   ...bonusGratis.map((b) => `Gratis ${b.toLowerCase()}`),
@@ -89,16 +66,6 @@ function Pita() {
         </div>
       </div>
     </div>
-  );
-}
-
-function Logo({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <circle cx="13" cy="13" r="9" fill="var(--lemon)" stroke="currentColor" strokeWidth="3" />
-      <line x1="20" y1="20" x2="28" y2="28" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="13" cy="13" r="3" fill="currentColor" />
-    </svg>
   );
 }
 
@@ -190,64 +157,16 @@ function IlustrasiLensa() {
 export default function Home() {
   const waLink = `https://wa.me/${kontak.whatsapp}`;
   const { kosong, kapasitas, sesiTerdekat: t, hariAwal } = ringkasSlot;
-  const pesanTerdekat = t ? `Halo Lensa Baca, saya mau daftar sesi ${t.hari} ${t.mulai}–${t.selesai} (${t.kelas}).` : "";
 
   return (
     <>
-      <header className="sticky top-3 z-30 px-3 sm:px-6">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-lilac py-2 pl-5 pr-2 shadow-card">
-          <a href="#" className="goyang flex items-center gap-2 text-violet" aria-label={`${lembaga.nama}, ke atas`}>
-            <Logo className="h-8 w-8" />
-            <span className="whitespace-nowrap font-display text-[22px] font-bold leading-none">{lembaga.nama}</span>
-          </a>
-
-          <nav className="hidden items-center gap-1 text-sm font-medium text-muted md:flex" aria-label="Utama">
-            {nav.map((n) => (
-              <a
-                key={n.href}
-                href={n.href}
-                className="rounded-full px-3.5 py-2 transition-colors duration-150 hover:bg-lemon hover:text-ink"
-              >
-                {n.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <a href="#slot" className={`${tombolUtama} min-h-11 whitespace-nowrap px-4 py-2 text-sm sm:px-5`}>
-              Cek slot
-            </a>
-            <details className="group relative md:hidden">
-              <summary
-                className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full bg-paper"
-                aria-label="Buka menu"
-              >
-                <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-                  <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-                </svg>
-              </summary>
-              <nav className="absolute right-0 mt-3 w-56 rounded-panel bg-paper p-2 shadow-card" aria-label="Menu seluler">
-                {nav.map((n) => (
-                  <a key={n.href} href={n.href} className="block rounded-full px-4 py-3 font-medium hover:bg-lemon">
-                    {n.label}
-                  </a>
-                ))}
-              </nav>
-            </details>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main>
         {/* Hero */}
         <section className="kertas margin-buku relative overflow-hidden">
-          <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden>
-            <Bintang className="melayang absolute left-[44%] top-8 h-10 w-10 text-lemon [--r:-10deg]" />
-            <svg viewBox="0 0 40 40" className="melayang absolute right-[8%] top-6 h-9 w-9 text-violet [--r:8deg]">
-              <path d="M20 4v32M4 20h32" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
-            </svg>
-          </div>
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-14 pt-12 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:pb-16 md:pt-20">
+          <PastelBackdrop variant="kertas" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:gap-8 md:pb-16 md:pt-20 lg:gap-12">
           <div>
             <h1 className="font-display text-5xl font-bold leading-[1.02] text-violet [text-shadow:0_4px_0_#d9ccff] sm:text-6xl lg:text-7xl">
               Dari belum kenal huruf sampai <span className="gelombang">lancar membaca</span>
@@ -277,7 +196,7 @@ export default function Home() {
           <div className="relative mx-auto w-full max-w-md md:max-w-none">
             <IlustrasiLensa />
             {t && (
-              <div className="lapis mt-2 rounded-card bg-white p-5 [--edge:#bba8f2] md:absolute md:-bottom-10 md:-left-6 md:mt-0 md:w-72 md:-rotate-2 lg:-left-12">
+              <div className="lapis mt-2 rounded-card bg-white p-5 [--edge:#bba8f2] md:absolute md:-bottom-10 md:-left-4 md:mt-0 md:w-68 md:-rotate-2 lg:-left-10 lg:w-72">
                 <p className="inline-block rounded-full bg-mint px-3 py-1 text-sm font-bold text-ok">Slot kosong terdekat</p>
                 <p className="mt-3 font-display text-3xl font-bold leading-none text-ink">
                   {t.hari}, {t.mulai}
@@ -285,12 +204,12 @@ export default function Home() {
                 <p className="mt-1 text-muted">
                   {t.kelas}, tersisa {t.kosong} slot
                 </p>
-                <a
-                  href={`${waLink}?text=${encodeURIComponent(pesanTerdekat)}`}
+                <Link
+                  href={`/daftar?sesi=${encodeURIComponent(t.id)}`}
                   className={`${tombolUtama} mt-4 min-h-11 w-full px-5 py-2.5 text-sm`}
                 >
                   Daftar sesi ini
-                </a>
+                </Link>
                 <p className="mt-3 text-center text-sm text-muted">
                   Minggu ini {kosong} dari {kapasitas} slot masih kosong
                 </p>
@@ -304,11 +223,8 @@ export default function Home() {
 
         {/* Slot */}
         <section id="slot" className="titik on-violet relative scroll-mt-24 bg-ink text-white">
-          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-            <div className="absolute -right-24 top-10 h-72 w-72 rounded-full bg-violet/40" />
-            <div className="absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-lemon/15" />
-          </div>
-          <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[0.8fr_1.6fr] lg:gap-14">
+          <PastelBackdrop variant="gelap" />
+          <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[0.8fr_1.6fr] lg:gap-14">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <h2 className={`${judul} text-white`}>Slot kosong per sesi</h2>
               <ul className="mt-6 space-y-4 text-lg leading-relaxed text-white/80">
@@ -327,13 +243,14 @@ export default function Home() {
                 </span>
               </div>
             </div>
-            <SlotBoard jadwal={jadwal} waBase={waLink} awal={hariAwal} />
+            <SlotBoard jadwal={jadwal} awal={hariAwal} />
           </div>
         </section>
 
         {/* Tiga kemampuan */}
-        <section id="kemampuan" className="relative scroll-mt-24">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <section id="kemampuan" className="relative scroll-mt-24 overflow-hidden">
+          <PastelBackdrop variant="cerah" />
+          <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
             <h2 className={judul}>Tiga kemampuan dasar</h2>
             <div className="mt-12 grid gap-8 md:grid-cols-3">
               {aspek.map((a, i) => {
@@ -353,8 +270,9 @@ export default function Home() {
         </section>
 
         {/* Kelas */}
-        <section id="program" className="relative scroll-mt-24 bg-lilac-soft">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <section id="program" className="relative scroll-mt-24 overflow-hidden bg-lilac-soft">
+          <PastelBackdrop variant="lilac" />
+          <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
             <h2 className={judul}>Pilihan kelas</h2>
             <ul className="mt-10 space-y-5">
               {program.map((p) => {
@@ -362,7 +280,7 @@ export default function Home() {
                 return (
                   <li
                     key={p.nama}
-                    className="kartu-miring lapis grid items-center gap-5 rounded-card bg-white p-6 [--edge:#bba8f2] md:grid-cols-[1.3fr_1fr_1fr_auto] md:gap-8 md:px-8"
+                    className="kartu-miring lapis grid items-center gap-5 rounded-card bg-white p-6 [--edge:#bba8f2] sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_auto] lg:gap-8 lg:px-8"
                   >
                     <div>
                       <span className="mb-2.5 inline-block -rotate-3 rounded-full bg-lemon px-3 py-1.5 text-sm font-bold leading-none">
@@ -402,8 +320,9 @@ export default function Home() {
         </section>
 
         {/* Alur belajar */}
-        <section id="belajar" className="scroll-mt-24">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <section id="belajar" className="relative scroll-mt-24 overflow-hidden">
+          <PastelBackdrop variant="cerah" />
+          <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
             <h2 className={judul}>Begini anak belajar di sini</h2>
             <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {alurBelajar.map((l, i) => (
@@ -423,8 +342,9 @@ export default function Home() {
         </section>
 
         {/* Fasilitas dan bonus */}
-        <section id="fasilitas" className="relative scroll-mt-24 bg-lilac-soft">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <section id="fasilitas" className="relative scroll-mt-24 overflow-hidden bg-lilac-soft">
+          <PastelBackdrop variant="lilac" />
+          <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
             <h2 className={judul}>Fasilitas dan bonus</h2>
             <div className="mt-12 grid items-start gap-8 md:grid-cols-2">
               <div className="lapis rounded-card bg-white p-7 [--edge:#bba8f2]">
@@ -459,8 +379,9 @@ export default function Home() {
         </section>
 
         {/* Pre-test */}
-        <section id="pretest" className="scroll-mt-24">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 md:grid-cols-2 md:gap-20">
+        <section id="pretest" className="relative scroll-mt-24 overflow-hidden">
+          <PastelBackdrop variant="cerah" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-20 md:grid-cols-2 md:gap-10 lg:gap-16">
             <div>
               <span className="inline-block rounded-full bg-lemon px-3 py-1.5 text-sm font-bold leading-none">Segera hadir</span>
               <h2 className={`${judul} mt-4`}>{preTest.judul}</h2>
@@ -486,8 +407,9 @@ export default function Home() {
         </section>
 
         {/* Tentang */}
-        <section id="tentang" className="scroll-mt-24 bg-lilac-soft">
-          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 md:grid-cols-2 md:gap-20">
+        <section id="tentang" className="relative scroll-mt-24 overflow-hidden bg-lilac-soft">
+          <PastelBackdrop variant="lilac" />
+          <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 md:grid-cols-2 md:gap-10 lg:gap-16">
             <div>
               <h2 className={judul}>Dikelola langsung {lembaga.pendiri}</h2>
               <div className="mt-6 space-y-4 text-lg leading-relaxed text-muted">
@@ -496,13 +418,15 @@ export default function Home() {
                 ))}
               </div>
             </div>
-            <dl className="grid grid-cols-2 gap-4 self-center">
+            <dl className="grid grid-cols-2 gap-3 self-center sm:gap-4">
               {lembaga.statistik.map((s, i) => (
-                <div key={s.label} className={`lapis rounded-card p-6 [--edge:#bba8f2] ${warnaStatistik[i % warnaStatistik.length]}`}>
+                <div key={s.label} className={`lapis rounded-card p-5 sm:p-6 [--edge:#bba8f2] ${warnaStatistik[i % warnaStatistik.length]}`}>
                   <dt className="sr-only">{s.label}</dt>
                   <dd>
-                    <span className="block font-display text-6xl font-bold leading-none text-violet">{s.angka}</span>
-                    <span className="mt-2 block text-muted">{s.label}</span>
+                    <span className="block font-display text-4xl font-bold leading-none text-violet sm:text-5xl lg:text-6xl">
+                      {s.angka}
+                    </span>
+                    <span className="mt-2 block text-sm text-muted sm:text-base">{s.label}</span>
                   </dd>
                 </div>
               ))}
@@ -511,8 +435,9 @@ export default function Home() {
         </section>
 
         {/* Galeri */}
-        <section id="galeri" className="scroll-mt-24">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <section id="galeri" className="relative scroll-mt-24 overflow-hidden">
+          <PastelBackdrop variant="cerah" />
+          <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
             <h2 className={judul}>Suasana belajar</h2>
             <ul className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
               {galeri.map((g, i) => (
@@ -554,14 +479,15 @@ export default function Home() {
             </ol>
             <div className="mt-16 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-xl">
-                Formulir online sedang disiapkan. Sementara itu, pilih sesi yang masih punya slot lalu daftar lewat WhatsApp.
+                Sudah siap mendaftarkan si kecil? Isi formulir pendaftaran online sekarang, atau pilih sesi belajar yang
+                masih punya slot kosong.
               </p>
               <div className="flex flex-wrap gap-4">
-                <a href="#slot" className={tombolTerang}>
+                <Link href="/daftar" className={tombolTerang}>
+                  Isi formulir pendaftaran
+                </Link>
+                <a href="#slot" className="chunky inline-flex items-center justify-center rounded-full bg-white px-7 py-3 font-bold text-violet [--edge:#bba8f2] hover:bg-lilac">
                   Pilih sesi
-                </a>
-                <a href={waLink} className="chunky inline-flex items-center justify-center rounded-full bg-white px-7 py-3 font-bold text-violet [--edge:#bba8f2] hover:bg-lilac">
-                  Chat WhatsApp
                 </a>
               </div>
             </div>
@@ -569,8 +495,9 @@ export default function Home() {
         </section>
 
         {/* FAQ */}
-        <section id="tanya" className="scroll-mt-24">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <section id="tanya" className="relative scroll-mt-24 overflow-hidden">
+          <PastelBackdrop variant="cerah" />
+          <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
             <h2 className={`${judul} text-center`}>Pertanyaan orang tua</h2>
             <div className="mt-10">
               <FaqTabs kelompok={tanyaKelompok} />
@@ -645,68 +572,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="on-violet bg-ink text-white/80">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
-          <div>
-            <a href="#" className="flex items-center gap-2 text-white" aria-label={`${lembaga.nama}, ke atas`}>
-              <Logo className="h-9 w-9" />
-              <span className="font-display text-2xl font-bold leading-none">{lembaga.nama}</span>
-            </a>
-            <p className="mt-5 max-w-xs leading-relaxed">{lembaga.deskripsi}</p>
-          </div>
-
-          <nav aria-label="Jelajahi">
-            <p className="font-display text-lg font-bold text-white">Jelajahi</p>
-            <ul className="mt-4 space-y-3">
-              {[...nav, { href: "#tanya", label: "Tanya jawab" }].map((n) => (
-                <li key={n.href}>
-                  <a href={n.href} className="transition-colors duration-150 hover:text-lemon">
-                    {n.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <nav aria-label="Kelas">
-            <p className="font-display text-lg font-bold text-white">Kelas</p>
-            <ul className="mt-4 space-y-3">
-              {program.map((p) => (
-                <li key={p.nama}>
-                  <a href="#program" className="transition-colors duration-150 hover:text-lemon">
-                    {p.nama}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div>
-            <p className="font-display text-lg font-bold text-white">Kontak</p>
-            <ul className="mt-4 space-y-3">
-              <li>{kontak.alamat}</li>
-              <li>{kontak.jam}</li>
-              {kontak.hubungi.map((h) => (
-                <li key={h.nama}>
-                  <a href={`https://wa.me/${h.whatsapp}`} className="font-bold text-lemon underline underline-offset-4">
-                    {h.telepon}
-                  </a>{" "}
-                  ({h.nama})
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <div className="border-t border-white/15">
-          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-white/65 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <p>
-              © <Tahun /> {lembaga.namaLengkap}
-            </p>
-            <p>Prototipe: sebagian besar isi masih data contoh.</p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

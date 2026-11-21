@@ -79,12 +79,13 @@ const jamSesi: { mulai: string; selesai: string; kelas: KelasId }[] = [
 ];
 
 // Baris = sesi (urutan sama dengan jamSesi), kolom = hari (Senin sampai Sabtu).
+// Seluruh slot dibuka tersedia (0 terisi awal); angka terisi bertambah dari pendaftar yang dikonfirmasi admin.
 const terisi = [
-  [6, 6, 5, 6, 6, 4],
-  [6, 5, 6, 6, 6, 6],
-  [6, 6, 6, 6, 6, 5],
-  [6, 6, 6, 5, 6, 6],
-  [6, 6, 5, 6, 6, 6],
+  [0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0],
 ];
 
 export type Sesi = {
@@ -269,6 +270,8 @@ export const kontak = {
   jam: "Senin–Sabtu, 09.30–18.00",
   // Kontak utama untuk tombol WhatsApp (format 62xxxxxxxxxx)
   whatsapp: "6281261423116",
+  // Nomor uji coba formulir pendaftaran (0822-6803-4187). Ganti ke `whatsapp` saat rilis resmi.
+  whatsappPendaftaran: "6282268034187",
   telepon: "0812-6142-3116",
   hubungi: [
     { nama: "Rina", telepon: "0812-6142-3116", whatsapp: "6281261423116" },

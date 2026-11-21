@@ -2,15 +2,15 @@
 
 > Log kemajuan pengerjaan kode. Isi setiap selesai sesi kerja (paling baru di atas).
 > Status fitur: ⬜ belum · 🟨 dikerjakan · ✅ selesai · ⏸️ tertahan (menunggu data/keputusan)
-> Terakhir diperbarui: 19 November 2026.
+> Terakhir diperbarui: 21 November 2026.
 
 ## Ringkasan status
 
 | Sprint | Status | Catatan |
 |---|---|---|
 | Sprint 0 — Fondasi | 🟨 | Next.js sudah di-setup; database, auth, hosting belum diputuskan |
-| Sprint 1 — Company profile + form | 🟨 | Landing page satu halaman jadi (konten masih placeholder); form belum |
-| Sprint 2 — Admin | ⬜ | |
+| Sprint 1 — Company profile + form | 🟨 | Landing page + halaman pendaftaran `/daftar` (UI + validasi klien) jadi; simpan DB menunggu tech stack |
+| Sprint 2 — Admin | 🟨 | Login & dashboard admin sederhana (`/admin`) jadi; penyimpanan masih JSON lokal sambil menunggu DB |
 | Sprint 3 — Pre-test | ⏸️ | Menunggu soal & kunci dari lembaga (Q-G) |
 | Sprint 4 — Uji & UAT | ⬜ | |
 
@@ -23,10 +23,10 @@
 | FR-03 | Info pendaftaran | 🟨 alur 4 langkah (TO-BE); langkah 4 menunggu W27 |
 | FR-04 | Kontak | 🟨 struktur jadi; alamat/jam/telepon menunggu W7 |
 | FR-05 | Galeri | ⬜ |
-| FR-06–10 | Formulir & konfirmasi | ⬜ |
+| FR-06–10 | Formulir & konfirmasi | 🟨 UI formulir & konfirmasi di `/daftar` jadi; simpan ke database menunggu Bab III |
 | FR-11 | Cek status | ⬜ (keputusan tim) |
 | FR-12–18 | Pre-test | ⏸️ |
-| FR-19–22 | Admin inti | ⬜ |
+| FR-19–22 | Admin inti | 🟨 Login (`/admin`), daftar pendaftar + cari + saring, dan tombol konfirmasi jadi |
 | FR-23–25 | Admin tambahan | ⬜ |
 
 ## Hal yang perlu dibereskan
@@ -48,6 +48,20 @@
 - Perlu dikonfirmasi ke lembaga: jam sesi, kapasitas tiap sesi, kelas per sesi, apakah satu anak mengambil lebih dari satu sesi per minggu.
 
 ## Log sesi
+
+### 21 November 2026 (halaman pendaftaran tersendiri di `/daftar`)
+- Menjadikan menu **Pendaftaran** menuju rute tersendiri `/daftar` (`src/app/daftar/page.tsx`) dengan tampilan konsisten gaya Permen & latar buku tulis (`.kertas`, `.lapis`, `.chunky`).
+- Memisahkan header dan footer bersama ke `src/components/SiteHeader.tsx`, `src/components/SiteFooter.tsx`, dan `src/components/BrandMark.tsx` agar navigasi antar `/` dan `/daftar` mulus.
+- Membuat `src/components/DaftarForm.tsx` berisi 5 inputan utama: Nama lengkap anak, Tempat & Tanggal Lahir (dengan info usia otomatis), Nama orang tua/wali, Alamat lengkap, No. HP/WhatsApp (auto-format `-` dan validasi nomor Indonesia), serta persetujuan penggunaan data anak (FR-08).
+- Menghapus elemen tambahan yang diminta dihilangkan (tombol kembali, badge gratis atas, label `(TTL)`, pilihan sesi opsional, serta kartu alur "Setelah formulir dikirim") dan memastikan kata `Lensa Baca` pada judul tetap dalam satu baris (`whitespace-nowrap`).
+- Menambahkan komponen dekorasi latar responsif `src/components/PastelBackdrop.tsx` berisi bintang melayang dan bubble pastel untuk seluruh ukuran layar (mobile, tablet, desktop) di `/` dan `/daftar`.
+- Menyempurnakan responsivitas mobile & tablet (`sm`/`md`/`lg`) pada `SlotBoard.tsx`, `SiteHeader.tsx`, `SiteFooter.tsx`, `DaftarForm.tsx`, `src/app/daftar/page.tsx`, dan `src/app/page.tsx`.
+- Menautkan tombol "Daftar sesi ini" di `SlotBoard.tsx` & hero beranda, serta CTA di bagian `#daftar` agar mengarah ke `/daftar`.
+
+- Menambahkan verifikasi human (hitungan calistung bertanda tangan HMAC di `/api/human-challenge` + honeypot), anti-spam rate limit & deteksi duplikat di `/api/pendaftar`, serta mewajibkan pemilihan **slot sesi kelas** sesuai menu `#slot` pada `/daftar` (status pengajuan menunggu konfirmasi admin sebelum mengurangi kuota slot).
+- Menyederhanakan sidebar admin (`Ringkasan`, `Pendaftaran` dengan pemisahan tab Semua/Perlu Konfirmasi/Sudah Konfirmasi di dalam 1 menu, `Slot Sesi Kelas` yang bisa tambah/edit/hapus via `/api/admin/slots` & `src/lib/slotStore.ts`), menambahkan tombol tutup/buka sidebar di semua layar, mempertahankan lonceng notifikasi di pojok kanan atas, dan memperbaiki `Date.now()` prerender error di `/admin` dengan `connection()`.
+- Memperbaiki responsivitas dashboard admin (`/admin`) untuk mobile & tablet: panel dropdown notifikasi kini menggunakan `fixed inset-x-3` di HP dan rata kanan header di tablet/desktop (tidak terpotong tepi kiri), panel detail pendaftar tampil sebagai *bottom sheet*/modal di mobile & tablet, grid KPI 4 kolom di tablet, serta topbar tetap satu baris rapi.
+- Formulir di `/daftar` kini otomatis mengirim data ke `/api/pendaftar` saat dikirim ke WhatsApp agar langsung muncul di dashboard admin untuk dikonfirmasi dan dibalas lewat WhatsApp.
 
 ### 20 November 2026 (data dari foto spanduk lembaga)
 - Data asli dari spanduk masuk ke `src/content/lembaga.ts` (bertanda `SPANDUK`): alamat Ruko Tiban Global Blok E No. 5 (Sekupang, Batam),

@@ -1,18 +1,34 @@
 "use client";
 
-import { useRef, useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import type { JadwalHari } from "@/content/lembaga";
 
 type Props = {
   jadwal: JadwalHari[];
-  waBase: string;
   awal: number;
 };
 
-export default function SlotBoard({ jadwal, waBase, awal }: Props) {
+export default function SlotBoard({ jadwal: initialJadwal, awal }: Props) {
+  const [jadwal, setJadwal] = useState<JadwalHari[]>(initialJadwal);
   const [aktif, setAktif] = useState(awal);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const hari = jadwal[aktif];
+
+  useEffect(() => {
+    let mounted = true;
+    fetch("/api/slots", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { jadwal?: JadwalHari[] } | null) => {
+        if (mounted && data?.jadwal) {
+          setJadwal(data.jadwal);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   function pindah(ke: number) {
     const n = (ke + jadwal.length) % jadwal.length;
@@ -51,7 +67,7 @@ export default function SlotBoard({ jadwal, waBase, awal }: Props) {
               tabIndex={dipilih ? 0 : -1}
               onClick={() => setAktif(i)}
               onKeyDown={(e) => tombol(e, i)}
-              className={`pop flex flex-col items-center gap-1.5 rounded-panel px-1 py-3 ${
+              className={`pop flex cursor-pointer flex-col items-center gap-1.5 rounded-panel px-1 py-3 ${
                 dipilih ? "bg-violet text-white shadow-[0_4px_0_0_#3b2594]" : "bg-lilac hover:bg-lemon"
               }`}
             >
@@ -63,7 +79,7 @@ export default function SlotBoard({ jadwal, waBase, awal }: Props) {
                 <span className="sr-only sm:hidden">{d.hari}</span>
               </span>
               <span
-                className={`min-w-6 rounded-full px-2 py-1 text-xs font-bold leading-none ${
+                className={`min-w-6 rounded-full px-1.5 py-1 text-[11px] font-bold leading-none sm:px-2 sm:text-xs ${
                   d.kosong === 0
                     ? dipilih
                       ? "text-white"
@@ -84,11 +100,10 @@ export default function SlotBoard({ jadwal, waBase, awal }: Props) {
         <ul className="mt-4 space-y-3">
           {hari.sesi.map((s) => {
             const penuh = s.kosong === 0;
-            const pesan = `Halo Lensa Baca, saya mau daftar sesi ${hari.hari} ${s.mulai}–${s.selesai} (${s.kelas}).`;
             return (
               <li
                 key={s.id}
-                className={`grid items-center gap-x-6 gap-y-3 rounded-panel px-5 py-4 md:grid-cols-[9.5rem_1fr_11rem_9.5rem] ${
+                className={`grid items-center gap-x-4 gap-y-3 rounded-panel px-4 py-4 sm:grid-cols-2 sm:px-5 xl:grid-cols-[9rem_1fr_10rem_9.25rem] ${
                   penuh ? "bg-lilac/60" : "bg-mint/70"
                 }`}
               >
@@ -130,13 +145,13 @@ export default function SlotBoard({ jadwal, waBase, awal }: Props) {
                     Ditutup sementara
                   </p>
                 ) : (
-                  <a
-                    href={`${waBase}?text=${encodeURIComponent(pesan)}`}
+                  <Link
+                    href={`/daftar?sesi=${encodeURIComponent(s.id)}`}
                     className="chunky inline-flex min-h-11 items-center justify-center rounded-full bg-violet px-4 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark"
                     aria-label={`Daftar sesi ${hari.hari} ${s.mulai} sampai ${s.selesai}, ${s.kelas}`}
                   >
                     Daftar sesi ini
-                  </a>
+                  </Link>
                 )}
               </li>
             );
