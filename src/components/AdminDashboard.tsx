@@ -910,78 +910,84 @@ export default function AdminDashboard({
                     </p>
                   </div>
                 ) : (
-                  <ul className="mt-5 space-y-3">
-                    {filteredItems.map((item, idx) => {
-                      const usia = hitungUsiaRingkas(item.tanggalLahir);
-                      const isSelected = selectedId === item.id;
-                      const sesiInfo = item.sesiId ? cariSesiDiJadwal(jadwalLive, item.sesiId) : null;
-                      return (
-                        <li
-                          key={item.id}
-                          className={`rounded-panel p-4 transition-all ${
-                            isSelected ? "bg-lilac ring-2 ring-violet" : "bg-lilac-soft/75 hover:bg-lilac-soft"
-                          }`}
-                        >
-                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <button
-                              type="button"
+                  <div className="mt-5 overflow-x-auto rounded-panel bg-lilac-soft/60">
+                    <table className="w-full min-w-[46rem] border-separate border-spacing-0 text-left text-sm">
+                      <caption className="sr-only">Daftar pendaftar</caption>
+                      <thead>
+                        <tr className="text-xs font-bold uppercase tracking-wide text-muted">
+                          <th scope="col" className="px-4 py-3">Anak</th>
+                          <th scope="col" className="px-4 py-3">Orang tua / wali</th>
+                          <th scope="col" className="px-4 py-3">Sesi</th>
+                          <th scope="col" className="px-4 py-3">Status</th>
+                          <th scope="col" className="px-4 py-3 text-right">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredItems.map((item) => {
+                          const usia = hitungUsiaRingkas(item.tanggalLahir);
+                          const isSelected = selectedId === item.id;
+                          const sesiInfo = item.sesiId ? cariSesiDiJadwal(jadwalLive, item.sesiId) : null;
+                          const sel = "border-t border-lilac px-4 py-3.5 align-top";
+                          return (
+                            <tr
+                              key={item.id}
                               onClick={() => setSelectedId(isSelected ? null : item.id)}
-                              className="flex min-w-0 flex-1 cursor-pointer items-start gap-3.5 text-left"
+                              className={`cursor-pointer transition-colors ${isSelected ? "bg-lilac" : "bg-white hover:bg-lemon/20"}`}
                             >
-                              <span
-                                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-display text-base font-bold ${avatarWarna[idx % avatarWarna.length]}`}
-                              >
-                                {inisialNama(item.namaAnak)}
-                              </span>
-                              <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <p className="font-display text-lg font-bold leading-tight text-ink">{item.namaAnak}</p>
-                                  <Lencana status={item.status} />
-                                  <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-bold tracking-wider text-muted">
-                                    {item.kode}
-                                  </span>
-                                </div>
-                                <p className="mt-1 text-xs font-bold text-violet">
-                                  {item.sesiLabel || "Belum pilih sesi"}
-                                  {sesiInfo && (
-                                    <span className={`ml-1.5 ${sesiInfo.kosong > 0 ? "text-ok" : "text-[#b4235a]"}`}>
-                                      ({sesiInfo.kosong > 0 ? `sisa ${sesiInfo.kosong} slot` : "Penuh"})
-                                    </span>
-                                  )}
-                                </p>
-                                <p className="mt-0.5 text-xs text-muted sm:text-sm">
-                                  <strong className="text-ink">{item.namaOrtu}</strong>
-                                  {item.hubungan ? ` (${labelHubungan[item.hubungan]})` : ""} · {item.noHp}
-                                </p>
+                              <td className={sel}>
+                                <p className="font-bold text-ink">{item.namaAnak}</p>
                                 <p className="mt-0.5 text-xs text-muted">
-                                  Lahir: {item.tempatLahir}, {formatTanggalIndo(item.tanggalLahir)}
-                                  {usia ? ` (${usia})` : ""}
+                                  <span className="font-mono font-bold tracking-wider">{item.kode}</span>
+                                  {usia ? ` · ${usia}` : ""}
                                 </p>
-                              </div>
-                            </button>
-
-                            <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                              <a
-                                href={urlWa(item)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="rounded-full bg-mint px-3.5 py-2 text-xs font-bold text-ok hover:bg-lemon hover:text-ink"
-                              >
-                                Hubungi via WhatsApp
-                              </a>
-                              <button
-                                type="button"
-                                onClick={() => setSelectedId(isSelected ? null : item.id)}
-                                className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon"
-                              >
-                                {isSelected ? "Tutup" : "Detail"}
-                              </button>
-                            </div>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                              </td>
+                              <td className={sel}>
+                                <p className="font-medium text-ink">
+                                  {item.namaOrtu}
+                                  {item.hubungan ? <span className="text-muted"> ({labelHubungan[item.hubungan]})</span> : null}
+                                </p>
+                                <p className="mt-0.5 text-xs text-muted">{item.noHp}</p>
+                              </td>
+                              <td className={sel}>
+                                <p className="font-medium text-ink">{(item.sesiLabel || "Belum pilih sesi").replace(/\s*\(.*\)$/, "")}</p>
+                                {sesiInfo && (
+                                  <p className={`mt-0.5 text-xs font-bold ${sesiInfo.kosong > 0 ? "text-ok" : "text-[#b4235a]"}`}>
+                                    {sesiInfo.kosong > 0 ? `sisa ${sesiInfo.kosong} slot` : "Penuh"}
+                                  </p>
+                                )}
+                              </td>
+                              <td className={sel}>
+                                <Lencana status={item.status} className="whitespace-nowrap" />
+                              </td>
+                              <td className={`${sel} text-right`}>
+                                <div className="flex flex-wrap items-center justify-end gap-2">
+                                  <a
+                                    href={urlWa(item)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="whitespace-nowrap rounded-full bg-mint px-3.5 py-1.5 text-xs font-bold text-ok hover:bg-lemon hover:text-ink"
+                                  >
+                                    WhatsApp
+                                  </a>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedId(isSelected ? null : item.id);
+                                    }}
+                                    className="cursor-pointer rounded-full bg-lilac px-3.5 py-1.5 text-xs font-bold text-ink hover:bg-lemon"
+                                  >
+                                    {isSelected ? "Tutup" : "Detail"}
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
               </section>
 
