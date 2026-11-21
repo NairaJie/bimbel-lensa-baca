@@ -1,7 +1,9 @@
-import { hariBelajar, jadwal as baseJadwal, type JadwalHari, type Sesi } from "@/content/lembaga";
+import type { JadwalHari, Sesi } from "@/content/lembaga";
+import { urutHari } from "@/lib/hari";
 
-export type SesiDenganHari = Sesi & { hari: string; terisiDasar?: number };
+export type SesiDenganHari = Sesi & { hari: string };
 
+// Satu sesi pada konfigurasi jadwal yang disimpan admin. `terisi` diisi manual oleh admin.
 export type SlotConfigShape = {
   id: string;
   hari: string;
@@ -10,103 +12,80 @@ export type SlotConfigShape = {
   kelas: string;
   usia: string;
   kapasitas: number;
-  terisiDasar: number;
+  terisi: number;
 };
 
-export function jadwalToConfigs(jadwal: JadwalHari[]): SlotConfigShape[] {
-  return jadwal.flatMap((d) =>
-    d.sesi.map((s) => ({
-      id: s.id,
-      hari: d.hari,
-      mulai: s.mulai,
-      selesai: s.selesai,
-      kelas: s.kelas,
-      usia: s.usia,
-      kapasitas: s.kapasitas,
-      terisiDasar: s.terisi,
-    })),
-  );
-}
+export type JadwalConfig = {
+  hari: string[];
+  sesi: SlotConfigShape[];
+  diperbarui: string; // ISO
+};
 
-export function hitungJadwalDenganTerisi(
-  confirmedRecords: { sesiId?: string; status: string }[],
-  slotConfigs?: SlotConfigShape[],
-): {
+export type RingkasSlot = {
+  kosong: number;
+  kapasitas: number;
+  sesiTerdekat: SesiDenganHari | null;
+  hariAwal: number;
+};
+
+export type JadwalPublik = {
   jadwal: JadwalHari[];
-  ringkasSlot: {
-    kosong: number;
-    kapasitas: number;
-    sesiTerdekat: SesiDenganHari | null;
-    hariAwal: number;
-  };
-} {
-  const tambahanPerSesi = new Map<string, number>();
-  for (const r of confirmedRecords) {
-    if (r.status === "dikonfirmasi" && r.sesiId) {
-      tambahanPerSesi.set(r.sesiId, (tambahanPerSesi.get(r.sesiId) ?? 0) + 1);
-    }
-  }
+  ringkasSlot: RingkasSlot;
+  diperbarui: string;
+};
 
-  const sumber = slotConfigs && slotConfigs.length > 0 ? slotConfigs : jadwalToConfigs(baseJadwal);
+// Ubah konfigurasi admin menjadi bentuk yang dipakai website (tab hari + daftar sesi).
+export function bangunJadwal(config: JadwalConfig): JadwalPublik {
+  const hariUrut = [...new Set(config.hari)].sort((a, b) => urutHari(a) - urutHari(b));
 
-  const perHari = new Map<string, Sesi[]>();
-  for (const h of hariBelajar) {
-    perHari.set(h, []);
-  }
-
-  for (const cfg of sumber) {
-    const tambahan = tambahanPerSesi.get(cfg.id) ?? 0;
-    const terisi = Math.min(cfg.kapasitas, cfg.terisiDasar + tambahan);
-    const kosong = Math.max(0, cfg.kapasitas - terisi);
-    const sesiObj: Sesi = {
-      id: cfg.id,
-      mulai: cfg.mulai,
-      selesai: cfg.selesai,
-      kelasId: "pemula",
-      kelas: cfg.kelas,
-      usia: cfg.usia,
-      kapasitas: cfg.kapasitas,
-      terisi,
-      kosong,
-    };
-    const arr = perHari.get(cfg.hari) ?? [];
-    arr.push(sesiObj);
-    perHari.set(cfg.hari, arr);
-  }
-
-  const jadwal: JadwalHari[] = Array.from(perHari.entries()).map(([hari, sesiList]) => {
-    const urut = [...sesiList].sort((a, b) => a.mulai.localeCompare(b.mulai));
-    return {
-      hari,
-      sesi: urut,
-      kosong: urut.reduce((n, item) => n + item.kosong, 0),
-    };
+  const jadwal: JadwalHari[] = hariUrut.map((hari) => {
+    const sesi: Sesi[] = config.sesi
+      .filter((s) => s.hari === hari)
+      .sort((a, b) => a.mulai.localeCompare(b.mulai))
+      .map((s) => {
+        const terisi = Math.min(s.kapasitas, Math.max(0, s.terisi));
+        return {
+          id: s.id,
+          mulai: s.mulai,
+          selesai: s.selesai,
+          kelasId: "pemula",
+          kelas: s.kelas,
+          usia: s.usia,
+          kapasitas: s.kapasitas,
+          terisi,
+          kosong: s.kapasitas - terisi,
+        };
+      });
+    return { hari, sesi, kosong: sesi.reduce((n, s) => n + s.kosong, 0) };
   });
 
-  const semuaSesi: SesiDenganHari[] = jadwal.flatMap((d) => d.sesi.map((s) => ({ hari: d.hari, ...s })));
-  const hariKosongPertama = jadwal.findIndex((d) => d.kosong > 0);
+  return { jadwal, ringkasSlot: ringkasKan(jadwal), diperbarui: config.diperbarui };
+}
 
+export function ringkasKan(jadwal: JadwalHari[]): RingkasSlot {
+  const semua: SesiDenganHari[] = jadwal.flatMap((d) => d.sesi.map((s) => ({ hari: d.hari, ...s })));
+  const hariKosong = jadwal.findIndex((d) => d.kosong > 0);
   return {
-    jadwal,
-    ringkasSlot: {
-      kosong: semuaSesi.reduce((n, s) => n + s.kosong, 0),
-      kapasitas: semuaSesi.reduce((n, s) => n + s.kapasitas, 0),
-      sesiTerdekat: semuaSesi.find((s) => s.kosong > 0) ?? null,
-      hariAwal: hariKosongPertama >= 0 ? hariKosongPertama : 0,
-    },
+    kosong: semua.reduce((n, s) => n + s.kosong, 0),
+    kapasitas: semua.reduce((n, s) => n + s.kapasitas, 0),
+    sesiTerdekat: semua.find((s) => s.kosong > 0) ?? null,
+    hariAwal: hariKosong >= 0 ? hariKosong : 0,
   };
 }
 
 export function cariSesiDiJadwal(jadwal: JadwalHari[], sesiId: string): SesiDenganHari | null {
   for (const d of jadwal) {
     const found = d.sesi.find((s) => s.id === sesiId);
-    if (found) {
-      return { hari: d.hari, ...found };
-    }
+    if (found) return { hari: d.hari, ...found };
   }
   return null;
 }
 
 export function formatLabelSesi(sesi: SesiDenganHari): string {
   return `${sesi.hari}, ${sesi.mulai}–${sesi.selesai} (${sesi.kelas})`;
+}
+
+// Jam mulai unik di seluruh jadwal, untuk ringkasan "Sesi dimulai".
+export function jamMulaiUnik(jadwal: JadwalHari[]): string[] {
+  return [...new Set(jadwal.flatMap((d) => d.sesi.map((s) => s.mulai)))].sort();
 }

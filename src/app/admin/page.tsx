@@ -6,7 +6,7 @@ import AdminLoginForm from "@/components/AdminLoginForm";
 import { getAdminSession } from "@/lib/adminAuth";
 import { listNotifikasi } from "@/lib/notifStore";
 import { listPendaftar } from "@/lib/pendaftarStore";
-import { listSlotConfigs } from "@/lib/slotStore";
+import { getJadwalConfig } from "@/lib/slotStore";
 
 export const metadata: Metadata = {
   title: "Admin — Bimbel Lensa Baca",
@@ -25,16 +25,16 @@ async function AdminArea() {
     );
   }
 
-  const [items, notifs, slotConfigs] = await Promise.all([
+  const [items, notifs, config] = await Promise.all([
     listPendaftar(),
     listNotifikasi(),
-    listSlotConfigs(),
+    getJadwalConfig(),
   ]);
   return (
     <AdminDashboard
       initialItems={items}
       initialNotifs={notifs}
-      initialSlots={slotConfigs}
+      initialConfig={config}
       username={session.username}
     />
   );

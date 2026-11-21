@@ -21,8 +21,6 @@ function FormFallback() {
 }
 
 export default function DaftarPage() {
-  const waDaftarLink = `https://wa.me/${kontak.whatsapp}`;
-
   const intro = (
     <div className="max-w-4xl">
       <h1 className="font-display text-3xl font-bold leading-[1.15] text-violet [text-shadow:0_3px_0_#d9ccff] sm:text-4xl lg:text-5xl">
@@ -86,7 +84,7 @@ export default function DaftarPage() {
 
         <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pb-20 sm:pt-10 md:pt-14">
           <Suspense fallback={<FormFallback />}>
-            <DaftarForm initialJadwal={jadwal} waBase={waDaftarLink} intro={intro} sidebar={sidebar} />
+            <DaftarForm initialJadwal={jadwal} intro={intro} sidebar={sidebar} />
           </Suspense>
         </div>
       </main>

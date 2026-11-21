@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import FaqTabs from "@/components/FaqTabs";
 import SlotBoard from "@/components/SlotBoard";
+import { DiperbaruiText, HeroSlotCard, JamSesiText, SisaSlotTile, SlotProvider } from "@/components/SlotLive";
 import {
   alurBelajar,
   alurDaftar,
@@ -11,14 +12,11 @@ import {
   fasilitas,
   galeri,
   jadwal,
-  jamKelas,
   kontak,
-  kosongPerKelas,
   lembaga,
   manfaat,
   program,
   ringkasSlot,
-  slotDiperbarui,
   tanyaKelompok,
 } from "@/content/lembaga";
 
@@ -242,9 +240,11 @@ function IlustrasiLensa() {
   );
 }
 
+// Data awal papan slot (render server). Setelah halaman terbuka, angka terbaru diambil dari /api/slots (diubah admin).
+const slotAwal = { jadwal, ringkasSlot, diperbarui: "2026-11-21T00:00:00+07:00" };
+
 export default function Home() {
   const waLink = `https://wa.me/${kontak.whatsapp}`;
-  const { kosong, kapasitas, sesiTerdekat: t, hariAwal } = ringkasSlot;
 
   return (
     <>
@@ -293,6 +293,7 @@ export default function Home() {
       </header>
 
       <main>
+        <SlotProvider initial={slotAwal}>
         {/* Hero */}
         <section className="kertas margin-buku relative overflow-hidden">
           <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden>
@@ -330,26 +331,7 @@ export default function Home() {
 
           <div className="relative mx-auto w-full max-w-md md:max-w-none">
             <IlustrasiLensa />
-            {t && (
-              <div className="lapis mt-2 rounded-card bg-white p-5 [--edge:#bba8f2] md:absolute md:-bottom-10 md:-left-6 md:mt-0 md:w-72 md:-rotate-2 lg:-left-12">
-                <p className="inline-block rounded-full bg-mint px-3 py-1 text-sm font-bold text-ok">Slot kosong terdekat</p>
-                <p className="mt-3 font-display text-3xl font-bold leading-none text-ink">
-                  {t.hari}, {t.mulai}
-                </p>
-                <p className="mt-1 text-muted">
-                  {t.kelas}, tersisa {t.kosong} slot
-                </p>
-                <Link
-                  href={`/daftar?sesi=${encodeURIComponent(t.id)}`}
-                  className={`${tombolUtama} mt-4 min-h-11 w-full px-5 py-2.5 text-sm`}
-                >
-                  Daftar sesi ini
-                </Link>
-                <p className="mt-3 text-center text-sm text-muted">
-                  Minggu ini {kosong} dari {kapasitas} slot masih kosong
-                </p>
-              </div>
-            )}
+            <HeroSlotCard />
           </div>
           </div>
         </section>
@@ -373,7 +355,9 @@ export default function Home() {
               </ul>
               <p className="mt-6 rounded-panel bg-white/10 px-4 py-3 text-sm leading-relaxed text-white/90">
                 {biaya.kuota}. Ketersediaan bersifat perkiraan, kursi dikonfirmasi admin.
-                <span className="mt-1 block font-bold text-lemon">Diperbarui: {slotDiperbarui}</span>
+                <span className="mt-1 block font-bold text-lemon">
+                  <DiperbaruiText />
+                </span>
               </p>
               <div className="mt-7 flex gap-6 text-sm font-medium text-white">
                 <span className="flex items-center gap-2">
@@ -386,7 +370,7 @@ export default function Home() {
                 </span>
               </div>
             </div>
-            <SlotBoard jadwal={jadwal} waBase={waLink} awal={hariAwal} />
+            <SlotBoard />
           </div>
         </section>
 
@@ -427,7 +411,6 @@ export default function Home() {
             <h2 className={judul}>Kelas</h2>
             <ul className="mt-10">
               {program.map((p) => {
-                const sisa = kosongPerKelas(p.kelasId);
                 const tile = "rounded-panel p-4";
                 const label = "text-sm font-medium text-muted";
                 const nilai = "mt-1 font-display text-2xl font-bold leading-tight text-ink";
@@ -454,14 +437,10 @@ export default function Home() {
                       </div>
                       <div className={`${tile} bg-lemon/70`}>
                         <dt className={label}>Sesi dimulai</dt>
-                        <dd className="mt-1 font-display text-xl font-bold leading-snug text-ink">{jamKelas(p.kelasId)}</dd>
-                      </div>
-                      <div className={`${tile} ${sisa > 0 ? "bg-mint" : "bg-lilac"}`}>
-                        <dt className={label}>Slot minggu ini</dt>
-                        <dd className={`${nilai} ${sisa > 0 ? "text-ok" : "text-muted"}`}>
-                          {sisa > 0 ? `${sisa} kosong` : "Penuh"}
+                        <dd className="mt-1 font-display text-xl font-bold leading-snug text-ink"><JamSesiText />
                         </dd>
                       </div>
+                      <SisaSlotTile className={tile} labelClass={label} nilaiClass={nilai} />
                     </dl>
                   </li>
                 );
@@ -751,6 +730,7 @@ export default function Home() {
             </div>
           </div>
         </section>
+        </SlotProvider>
       </main>
 
       <footer className="on-violet bg-ink text-white/80">

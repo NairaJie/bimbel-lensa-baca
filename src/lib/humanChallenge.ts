@@ -1,14 +1,13 @@
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import { rahasiaServer } from "@/lib/adminAuth";
 
 const MIN_FILL_MS = 2000; // Manusia butuh minimal 2 detik mengisi formulir
 const CHALLENGE_TTL_MS = 30 * 60 * 1000; // 30 menit
 
-function getChallengeSecret(): string {
-  return process.env.ADMIN_SESSION_SECRET || "lb-prototipe-human-challenge-secret";
-}
-
 function sign(payload: string): string {
-  return createHmac("sha256", getChallengeSecret()).update(payload).digest("hex");
+  const secret = rahasiaServer();
+  if (!secret) throw new Error("ADMIN_SESSION_SECRET belum dikonfigurasi.");
+  return createHmac("sha256", secret).update(payload).digest("hex");
 }
 
 function safeEqual(a: string, b: string): boolean {
@@ -45,7 +44,13 @@ export function verifyHumanChallenge(token: string): { ok: boolean; reason?: str
 
   const payload = decoded.slice(0, dot);
   const sig = decoded.slice(dot + 1);
-  if (!safeEqual(sig, sign(payload))) {
+  let harapan = "";
+  try {
+    harapan = sign(payload);
+  } catch {
+    return { ok: false, reason: "Formulir belum dikonfigurasi. Hubungi admin." };
+  }
+  if (!safeEqual(sig, harapan)) {
     return { ok: false, reason: "Token formulir tidak valid. Muat ulang halaman ya." };
   }
 

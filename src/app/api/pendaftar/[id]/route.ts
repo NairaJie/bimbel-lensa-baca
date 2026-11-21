@@ -1,15 +1,10 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { addNotifikasi } from "@/lib/notifStore";
-import {
-  deletePendaftar,
-  getPendaftarById,
-  listPendaftar,
-  type StatusPendaftar,
-  updatePendaftar,
-} from "@/lib/pendaftarStore";
-import { cariSesiDiJadwal, formatLabelSesi, hitungJadwalDenganTerisi } from "@/lib/slotHelper";
-import { listSlotConfigs } from "@/lib/slotStore";
+import { deletePendaftar, getPendaftarById, updatePendaftar } from "@/lib/pendaftarStore";
+import { bangunJadwal, cariSesiDiJadwal, formatLabelSesi } from "@/lib/slotHelper";
+import { getJadwalConfig } from "@/lib/slotStore";
+import { labelStatus, statusValid } from "@/lib/statusPendaftar";
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   if (!(await isAdminAuthenticated())) {
@@ -23,7 +18,6 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   } catch {
     return NextResponse.json({ error: "Format permintaan tidak valid." }, { status: 400 });
   }
-
   if (typeof body !== "object" || body === null) {
     return NextResponse.json({ error: "Permintaan tidak valid." }, { status: 400 });
   }
@@ -34,75 +28,46 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
 
   const rec = body as Record<string, unknown>;
-  const nextStatus =
-    rec.status === "menunggu" || rec.status === "dikonfirmasi"
-      ? (rec.status as StatusPendaftar)
-      : current.status;
-  const nextSesiId = typeof rec.sesiId === "string" && rec.sesiId.trim() ? rec.sesiId.trim() : current.sesiId;
-  const catatanKonfirmasi =
-    typeof rec.catatanKonfirmasi === "string" ? rec.catatanKonfirmasi.trim() : undefined;
+  if (rec.status !== undefined && !statusValid(rec.status)) {
+    return NextResponse.json({ error: "Status tidak dikenal." }, { status: 400 });
+  }
+  const status = statusValid(rec.status) ? rec.status : current.status;
 
-  const [semuaPendaftar, slotConfigs] = await Promise.all([listPendaftar(), listSlotConfigs()]);
-  // Hitung terisi saat ini tanpa menghitung record yang sedang diedit jika dia pindah sesi
-  const pendaftarLain = semuaPendaftar.filter((p) => p.id !== id);
-  const { jadwal } = hitungJadwalDenganTerisi(pendaftarLain, slotConfigs);
-  const targetSesi = cariSesiDiJadwal(jadwal, nextSesiId);
-
-  if (!targetSesi) {
-    return NextResponse.json({ error: "Slot sesi kelas tidak valid." }, { status: 400 });
+  let sesiId = current.sesiId;
+  let sesiLabel = current.sesiLabel;
+  if (typeof rec.sesiId === "string" && rec.sesiId.trim() && rec.sesiId !== current.sesiId) {
+    const { jadwal } = bangunJadwal(await getJadwalConfig());
+    const target = cariSesiDiJadwal(jadwal, rec.sesiId.trim());
+    if (!target) {
+      return NextResponse.json({ error: "Sesi kelas tidak valid." }, { status: 400 });
+    }
+    sesiId = target.id;
+    sesiLabel = formatLabelSesi(target);
   }
 
-  if (nextStatus === "dikonfirmasi" && targetSesi.kosong <= 0) {
-    return NextResponse.json(
-      {
-        error: `Slot ${formatLabelSesi(targetSesi)} sudah penuh (6/6). Pindahkan ke sesi lain yang masih kosong sebelum konfirmasi.`,
-      },
-      { status: 409 },
-    );
+  let catatanAdmin: string | undefined;
+  if (typeof rec.catatanAdmin === "string") {
+    catatanAdmin = rec.catatanAdmin.trim().slice(0, 500);
   }
 
-  const nextSesiLabel = formatLabelSesi(targetSesi);
-  const updated = await updatePendaftar(id, {
-    status: nextStatus,
-    sesiId: targetSesi.id,
-    sesiLabel: nextSesiLabel,
-    catatanKonfirmasi,
-  });
-
+  // Angka slot diubah admin secara manual (tab Jadwal). Mengubah status tidak mengubah angka slot.
+  const updated = await updatePendaftar(id, { status, sesiId, sesiLabel, catatanAdmin });
   if (!updated) {
     return NextResponse.json({ error: "Data pendaftar tidak ditemukan." }, { status: 404 });
   }
 
   if (current.status !== updated.status) {
-    if (updated.status === "dikonfirmasi") {
-      await addNotifikasi({
-        jenis: "dikonfirmasi",
-        judul: `Dikonfirmasi: ${updated.namaAnak}`,
-        pesan: `Masuk ke sesi ${updated.sesiLabel}. Sisa slot sekarang ${Math.max(0, targetSesi.kosong - 1)}.`,
-        pendaftarId: updated.id,
-      });
-
-      if (targetSesi.kosong - 1 === 0) {
-        await addNotifikasi({
-          jenis: "slot_penuh",
-          judul: `Slot penuh: ${targetSesi.hari} ${targetSesi.mulai}`,
-          pesan: `Sesi ${updated.sesiLabel} kini terisi penuh (${targetSesi.kapasitas}/${targetSesi.kapasitas}).`,
-          pendaftarId: updated.id,
-        });
-      }
-    } else {
-      await addNotifikasi({
-        jenis: "dibatalkan",
-        judul: `Konfirmasi dibatalkan: ${updated.namaAnak}`,
-        pesan: `Status dikembalikan ke menunggu untuk sesi ${updated.sesiLabel}.`,
-        pendaftarId: updated.id,
-      });
-    }
+    await addNotifikasi({
+      jenis: updated.status === "diterima" || updated.status === "mulai_belajar" ? "dikonfirmasi" : "status",
+      judul: `${labelStatus[updated.status]}: ${updated.namaAnak}`,
+      pesan: `Kode ${updated.kode}. Sesi ${updated.sesiLabel}.`,
+      pendaftarId: updated.id,
+    });
   } else if (current.sesiId !== updated.sesiId) {
     await addNotifikasi({
-      jenis: "dikonfirmasi",
+      jenis: "status",
       judul: `Sesi diubah: ${updated.namaAnak}`,
-      pesan: `Dipindahkan ke sesi ${updated.sesiLabel}.`,
+      pesan: `Kode ${updated.kode}. Dipindahkan ke ${updated.sesiLabel}.`,
       pendaftarId: updated.id,
     });
   }
@@ -124,7 +89,7 @@ export async function DELETE(_request: Request, context: { params: Promise<{ id:
   await addNotifikasi({
     jenis: "dihapus",
     judul: `Data dihapus: ${deleted.namaAnak}`,
-    pesan: `Pendaftaran untuk sesi ${deleted.sesiLabel} dihapus dari daftar.`,
+    pesan: `Pendaftaran kode ${deleted.kode} dihapus dari daftar.`,
   });
 
   return NextResponse.json({ ok: true });

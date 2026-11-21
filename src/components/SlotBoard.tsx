@@ -1,34 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import type { JadwalHari } from "@/content/lembaga";
+import { useRef, useState } from "react";
+import { useSlot } from "@/components/SlotLive";
 
-type Props = {
-  jadwal: JadwalHari[];
-  waBase: string;
-  awal: number;
-};
-
-export default function SlotBoard({ jadwal: jadwalAwal, waBase, awal }: Props) {
-  const [jadwal, setJadwal] = useState<JadwalHari[]>(jadwalAwal);
-  const [aktif, setAktif] = useState(awal);
+export default function SlotBoard() {
+  const { jadwal, ringkasSlot } = useSlot();
+  const [dipilihManual, setAktif] = useState<number | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Tab awal = hari pertama yang masih punya slot kosong. Jika admin mengurangi hari, indeks disesuaikan.
+  const aktif = Math.min(dipilihManual ?? ringkasSlot.hariAwal, Math.max(0, jadwal.length - 1));
   const hari = jadwal[aktif];
-
-  // Ambil angka slot terbaru (sudah termasuk pendaftar yang dikonfirmasi admin)
-  useEffect(() => {
-    let aktifMount = true;
-    fetch("/api/slots", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { jadwal?: JadwalHari[] } | null) => {
-        if (aktifMount && data?.jadwal) setJadwal(data.jadwal);
-      })
-      .catch(() => undefined);
-    return () => {
-      aktifMount = false;
-    };
-  }, []);
 
   function pindah(ke: number) {
     const n = (ke + jadwal.length) % jadwal.length;
@@ -51,7 +33,12 @@ export default function SlotBoard({ jadwal: jadwalAwal, waBase, awal }: Props) {
 
   return (
     <div className="rounded-card bg-white p-4 text-ink shadow-[0_8px_0_0_var(--violet),0_30px_50px_-20px_rgb(0_0_0/0.55)] sm:p-6">
-      <div role="tablist" aria-label="Hari" className="grid grid-cols-6 gap-1.5 sm:gap-2">
+      <div
+        role="tablist"
+        aria-label="Hari"
+        className="grid gap-1.5 sm:gap-2"
+        style={{ gridTemplateColumns: `repeat(${Math.max(1, jadwal.length)}, minmax(0, 1fr))` }}
+      >
         {jadwal.map((d, i) => {
           const dipilih = i === aktif;
           return (
@@ -96,11 +83,15 @@ export default function SlotBoard({ jadwal: jadwalAwal, waBase, awal }: Props) {
         })}
       </div>
 
-      <div role="tabpanel" id="panel-slot" aria-labelledby={`tab-${hari.hari}`}>
+      <div role="tabpanel" id="panel-slot" aria-labelledby={hari ? `tab-${hari.hari}` : undefined}>
+        {(!hari || hari.sesi.length === 0) && (
+          <p className="mt-4 rounded-panel bg-lilac/60 px-5 py-6 text-center font-medium text-muted">
+            Belum ada sesi di hari ini.
+          </p>
+        )}
         <ul className="mt-4 space-y-3">
-          {hari.sesi.map((s) => {
+          {(hari?.sesi ?? []).map((s) => {
             const penuh = s.kosong === 0;
-            const pesan = `Halo Lensa Baca, saya mau daftar sesi ${hari.hari} ${s.mulai}–${s.selesai} (${s.kelas}).`;
             return (
               <li
                 key={s.id}
@@ -139,23 +130,17 @@ export default function SlotBoard({ jadwal: jadwalAwal, waBase, awal }: Props) {
                   </p>
                 </div>
 
-                {penuh ? (
-                  <a
-                    href={`${waBase}?text=${encodeURIComponent(pesan.replace("mau daftar", "mau masuk daftar tunggu"))}`}
-                    className="inline-flex min-h-11 items-center justify-center rounded-full bg-white/70 px-3 py-2.5 text-center text-sm font-bold text-violet hover:bg-white"
-                    aria-label={`Tanya daftar tunggu sesi ${hari.hari} ${s.mulai} sampai ${s.selesai}, ${s.kelas}`}
-                  >
-                    Tanya daftar tunggu
-                  </a>
-                ) : (
-                  <Link
-                    href={`/daftar?sesi=${encodeURIComponent(s.id)}`}
-                    className="chunky inline-flex min-h-11 items-center justify-center rounded-full bg-violet px-4 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark"
-                    aria-label={`Daftar sesi ${hari.hari} ${s.mulai} sampai ${s.selesai}, ${s.kelas}`}
-                  >
-                    Daftar sesi ini
-                  </Link>
-                )}
+                <Link
+                  href={`/daftar?sesi=${encodeURIComponent(s.id)}`}
+                  className={
+                    penuh
+                      ? "inline-flex min-h-11 items-center justify-center rounded-full bg-white/70 px-3 py-2.5 text-center text-sm font-bold text-violet hover:bg-white"
+                      : "chunky inline-flex min-h-11 items-center justify-center rounded-full bg-violet px-4 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark"
+                  }
+                  aria-label={`${penuh ? "Daftar tunggu" : "Daftar"} sesi ${hari.hari} ${s.mulai} sampai ${s.selesai}, ${s.kelas}`}
+                >
+                  {penuh ? "Daftar tunggu" : "Daftar sesi ini"}
+                </Link>
               </li>
             );
           })}

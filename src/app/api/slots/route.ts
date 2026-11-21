@@ -1,14 +1,10 @@
 import { connection, NextResponse } from "next/server";
-import { listPendaftar } from "@/lib/pendaftarStore";
-import { hitungJadwalDenganTerisi } from "@/lib/slotHelper";
-import { listSlotConfigs } from "@/lib/slotStore";
+import { bangunJadwal } from "@/lib/slotHelper";
+import { getJadwalConfig } from "@/lib/slotStore";
 
+// Jadwal dan angka slot untuk website. Angka diubah admin; tidak berubah otomatis dari pendaftar online.
 export async function GET() {
   await connection();
-  const [items, slotConfigs] = await Promise.all([listPendaftar(), listSlotConfigs()]);
-  const data = hitungJadwalDenganTerisi(items, slotConfigs);
-  return NextResponse.json(data, {
-    headers: { "Cache-Control": "no-store" },
-  });
+  const data = bangunJadwal(await getJadwalConfig());
+  return NextResponse.json(data, { headers: { "Cache-Control": "no-store" } });
 }
-

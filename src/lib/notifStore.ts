@@ -2,7 +2,14 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-export type JenisNotifikasi = "pendaftar_baru" | "dikonfirmasi" | "dibatalkan" | "slot_penuh" | "dihapus";
+export type JenisNotifikasi =
+  | "pendaftar_baru"
+  | "daftar_tunggu"
+  | "dikonfirmasi"
+  | "status"
+  | "dibatalkan"
+  | "slot_penuh"
+  | "dihapus";
 
 export type NotifikasiAdmin = {
   id: string;

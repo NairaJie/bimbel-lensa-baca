@@ -1,62 +1,92 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
 const COOKIE_NAME = "lb_admin_session";
 const MAX_AGE_SECONDS = 60 * 60 * 12; // 12 jam
 
-function getAdminUsername(): string {
-  return process.env.ADMIN_USERNAME || "admin";
+// Semua kredensial dibaca dari variabel lingkungan. Tidak ada nilai bawaan di kode.
+//   ADMIN_USERNAME, ADMIN_SESSION_SECRET (min. 32 karakter),
+//   ADMIN_PASSWORD_HASH (disarankan, buat dengan `npm run admin:hash`) atau ADMIN_PASSWORD (hanya untuk pengembangan).
+type KonfigAdmin = { username: string; passwordHash?: string; password?: string; secret: string };
+
+function bacaKonfig(): KonfigAdmin | null {
+  const username = process.env.ADMIN_USERNAME?.trim();
+  const secret = process.env.ADMIN_SESSION_SECRET;
+  const passwordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!username || !secret || secret.length < 32) return null;
+  if (!passwordHash && !password) return null;
+  return { username, secret, passwordHash: passwordHash || undefined, password: password || undefined };
 }
 
-function getAdminPassword(): string {
-  return process.env.ADMIN_PASSWORD || "lensabaca2026";
+export function adminTerkonfigurasi(): boolean {
+  return bacaKonfig() !== null;
 }
 
-function getSessionSecret(): string {
-  return process.env.ADMIN_SESSION_SECRET || "lb-prototipe-session-secret-ganti-di-env";
+// Rahasia untuk token lain (mis. token pengisian formulir). Null jika belum dikonfigurasi.
+export function rahasiaServer(): string | null {
+  const secret = process.env.ADMIN_SESSION_SECRET;
+  return secret && secret.length >= 32 ? secret : null;
 }
 
-function safeEqual(a: string, b: string): boolean {
+function samaPersis(a: string, b: string): boolean {
   const bufA = Buffer.from(a);
   const bufB = Buffer.from(b);
   if (bufA.length !== bufB.length) return false;
   return timingSafeEqual(bufA, bufB);
 }
 
-function signToken(payload: string): string {
-  const sig = createHmac("sha256", getSessionSecret()).update(payload).digest("hex");
-  return `${payload}.${sig}`;
+function cekHash(password: string, simpan: string): boolean {
+  // Format: scrypt$<salt hex>$<hash hex>
+  const [skema, salt, hash] = simpan.split("$");
+  if (skema !== "scrypt" || !salt || !hash) return false;
+  try {
+    const hasil = scryptSync(password, Buffer.from(salt, "hex"), hash.length / 2);
+    return timingSafeEqual(hasil, Buffer.from(hash, "hex"));
+  } catch {
+    return false;
+  }
 }
 
-function parseToken(token: string): { username: string } | null {
+function tandatangani(payload: string, secret: string): string {
+  return `${payload}.${createHmac("sha256", secret).update(payload).digest("hex")}`;
+}
+
+function bacaToken(token: string, secret: string): { username: string } | null {
   const dot = token.lastIndexOf(".");
   if (dot <= 0) return null;
   const payload = token.slice(0, dot);
   const sig = token.slice(dot + 1);
-
-  const expected = createHmac("sha256", getSessionSecret()).update(payload).digest("hex");
-  if (!safeEqual(sig, expected)) return null;
+  const harapan = createHmac("sha256", secret).update(payload).digest("hex");
+  if (!samaPersis(sig, harapan)) return null;
 
   const sep = payload.lastIndexOf("|");
   if (sep <= 0) return null;
   const username = payload.slice(0, sep);
-  const expiresAt = Number(payload.slice(sep + 1));
-  if (!username || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) return null;
-
+  const kedaluwarsa = Number(payload.slice(sep + 1));
+  if (!username || !Number.isFinite(kedaluwarsa) || kedaluwarsa <= Date.now()) return null;
   return { username };
 }
 
-export function verifyAdminCredentials(username: string, password: string): boolean {
-  const userOk = safeEqual(username.trim(), getAdminUsername());
-  const passOk = safeEqual(password, getAdminPassword());
-  return userOk && passOk;
+export type HasilLogin = "ok" | "salah" | "belum_dikonfigurasi";
+
+export function verifyAdminCredentials(username: string, password: string): HasilLogin {
+  const konfig = bacaKonfig();
+  if (!konfig) return "belum_dikonfigurasi";
+  const userOk = samaPersis(username.trim(), konfig.username);
+  const passOk = konfig.passwordHash ? cekHash(password, konfig.passwordHash) : samaPersis(password, konfig.password ?? "");
+  return userOk && passOk ? "ok" : "salah";
 }
 
 export async function getAdminSession(): Promise<{ username: string } | null> {
+  const konfig = bacaKonfig();
+  if (!konfig) return null;
   const store = await cookies();
   const token = store.get(COOKIE_NAME)?.value;
   if (!token) return null;
-  return parseToken(token);
+  const sesi = bacaToken(token, konfig.secret);
+  // Sesi hanya sah untuk akun yang sedang dikonfigurasi.
+  return sesi && samaPersis(sesi.username, konfig.username) ? sesi : null;
 }
 
 export async function isAdminAuthenticated(): Promise<boolean> {
@@ -64,8 +94,10 @@ export async function isAdminAuthenticated(): Promise<boolean> {
 }
 
 export async function setAdminSessionCookie(username: string): Promise<void> {
-  const expiresAt = Date.now() + MAX_AGE_SECONDS * 1000;
-  const token = signToken(`${username.trim()}|${expiresAt}`);
+  const konfig = bacaKonfig();
+  if (!konfig) throw new Error("Admin belum dikonfigurasi.");
+  const kedaluwarsa = Date.now() + MAX_AGE_SECONDS * 1000;
+  const token = tandatangani(`${username.trim()}|${kedaluwarsa}`, konfig.secret);
   const store = await cookies();
   store.set(COOKIE_NAME, token, {
     httpOnly: true,

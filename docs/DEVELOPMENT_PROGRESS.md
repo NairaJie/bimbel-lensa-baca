@@ -57,6 +57,16 @@
 
 ## Log sesi
 
+### 22 November 2026 (bagian belakang: keamanan, status, jadwal, kode, CSV)
+- **Keamanan admin:** kata sandi dan secret bawaan dihapus dari `adminAuth.ts`. Semua dibaca dari env (`.env.example` tersedia; `.env.local` di-ignore git). Kata sandi bisa berupa hash scrypt (`npm run admin:hash -- "kata-sandi"` ke `ADMIN_PASSWORD_HASH`). Tanpa env, login mengembalikan 503. Login dibatasi 8 percobaan per 10 menit per IP.
+- **Anti-spam:** honeypot (ditolak diam-diam), Cloudflare Turnstile diverifikasi di server (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`; di produksi tanpa kunci pendaftaran ditolak), batas 5 pengajuan per jam per IP, token waktu pengisian, validasi server (panjang teks, nomor HP, usia 3-12 tahun), deteksi duplikat 30 hari. Rate limit memakai Upstash Redis lewat REST jika `UPSTASH_REDIS_REST_URL/TOKEN` diisi (tahan di server serverless); tanpa itu memakai memori proses (cukup untuk lokal saja).
+- **Formulir:** tambah kolom hubungan (ibu/ayah/saudara); sesi penuh boleh dipilih dan masuk Daftar tunggu; setelah kirim tampil kode pendaftaran acak 8 karakter (tanpa 0/O/1/I/L) dan teks konfirmasi. Data anak tidak lagi dikirim lewat tautan WhatsApp atau URL; respons publik hanya berisi kode dan status.
+- **Status:** Menunggu konfirmasi, Daftar tunggu, Diterima, Mulai belajar, Ditolak, Dibatalkan. Data lama (`dikonfirmasi`) dimigrasi otomatis.
+- **Jadwal dan slot:** angka terisi diubah admin secara manual (tidak otomatis dari pendaftar). Admin bisa menambah/menghapus hari (4, 5, 6, atau 7 hari), menambah/mengubah/menghapus sesi, kapasitas maks. 6. Website (papan slot, kartu hero, kartu kelas, tanggal "Diperbarui") dan formulir membaca data yang sama dari `/api/slots`.
+- **Admin:** dashboard ditulis ulang di `AdminDashboard.tsx` dan `JadwalEditor.tsx`: cari, saring status dan sesi, ubah status, catatan admin, tombol WhatsApp dengan pesan sesuai status, ekspor CSV (`/api/admin/pendaftar/export`, sel diawali rumus dinetralkan).
+- **Pengujian:** skrip uji API (akses tanpa login 401, login, validasi, honeypot, duplikat, daftar tunggu, status, CSV, tambah/hapus hari, rate limit, logout) lulus di server lokal; lint dan build lolos.
+- **Belum:** penyimpanan masih file JSON di `data/` (tidak jalan di Vercel; menunggu keputusan database); Turnstile baru diuji dengan kunci uji Cloudflare; Upstash belum diuji dengan akun sungguhan.
+
 ### 22 November 2026 (gabung branch `satria`: /daftar dan /admin)
 - Digabung ke branch `merge-satria` (belum ke `main`): halaman `/daftar`, `/admin`, API, dan `src/lib` dari satria. Landing page tetap versi main; `page.tsx`, `SlotBoard.tsx`, `lembaga.ts` memakai versi main, dengan perubahan kecil: tombol daftar mengarah ke `/daftar?sesi=...`, slot diambil dari `/api/slots`.
 - Dibersihkan: lingkaran di `PastelBackdrop`, menu "Tentang", klaim "gratis biaya pendaftaran", nomor WA uji coba (`whatsappPendaftaran`), angka terisi awal dikembalikan ke data contoh.

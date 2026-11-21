@@ -2,21 +2,79 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { tombolSekunder, tombolUtama } from "@/components/BrandMark";
 import type { JadwalHari } from "@/content/lembaga";
-import {
-  formatNomorHp,
-  formatTanggalIndo,
-  formatWaktuIndo,
-  hitungUsiaRingkas,
-  validasiNomorHp,
-} from "@/lib/formatPendaftar";
-import { cariSesiDiJadwal, formatLabelSesi } from "@/lib/slotHelper";
+import { formatNomorHp, hitungUsiaRingkas, validasiNomorHp } from "@/lib/formatPendaftar";
+import { cariSesiDiJadwal } from "@/lib/slotHelper";
+import { type Hubungan, HUBUNGAN, labelHubungan } from "@/lib/statusPendaftar";
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
+
+type TurnstileApi = {
+  render: (el: HTMLElement, opts: Record<string, unknown>) => string;
+  reset: (id?: string) => void;
+  remove: (id?: string) => void;
+};
+
+// Widget Cloudflare Turnstile. Tokennya dikirim ke server dan diverifikasi di sana.
+function TurnstileWidget({ onToken, resetKey }: { onToken: (token: string) => void; resetKey: number }) {
+  const wadah = useRef<HTMLDivElement>(null);
+  const widgetId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY) return;
+    let batal = false;
+
+    function pasang() {
+      const api = (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+      if (batal || !api || !wadah.current || widgetId.current) return;
+      widgetId.current = api.render(wadah.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        callback: (token: string) => onToken(token),
+        "expired-callback": () => onToken(""),
+        "error-callback": () => onToken(""),
+        language: "id",
+      });
+    }
+
+    if ((window as unknown as { turnstile?: TurnstileApi }).turnstile) {
+      pasang();
+    } else {
+      let skrip = document.getElementById("cf-turnstile-script") as HTMLScriptElement | null;
+      if (!skrip) {
+        skrip = document.createElement("script");
+        skrip.id = "cf-turnstile-script";
+        skrip.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        skrip.async = true;
+        document.head.appendChild(skrip);
+      }
+      skrip.addEventListener("load", pasang);
+    }
+
+    return () => {
+      batal = true;
+      const api = (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+      if (api && widgetId.current) api.remove(widgetId.current);
+      widgetId.current = null;
+    };
+  }, [onToken]);
+
+  // Muat ulang widget setelah pengiriman gagal (token hanya berlaku sekali)
+  useEffect(() => {
+    const api = (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+    if (resetKey > 0 && api && widgetId.current) {
+      onToken("");
+      api.reset(widgetId.current);
+    }
+  }, [resetKey, onToken]);
+
+  if (!TURNSTILE_SITE_KEY) return null;
+  return <div ref={wadah} className="mt-6" />;
+}
 
 type Props = {
   initialJadwal: JadwalHari[];
-  waBase: string;
   intro?: ReactNode;
   sidebar?: ReactNode;
 };
@@ -26,6 +84,7 @@ type FormDataState = {
   tempatLahir: string;
   tanggalLahir: string;
   namaOrtu: string;
+  hubungan: Hubungan | "";
   alamat: string;
   noHp: string;
   sesiId: string;
@@ -36,47 +95,15 @@ type FormDataState = {
 type FormErrors = Partial<Record<keyof FormDataState, string>>;
 
 type HasilDaftar = {
+  kode: string;
+  status: string;
   namaAnak: string;
-  ttl: string;
-  usia: string | null;
-  namaOrtu: string;
-  alamat: string;
-  noHp: string;
-  sesiLabel: string;
-  waktuDaftar: string;
 };
-
-function buatPesanWa(data: HasilDaftar): string {
-  const ttlLengkap = data.usia ? `${data.ttl} (Usia ± ${data.usia})` : data.ttl;
-  return [
-    "Halo Bimbel Lensa Baca, saya ingin mengajukan pendaftaran murid baru:",
-    "",
-    "*PENGAJUAN PENDAFTARAN MURID BARU*",
-    `Tanggal Pengajuan: ${data.waktuDaftar}`,
-    "Status: Menunggu cek slot & konfirmasi admin",
-    "",
-    "*Pilihan Slot Sesi Kelas*",
-    `• Sesi Diajukan: ${data.sesiLabel}`,
-    "",
-    "*Data Calon Murid*",
-    `• Nama Lengkap Anak: ${data.namaAnak}`,
-    `• Tempat, Tanggal Lahir: ${ttlLengkap}`,
-    "",
-    "*Data Orang Tua / Wali*",
-    `• Nama Orang Tua/Wali: ${data.namaOrtu}`,
-    `• Alamat Lengkap: ${data.alamat}`,
-    `• No. HP / WhatsApp: ${data.noHp}`,
-    "",
-    "_Saya memahami pendaftaran ini belum langsung mengunci kursi kelas dan menunggu konfirmasi slot & jadwal test class dari admin Lensa Baca._",
-    "",
-    "Mohon konfirmasinya ya. Terima kasih!",
-  ].join("\n");
-}
 
 const inputKelas =
   "mt-2 w-full rounded-panel bg-lilac-soft/80 px-4 py-3.5 text-ink placeholder:text-muted/65 transition-colors duration-150 focus:bg-white focus:outline-none focus:ring-3 focus:ring-violet/35";
 
-export default function DaftarForm({ initialJadwal, waBase, intro, sidebar }: Props) {
+export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
   const searchParams = useSearchParams();
   const sesiParam = searchParams.get("sesi") ?? "";
 
@@ -86,7 +113,7 @@ export default function DaftarForm({ initialJadwal, waBase, intro, sidebar }: Pr
   const sesiAwalValid = useMemo(() => {
     if (!sesiParam) return "";
     const found = cariSesiDiJadwal(initialJadwal, sesiParam);
-    return found && found.kosong > 0 ? found.id : "";
+    return found ? found.id : "";
   }, [initialJadwal, sesiParam]);
 
   const [form, setForm] = useState<FormDataState>({
@@ -94,6 +121,7 @@ export default function DaftarForm({ initialJadwal, waBase, intro, sidebar }: Pr
     tempatLahir: "",
     tanggalLahir: "",
     namaOrtu: "",
+    hubungan: "",
     alamat: "",
     noHp: "",
     sesiId: sesiAwalValid,
@@ -105,6 +133,8 @@ export default function DaftarForm({ initialJadwal, waBase, intro, sidebar }: Pr
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [hasil, setHasil] = useState<HasilDaftar | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const muatToken = useCallback(async () => {
     try {
@@ -201,10 +231,24 @@ export default function DaftarForm({ initialJadwal, waBase, intro, sidebar }: Pr
       const hariIni = new Date();
       if (Number.isNaN(tgl.getTime()) || tgl > hariIni) {
         galat.tanggalLahir = "Tanggal lahir tidak boleh melebihi hari ini.";
+      } else {
+        let usia = hariIni.getFullYear() - tgl.getFullYear();
+        if (
+          hariIni.getMonth() < tgl.getMonth() ||
+          (hariIni.getMonth() === tgl.getMonth() && hariIni.getDate() < tgl.getDate())
+        ) {
+          usia -= 1;
+        }
+        if (usia < 3 || usia > 12) {
+          galat.tanggalLahir = "Lensa Baca menerima anak usia sekitar 3 sampai 12 tahun. Periksa kembali tanggal lahirnya ya.";
+        }
       }
     }
     if (namaOrtu.length < 2) {
       galat.namaOrtu = "Isi nama orang tua atau wali yang dapat dihubungi.";
+    }
+    if (!form.hubungan) {
+      galat.hubungan = "Pilih hubungan Anda dengan anak.";
     }
     if (alamat.length < 5) {
       galat.alamat = "Isi alamat tempat tinggal agar tim kami lebih mudah mendata.";
@@ -213,9 +257,10 @@ export default function DaftarForm({ initialJadwal, waBase, intro, sidebar }: Pr
       galat.noHp = "Masukkan nomor HP / WhatsApp Indonesia yang valid (contoh: 0812-3456-7890).";
     }
     if (!form.sesiId || !sesiDipilih) {
-      galat.sesiId = "Pilih salah satu slot sesi kelas yang masih kosong ya.";
-    } else if (sesiDipilih.kosong <= 0) {
-      galat.sesiId = "Slot sesi ini sudah penuh. Pilih sesi lain yang masih kosong.";
+      galat.sesiId = "Pilih salah satu sesi kelas ya.";
+    }
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      galat.website = "Selesaikan verifikasi keamanan di bawah terlebih dahulu ya.";
     }
     if (!form.setuju) {
       galat.setuju = "Centang persetujuan penggunaan data anak terlebih dahulu ya.";
@@ -238,38 +283,29 @@ export default function DaftarForm({ initialJadwal, waBase, intro, sidebar }: Pr
           tempatLahir,
           tanggalLahir,
           namaOrtu,
+          hubungan: form.hubungan,
           alamat,
           noHp,
           sesiId: form.sesiId,
           setuju: form.setuju,
           challengeToken,
+          turnstileToken,
           website: form.website,
         }),
       });
 
-      const payload = (await res.json().catch(() => ({}))) as { error?: string; item?: { sesiLabel?: string } };
-      if (!res.ok) {
+      const payload = (await res.json().catch(() => ({}))) as { error?: string; kode?: string; status?: string };
+      if (!res.ok || !payload.kode) {
         setServerError(payload.error || "Gagal mengirim pendaftaran. Coba periksa kembali isian Anda.");
         void muatToken();
         void muatSlots();
+        setTurnstileReset((n) => n + 1);
         return;
       }
 
-      const dataHasil: HasilDaftar = {
-        namaAnak,
-        ttl: `${tempatLahir}, ${formatTanggalIndo(tanggalLahir)}`,
-        usia: hitungUsiaRingkas(tanggalLahir),
-        namaOrtu,
-        alamat,
-        noHp,
-        sesiLabel: payload.item?.sesiLabel ?? formatLabelSesi(sesiDipilih!),
-        waktuDaftar: formatWaktuIndo(new Date()),
-      };
-
-      setHasil(dataHasil);
+      // Data anak tidak ditaruh di URL maupun dikirim lewat tautan WhatsApp. Admin yang menghubungi orang tua.
+      setHasil({ kode: payload.kode, status: payload.status ?? "menunggu", namaAnak });
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-      const waUrl = `${waBase}?text=${encodeURIComponent(buatPesanWa(dataHasil))}`;
-      window.open(waUrl, "_blank", "noopener,noreferrer");
     } catch {
       setServerError("Gagal terhubung ke server. Periksa koneksi internet Anda lalu coba lagi.");
     } finally {
@@ -278,16 +314,26 @@ export default function DaftarForm({ initialJadwal, waBase, intro, sidebar }: Pr
   }
 
   if (hasil) {
+    const tunggu = hasil.status === "daftar_tunggu";
     return (
       <div className="flex min-h-[65vh] items-center justify-center py-6">
         <div className="lapis w-full max-w-3xl rounded-card bg-white p-8 text-center [--edge:#7fcfae] sm:p-14">
           <h1 className="font-display text-3xl font-bold leading-tight text-violet [text-shadow:0_3px_0_#d9ccff] sm:text-5xl">
-            Selamat! Pendaftaran {hasil.namaAnak} telah kami terima
+            Pengajuan pendaftaran {hasil.namaAnak} sudah kami terima
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            Terima kasih, Ayah &amp; Bunda <strong>{hasil.namaOrtu}</strong>. Data pendaftaran calon murid sudah
-            tersimpan dengan baik. Mohon menunggu konfirmasi selanjutnya dari admin Bimbel Lensa Baca melalui WhatsApp
-            mengenai ketersediaan slot kelas dan jadwal belajar anak.
+
+          <p className="mt-7 text-sm font-bold text-muted">Kode pendaftaran Anda</p>
+          <p
+            className="mx-auto mt-2 inline-block rounded-card bg-lemon px-6 py-3 font-display text-4xl font-bold tracking-[0.25em] text-ink sm:text-5xl"
+            aria-label={`Kode pendaftaran ${hasil.kode.split("").join(" ")}`}
+          >
+            {hasil.kode}
+          </p>
+          <p className="mt-2 text-sm text-muted">Simpan atau foto kode ini, ya. Kode tidak akan ditampilkan lagi.</p>
+
+          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+            Admin akan menghubungi lewat WhatsApp untuk konfirmasi. Ketersediaan kursi dikonfirmasi admin.
+            {tunggu && " Sesi yang Anda pilih sedang penuh, jadi pengajuan Anda masuk daftar tunggu."}
           </p>
 
           <div className="mt-9 flex justify-center">
@@ -307,7 +353,7 @@ export default function DaftarForm({ initialJadwal, waBase, intro, sidebar }: Pr
         <form onSubmit={handleSubmit} noValidate className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-9">
       <div>
         <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Data calon murid &amp; orang tua</h2>
-        <p className="mt-1 text-sm text-muted">Semua kolom wajib diisi dengan benar ya, Ayah &amp; Bunda.</p>
+        <p className="mt-1 text-sm text-muted">Semua kolom wajib diisi dengan benar ya. Admin akan menghubungi lewat WhatsApp untuk konfirmasi.</p>
       </div>
 
       {/* Honeypot anti-bot: tersembunyi dari pengguna manusia */}
@@ -440,7 +486,7 @@ export default function DaftarForm({ initialJadwal, waBase, intro, sidebar }: Pr
                 />
               </svg>
             </span>
-            Nama orang tua / wali
+            Nama orang tua / wali yang dihubungi
           </label>
           <input
             id="namaOrtu"
@@ -459,6 +505,35 @@ export default function DaftarForm({ initialJadwal, waBase, intro, sidebar }: Pr
             </p>
           )}
         </div>
+
+        {/* Hubungan dengan anak */}
+        <fieldset>
+          <legend className="text-sm font-bold text-ink">Hubungan dengan anak</legend>
+          <div className="mt-2 flex flex-wrap gap-2.5">
+            {HUBUNGAN.map((h) => {
+              const aktif = form.hubungan === h;
+              return (
+                <label
+                  key={h}
+                  className={`pop cursor-pointer rounded-full px-5 py-2.5 text-sm font-bold transition-colors ${
+                    aktif ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]" : "bg-lilac-soft/90 text-ink hover:bg-lemon"
+                  } has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink`}
+                >
+                  <input
+                    type="radio"
+                    name="hubungan"
+                    value={h}
+                    checked={aktif}
+                    onChange={() => ubah("hubungan", h)}
+                    className="sr-only"
+                  />
+                  {labelHubungan[h]}
+                </label>
+              );
+            })}
+          </div>
+          {errors.hubungan && <p className="mt-1.5 text-sm font-medium text-[#b4235a]">{errors.hubungan}</p>}
+        </fieldset>
 
         {/* 4. Alamat */}
         <div>
@@ -546,14 +621,14 @@ export default function DaftarForm({ initialJadwal, waBase, intro, sidebar }: Pr
             aria-describedby={errors.sesiId ? "err-sesiId" : undefined}
             className="mt-2.5 w-full rounded-panel bg-white px-4 py-3.5 text-ink transition-colors focus:outline-none focus:ring-3 focus:ring-violet/35"
           >
-            <option value="">-- Pilih jadwal sesi yang masih kosong --</option>
+            <option value="">-- Pilih jadwal sesi --</option>
             {jadwal.map((d) => (
               <optgroup key={d.hari} label={`${d.hari} (${d.kosong > 0 ? `${d.kosong} slot kosong` : "Penuh"})`}>
                 {d.sesi.map((s) => {
                   const penuh = s.kosong <= 0;
                   return (
-                    <option key={s.id} value={s.id} disabled={penuh}>
-                      {d.hari}, {s.mulai}–{s.selesai} · {s.kelas} ({penuh ? "Penuh" : `tersisa ${s.kosong} slot`})
+                    <option key={s.id} value={s.id}>
+                      {d.hari}, {s.mulai}–{s.selesai} · {s.kelas} ({penuh ? "Penuh, masuk daftar tunggu" : `tersisa ${s.kosong} slot`})
                     </option>
                   );
                 })}
@@ -576,7 +651,7 @@ export default function DaftarForm({ initialJadwal, waBase, intro, sidebar }: Pr
               <span className={`font-bold ${sesiDipilih.kosong > 0 ? "text-ok" : "text-[#b4235a]"}`}>
                 {sesiDipilih.kosong > 0
                   ? `Tersisa ${sesiDipilih.kosong} dari ${sesiDipilih.kapasitas} slot (${sesiDipilih.usia})`
-                  : "Slot sesi ini baru saja penuh"}
+                  : "Sesi ini penuh. Pengajuan Anda masuk daftar tunggu."}
               </span>
             </div>
           )}
@@ -607,6 +682,9 @@ export default function DaftarForm({ initialJadwal, waBase, intro, sidebar }: Pr
         </div>
       </div>
 
+      <TurnstileWidget onToken={setTurnstileToken} resetKey={turnstileReset} />
+      {errors.website && <p className="mt-2 text-sm font-medium text-[#b4235a]">{errors.website}</p>}
+
       {serverError && (
         <p className="mt-5 rounded-panel bg-pink/70 px-4 py-3 text-sm font-bold text-[#b4235a]" role="alert">
           {serverError}
@@ -619,7 +697,7 @@ export default function DaftarForm({ initialJadwal, waBase, intro, sidebar }: Pr
             disabled={submitting}
             className={`${tombolUtama} w-full cursor-pointer px-8 py-3.5 text-base disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto`}
           >
-            {submitting ? "Memeriksa & mengirim..." : "Daftar & Kirim ke WhatsApp"}
+            {submitting ? "Memeriksa & mengirim..." : "Kirim pengajuan pendaftaran"}
           </button>
         </div>
       </form>

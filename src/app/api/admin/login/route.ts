@@ -1,7 +1,17 @@
 import { NextResponse } from "next/server";
 import { clearAdminSessionCookie, setAdminSessionCookie, verifyAdminCredentials } from "@/lib/adminAuth";
+import { batasiLaju, kunciKlien } from "@/lib/rateLimit";
 
 export async function POST(request: Request) {
+  // Batasi percobaan masuk agar kata sandi tidak bisa ditebak berulang.
+  const limit = await batasiLaju("login", kunciKlien(request), 8, 10 * 60);
+  if (!limit.ok) {
+    return NextResponse.json(
+      { error: "Terlalu banyak percobaan masuk. Coba lagi beberapa menit lagi." },
+      { status: 429, headers: { "Retry-After": String(limit.tungguDetik) } },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -9,16 +19,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Format permintaan tidak valid." }, { status: 400 });
   }
 
-  const username =
-    typeof body === "object" && body !== null && "username" in body && typeof body.username === "string"
-      ? body.username
-      : "";
-  const password =
-    typeof body === "object" && body !== null && "password" in body && typeof body.password === "string"
-      ? body.password
-      : "";
+  const r = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
+  const username = typeof r.username === "string" ? r.username : "";
+  const password = typeof r.password === "string" ? r.password : "";
 
-  if (!username.trim() || !password || !verifyAdminCredentials(username, password)) {
+  if (!username.trim() || !password || username.length > 100 || password.length > 200) {
+    return NextResponse.json({ error: "Nama akun atau kata sandi salah." }, { status: 401 });
+  }
+
+  const hasil = verifyAdminCredentials(username, password);
+  if (hasil === "belum_dikonfigurasi") {
+    return NextResponse.json(
+      { error: "Admin belum dikonfigurasi di server. Isi variabel lingkungan admin (lihat .env.example)." },
+      { status: 503 },
+    );
+  }
+  if (hasil !== "ok") {
     return NextResponse.json({ error: "Nama akun atau kata sandi salah." }, { status: 401 });
   }
 

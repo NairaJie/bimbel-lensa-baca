@@ -3,26 +3,24 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Logo, tombolSekunder, tombolTerang, tombolUtama } from "@/components/BrandMark";
-import { hariBelajar, kontak } from "@/content/lembaga";
+import { Logo, tombolSekunder } from "@/components/BrandMark";
+import JadwalEditor from "@/components/JadwalEditor";
+import { kontak } from "@/content/lembaga";
 import { formatTanggalIndo, formatWaktuIndo, hitungUsiaRingkas, keNomorWa } from "@/lib/formatPendaftar";
 import type { NotifikasiAdmin } from "@/lib/notifStore";
-import type { Pendaftar, StatusPendaftar } from "@/lib/pendaftarStore";
-import { cariSesiDiJadwal, formatLabelSesi, hitungJadwalDenganTerisi, type SlotConfigShape } from "@/lib/slotHelper";
+import type { Pendaftar } from "@/lib/pendaftarStore";
+import { bangunJadwal, cariSesiDiJadwal, type JadwalConfig } from "@/lib/slotHelper";
+import {
+  labelHubungan,
+  labelStatus,
+  STATUS_PENDAFTAR,
+  statusAktif,
+  type StatusPendaftar,
+  warnaStatus,
+} from "@/lib/statusPendaftar";
 
-type MenuAdmin = "ringkasan" | "pendaftaran" | "slot";
+type MenuAdmin = "ringkasan" | "pendaftaran" | "jadwal";
 type TabPendaftaran = "semua" | StatusPendaftar;
-
-type SlotFormState = {
-  id?: string;
-  hari: string;
-  mulai: string;
-  selesai: string;
-  kelas: string;
-  usia: string;
-  kapasitas: number;
-  terisiDasar: number;
-};
 
 const avatarWarna = ["bg-pink text-violet", "bg-mint text-ok", "bg-lemon text-ink", "bg-lilac text-violet"];
 
@@ -33,34 +31,87 @@ function inisialNama(nama: string): string {
   return `${bagian[0][0]}${bagian[1][0]}`.toUpperCase();
 }
 
-const slotFormKosong: SlotFormState = {
-  hari: "Senin",
-  mulai: "09.00",
-  selesai: "10.00",
-  kelas: "Kelas Pra Sekolah",
-  usia: "4–6 tahun",
-  kapasitas: 6,
-  terisiDasar: 0,
-};
+// Pesan awal WhatsApp ke orang tua, disesuaikan dengan status pendaftar.
+function buatPesanWa(p: Pendaftar): string {
+  const sesi = p.sesiLabel || "yang dipilih";
+  const salam = `Halo ${p.namaOrtu},`;
+  const kode = `(kode pendaftaran ${p.kode})`;
+  const catatan = p.catatanAdmin?.trim();
+
+  switch (p.status) {
+    case "menunggu":
+      return [
+        salam,
+        `Terima kasih sudah mengajukan pendaftaran *${p.namaAnak}* ${kode} di Bimbel Lensa Baca untuk sesi *${sesi}*.`,
+        "Kami sedang mengecek ketersediaan kursi. Untuk mengenal anak lebih dulu, tersedia test class gratis selama 30 menit. Kapan waktu yang pas untuk Anda?",
+      ].join("\n\n");
+    case "daftar_tunggu":
+      return [
+        salam,
+        `Terima kasih sudah mengajukan pendaftaran *${p.namaAnak}* ${kode} untuk sesi *${sesi}*.`,
+        "Sesi tersebut sedang penuh, jadi pengajuan Anda masuk daftar tunggu. Kami kabari lagi begitu ada kursi kosong, atau Anda bisa memilih sesi lain.",
+      ].join("\n\n");
+    case "diterima":
+      return [
+        salam,
+        `Kabar baik! Pendaftaran *${p.namaAnak}* ${kode} sudah *diterima* di sesi *${sesi}*.`,
+        `Lokasi: ${kontak.alamat}`,
+        ...(catatan ? [`Informasi:\n${catatan}`] : []),
+        "Terima kasih, sampai jumpa di Lensa Baca!",
+      ].join("\n\n");
+    case "mulai_belajar":
+      return [
+        salam,
+        `Selamat bergabung di Lensa Baca! *${p.namaAnak}* mulai belajar di sesi *${sesi}*.`,
+        `Lokasi: ${kontak.alamat}`,
+        ...(catatan ? [catatan] : []),
+      ].join("\n\n");
+    case "ditolak":
+      return [
+        salam,
+        `Mohon maaf, pendaftaran *${p.namaAnak}* ${kode} belum dapat kami terima.`,
+        catatan || "Silakan hubungi kami jika ada yang ingin ditanyakan.",
+      ].join("\n\n");
+    case "dibatalkan":
+      return [
+        salam,
+        `Pendaftaran *${p.namaAnak}* ${kode} sudah kami batalkan.`,
+        "Jika ingin mendaftar lagi, Anda bisa mengajukan kembali kapan saja.",
+      ].join("\n\n");
+  }
+}
+
+function urlWa(p: Pendaftar): string {
+  return `https://wa.me/${keNomorWa(p.noHp)}?text=${encodeURIComponent(buatPesanWa(p))}`;
+}
+
+function Lencana({ status, className = "" }: { status: StatusPendaftar; className?: string }) {
+  return (
+    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${warnaStatus[status]} ${className}`}>
+      {labelStatus[status]}
+    </span>
+  );
+}
 
 export default function AdminDashboard({
   initialItems,
   initialNotifs,
-  initialSlots,
+  initialConfig,
   username,
 }: {
   initialItems: Pendaftar[];
   initialNotifs: NotifikasiAdmin[];
-  initialSlots: SlotConfigShape[];
+  initialConfig: JadwalConfig;
   username: string;
 }) {
   const router = useRouter();
   const [items, setItems] = useState<Pendaftar[]>(initialItems);
   const [notifs, setNotifs] = useState<NotifikasiAdmin[]>(initialNotifs);
-  const [slotConfigs, setSlotConfigs] = useState<SlotConfigShape[]>(initialSlots);
+  const [config, setConfig] = useState<JadwalConfig>(initialConfig);
 
   const [menuAktif, setMenuAktif] = useState<MenuAdmin>("ringkasan");
   const [tabPendaftaran, setTabPendaftaran] = useState<TabPendaftaran>("semua");
+  const [filterSesi, setFilterSesi] = useState("");
   const [sidebarDesktop, setSidebarDesktop] = useState(true);
   const [sidebarMobile, setSidebarMobile] = useState(false);
   const [notifDropdown, setNotifDropdown] = useState(false);
@@ -71,53 +122,61 @@ export default function AdminDashboard({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [pesanError, setPesanError] = useState("");
-  const [confirmModal, setConfirmModal] = useState<{
-    item: Pendaftar;
-    sesiId: string;
-    catatan: string;
-  } | null>(null);
-  const [konfirmasiSukses, setKonfirmasiSukses] = useState<{
-    namaAnak: string;
-    namaOrtu: string;
-    waUrl: string;
-  } | null>(null);
+  const [catatanDraft, setCatatanDraft] = useState<{ id: string | null; teks: string }>({ id: null, teks: "" });
 
-  // State tambah / edit slot sesi kelas
-  const [slotFormOpen, setSlotFormOpen] = useState(false);
-  const [slotForm, setSlotForm] = useState<SlotFormState>(slotFormKosong);
-  const [slotSaving, setSlotSaving] = useState(false);
-  const [slotError, setSlotError] = useState("");
-  const [confirmDeleteSlotId, setConfirmDeleteSlotId] = useState<string | null>(null);
+  const { jadwal: jadwalLive, ringkasSlot: ringkas } = useMemo(() => bangunJadwal(config), [config]);
 
-  const menungguItems = useMemo(() => items.filter((item) => item.status === "menunggu"), [items]);
-  const dikonfirmasiItems = useMemo(() => items.filter((item) => item.status === "dikonfirmasi"), [items]);
-  const unreadCount = useMemo(() => notifs.filter((n) => !n.dibaca).length, [notifs]);
-  const rasioKonfirmasi = items.length > 0 ? Math.round((dikonfirmasiItems.length / items.length) * 100) : 0;
-
-  const { jadwal: jadwalLive, ringkasSlot: ringkasLive } = useMemo(
-    () => hitungJadwalDenganTerisi(items, slotConfigs),
-    [items, slotConfigs],
+  // Pendaftar yang perlu ditindaklanjuti admin: baru masuk atau di daftar tunggu.
+  const menungguItems = useMemo(
+    () => items.filter((p) => p.status === "menunggu" || p.status === "daftar_tunggu"),
+    [items],
   );
+  const diterimaItems = useMemo(
+    () => items.filter((p) => p.status === "diterima" || p.status === "mulai_belajar"),
+    [items],
+  );
+  const hitungStatus = useMemo(() => {
+    const h = Object.fromEntries(STATUS_PENDAFTAR.map((s) => [s, 0])) as Record<StatusPendaftar, number>;
+    for (const p of items) h[p.status] += 1;
+    return h;
+  }, [items]);
+  const aktifPerSesi = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const p of items) if (statusAktif(p.status)) m[p.sesiId] = (m[p.sesiId] ?? 0) + 1;
+    return m;
+  }, [items]);
+  const unreadCount = useMemo(() => notifs.filter((n) => !n.dibaca).length, [notifs]);
 
   const filteredItems = useMemo(() => {
     const q = cari.trim().toLowerCase();
-    return items.filter((item) => {
-      if (tabPendaftaran !== "semua" && item.status !== tabPendaftaran) return false;
+    return items.filter((p) => {
+      if (tabPendaftaran !== "semua" && p.status !== tabPendaftaran) return false;
+      if (filterSesi && p.sesiId !== filterSesi) return false;
       if (!q) return true;
       return (
-        item.namaAnak.toLowerCase().includes(q) ||
-        item.namaOrtu.toLowerCase().includes(q) ||
-        item.noHp.toLowerCase().includes(q) ||
-        item.alamat.toLowerCase().includes(q) ||
-        (item.sesiLabel ?? "").toLowerCase().includes(q)
+        p.namaAnak.toLowerCase().includes(q) ||
+        p.namaOrtu.toLowerCase().includes(q) ||
+        p.noHp.toLowerCase().includes(q) ||
+        p.kode.toLowerCase().includes(q) ||
+        p.alamat.toLowerCase().includes(q) ||
+        (p.sesiLabel ?? "").toLowerCase().includes(q)
       );
     });
-  }, [items, tabPendaftaran, cari]);
+  }, [items, tabPendaftaran, filterSesi, cari]);
 
-  const selectedItem = useMemo(
-    () => items.find((item) => item.id === selectedId) ?? null,
-    [items, selectedId],
-  );
+  const selectedItem = useMemo(() => items.find((p) => p.id === selectedId) ?? null, [items, selectedId]);
+
+  // Isi kotak catatan: draf yang sedang diketik, atau catatan tersimpan untuk pendaftar yang dipilih.
+  const catatan = catatanDraft.id === selectedId ? catatanDraft.teks : (selectedItem?.catatanAdmin ?? "");
+  const setCatatan = (teks: string) => setCatatanDraft({ id: selectedId, teks });
+
+  const urlCsv = useMemo(() => {
+    const q = new URLSearchParams();
+    if (tabPendaftaran !== "semua") q.set("status", tabPendaftaran);
+    if (filterSesi) q.set("sesi", filterSesi);
+    const s = q.toString();
+    return `/api/admin/pendaftar/export${s ? `?${s}` : ""}`;
+  }, [tabPendaftaran, filterSesi]);
 
   const syncData = useCallback(
     async (silent = false) => {
@@ -135,22 +194,11 @@ export default function AdminDashboard({
           router.refresh();
           return;
         }
-        if (resP.ok) {
-          const dataP = (await resP.json()) as { items: Pendaftar[] };
-          setItems(dataP.items);
-        }
-        if (resN.ok) {
-          const dataN = (await resN.json()) as { items: NotifikasiAdmin[] };
-          setNotifs(dataN.items);
-        }
-        if (resS.ok) {
-          const dataS = (await resS.json()) as { slots: SlotConfigShape[] };
-          setSlotConfigs(dataS.slots);
-        }
+        if (resP.ok) setItems(((await resP.json()) as { items: Pendaftar[] }).items);
+        if (resN.ok) setNotifs(((await resN.json()) as { items: NotifikasiAdmin[] }).items);
+        if (resS.ok) setConfig(((await resS.json()) as { config: JadwalConfig }).config);
       } catch {
-        if (!silent) {
-          setPesanError("Gagal memuat ulang data dari server.");
-        }
+        if (!silent) setPesanError("Gagal memuat ulang data dari server.");
       } finally {
         if (!silent) setRefreshing(false);
       }
@@ -172,10 +220,7 @@ export default function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(id ? { id } : {}),
       });
-      if (res.ok) {
-        const data = (await res.json()) as { items: NotifikasiAdmin[] };
-        setNotifs(data.items);
-      }
+      if (res.ok) setNotifs(((await res.json()) as { items: NotifikasiAdmin[] }).items);
     } catch {
       // Abaikan
     }
@@ -187,13 +232,14 @@ export default function AdminDashboard({
     if (notif.pendaftarId && items.some((it) => it.id === notif.pendaftarId)) {
       setMenuAktif("pendaftaran");
       setTabPendaftaran("semua");
+      setFilterSesi("");
       setSelectedId(notif.pendaftarId);
     }
   }
 
   async function updatePendaftarApi(
     id: string,
-    patch: { status?: StatusPendaftar; sesiId?: string; catatanKonfirmasi?: string },
+    patch: { status?: StatusPendaftar; sesiId?: string; catatanAdmin?: string },
   ): Promise<Pendaftar | null> {
     setBusyId(id);
     setPesanError("");
@@ -223,86 +269,11 @@ export default function AdminDashboard({
     }
   }
 
-  function buatPesanWaOrtu(params: {
-    namaOrtu: string;
-    namaAnak: string;
-    sesiLabel: string;
-    status: StatusPendaftar;
-    catatan?: string;
-  }): string {
-    if (params.status !== "dikonfirmasi") {
-      return [
-        `Halo Ayah/Bunda ${params.namaOrtu},`,
-        `Terima kasih sudah mengajukan pendaftaran *${params.namaAnak}* di Bimbel Lensa Baca untuk sesi *${params.sesiLabel || "yang dipilih"}*.`,
-        `Kami sedang mengecek ketersediaan slot dan jadwal *test class gratis*. Kapan waktu yang pas bagi Ayah/Bunda?`,
-      ].join("\n\n");
-    }
-
-    const baris = [
-      `Halo Ayah/Bunda ${params.namaOrtu},`,
-      `Kabar baik! Pendaftaran *${params.namaAnak}* di *Bimbel Lensa Baca* sudah kami *KONFIRMASI*.`,
-      `*Rincian Slot Belajar:*\n• Nama Murid: ${params.namaAnak}\n• Sesi Kelas: ${params.sesiLabel}\n• Lokasi: ${kontak.alamat}`,
-    ];
-
-    if (params.catatan?.trim()) {
-      baris.push(`*Informasi / Jadwal Test Class:*\n${params.catatan.trim()}`);
-    } else {
-      baris.push(
-        `Silakan datang sesuai jadwal yang disepakati untuk mengikuti *test class gratis*. Buku tulis kotak dan perlengkapan tulis sudah disediakan gratis oleh Lensa Baca.`,
-      );
-    }
-
-    baris.push(`Sampai jumpa di kelas ceria Lensa Baca! Terima kasih.`);
-    return baris.join("\n\n");
-  }
-
-  function buatUrlWaOrtu(item: Pendaftar, catatanOverride?: string): string {
-    const pesan = buatPesanWaOrtu({
-      namaOrtu: item.namaOrtu,
-      namaAnak: item.namaAnak,
-      sesiLabel: item.sesiLabel,
-      status: item.status,
-      catatan: catatanOverride ?? item.catatanKonfirmasi,
-    });
-    return `https://wa.me/${keNomorWa(item.noHp)}?text=${encodeURIComponent(pesan)}`;
-  }
-
-  function bukaModalKonfirmasi(item: Pendaftar) {
-    setPesanError("");
-    setConfirmModal({
-      item,
-      sesiId: item.sesiId,
-      catatan: item.catatanKonfirmasi ?? "",
-    });
-  }
-
-  async function jalankanKonfirmasi() {
-    if (!confirmModal) return;
-    const { item, sesiId, catatan } = confirmModal;
-    const updated = await updatePendaftarApi(item.id, {
-      status: "dikonfirmasi",
-      sesiId,
-      catatanKonfirmasi: catatan.trim(),
-    });
-    if (!updated) return;
-
-    const waUrl = buatUrlWaOrtu(updated, catatan.trim());
-    setConfirmModal(null);
-    setKonfirmasiSukses({
-      namaAnak: updated.namaAnak,
-      namaOrtu: updated.namaOrtu,
-      waUrl,
-    });
-    window.open(waUrl, "_blank", "noopener,noreferrer");
-  }
-
   async function hapusItem(id: string) {
     setBusyId(id);
     setPesanError("");
     try {
-      const res = await fetch(`/api/pendaftar/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-      });
+      const res = await fetch(`/api/pendaftar/${encodeURIComponent(id)}`, { method: "DELETE" });
       if (res.status === 401) {
         router.refresh();
         return;
@@ -316,84 +287,6 @@ export default function AdminDashboard({
       setPesanError("Gagal menghapus data pendaftar.");
     } finally {
       setBusyId(null);
-    }
-  }
-
-  function bukaFormTambahSlot() {
-    setSlotForm(slotFormKosong);
-    setSlotError("");
-    setSlotFormOpen(true);
-  }
-
-  function bukaFormEditSlot(cfg: SlotConfigShape) {
-    setSlotForm({
-      id: cfg.id,
-      hari: cfg.hari,
-      mulai: cfg.mulai,
-      selesai: cfg.selesai,
-      kelas: cfg.kelas,
-      usia: cfg.usia,
-      kapasitas: cfg.kapasitas,
-      terisiDasar: cfg.terisiDasar,
-    });
-    setSlotError("");
-    setSlotFormOpen(true);
-  }
-
-  async function simpanSlot(e: React.FormEvent) {
-    e.preventDefault();
-    setSlotSaving(true);
-    setSlotError("");
-    try {
-      const isEdit = Boolean(slotForm.id);
-      const res = await fetch("/api/admin/slots", {
-        method: isEdit ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(slotForm),
-      });
-      if (res.status === 401) {
-        router.refresh();
-        return;
-      }
-      const data = (await res.json().catch(() => ({}))) as { error?: string; slots?: SlotConfigShape[] };
-      if (!res.ok || !data.slots) {
-        setSlotError(data.error || "Gagal menyimpan sesi kelas.");
-        return;
-      }
-      setSlotConfigs(data.slots);
-      setSlotFormOpen(false);
-      void syncData(true);
-    } catch {
-      setSlotError("Gagal terhubung ke server.");
-    } finally {
-      setSlotSaving(false);
-    }
-  }
-
-  async function hapusSlot(id: string) {
-    setSlotSaving(true);
-    setPesanError("");
-    try {
-      const res = await fetch("/api/admin/slots", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
-      });
-      if (res.status === 401) {
-        router.refresh();
-        return;
-      }
-      const data = (await res.json().catch(() => ({}))) as { error?: string; slots?: SlotConfigShape[] };
-      if (!res.ok || !data.slots) {
-        setPesanError(data.error || "Gagal menghapus sesi.");
-        return;
-      }
-      setSlotConfigs(data.slots);
-      setConfirmDeleteSlotId(null);
-    } catch {
-      setPesanError("Gagal menghapus sesi kelas.");
-    } finally {
-      setSlotSaving(false);
     }
   }
 
@@ -436,9 +329,9 @@ export default function AdminDashboard({
       ),
     },
     {
-      id: "slot",
-      label: "Slot Sesi Kelas",
-      jumlah: ringkasLive.kosong,
+      id: "jadwal",
+      label: "Jadwal & Slot",
+      jumlah: ringkas.kosong,
       badgeTone: "bg-mint text-ok",
       ikon: (
         <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
@@ -452,34 +345,24 @@ export default function AdminDashboard({
   const judulHalaman: Record<MenuAdmin, { judul: string; subjudul: string }> = {
     ringkasan: {
       judul: "Ringkasan",
-      subjudul: "Pantau pendaftar baru masuk dan antrean konfirmasi slot kelas.",
+      subjudul: "Pantau pengajuan baru dan antrean yang perlu dihubungi lewat WhatsApp.",
     },
     pendaftaran: {
       judul: "Pendaftaran",
-      subjudul: "Kelola semua pengajuan, antrean konfirmasi, dan murid yang sudah dikonfirmasi.",
+      subjudul: "Cari, saring, ubah status, dan hubungi pendaftar. Data bisa diekspor ke CSV.",
     },
-    slot: {
-      judul: "Slot Sesi Kelas",
-      subjudul: `Tambah, ubah, atau edit jadwal sesi. Total ${ringkasLive.kosong} dari ${ringkasLive.kapasitas} kursi kosong.`,
+    jadwal: {
+      judul: "Jadwal & Slot",
+      subjudul: `Atur hari, sesi, dan angka slot. Saat ini ${ringkas.kosong} dari ${ringkas.kapasitas} kursi kosong.`,
     },
   };
-
-  function pilihMenu(menu: MenuAdmin, subTab?: TabPendaftaran) {
-    setMenuAktif(menu);
-    if (subTab) setTabPendaftaran(subTab);
-    setSidebarMobile(false);
-    setNotifDropdown(false);
-  }
-
-  function tutupSidebar() {
-    setSidebarMobile(false);
-    setSidebarDesktop(false);
-  }
 
   function warnaBadgeNotif(jenis: NotifikasiAdmin["jenis"]): string {
     switch (jenis) {
       case "pendaftar_baru":
         return "bg-lemon text-ink";
+      case "daftar_tunggu":
+        return "bg-lilac text-violet";
       case "dikonfirmasi":
         return "bg-mint text-ok";
       case "slot_penuh":
@@ -492,16 +375,32 @@ export default function AdminDashboard({
   function labelJenisNotif(jenis: NotifikasiAdmin["jenis"]): string {
     switch (jenis) {
       case "pendaftar_baru":
-        return "Pendaftar Baru";
+        return "Pendaftar baru";
+      case "daftar_tunggu":
+        return "Daftar tunggu";
       case "dikonfirmasi":
-        return "Dikonfirmasi";
+        return "Diterima";
+      case "status":
+        return "Pembaruan";
       case "slot_penuh":
-        return "Slot Penuh";
+        return "Slot penuh";
       case "dibatalkan":
         return "Dibatalkan";
       case "dihapus":
         return "Dihapus";
     }
+  }
+
+  function pilihMenu(menu: MenuAdmin, subTab?: TabPendaftaran) {
+    setMenuAktif(menu);
+    if (subTab) setTabPendaftaran(subTab);
+    setSidebarMobile(false);
+    setNotifDropdown(false);
+  }
+
+  function tutupSidebar() {
+    setSidebarMobile(false);
+    setSidebarDesktop(false);
   }
 
   function renderSidebarContent() {
@@ -793,72 +692,31 @@ export default function AdminDashboard({
             </p>
           )}
 
-          {konfirmasiSukses && (
-            <div className="lapis flex flex-col justify-between gap-3 rounded-card bg-mint p-4 [--edge:#7fcfae] sm:flex-row sm:items-center sm:px-6">
-              <div>
-                <p className="font-bold text-ok">
-                  Pendaftaran {konfirmasiSukses.namaAnak} sudah dikonfirmasi!
-                </p>
-                <p className="text-xs text-ink/80">
-                  Klik tombol di samping jika WhatsApp ke {konfirmasiSukses.namaOrtu} belum terbuka otomatis.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <a
-                  href={konfirmasiSukses.waUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${tombolUtama} px-4 py-2 text-xs`}
-                >
-                  Kirim Info ke WhatsApp Ortu
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setKonfirmasiSukses(null)}
-                  className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon"
-                >
-                  Tutup
-                </button>
-              </div>
-            </div>
-          )}
-
           {/* VIEW 1: RINGKASAN */}
           {menuAktif === "ringkasan" && (
             <>
-              <dl className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-                <div className="lapis rounded-card bg-white p-4 [--edge:#bba8f2] sm:p-5">
-                  <dt className="text-xs font-bold text-muted sm:text-sm">Total pengajuan</dt>
-                  <dd className="mt-1.5 font-display text-3xl font-bold text-violet sm:text-4xl">{items.length}</dd>
-                  <p className="mt-1 text-xs text-muted">Semua formulir masuk</p>
-                </div>
-                <div className="lapis rounded-card bg-lemon p-4 [--edge:#cfa91c] sm:p-5">
-                  <dt className="text-xs font-bold text-ink/80 sm:text-sm">Perlu konfirmasi</dt>
-                  <dd className="mt-1.5 font-display text-3xl font-bold text-ink sm:text-4xl">{menungguItems.length}</dd>
-                  <p className="mt-1 text-xs text-ink/75">Belum fix masuk kelas</p>
-                </div>
-                <div className="lapis rounded-card bg-mint p-4 [--edge:#7fcfae] sm:p-5">
-                  <dt className="text-xs font-bold text-ok sm:text-sm">Sudah dikonfirmasi</dt>
-                  <dd className="mt-1.5 font-display text-3xl font-bold text-ok sm:text-4xl">
-                    {dikonfirmasiItems.length}
-                  </dd>
-                  <p className="mt-1 text-xs text-ok/85">Rasio {rasioKonfirmasi}%</p>
-                </div>
-                <div className="lapis rounded-card bg-pink p-4 [--edge:#e08db3] sm:p-5">
-                  <dt className="text-xs font-bold text-ink/80 sm:text-sm">Sisa slot minggu ini</dt>
-                  <dd className="mt-1.5 font-display text-3xl font-bold text-violet sm:text-4xl">
-                    {ringkasLive.kosong}
-                  </dd>
-                  <p className="mt-1 text-xs text-muted">Dari {ringkasLive.kapasitas} kursi</p>
-                </div>
+              <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
+                {[
+                  { l: "Total pengajuan", v: items.length, tone: "bg-white [--edge:#bba8f2]", teks: "text-violet" },
+                  { l: "Menunggu konfirmasi", v: hitungStatus.menunggu, tone: "bg-lemon [--edge:#cfa91c]", teks: "text-ink" },
+                  { l: "Daftar tunggu", v: hitungStatus.daftar_tunggu, tone: "bg-lilac [--edge:#bba8f2]", teks: "text-violet" },
+                  { l: "Diterima", v: hitungStatus.diterima, tone: "bg-mint [--edge:#7fcfae]", teks: "text-ok" },
+                  { l: "Mulai belajar", v: hitungStatus.mulai_belajar, tone: "bg-violet text-white [--edge:#3b2594]", teks: "text-white" },
+                  { l: "Sisa slot", v: ringkas.kosong, tone: "bg-pink [--edge:#e08db3]", teks: "text-violet" },
+                ].map((k) => (
+                  <div key={k.l} className={`lapis rounded-card p-4 sm:p-5 ${k.tone}`}>
+                    <dt className="text-xs font-bold opacity-80 sm:text-sm">{k.l}</dt>
+                    <dd className={`mt-1.5 font-display text-3xl font-bold sm:text-4xl ${k.teks}`}>{k.v}</dd>
+                  </div>
+                ))}
               </dl>
 
               <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
                 <section className="lapis rounded-card bg-white p-5 [--edge:#bba8f2] sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">Antrean Perlu Konfirmasi</h2>
-                      <p className="text-xs text-muted sm:text-sm">Cek sisa slot kelas lalu konfirmasi atau chat wali.</p>
+                      <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">Perlu ditindaklanjuti</h2>
+                      <p className="text-xs text-muted sm:text-sm">Pengajuan baru dan daftar tunggu. Hubungi lewat WhatsApp lalu ubah statusnya.</p>
                     </div>
                     <button
                       type="button"
@@ -871,64 +729,58 @@ export default function AdminDashboard({
 
                   {menungguItems.length === 0 ? (
                     <div className="mt-5 rounded-panel bg-lilac-soft/75 p-6 text-center">
-                      <p className="font-display text-lg font-bold text-ink">Antrean konfirmasi kosong</p>
-                      <p className="mt-1 text-sm text-muted">
-                        Pendaftar baru dari `/daftar` akan muncul otomatis di sini beserta notifikasi lonceng.
-                      </p>
+                      <p className="font-display text-lg font-bold text-ink">Tidak ada antrean</p>
+                      <p className="mt-1 text-sm text-muted">Pengajuan baru dari halaman /daftar akan muncul di sini.</p>
                     </div>
                   ) : (
                     <ul className="mt-4 space-y-3">
-                      {menungguItems.slice(0, 5).map((item, idx) => {
-                        const sesiInfo = item.sesiId ? cariSesiDiJadwal(jadwalLive, item.sesiId) : null;
-                        return (
-                          <li
-                            key={item.id}
-                            className="flex flex-col justify-between gap-3 rounded-panel bg-lilac-soft/80 p-4 sm:flex-row sm:items-center"
-                          >
-                            <div className="flex items-start gap-3">
-                              <span
-                                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold ${
-                                  avatarWarna[idx % avatarWarna.length]
-                                }`}
-                              >
-                                {inisialNama(item.namaAnak)}
-                              </span>
-                              <div className="min-w-0">
+                      {menungguItems.slice(0, 6).map((item, idx) => (
+                        <li
+                          key={item.id}
+                          className="flex flex-col justify-between gap-3 rounded-panel bg-lilac-soft/80 p-4 sm:flex-row sm:items-center"
+                        >
+                          <div className="flex items-start gap-3">
+                            <span
+                              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold ${avatarWarna[idx % avatarWarna.length]}`}
+                            >
+                              {inisialNama(item.namaAnak)}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <p className="truncate font-bold text-ink">{item.namaAnak}</p>
-                                <p className="truncate text-xs text-muted">
-                                  Wali: {item.namaOrtu} · {item.noHp}
-                                </p>
-                                <p className="mt-1 text-xs font-medium text-violet">
-                                  {item.sesiLabel || "Belum pilih sesi"}
-                                  {sesiInfo && (
-                                    <span className={`ml-1.5 font-bold ${sesiInfo.kosong > 0 ? "text-ok" : "text-[#b4235a]"}`}>
-                                      ({sesiInfo.kosong > 0 ? `sisa ${sesiInfo.kosong} slot` : "Penuh"})
-                                    </span>
-                                  )}
-                                </p>
+                                <Lencana status={item.status} />
                               </div>
+                              <p className="truncate text-xs text-muted">
+                                {item.namaOrtu}
+                                {item.hubungan ? ` (${labelHubungan[item.hubungan]})` : ""} · {item.noHp}
+                              </p>
+                              <p className="mt-1 text-xs font-medium text-violet">
+                                {item.sesiLabel || "Belum pilih sesi"} · kode {item.kode}
+                              </p>
                             </div>
-                            <div className="flex flex-wrap gap-2">
-                              <button
-                                type="button"
-                                disabled={busyId === item.id}
-                                onClick={() => bukaModalKonfirmasi(item)}
-                                className="chunky cursor-pointer rounded-full bg-violet px-4 py-1.5 text-xs font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:opacity-60"
-                              >
-                                {busyId === item.id ? "..." : "Konfirmasi"}
-                              </button>
-                              <a
-                                href={buatUrlWaOrtu(item)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="rounded-full bg-mint px-3.5 py-1.5 text-xs font-bold text-ok hover:bg-lemon hover:text-ink"
-                              >
-                                Chat WA
-                              </a>
-                            </div>
-                          </li>
-                        );
-                      })}
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <a
+                              href={urlWa(item)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="rounded-full bg-mint px-3.5 py-1.5 text-xs font-bold text-ok hover:bg-lemon hover:text-ink"
+                            >
+                              Hubungi via WhatsApp
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                pilihMenu("pendaftaran", "semua");
+                                setSelectedId(item.id);
+                              }}
+                              className="cursor-pointer rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-ink hover:bg-lemon"
+                            >
+                              Detail
+                            </button>
+                          </div>
+                        </li>
+                      ))}
                     </ul>
                   )}
                 </section>
@@ -936,38 +788,33 @@ export default function AdminDashboard({
                 <section className="lapis rounded-card bg-white p-5 [--edge:#7fcfae] sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">Baru Dikonfirmasi</h2>
-                      <p className="text-xs text-muted sm:text-sm">Murid yang sudah dikonfirmasi masuk sesi.</p>
+                      <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">Diterima &amp; belajar</h2>
+                      <p className="text-xs text-muted sm:text-sm">Murid yang sudah diterima atau mulai belajar.</p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => pilihMenu("pendaftaran", "dikonfirmasi")}
+                      onClick={() => pilihMenu("pendaftaran", "diterima")}
                       className="cursor-pointer rounded-full bg-mint px-3.5 py-1.5 text-xs font-bold text-ok hover:bg-lemon hover:text-ink"
                     >
-                      Lihat semua ({dikonfirmasiItems.length})
+                      Lihat ({diterimaItems.length})
                     </button>
                   </div>
 
-                  {dikonfirmasiItems.length === 0 ? (
+                  {diterimaItems.length === 0 ? (
                     <div className="mt-5 rounded-panel bg-lilac-soft/75 p-6 text-center">
-                      <p className="text-sm text-muted">Belum ada pendaftar yang dikonfirmasi.</p>
+                      <p className="text-sm text-muted">Belum ada murid yang diterima.</p>
                     </div>
                   ) : (
                     <ul className="mt-4 space-y-3">
-                      {dikonfirmasiItems.slice(0, 5).map((item) => (
+                      {diterimaItems.slice(0, 5).map((item) => (
                         <li key={item.id} className="rounded-panel bg-mint/45 p-3.5">
                           <div className="flex items-center justify-between gap-2">
                             <p className="font-bold text-ink">{item.namaAnak}</p>
-                            <span className="rounded-full bg-mint px-2.5 py-0.5 text-[11px] font-bold text-ok">
-                              Dikonfirmasi
-                            </span>
+                            <Lencana status={item.status} />
                           </div>
                           <p className="mt-0.5 text-xs text-muted">
                             {item.namaOrtu} · {item.sesiLabel}
                           </p>
-                          {item.dikonfirmasiPada && (
-                            <p className="mt-1 text-[11px] text-ok">{formatWaktuIndo(item.dikonfirmasiPada)}</p>
-                          )}
                         </li>
                       ))}
                     </ul>
@@ -977,83 +824,102 @@ export default function AdminDashboard({
             </>
           )}
 
-          {/* VIEW 2: PENDAFTARAN (1 MENU GABUNGAN DENGAN PEMISAHAN TAB: SEMUA / PERLU KONFIRMASI / SUDAH DIKONFIRMASI) */}
+          {/* VIEW 2: PENDAFTARAN */}
           {menuAktif === "pendaftaran" && (
             <div className={`grid gap-6 ${selectedItem ? "xl:grid-cols-[1fr_24rem]" : ""}`}>
               <section className="lapis rounded-card bg-white p-4 [--edge:#bba8f2] sm:p-6">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="flex flex-wrap gap-2" role="tablist" aria-label="Kategori pendaftaran">
-                    {(
-                      [
-                        { id: "semua", label: `Semua Pendaftaran (${items.length})` },
-                        { id: "menunggu", label: `Perlu Konfirmasi (${menungguItems.length})` },
-                        { id: "dikonfirmasi", label: `Sudah Konfirmasi (${dikonfirmasiItems.length})` },
-                      ] as const
-                    ).map((tab) => {
-                      const aktif = tabPendaftaran === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={aktif}
-                          onClick={() => setTabPendaftaran(tab.id)}
-                          className={`pop cursor-pointer rounded-full px-4 py-2 text-xs font-bold sm:text-sm ${
-                            aktif
-                              ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]"
-                              : "bg-lilac text-ink hover:bg-lemon"
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+                <div className="flex flex-wrap gap-2" role="tablist" aria-label="Status pendaftaran">
+                  {(
+                    [
+                      { id: "semua", label: `Semua (${items.length})` },
+                      ...STATUS_PENDAFTAR.map((s) => ({ id: s, label: `${labelStatus[s]} (${hitungStatus[s]})` })),
+                    ] as { id: TabPendaftaran; label: string }[]
+                  ).map((tab) => {
+                    const aktif = tabPendaftaran === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={aktif}
+                        onClick={() => setTabPendaftaran(tab.id)}
+                        className={`pop cursor-pointer rounded-full px-4 py-2 text-xs font-bold sm:text-sm ${
+                          aktif ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]" : "bg-lilac text-ink hover:bg-lemon"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
 
-                  <div className="w-full lg:w-72">
+                <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center">
+                  <div className="min-w-0 flex-1">
                     <label htmlFor="cari-pendaftaran" className="sr-only">
                       Cari pendaftar
                     </label>
                     <input
                       id="cari-pendaftaran"
                       type="search"
-                      placeholder="Cari nama anak, ortu, sesi, HP..."
+                      placeholder="Cari nama anak, orang tua, kode, HP, sesi..."
                       value={cari}
                       onChange={(e) => setCari(e.target.value)}
                       className="w-full rounded-panel bg-lilac-soft/85 px-4 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:bg-white focus:outline-none focus:ring-3 focus:ring-violet/35"
                     />
                   </div>
+                  <div>
+                    <label htmlFor="filter-sesi" className="sr-only">
+                      Saring berdasarkan sesi
+                    </label>
+                    <select
+                      id="filter-sesi"
+                      value={filterSesi}
+                      onChange={(e) => setFilterSesi(e.target.value)}
+                      className="w-full rounded-panel bg-lilac-soft/85 px-3 py-2.5 text-sm font-medium text-ink focus:bg-white focus:outline-none focus:ring-3 focus:ring-violet/35 md:w-64"
+                    >
+                      <option value="">Semua sesi</option>
+                      {jadwalLive.map((d) => (
+                        <optgroup key={d.hari} label={d.hari}>
+                          {d.sesi.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {d.hari}, {s.mulai}–{s.selesai}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+                  </div>
+                  <a
+                    href={urlCsv}
+                    download
+                    className="chunky inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-lemon px-5 py-2 text-sm font-bold text-ink [--edge:#cfa91c] hover:bg-paper"
+                  >
+                    Ekspor CSV
+                  </a>
                 </div>
 
                 {filteredItems.length === 0 ? (
                   <div className="mt-6 rounded-panel bg-lilac-soft/70 p-8 text-center">
                     <p className="font-display text-xl font-bold text-ink">
-                      {items.length === 0 ? "Belum ada pendaftar masuk" : "Tidak ada data di bagian ini"}
+                      {items.length === 0 ? "Belum ada pendaftar masuk" : "Tidak ada data yang cocok"}
                     </p>
                     <p className="mt-1.5 text-sm text-muted">
                       {items.length === 0
-                        ? "Data yang dikirim dari halaman /daftar akan langsung muncul di sini."
-                        : "Coba ubah kata kunci pencarian atau pilih tab lainnya di atas."}
+                        ? "Pengajuan dari halaman /daftar akan muncul di sini."
+                        : "Coba ubah kata kunci, status, atau sesi yang dipilih."}
                     </p>
                   </div>
                 ) : (
                   <ul className="mt-5 space-y-3">
                     {filteredItems.map((item, idx) => {
                       const usia = hitungUsiaRingkas(item.tanggalLahir);
-                      const isConfirmed = item.status === "dikonfirmasi";
                       const isSelected = selectedId === item.id;
-                      const isBusy = busyId === item.id;
                       const sesiInfo = item.sesiId ? cariSesiDiJadwal(jadwalLive, item.sesiId) : null;
-
                       return (
                         <li
                           key={item.id}
                           className={`rounded-panel p-4 transition-all ${
-                            isSelected
-                              ? "bg-lilac ring-2 ring-violet"
-                              : isConfirmed
-                                ? "bg-mint/45 hover:bg-mint/65"
-                                : "bg-lilac-soft/75 hover:bg-lilac-soft"
+                            isSelected ? "bg-lilac ring-2 ring-violet" : "bg-lilac-soft/75 hover:bg-lilac-soft"
                           }`}
                         >
                           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -1063,73 +929,46 @@ export default function AdminDashboard({
                               className="flex min-w-0 flex-1 cursor-pointer items-start gap-3.5 text-left"
                             >
                               <span
-                                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-display text-base font-bold ${
-                                  avatarWarna[idx % avatarWarna.length]
-                                }`}
+                                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-display text-base font-bold ${avatarWarna[idx % avatarWarna.length]}`}
                               >
                                 {inisialNama(item.namaAnak)}
                               </span>
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <p className="font-display text-lg font-bold leading-tight text-ink">
-                                    {item.namaAnak}
-                                  </p>
-                                  <span
-                                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                                      isConfirmed ? "bg-mint text-ok" : "bg-lemon text-ink"
-                                    }`}
-                                  >
-                                    {isConfirmed ? "Sudah Konfirmasi" : "Perlu Konfirmasi"}
+                                  <p className="font-display text-lg font-bold leading-tight text-ink">{item.namaAnak}</p>
+                                  <Lencana status={item.status} />
+                                  <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-bold tracking-wider text-muted">
+                                    {item.kode}
                                   </span>
                                 </div>
                                 <p className="mt-1 text-xs font-bold text-violet">
                                   {item.sesiLabel || "Belum pilih sesi"}
-                                  {sesiInfo && !isConfirmed && (
+                                  {sesiInfo && (
                                     <span className={`ml-1.5 ${sesiInfo.kosong > 0 ? "text-ok" : "text-[#b4235a]"}`}>
                                       ({sesiInfo.kosong > 0 ? `sisa ${sesiInfo.kosong} slot` : "Penuh"})
                                     </span>
                                   )}
                                 </p>
                                 <p className="mt-0.5 text-xs text-muted sm:text-sm">
-                                  Ortu: <strong className="text-ink">{item.namaOrtu}</strong> · {item.noHp}
+                                  <strong className="text-ink">{item.namaOrtu}</strong>
+                                  {item.hubungan ? ` (${labelHubungan[item.hubungan]})` : ""} · {item.noHp}
                                 </p>
                                 <p className="mt-0.5 text-xs text-muted">
-                                  TTL: {item.tempatLahir}, {formatTanggalIndo(item.tanggalLahir)}
+                                  Lahir: {item.tempatLahir}, {formatTanggalIndo(item.tanggalLahir)}
                                   {usia ? ` (${usia})` : ""}
                                 </p>
                               </div>
                             </button>
 
                             <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                              {!isConfirmed ? (
-                                <button
-                                  type="button"
-                                  disabled={isBusy}
-                                  onClick={() => bukaModalKonfirmasi(item)}
-                                  className="chunky cursor-pointer rounded-full bg-violet px-4 py-2 text-xs font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:opacity-60"
-                                >
-                                  {isBusy ? "..." : "Konfirmasi"}
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  disabled={isBusy}
-                                  onClick={() => void updatePendaftarApi(item.id, { status: "menunggu" })}
-                                  className="cursor-pointer rounded-full bg-lemon px-3.5 py-2 text-xs font-bold text-ink hover:bg-paper disabled:opacity-60"
-                                >
-                                  Batalkan
-                                </button>
-                              )}
-
                               <a
-                                href={buatUrlWaOrtu(item)}
+                                href={urlWa(item)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="rounded-full bg-pink px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon"
+                                className="rounded-full bg-mint px-3.5 py-2 text-xs font-bold text-ok hover:bg-lemon hover:text-ink"
                               >
-                                Chat WA
+                                Hubungi via WhatsApp
                               </a>
-
                               <button
                                 type="button"
                                 onClick={() => setSelectedId(isSelected ? null : item.id)}
@@ -1146,7 +985,7 @@ export default function AdminDashboard({
                 )}
               </section>
 
-              {/* Panel Detail Pendaftar (Bottom sheet/Modal di Mobile & Tablet, Side Panel di Desktop) */}
+              {/* Panel detail: bottom sheet di mobile, panel samping di desktop */}
               {selectedItem && (
                 <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 p-0 sm:items-center sm:p-6 xl:static xl:z-auto xl:block xl:bg-transparent xl:p-0">
                   <button
@@ -1156,566 +995,184 @@ export default function AdminDashboard({
                     className="fixed inset-0 xl:hidden"
                   />
                   <aside className="lapis relative z-10 max-h-[88vh] w-full overflow-y-auto rounded-t-card rounded-b-none bg-white p-5 [--edge:#bba8f2] sm:max-w-lg sm:rounded-card xl:sticky xl:top-24 xl:max-h-none xl:w-auto xl:max-w-none">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span
-                        className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${
-                          selectedItem.status === "dikonfirmasi" ? "bg-mint text-ok" : "bg-lemon text-ink"
-                        }`}
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <Lencana status={selectedItem.status} className="text-xs" />
+                        <h2 className="mt-3 font-display text-2xl font-bold leading-tight text-ink">{selectedItem.namaAnak}</h2>
+                        <p className="mt-1 font-mono text-sm font-bold tracking-wider text-muted">Kode {selectedItem.kode}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(null)}
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-lilac-soft text-ink hover:bg-lemon"
+                        aria-label="Tutup detail"
                       >
-                        {selectedItem.status === "dikonfirmasi" ? "Sudah dikonfirmasi" : "Perlu konfirmasi"}
-                      </span>
-                      <h2 className="mt-3 font-display text-2xl font-bold leading-tight text-ink">
-                        {selectedItem.namaAnak}
-                      </h2>
+                        <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
+                          <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                        </svg>
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedId(null)}
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-lilac-soft text-ink hover:bg-lemon"
-                      aria-label="Tutup detail"
-                    >
-                      <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
-                        <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                      </svg>
-                    </button>
-                  </div>
 
-                  <div className="mt-4 rounded-panel bg-mint/45 p-3.5">
-                    <label htmlFor="detail-sesi" className="block text-xs font-bold text-ok">
-                      Slot Sesi Kelas
-                    </label>
-                    <select
-                      id="detail-sesi"
-                      value={selectedItem.sesiId}
-                      disabled={busyId === selectedItem.id}
-                      onChange={(e) => void updatePendaftarApi(selectedItem.id, { sesiId: e.target.value })}
-                      className="mt-1.5 w-full rounded-panel bg-white px-3 py-2 text-xs font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet"
-                    >
-                      {jadwalLive.map((d) => (
-                        <optgroup key={d.hari} label={d.hari}>
-                          {d.sesi.map((s) => {
-                            const penuh = s.kosong <= 0 && s.id !== selectedItem.sesiId;
-                            return (
-                              <option key={s.id} value={s.id} disabled={penuh}>
-                                {d.hari}, {s.mulai}–{s.selesai} · {s.kelas} ({s.kosong} kosong)
+                    <div className="mt-4 rounded-panel bg-lemon/40 p-3.5">
+                      <label htmlFor="detail-status" className="block text-xs font-bold text-ink">
+                        Status pendaftaran
+                      </label>
+                      <select
+                        id="detail-status"
+                        value={selectedItem.status}
+                        disabled={busyId === selectedItem.id}
+                        onChange={(e) => void updatePendaftarApi(selectedItem.id, { status: e.target.value as StatusPendaftar })}
+                        className="mt-1.5 w-full rounded-panel bg-white px-3 py-2.5 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet"
+                      >
+                        {STATUS_PENDAFTAR.map((s) => (
+                          <option key={s} value={s}>
+                            {labelStatus[s]}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="mt-1.5 text-[11px] leading-snug text-muted">
+                        Alur: Menunggu konfirmasi, lalu Daftar tunggu atau Diterima, lalu Mulai belajar. Mengubah status tidak
+                        mengubah angka slot; atur angka di menu Jadwal &amp; Slot.
+                      </p>
+                    </div>
+
+                    <div className="mt-3 rounded-panel bg-mint/45 p-3.5">
+                      <label htmlFor="detail-sesi" className="block text-xs font-bold text-ok">
+                        Sesi kelas
+                      </label>
+                      <select
+                        id="detail-sesi"
+                        value={selectedItem.sesiId}
+                        disabled={busyId === selectedItem.id}
+                        onChange={(e) => void updatePendaftarApi(selectedItem.id, { sesiId: e.target.value })}
+                        className="mt-1.5 w-full rounded-panel bg-white px-3 py-2 text-xs font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet"
+                      >
+                        {!cariSesiDiJadwal(jadwalLive, selectedItem.sesiId) && (
+                          <option value={selectedItem.sesiId}>{selectedItem.sesiLabel || "Sesi sudah dihapus"} (sudah tidak ada)</option>
+                        )}
+                        {jadwalLive.map((d) => (
+                          <optgroup key={d.hari} label={d.hari}>
+                            {d.sesi.map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {d.hari}, {s.mulai}–{s.selesai} · {s.kosong > 0 ? `${s.kosong} kosong` : "Penuh"}
                               </option>
-                            );
-                          })}
-                        </optgroup>
-                      ))}
-                    </select>
-                  </div>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                    </div>
 
-                  <dl className="mt-4 space-y-3 rounded-panel bg-lilac-soft/80 p-4 text-sm">
-                    <div>
-                      <dt className="text-xs font-medium text-muted">Tempat &amp; Tanggal Lahir</dt>
-                      <dd className="font-bold text-ink">
-                        {selectedItem.tempatLahir}, {formatTanggalIndo(selectedItem.tanggalLahir)}
-                        {hitungUsiaRingkas(selectedItem.tanggalLahir)
-                          ? ` (${hitungUsiaRingkas(selectedItem.tanggalLahir)})`
-                          : ""}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs font-medium text-muted">Orang Tua / Wali</dt>
-                      <dd className="font-bold text-ink">{selectedItem.namaOrtu}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs font-medium text-muted">No. HP / WhatsApp</dt>
-                      <dd className="font-bold text-ink">{selectedItem.noHp}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs font-medium text-muted">Alamat Lengkap</dt>
-                      <dd className="font-medium text-ink">{selectedItem.alamat}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs font-medium text-muted">Waktu Daftar</dt>
-                      <dd className="font-medium text-ink">{formatWaktuIndo(selectedItem.dibuatPada)}</dd>
-                    </div>
-                    {selectedItem.dikonfirmasiPada && (
+                    <dl className="mt-4 space-y-3 rounded-panel bg-lilac-soft/80 p-4 text-sm">
                       <div>
-                        <dt className="text-xs font-medium text-ok">Waktu Dikonfirmasi</dt>
-                        <dd className="font-bold text-ok">{formatWaktuIndo(selectedItem.dikonfirmasiPada)}</dd>
+                        <dt className="text-xs font-medium text-muted">Tempat &amp; tanggal lahir</dt>
+                        <dd className="font-bold text-ink">
+                          {selectedItem.tempatLahir}, {formatTanggalIndo(selectedItem.tanggalLahir)}
+                          {hitungUsiaRingkas(selectedItem.tanggalLahir) ? ` (${hitungUsiaRingkas(selectedItem.tanggalLahir)})` : ""}
+                        </dd>
                       </div>
-                    )}
-                    {selectedItem.catatanKonfirmasi && (
                       <div>
-                        <dt className="text-xs font-medium text-muted">Catatan Konfirmasi</dt>
-                        <dd className="font-medium text-ink">{selectedItem.catatanKonfirmasi}</dd>
+                        <dt className="text-xs font-medium text-muted">Orang tua / wali</dt>
+                        <dd className="font-bold text-ink">
+                          {selectedItem.namaOrtu}
+                          {selectedItem.hubungan ? ` (${labelHubungan[selectedItem.hubungan]})` : ""}
+                        </dd>
                       </div>
-                    )}
-                  </dl>
+                      <div>
+                        <dt className="text-xs font-medium text-muted">No. HP / WhatsApp</dt>
+                        <dd className="font-bold text-ink">{selectedItem.noHp}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs font-medium text-muted">Alamat</dt>
+                        <dd className="font-medium text-ink">{selectedItem.alamat}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs font-medium text-muted">Waktu daftar</dt>
+                        <dd className="font-medium text-ink">{formatWaktuIndo(selectedItem.dibuatPada)}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs font-medium text-muted">Persetujuan penggunaan data</dt>
+                        <dd className="font-medium text-ink">{formatWaktuIndo(selectedItem.persetujuanPada)}</dd>
+                      </div>
+                    </dl>
 
-                  <div className="mt-5 space-y-2.5">
-                    {selectedItem.status !== "dikonfirmasi" ? (
+                    <div className="mt-4">
+                      <label htmlFor="catatan-admin" className="block text-xs font-bold text-muted">
+                        Catatan admin
+                      </label>
+                      <textarea
+                        id="catatan-admin"
+                        rows={3}
+                        maxLength={500}
+                        value={catatan}
+                        onChange={(e) => setCatatan(e.target.value)}
+                        placeholder="Contoh: Test class dijadwalkan Selasa pukul 10.00."
+                        className="mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/65 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
+                      />
                       <button
                         type="button"
-                        disabled={busyId === selectedItem.id}
-                        onClick={() => bukaModalKonfirmasi(selectedItem)}
-                        className={`${tombolUtama} w-full cursor-pointer py-2.5 text-sm disabled:opacity-60`}
+                        disabled={busyId === selectedItem.id || catatan.trim() === (selectedItem.catatanAdmin ?? "")}
+                        onClick={() => void updatePendaftarApi(selectedItem.id, { catatanAdmin: catatan.trim() })}
+                        className="mt-2 cursor-pointer rounded-full bg-lilac px-4 py-2 text-xs font-bold text-ink hover:bg-lemon disabled:cursor-default disabled:opacity-50"
                       >
-                        {busyId === selectedItem.id ? "Menyimpan..." : "Konfirmasi Pendaftaran"}
+                        {busyId === selectedItem.id ? "Menyimpan..." : "Simpan catatan"}
                       </button>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={busyId === selectedItem.id}
-                        onClick={() => void updatePendaftarApi(selectedItem.id, { status: "menunggu" })}
-                        className={`${tombolTerang} w-full cursor-pointer py-2.5 text-sm disabled:opacity-60`}
+                    </div>
+
+                    <div className="mt-5 space-y-2.5">
+                      <a
+                        href={urlWa(selectedItem)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`${tombolSekunder} w-full py-2.5 text-sm`}
                       >
-                        {busyId === selectedItem.id ? "Menyimpan..." : "Kembalikan ke Menunggu"}
-                      </button>
-                    )}
+                        Hubungi via WhatsApp
+                      </a>
 
-                    <a
-                      href={buatUrlWaOrtu(selectedItem)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`${tombolSekunder} w-full py-2.5 text-sm`}
-                    >
-                      Chat WhatsApp Ortu
-                    </a>
-
-                    {confirmDeleteId === selectedItem.id ? (
-                      <div className="flex gap-2 pt-1">
+                      {confirmDeleteId === selectedItem.id ? (
+                        <div className="flex gap-2 pt-1">
+                          <button
+                            type="button"
+                            disabled={busyId === selectedItem.id}
+                            onClick={() => void hapusItem(selectedItem.id)}
+                            className="flex-1 cursor-pointer rounded-full bg-[#b4235a] px-3 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                          >
+                            Ya, hapus
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="flex-1 cursor-pointer rounded-full bg-lilac-soft px-3 py-2 text-xs font-bold text-ink hover:bg-lemon"
+                          >
+                            Batal
+                          </button>
+                        </div>
+                      ) : (
                         <button
                           type="button"
-                          disabled={busyId === selectedItem.id}
-                          onClick={() => void hapusItem(selectedItem.id)}
-                          className="flex-1 cursor-pointer rounded-full bg-[#b4235a] px-3 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                          onClick={() => setConfirmDeleteId(selectedItem.id)}
+                          className="w-full cursor-pointer rounded-full px-3 py-2 text-xs font-bold text-muted transition-colors hover:bg-pink/50 hover:text-[#b4235a]"
                         >
-                          Ya, hapus
+                          Hapus data pendaftar
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="flex-1 cursor-pointer rounded-full bg-lilac-soft px-3 py-2 text-xs font-bold text-ink hover:bg-lemon"
-                        >
-                          Batal
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(selectedItem.id)}
-                        className="w-full cursor-pointer rounded-full px-3 py-2 text-xs font-bold text-muted transition-colors hover:bg-pink/50 hover:text-[#b4235a]"
-                      >
-                        Hapus data pendaftar
-                      </button>
-                    )}
-                  </div>
+                      )}
+                    </div>
                   </aside>
                 </div>
               )}
             </div>
           )}
 
-          {/* VIEW 3: KELOLA SLOT SESI KELAS (TAMBAH / EDIT / HAPUS) */}
-          {menuAktif === "slot" && (
-            <div className="space-y-6">
-              <div className="lapis flex flex-wrap items-center justify-between gap-4 rounded-card bg-white p-5 [--edge:#bba8f2]">
-                <div>
-                  <p className="font-display text-xl font-bold text-ink">Pengaturan Slot Sesi Kelas</p>
-                  <p className="text-sm text-muted">
-                    Perubahan slot di sini langsung sinkron dengan halaman utama dan formulir pendaftaran.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={bukaFormTambahSlot}
-                  className={`${tombolUtama} w-full cursor-pointer px-5 py-2.5 text-sm sm:w-auto`}
-                >
-                  + Tambah Sesi Baru
-                </button>
-              </div>
-
-              {/* Form Tambah / Edit Sesi */}
-              {slotFormOpen && (
-                <form
-                  onSubmit={simpanSlot}
-                  className="lapis rounded-card bg-white p-5 [--edge:#7fcfae] sm:p-7"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-display text-2xl font-bold text-ink">
-                      {slotForm.id ? "Ubah / Edit Sesi Kelas" : "Tambah Sesi Kelas Baru"}
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setSlotFormOpen(false)}
-                      className="cursor-pointer rounded-full bg-lilac-soft px-3.5 py-1.5 text-xs font-bold text-ink hover:bg-lemon"
-                    >
-                      Tutup
-                    </button>
-                  </div>
-
-                  <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <div>
-                      <label htmlFor="slot-hari" className="block text-xs font-bold text-ink">
-                        Hari
-                      </label>
-                      <select
-                        id="slot-hari"
-                        value={slotForm.hari}
-                        onChange={(e) => setSlotForm((prev) => ({ ...prev, hari: e.target.value }))}
-                        className="mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm font-bold text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
-                      >
-                        {hariBelajar.map((h) => (
-                          <option key={h} value={h}>
-                            {h}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label htmlFor="slot-mulai" className="block text-xs font-bold text-ink">
-                        Jam Mulai
-                      </label>
-                      <input
-                        id="slot-mulai"
-                        type="text"
-                        required
-                        placeholder="Contoh: 10.00"
-                        value={slotForm.mulai}
-                        onChange={(e) => setSlotForm((prev) => ({ ...prev, mulai: e.target.value }))}
-                        className="mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="slot-selesai" className="block text-xs font-bold text-ink">
-                        Jam Selesai
-                      </label>
-                      <input
-                        id="slot-selesai"
-                        type="text"
-                        required
-                        placeholder="Contoh: 11.00"
-                        value={slotForm.selesai}
-                        onChange={(e) => setSlotForm((prev) => ({ ...prev, selesai: e.target.value }))}
-                        className="mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="slot-usia" className="block text-xs font-bold text-ink">
-                        Rentang Usia
-                      </label>
-                      <input
-                        id="slot-usia"
-                        type="text"
-                        required
-                        placeholder="Contoh: 4–6 tahun"
-                        value={slotForm.usia}
-                        onChange={(e) => setSlotForm((prev) => ({ ...prev, usia: e.target.value }))}
-                        className="mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
-                      />
-                    </div>
-
-                    <div className="sm:col-span-2">
-                      <label htmlFor="slot-kelas" className="block text-xs font-bold text-ink">
-                        Nama Kelas
-                      </label>
-                      <input
-                        id="slot-kelas"
-                        type="text"
-                        required
-                        placeholder="Contoh: Kelas Pra Sekolah"
-                        value={slotForm.kelas}
-                        onChange={(e) => setSlotForm((prev) => ({ ...prev, kelas: e.target.value }))}
-                        className="mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="slot-kapasitas" className="block text-xs font-bold text-ink">
-                        Kapasitas Maksimal
-                      </label>
-                      <input
-                        id="slot-kapasitas"
-                        type="number"
-                        min={1}
-                        max={30}
-                        required
-                        value={slotForm.kapasitas}
-                        onChange={(e) => setSlotForm((prev) => ({ ...prev, kapasitas: Number(e.target.value) }))}
-                        className="mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="slot-terisi" className="block text-xs font-bold text-ink">
-                        Kursi Terisi Manual
-                      </label>
-                      <input
-                        id="slot-terisi"
-                        type="number"
-                        min={0}
-                        max={slotForm.kapasitas}
-                        required
-                        value={slotForm.terisiDasar}
-                        onChange={(e) => setSlotForm((prev) => ({ ...prev, terisiDasar: Number(e.target.value) }))}
-                        className="mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
-                      />
-                    </div>
-                  </div>
-
-                  {slotError && (
-                    <p className="mt-4 rounded-panel bg-pink/65 px-3.5 py-2 text-sm font-bold text-[#b4235a]">
-                      {slotError}
-                    </p>
-                  )}
-
-                  <div className="mt-5 flex flex-wrap gap-3">
-                    <button
-                      type="submit"
-                      disabled={slotSaving}
-                      className={`${tombolUtama} cursor-pointer px-6 py-2.5 text-sm disabled:opacity-60`}
-                    >
-                      {slotSaving ? "Menyimpan..." : slotForm.id ? "Simpan Perubahan" : "Tambah Sesi"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSlotFormOpen(false)}
-                      className="cursor-pointer rounded-full bg-lilac-soft px-5 py-2.5 text-sm font-bold text-ink hover:bg-lemon"
-                    >
-                      Batal
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              {/* Daftar Sesi per Hari */}
-              <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {jadwalLive.map((hari) => (
-                  <div key={hari.hari} className="lapis rounded-card bg-white p-5 [--edge:#bba8f2]">
-                    <div className="flex items-center justify-between gap-2">
-                      <h2 className="font-display text-2xl font-bold text-ink">{hari.hari}</h2>
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-bold ${
-                          hari.kosong > 0 ? "bg-mint text-ok" : "bg-lilac text-muted"
-                        }`}
-                      >
-                        {hari.kosong > 0 ? `${hari.kosong} slot kosong` : "Penuh"}
-                      </span>
-                    </div>
-
-                    {hari.sesi.length === 0 ? (
-                      <p className="mt-4 rounded-panel bg-lilac-soft/70 p-4 text-center text-xs text-muted">
-                        Belum ada sesi pada hari {hari.hari}.
-                      </p>
-                    ) : (
-                      <ul className="mt-4 space-y-3">
-                        {hari.sesi.map((s) => {
-                          const penuh = s.kosong <= 0;
-                          const pengajuanMenunggu = menungguItems.filter((m) => m.sesiId === s.id).length;
-                          const cfgAsli = slotConfigs.find((c) => c.id === s.id);
-
-                          return (
-                            <li
-                              key={s.id}
-                              className={`rounded-panel p-3.5 ${penuh ? "bg-lilac/65" : "bg-mint/45"}`}
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <p className="font-display text-lg font-bold text-violet">
-                                  {s.mulai}–{s.selesai}
-                                </p>
-                                <span className={`text-xs font-bold ${penuh ? "text-muted" : "text-ok"}`}>
-                                  {s.terisi}/{s.kapasitas} terisi
-                                </span>
-                              </div>
-                              <p className="text-sm font-bold text-ink">{s.kelas}</p>
-                              <p className="text-xs text-muted">{s.usia}</p>
-
-                              <div className="mt-2.5 flex items-center justify-between gap-2">
-                                <div className="flex flex-wrap gap-1" aria-hidden>
-                                  {Array.from({ length: s.kapasitas }, (_, i) => (
-                                    <span
-                                      key={i}
-                                      className={`h-3 w-3 rounded-full border ${
-                                        i < s.terisi ? "border-violet bg-violet" : "border-ink bg-lemon"
-                                      }`}
-                                    />
-                                  ))}
-                                </div>
-                                {pengajuanMenunggu > 0 && (
-                                  <span className="rounded-full bg-lemon px-2 py-0.5 text-[11px] font-bold text-ink">
-                                    +{pengajuanMenunggu} antrean
-                                  </span>
-                                )}
-                              </div>
-
-                              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-2.5">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    bukaFormEditSlot(
-                                      cfgAsli ?? {
-                                        id: s.id,
-                                        hari: hari.hari,
-                                        mulai: s.mulai,
-                                        selesai: s.selesai,
-                                        kelas: s.kelas,
-                                        usia: s.usia,
-                                        kapasitas: s.kapasitas,
-                                        terisiDasar: s.terisi,
-                                      },
-                                    )
-                                  }
-                                  className="cursor-pointer rounded-full bg-white px-3 py-1 text-xs font-bold text-violet hover:bg-lemon hover:text-ink"
-                                >
-                                  Edit
-                                </button>
-
-                                {confirmDeleteSlotId === s.id ? (
-                                  <>
-                                    <button
-                                      type="button"
-                                      disabled={slotSaving}
-                                      onClick={() => void hapusSlot(s.id)}
-                                      className="cursor-pointer rounded-full bg-[#b4235a] px-3 py-1 text-xs font-bold text-white"
-                                    >
-                                      Ya, hapus
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => setConfirmDeleteSlotId(null)}
-                                      className="cursor-pointer rounded-full bg-white px-3 py-1 text-xs font-bold text-ink"
-                                    >
-                                      Batal
-                                    </button>
-                                  </>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    onClick={() => setConfirmDeleteSlotId(s.id)}
-                                    className="cursor-pointer rounded-full px-3 py-1 text-xs font-bold text-muted hover:bg-pink/60 hover:text-[#b4235a]"
-                                  >
-                                    Hapus
-                                  </button>
-                                )}
-                              </div>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-                  </div>
-                ))}
-              </section>
-            </div>
+          {/* VIEW 3: JADWAL & SLOT */}
+          {menuAktif === "jadwal" && (
+            <JadwalEditor
+              config={config}
+              aktifPerSesi={aktifPerSesi}
+              onChange={(c) => setConfig(c)}
+              onTidakSah={() => router.refresh()}
+            />
           )}
         </div>
       </div>
-
-      {/* Modal Konfirmasi Pendaftaran & Kirim ke WhatsApp Orang Tua */}
-      {confirmModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-konfirmasi-judul"
-        >
-          <div className="lapis max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-7">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 id="modal-konfirmasi-judul" className="font-display text-2xl font-bold text-ink">
-                  {confirmModal.item.namaAnak}
-                </h2>
-                <p className="text-xs text-muted">
-                  Orang tua: <strong className="text-ink">{confirmModal.item.namaOrtu}</strong> ·{" "}
-                  {confirmModal.item.noHp}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setConfirmModal(null)}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-lilac-soft text-ink hover:bg-lemon"
-                aria-label="Tutup modal konfirmasi"
-              >
-                <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
-                  <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                </svg>
-              </button>
-            </div>
-
-            <div className="mt-5 space-y-4">
-              <div>
-                <label htmlFor="modal-sesi" className="block text-xs font-bold text-ink">
-                  Pastikan Slot Sesi Kelas
-                </label>
-                <select
-                  id="modal-sesi"
-                  value={confirmModal.sesiId}
-                  onChange={(e) =>
-                    setConfirmModal((prev) => (prev ? { ...prev, sesiId: e.target.value } : null))
-                  }
-                  className="mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm font-bold text-ink focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
-                >
-                  {jadwalLive.map((d) => (
-                    <optgroup key={d.hari} label={d.hari}>
-                      {d.sesi.map((s) => {
-                        const penuh = s.kosong <= 0;
-                        return (
-                          <option key={s.id} value={s.id} disabled={penuh}>
-                            {d.hari}, {s.mulai}–{s.selesai} · {s.kelas} ({penuh ? "Penuh" : `${s.kosong} kosong`})
-                          </option>
-                        );
-                      })}
-                    </optgroup>
-                  ))}
-                </select>
-              </div>
-
-              <div className="rounded-panel bg-lilac-soft/75 p-3.5">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-muted">
-                  Pratinjau Pesan ke WhatsApp Orang Tua
-                </p>
-                <pre className="mt-2 whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-ink">
-                  {buatPesanWaOrtu({
-                    namaOrtu: confirmModal.item.namaOrtu,
-                    namaAnak: confirmModal.item.namaAnak,
-                    sesiLabel: (() => {
-                      const s = cariSesiDiJadwal(jadwalLive, confirmModal.sesiId);
-                      return s ? formatLabelSesi(s) : confirmModal.item.sesiLabel;
-                    })(),
-                    status: "dikonfirmasi",
-                    catatan: confirmModal.catatan,
-                  })}
-                </pre>
-              </div>
-
-              <div>
-                <label htmlFor="modal-catatan" className="block text-xs font-bold text-ink">
-                  Catatan / Jadwal Test Class untuk Orang Tua <span className="font-normal text-muted">(opsional)</span>
-                </label>
-                <textarea
-                  id="modal-catatan"
-                  rows={2}
-                  placeholder="Contoh: Test class gratis dijadwalkan hari Selasa pukul 10.00 WIB di Ruko Tiban Global ya Bunda."
-                  value={confirmModal.catatan}
-                  onChange={(e) =>
-                    setConfirmModal((prev) => (prev ? { ...prev, catatan: e.target.value } : null))
-                  }
-                  className="mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/65 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
-                />
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <button
-                type="button"
-                disabled={busyId === confirmModal.item.id}
-                onClick={() => void jalankanKonfirmasi()}
-                className={`${tombolUtama} w-full cursor-pointer px-6 py-3 text-sm disabled:opacity-60`}
-              >
-                {busyId === confirmModal.item.id ? "Menyimpan..." : "Konfirmasi"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
