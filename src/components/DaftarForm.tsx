@@ -329,7 +329,7 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
           >
             {hasil.kode}
           </p>
-          <p className="mt-2 text-sm text-muted">Simpan atau foto kode ini, ya. Kode tidak akan ditampilkan lagi.</p>
+          <p className="mt-2 text-sm text-muted">Mohon simpan atau foto kode ini ya, Bapak/Ibu. Kode ini tidak akan ditampilkan lagi.</p>
 
           <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
             Admin akan menghubungi lewat WhatsApp untuk konfirmasi. Ketersediaan kursi dikonfirmasi admin.
@@ -338,19 +338,19 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
 
           {/* Opsional: orang tua bisa langsung mengabari admin. Pesannya hanya berisi kode, tanpa data anak. */}
           <div className="mt-8 rounded-card bg-mint/50 p-5">
-            <p className="font-bold text-ink">Mau admin cepat tahu?</p>
+            <p className="font-bold text-ink">Biar pengajuan Bapak/Ibu cepat kami lihat</p>
             <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-muted">
-              Kirim kode pendaftaran ke WhatsApp admin. Pesannya hanya berisi kode, tidak ada data anak.
+              Boleh kirimkan kode pendaftaran ini ke WhatsApp admin kami. Isi pesannya hanya kode, tidak ada data si kecil.
             </p>
             <a
               href={`https://wa.me/${kontak.whatsapp}?text=${encodeURIComponent(
-                `Halo Lensa Baca, saya baru mengajukan pendaftaran online. Kode pendaftaran: ${hasil.kode}`,
+                `Halo Admin Lensa Baca, saya baru mengisi pendaftaran online. Kode pendaftaran saya: ${hasil.kode}. Terima kasih.`,
               )}`}
               target="_blank"
               rel="noopener noreferrer"
               className={`${tombolUtama} mt-4 px-7 py-3 text-sm`}
             >
-              Kabari admin via WhatsApp
+              Kirim kode ke WhatsApp admin
             </a>
           </div>
 
