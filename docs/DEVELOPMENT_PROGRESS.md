@@ -2,14 +2,15 @@
 
 > Log kemajuan pengerjaan kode. Isi setiap selesai sesi kerja (paling baru di atas).
 > Status fitur: ⬜ belum · 🟨 dikerjakan · ✅ selesai · ⏸️ tertahan (menunggu data/keputusan)
-> Terakhir diperbarui: 19 November 2026.
+> Terakhir diperbarui: 20 November 2026.
+> Catatan: entri log lama di bawah (gaya visual, palet, "semua border dihapus") sudah digantikan. Kondisi terkini ada di entri paling atas, 20 November 2026 (versi final sesi ini).
 
 ## Ringkasan status
 
 | Sprint | Status | Catatan |
 |---|---|---|
-| Sprint 0 — Fondasi | 🟨 | Next.js sudah di-setup; database, auth, hosting belum diputuskan |
-| Sprint 1 — Company profile + form | 🟨 | Landing page satu halaman jadi (konten masih placeholder); form belum |
+| Sprint 0 — Fondasi | 🟨 | Next.js di-setup; prototipe statis live di Vercel (deploy manual). Database, auth, hosting produksi belum diputuskan |
+| Sprint 1 — Company profile + form | 🟨 | Landing page lengkap jadi (data asli dari spanduk + dummy), papan slot sesi jadi (data dummy); formulir belum |
 | Sprint 2 — Admin | ⬜ | |
 | Sprint 3 — Pre-test | ⏸️ | Menunggu soal & kunci dari lembaga (Q-G) |
 | Sprint 4 — Uji & UAT | ⬜ | |
@@ -19,23 +20,31 @@
 | ID | Fitur | Status |
 |---|---|---|
 | FR-01 | Profil lembaga | 🟨 struktur jadi; sejarah & visi-misi menunggu W1, W2 |
-| FR-02 | Program | 🟨 struktur jadi; isi menunggu W3, W4, W8 |
-| FR-03 | Info pendaftaran | 🟨 alur 4 langkah (TO-BE); langkah 4 menunggu W27 |
-| FR-04 | Kontak | 🟨 struktur jadi; alamat/jam/telepon menunggu W7 |
-| FR-05 | Galeri | ⬜ |
+| FR-02 | Program | 🟨 tampil; kapasitas 6 dan kelas pra sekolah dari spanduk, nama/usia/biaya lain DUMMY (W3, W4, W8) |
+| FR-03 | Info pendaftaran | 🟨 alur 4 langkah mulai dari "Pilih sesi"; langkah 4 menunggu W27 dan arti "test class" (PRD T6) |
+| FR-04 | Kontak | 🟨 alamat, dua WhatsApp (Rina, Nini), Google Maps tersemat dari spanduk; jam buka masih DUMMY (W7) |
+| FR-05 | Galeri | 🟨 tile placeholder; menunggu foto dan izin (W30) |
 | FR-06–10 | Formulir & konfirmasi | ⬜ |
 | FR-11 | Cek status | ⬜ (keputusan tim) |
-| FR-12–18 | Pre-test | ⏸️ |
+| FR-12–18 | Pre-test | ⏸️ (hanya bagian penjelasan di landing page) |
 | FR-19–22 | Admin inti | ⬜ |
 | FR-23–25 | Admin tambahan | ⬜ |
+| FR-26 (usulan) | Papan slot per sesi | 🟨 tampilan jadi (data dummy); data dari database menunggu keputusan DB |
+| FR-27 (usulan) | Daftar hanya untuk sesi yang punya slot | 🟨 tombol hanya aktif di sesi kosong (ke WhatsApp); cek di server menunggu formulir + DB |
+| FR-28 (usulan) | Admin tandai lulus/keluar, slot terbuka | ⬜ |
+| FR-29 (usulan) | Admin kelola sesi dan kapasitas | ⬜ |
 
 ## Hal yang perlu dibereskan
 
 - [x] Program karangan ("Literasi SD", "Persiapan SMP") sudah diganti placeholder `[ISI-W3]`.
 - [x] `lang="id"` di `layout.tsx`.
 - [ ] Isi placeholder `[ISI-Wn]` di `src/content/lembaga.ts` dari hasil wawancara 10 Nov.
-- [ ] Isi `kontak.whatsapp` (format 62xxx) dan `kontak.mapsUrl` supaya tombol WhatsApp & Maps muncul.
-- [ ] Perubahan belum di-commit.
+- [x] `kontak.whatsapp` dan `kontak.mapsUrl` terisi dari spanduk (nomor Rina; Maps dari pencarian alamat). Ganti Maps dengan embed pin resmi bila ada.
+- [x] Semua perubahan sampai 20 November sudah di-commit dan di-push, dan prototipe sudah di-deploy ke Vercel.
+- [ ] Ganti semua data bertanda `DUMMY` di `src/content/lembaga.ts` dengan data lembaga (jam sesi, nama/usia kelas, biaya, jam buka, sejarah).
+- [ ] Tanyakan ke lembaga: arti "test class", izin memakai foto spanduk, aturan slot (satu anak lebih dari satu sesi, daftar tunggu).
+- [ ] Hubungkan repo ke Vercel (`vercel git connect`) bila ingin deploy otomatis tiap push. Sekarang deploy manual.
+- [ ] Menu HP tetap terbuka setelah satu tautan diketuk (perlu handler kecil di sisi klien).
 - [ ] Putuskan tech stack (lihat `SYSTEM_ARCHITECTURE.md` bagian 8).
 
 ## Keputusan baru: pendaftaran berbasis slot sesi (permintaan user, 20 November 2026)
@@ -43,11 +52,25 @@
 - Tiap hari ada beberapa sesi (contoh: 5 sesi mulai pukul 10.00 sampai sore). Tiap sesi punya kapasitas tetap.
 - Pendaftaran hanya dibuka untuk sesi yang masih punya slot kosong. Slot kosong baru muncul saat siswa lulus atau keluar.
 - Landing page sekarang menampilkan papan slot per hari (`src/components/SlotBoard.tsx`). Datanya DUMMY di `src/content/lembaga.ts`.
-- **Belum masuk PRD dan Bab II.** Perlu keputusan tim: tambah FR baru (ketersediaan slot, aturan pendaftaran per sesi),
-  tabel database sesi/kapasitas/siswa-aktif, dan siapa yang menandai siswa lulus/keluar (admin).
+- Sudah ditulis sebagai USULAN di `PRD.md` (FR-26..29, NFR-11, KB-10, T4–T6) dan `SYSTEM_ARCHITECTURE.md` (entitas `SESI_BELAJAR`, bagian 5a). **Belum ada di Bab II**: perlu persetujuan tim, lalu samakan.
 - Perlu dikonfirmasi ke lembaga: jam sesi, kapasitas tiap sesi, kelas per sesi, apakah satu anak mengambil lebih dari satu sesi per minggu.
 
 ## Log sesi
+
+### 21 November 2026 (revisi Fase 1: koreksi konten)
+- Berdasarkan spesifikasi revisi dan wawancara lanjutan Miss Rina. Keputusan user: pre-test dihapus total, harga per kelas disembunyikan (tampil SPP Rp 250.000 dan biaya daftar Rp 50.000), nomor WhatsApp tetap nomor Rina, **Fase 2 (formulir online) ditunda**, fokus landing page dan admin dulu.
+- `lembaga.ts` dan `page.tsx`: hapus bagian pre-test, Kelas Privat, klaim gratis biaya pendaftaran, nomor WA kedua, "2019"; pasang berdiri 1 Agustus 2023, jam 08.00–17.30, Instagram @bimbelensabaca, usia mulai 4 tahun, sertifikat dan video perpisahan, materi persiapan SD; alur daftar 4 langkah baru; papan slot diberi catatan "perkiraan" dan "Diperbarui" (tanggal masih DUMMY); sesi penuh menawarkan "Tanya daftar tunggu".
+- Dokumen `PRD`, `SYSTEM_ARCHITECTURE`, `DEVELOPMENT_PLAN` diberi catatan revisi di atas; belum ditulis ulang. Lint dan build lolos.
+- **Menunggu keputusan:** stack backend untuk halaman admin (database + login); TODO konfirmasi Miss Rina ada sebagai komentar `TODO(konfirmasi Miss Rina)` di `lembaga.ts`.
+
+### 20 November 2026 (versi final sesi ini)
+- **Slot sesi**: `src/components/SlotBoard.tsx` (tab Senin–Sabtu, kotak terisi/kosong, tombol "Daftar sesi ini" ke WhatsApp, sesi penuh "Ditutup sementara"); data `jadwal`/`ringkasSlot` di `lembaga.ts`. Kartu "slot kosong terdekat" di hero memakai data yang sama.
+- **Data spanduk** masuk (`SPANDUK`): alamat, kontak Rina dan Nini, maks. 6 murid per sesi, fasilitas, bonus gratis, kelas pra sekolah. Bagian baru "Fasilitas dan bonus", pita berjalan berisi fasilitas/bonus, Google Maps tersemat (iframe).
+- **UI**: tetap palet "Permen" (violet/pink/mint/lemon, Baloo 2 + DM Sans), ditambah kedalaman: tombol 3D tebal (`.chunky`), kartu berlapis (`.lapis`), bagian slot latar gelap, hero latar buku tulis bergaris (`.kertas`) dengan bentuk melayang, footer 4 kolom. Wave pembatas dicoba lalu dihapus (permintaan user).
+- **FAQ** jadi tab per topik (Slot, Pendaftaran, Belajar) lewat `src/components/FaqTabs.tsx`, tanpa tombol chat. Tombol WhatsApp dikurangi jadi satu per bagian.
+- **Review agen UI/UX** diterapkan: warna tepi tombol (bug urutan CSS), tilt kartu kembali saat hover, tombol sentuh 44px, pita berhenti saat disorot/difokus, kontras tab.
+- **Hosting prototipe**: https://bimbel-lensa-baca.vercel.app (Vercel, akun nairajie, deploy manual). Footer menulis "Prototipe: sebagian besar isi masih data contoh".
+- **Berikutnya:** isi data DUMMY dari lembaga; putuskan database dan auth; formulir pendaftaran yang memilih sesi (cek kapasitas di server); dashboard admin dengan tandai lulus/keluar.
 
 ### 20 November 2026 (data dari foto spanduk lembaga)
 - Data asli dari spanduk masuk ke `src/content/lembaga.ts` (bertanda `SPANDUK`): alamat Ruko Tiban Global Blok E No. 5 (Sekupang, Batam),

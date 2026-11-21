@@ -88,22 +88,20 @@ export default function SlotBoard({ jadwal, waBase, awal }: Props) {
             return (
               <li
                 key={s.id}
-                className={`grid items-center gap-x-6 gap-y-3 rounded-panel px-5 py-4 md:grid-cols-[9.5rem_1fr_11rem_9.5rem] ${
+                className={`grid items-center gap-x-6 gap-y-3 rounded-panel px-5 py-4 md:grid-cols-[10.5rem_1fr_10.5rem] ${
                   penuh ? "bg-lilac/60" : "bg-mint/70"
                 }`}
               >
-                <p
-                  className={`whitespace-nowrap font-display text-3xl font-bold leading-none ${
-                    penuh ? "text-muted" : "text-violet"
-                  }`}
-                >
-                  {s.mulai}
-                  <span className="ml-1.5 text-sm font-medium text-muted">–{s.selesai}</span>
-                </p>
-
                 <div>
-                  <p className="font-bold leading-tight">{s.kelas}</p>
-                  <p className="text-sm text-muted">{s.usia}</p>
+                  <p
+                    className={`whitespace-nowrap font-display text-3xl font-bold leading-none ${
+                      penuh ? "text-muted" : "text-violet"
+                    }`}
+                  >
+                    {s.mulai}
+                    <span className="ml-1.5 text-sm font-medium text-muted">–{s.selesai}</span>
+                  </p>
+                  <p className="mt-1.5 whitespace-nowrap text-sm font-medium text-muted">{s.kelas}</p>
                 </div>
 
                 <div>
@@ -126,9 +124,13 @@ export default function SlotBoard({ jadwal, waBase, awal }: Props) {
                 </div>
 
                 {penuh ? (
-                  <p className="rounded-full bg-white/70 px-3 py-2.5 text-center text-sm font-medium text-muted">
-                    Ditutup sementara
-                  </p>
+                  <a
+                    href={`${waBase}?text=${encodeURIComponent(pesan.replace("mau daftar", "mau masuk daftar tunggu"))}`}
+                    className="inline-flex min-h-11 items-center justify-center rounded-full bg-white/70 px-3 py-2.5 text-center text-sm font-bold text-violet hover:bg-white"
+                    aria-label={`Tanya daftar tunggu sesi ${hari.hari} ${s.mulai} sampai ${s.selesai}, ${s.kelas}`}
+                  >
+                    Tanya daftar tunggu
+                  </a>
                 ) : (
                   <a
                     href={`${waBase}?text=${encodeURIComponent(pesan)}`}

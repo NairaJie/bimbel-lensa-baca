@@ -21,6 +21,7 @@ laporan dan keputusan ada di Project claude.ai "Capstone Project".
   - dua jalur: anak didampingi wali, atau diisi wali berdasarkan pengamatan;
   - output ringkasan capaian per aspek (huruf, suku kata, berhitung), dihitung otomatis, tampil ke wali dan admin;
   - TANPA penetapan level, bukan penentu penerimaan/penempatan.
+- Pendaftaran berbasis slot sesi (usulan user, 20 Nov 2026, belum di Bab II): tiap hari ada beberapa sesi, tiap sesi maks. 6 murid (spanduk). Pendaftaran hanya dibuka untuk sesi dengan slot kosong; slot terbuka saat siswa lulus/keluar. Lihat PRD FR-26..29.
 - Rencana sprint: (1) company profile + form pendaftaran, (2) dashboard admin, (3) pre-test.
 - Data anak adalah data sensitif: perhatikan privasi dan hak akses.
 
@@ -28,10 +29,12 @@ laporan dan keputusan ada di Project claude.ai "Capstone Project".
 - Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. Sumber kode di `src/app/`.
 - Next.js versi ini punya perubahan besar dari yang umum dikenal. Ikuti `AGENTS.md`: baca docs di `node_modules/next/dist/docs/` sebelum menulis kode.
 - Perintah: `npm run dev`, `npm run build`, `npm run lint`.
-- Pilihan teknologi final (backend, database, hosting) belum diputuskan. Itu bagian Bab III. Tanyakan sebelum memilih.
+- Pilihan teknologi final (backend, database, hosting produksi) belum diputuskan. Itu bagian Bab III. Tanyakan sebelum memilih.
+- Prototipe statis sudah live di Vercel: https://bimbel-lensa-baca.vercel.app (deploy manual `npx vercel deploy --prod`, akun nairajie, belum tersambung Git). Perubahan yang mau terlihat orang lain harus di-deploy ulang.
+- Data lembaga ada di `src/content/lembaga.ts`. Penanda: `SPANDUK` = terkonfirmasi dari foto spanduk, `DUMMY` = contoh untuk prototipe (wajib diganti), `[ISI-Wn]` = menunggu wawancara.
 
 ## Aturan kerja
 - Komunikasi dengan user pakai bahasa Indonesia santai. Teks di UI pakai bahasa Indonesia yang ramah untuk orang tua.
-- Jangan mengarang data lembaga (jam, harga, program, soal pre-test). Pakai placeholder yang jelas dan catat sebagai pertanyaan terbuka.
+- Jangan mengarang data lembaga (jam, harga, program, soal pre-test). Pakai placeholder yang jelas dan catat sebagai pertanyaan terbuka. Pengecualian prototipe: data contoh boleh dipakai bila diberi tanda `DUMMY` di `lembaga.ts` dan footer website menyebut "Prototipe".
 - Soal dan kunci pre-test berasal dari lembaga (Q-G). Jangan buat sendiri sebagai data final.
 - Perubahan besar (struktur, dependensi baru, skema data): jelaskan dulu, tunggu persetujuan.

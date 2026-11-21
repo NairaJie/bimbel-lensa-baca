@@ -3,7 +3,12 @@
 > **Status: USULAN.** Yang sudah pasti hanya frontend (Next.js 16, React 19, TypeScript, Tailwind 4).
 > Database, autentikasi, dan hosting masih menunggu keputusan tim di Bab III (tracker 3.3).
 > Bagian bertanda **[USULAN]** boleh diganti. Setelah diputuskan, ubah tanda jadi **[FINAL]** dan catat di master-tracker.
-> Terakhir diperbarui: 19 November 2026.
+> Terakhir diperbarui: 20 November 2026.
+
+> **REVISI 21 November 2026 (keputusan user, berdasarkan wawancara lanjutan Miss Rina):** pre-test **dihapus total** dari website
+> (semua FR/NFR/KB/sprint/tabel terkait pre-test di dokumen ini tidak berlaku lagi); tidak ada kelas privat; pendaftaran online
+> menjadi jalur tambahan (konfirmasi admin lewat WhatsApp, tanpa akun orang tua); papan slot hanya info perkiraan yang diubah admin
+> (menggantikan FR-26..29 yang otomatis). Isi dokumen ini belum ditulis ulang; rujuk `DEVELOPMENT_PROGRESS.md` dan spesifikasi revisi.
 
 ## 1. Gambaran umum
 
@@ -36,7 +41,8 @@ flowchart LR
 | Validasi | Zod (dipakai di form dan server) | [USULAN] | Satu skema untuk FR-07 di dua sisi |
 | Auth admin | Auth.js, atau Supabase Auth kalau pakai Supabase | [USULAN] | Hash password + session aman (NFR-04) |
 | File/gambar | Supabase Storage atau folder `public/` | [USULAN] | Gambar butir pre-test & galeri |
-| Hosting | Vercel (tier gratis) | [USULAN] | Integrasi Next.js, HTTPS otomatis (NFR-09) |
+| Hosting | Vercel (tier gratis) | [USULAN] | Integrasi Next.js, HTTPS otomatis (NFR-09). Prototipe statis sudah live di https://bimbel-lensa-baca.vercel.app (deploy manual dengan `vercel deploy --prod`, belum tersambung ke Git) |
+| Peta | iframe Google Maps embed (tanpa API key) | **[FINAL untuk prototipe]** | Cukup untuk menampilkan lokasi |
 | Repositori | Git + GitHub | [USULAN] | NFR-10, kolaborasi 5 anggota |
 
 > Catatan: Next.js 16 punya perubahan API dari versi lama. Sebelum menulis kode, cek docs di
@@ -64,6 +70,7 @@ src/
   lib/
     db.ts                       # koneksi database
     validation.ts               # skema Zod
+    slot.ts                     # hitung slot kosong, cek kapasitas (fungsi murni + uji)
     scoring.ts                  # logika skor pre-test (fitur inti, wajib ada unit test)
     auth.ts
 docs/                           # PRD, arsitektur, rencana, progres
@@ -77,6 +84,7 @@ erDiagram
   PENDAFTARAN ||--|| WALI : diisi_oleh
   PENDAFTARAN ||--o{ RIWAYAT_STATUS : punya
   PENDAFTARAN ||--o| PRETEST_SESI : punya
+  PENDAFTARAN }o--|| SESI_BELAJAR : memilih
   PRETEST_SESI ||--o{ PRETEST_JAWABAN : berisi
   PRETEST_BUTIR ||--o{ PRETEST_JAWABAN : dijawab
   ADMIN ||--o{ RIWAYAT_STATUS : mengubah
@@ -120,6 +128,15 @@ erDiagram
     string jawaban
     boolean benar
   }
+  SESI_BELAJAR {
+    uuid id
+    string hari "senin..sabtu"
+    time jam_mulai
+    time jam_selesai
+    string kelas
+    int kapasitas "maks. 6 murid per sesi (spanduk)"
+    boolean aktif
+  }
   ADMIN {
     uuid id
     string email
@@ -143,6 +160,14 @@ erDiagram
 - **Tidak ada** konversi ke level, label lulus/gagal, atau rekomendasi kelas (D9).
 - Jalur "diisi wali berdasarkan pengamatan" memakai butir pernyataan (mis. "Anak sudah mengenal huruf A–Z?"), skornya mengikuti kunci yang disusun bersama lembaga.
 - Logika ditaruh di `lib/scoring.ts` sebagai fungsi murni supaya mudah diuji (KB-03, NFR-08).
+
+## 5a. Logika slot sesi (usulan, FR-26 s.d. FR-28)
+
+- `terisi` = jumlah pendaftaran pada sesi itu yang statusnya aktif (diterima, belum lulus/keluar). `kosong = kapasitas − terisi`.
+- Status `lulus` dan `keluar` melepas slot. Admin yang mengubah status (FR-28), jadi slot terbuka lewat satu aksi.
+- Pendaftaran ke sesi penuh **ditolak di server**. Cek kapasitas dan simpan pendaftaran dalam satu transaksi (kunci baris sesi, mis. `SELECT ... FOR UPDATE`) supaya dua pendaftar serentak tidak sama-sama mengambil slot terakhir (NFR-11).
+- Tampilan publik hanya menampilkan angka kapasitas, terisi, kosong. Tidak ada data anak.
+- Prototipe: data slot masih dummy di `src/content/lembaga.ts` (`jadwal`, `ringkasSlot`), tampilan di `src/components/SlotBoard.tsx`. Saat database ada, ganti sumber data itu tanpa mengubah tampilan.
 
 ## 6. Keamanan & privasi
 
@@ -171,5 +196,6 @@ erDiagram
 1. Database + penyedia (Supabase / Neon / lainnya).
 2. ORM (Prisma / Drizzle).
 3. Metode auth admin.
-4. Hosting.
-5. Siapa admin dan perangkat yang dipakai (W24), memengaruhi desain dashboard.
+4. Hosting produksi (prototipe sudah di Vercel, lihat tabel tech stack).
+5. Aturan slot: satu anak boleh di lebih dari satu sesi? ada daftar tunggu? (lihat PRD T4, T5).
+6. Siapa admin dan perangkat yang dipakai (W24), memengaruhi desain dashboard.

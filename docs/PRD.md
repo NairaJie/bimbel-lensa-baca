@@ -2,7 +2,13 @@
 
 > Product Requirements Document. Diturunkan dari Bab II (draf v1) di Project "Capstone Project".
 > Kalau Bab II berubah, file ini ikut diperbarui. ID kebutuhan (K-xx, FR-xx, NFR-xx) sama dengan Bab II.
-> Terakhir diperbarui: 19 November 2026.
+> Terakhir diperbarui: 20 November 2026.
+> **Catatan:** FR-26 s.d. FR-29, NFR-11, KB-10 dan T4–T6 di bawah adalah USULAN dari keputusan user (20 November 2026) dan **belum ada di Bab II**. Setelah tim menyetujui, samakan dengan Bab II.
+
+> **REVISI 21 November 2026 (keputusan user, berdasarkan wawancara lanjutan Miss Rina):** pre-test **dihapus total** dari website
+> (semua FR/NFR/KB/sprint/tabel terkait pre-test di dokumen ini tidak berlaku lagi); tidak ada kelas privat; pendaftaran online
+> menjadi jalur tambahan (konfirmasi admin lewat WhatsApp, tanpa akun orang tua); papan slot hanya info perkiraan yang diubah admin
+> (menggantikan FR-26..29 yang otomatis). Isi dokumen ini belum ditulis ulang; rujuk `DEVELOPMENT_PROGRESS.md` dan spesifikasi revisi.
 
 ## 1. Ringkasan
 
@@ -15,6 +21,16 @@ Produk ini adalah website yang berisi:
 2. **Pendaftaran online**: formulir untuk orang tua/wali tanpa harus datang ke lokasi.
 3. **Pre-test**: gambaran awal kemampuan calistung anak, sebagai fitur pendukung.
 4. **Dashboard admin**: mengelola data pendaftar, melihat ringkasan pre-test, mengubah status.
+5. **Slot sesi** (usulan): belajar dibagi per sesi dengan kapasitas tetap; pendaftaran hanya dibuka untuk sesi yang masih punya slot kosong.
+
+### Fakta terkonfirmasi dari spanduk lembaga (foto, 20 November 2026)
+
+- Alamat: Ruko Tiban Global Blok E No. 5, Kelurahan Tiban Indah, Kecamatan Sekupang, Batam, Kepulauan Riau.
+- Info lengkap: 0812-6142-3116 (Rina) dan 0815-3666-4907 (Nini).
+- Satu sesi belajar maksimal 6 murid. Ada kelas khusus pra sekolah.
+- Fasilitas: ruang belajar luas dan nyaman, ruang tunggu dengan area bermain anak, pengajar berpengalaman, CCTV.
+- Gratis: biaya pendaftaran, test class, buku belajar (buku tulis kotak), perlengkapan tulis.
+- Belum ada di spanduk (masih dummy di website): jam buka, jam sesi, nama kelas selain pra sekolah, rentang usia, biaya bulanan.
 
 ## 2. Masalah yang diselesaikan
 
@@ -38,7 +54,7 @@ Produk ini adalah website yang berisi:
 ## 4. Ruang lingkup
 
 ### Termasuk
-- Company profile, pendaftaran online, pre-test versi minimal, dashboard admin.
+- Company profile, pendaftaran online, pre-test versi minimal, dashboard admin, ketersediaan slot per sesi.
 - Tampilan responsif, utamakan HP.
 
 ### Tidak termasuk (masuk Saran Bab VI)
@@ -92,6 +108,16 @@ Prioritas MoSCoW: **Must** wajib untuk lulus uji, **Should** diharapkan, **Could
 | FR-24 | Ekspor data pendaftar (CSV/Excel) | Could | W12 |
 | FR-25 | Ubah konten company profile | Could | W26 |
 
+### 5.5 Slot sesi (USULAN, belum di Bab II)
+| ID | Kebutuhan | Prioritas | Catatan |
+|---|---|---|---|
+| FR-26 | Menampilkan ketersediaan slot per sesi per hari (kapasitas, terisi, kosong) di halaman publik | Must | Prototipe sudah ada (data dummy) |
+| FR-27 | Pendaftaran hanya untuk sesi yang masih punya slot kosong; sesi penuh ditutup | Must | Dicek ulang di server saat kirim, bukan hanya di tampilan |
+| FR-28 | Admin menandai siswa lulus atau keluar, dan slot sesi itu terbuka otomatis | Must | Tanpa ini slot tidak pernah bertambah |
+| FR-29 | Admin mengelola jadwal sesi (hari, jam, kelas, kapasitas) | Should | Jam sesi menunggu data lembaga |
+
+Aturan slot: `slot kosong = kapasitas sesi − siswa aktif di sesi itu`. Siswa aktif = pendaftar yang statusnya diterima dan belum lulus/keluar.
+
 ## 6. Kebutuhan nonfungsional
 
 | ID | Kategori | Target |
@@ -106,6 +132,7 @@ Prioritas MoSCoW: **Must** wajib untuk lulus uji, **Should** diharapkan, **Could
 | NFR-08 | Keandalan | Skor pre-test selalu sesuai kunci |
 | NFR-09 | Ketersediaan | Bisa diakses lewat URL publik (hosting: Bab III) |
 | NFR-10 | Keterpeliharaan | Kode terdokumentasi dan ada di repositori |
+| NFR-11 | Integritas slot (usulan) | Jumlah siswa di sebuah sesi tidak pernah melebihi kapasitas, termasuk bila dua orang mendaftar slot terakhir bersamaan |
 
 ## 7. Alur utama
 
@@ -127,6 +154,7 @@ Prioritas MoSCoW: **Must** wajib untuk lulus uji, **Should** diharapkan, **Could
 | KB-06 | SUS (opsional) | ≥ 68 |
 | KB-07/08 | Penyelesaian tugas | Orang tua dan admin bisa menyelesaikan tugas utama tanpa bantuan |
 | KB-09 | Harapan lembaga | Menunggu W37 |
+| KB-10 | Ketepatan slot (usulan) | Skenario uji: sesi penuh tidak bisa didaftar, slot terbuka setelah siswa lulus/keluar, dua pendaftaran serentak untuk slot terakhir hanya satu yang berhasil |
 
 ## 9. Keputusan terbuka
 
@@ -138,4 +166,7 @@ Prioritas MoSCoW: **Must** wajib untuk lulus uji, **Should** diharapkan, **Could
 | Q-G | Soal dan kunci pre-test dari lembaga | Wajib sebelum sprint pre-test |
 | — | FR-11, FR-25 dipakai atau tidak | Keputusan tim |
 | — | Aturan deteksi pendaftaran ganda (NFR-06) | Usulan: nama anak + tanggal lahir + no. telepon |
-| — | Tech stack dan hosting | Lihat SYSTEM_ARCHITECTURE.md |
+| — | Tech stack dan hosting | Lihat SYSTEM_ARCHITECTURE.md. Prototipe statis sudah live di Vercel (20 Nov 2026) |
+| T4 | Boleh satu anak mengambil lebih dari satu sesi per minggu? | Menunggu lembaga (memengaruhi hitungan slot) |
+| T5 | Sesi penuh: hanya ditutup, atau ada daftar tunggu? | Usulan: ditutup dulu, daftar tunggu masuk Saran Bab VI |
+| T6 | Apa itu "test class" (spanduk) dan apa bedanya dengan tes langsung di lokasi? | Menunggu lembaga; memengaruhi langkah 4 alur pendaftaran (W27) |

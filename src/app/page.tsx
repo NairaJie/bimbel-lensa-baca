@@ -1,9 +1,11 @@
+import Image from "next/image";
 import FaqTabs from "@/components/FaqTabs";
 import SlotBoard from "@/components/SlotBoard";
 import {
   alurBelajar,
   alurDaftar,
   aspek,
+  biaya,
   bonusGratis,
   fasilitas,
   galeri,
@@ -12,9 +14,10 @@ import {
   kontak,
   kosongPerKelas,
   lembaga,
-  preTest,
+  manfaat,
   program,
   ringkasSlot,
+  slotDiperbarui,
   tanyaKelompok,
 } from "@/content/lembaga";
 
@@ -26,7 +29,6 @@ async function Tahun() {
 const nav = [
   { href: "#slot", label: "Slot" },
   { href: "#program", label: "Kelas" },
-  { href: "#tentang", label: "Tentang" },
   { href: "#daftar", label: "Pendaftaran" },
   { href: "#kontak", label: "Kontak" },
 ];
@@ -47,7 +49,6 @@ const kartuKemampuan = [
   { latar: "bg-lemon", huruf: "text-ink", miring: "-rotate-1", edge: "[--edge:#cfa91c]" },
 ];
 
-const warnaStatistik = ["bg-pink", "bg-mint", "bg-lemon", "bg-paper"];
 const warnaLangkah = ["bg-pink", "bg-mint", "bg-lemon", "bg-lilac"];
 const warnaGaleri = ["bg-pink", "bg-mint", "bg-lemon", "bg-lilac"];
 
@@ -89,6 +90,59 @@ function Pita() {
         </div>
       </div>
     </div>
+  );
+}
+
+type JenisDekor = "buku" | "pensil" | "penghapus" | "tas";
+
+// Hiasan kecil bertema belajar. Hanya tampil di layar lebar dan diletakkan di tepi, supaya isi tetap jadi pusat perhatian.
+function Dekor({ jenis, className = "" }: { jenis: JenisDekor; className?: string }) {
+  const dasar = `pointer-events-none absolute hidden lg:block ${className}`;
+  if (jenis === "buku")
+    return (
+      <svg viewBox="0 0 56 40" className={`${dasar} h-10 w-14`} aria-hidden>
+        <path d="M3 6q13-5 25 3v28q-12-7-25-2z" fill="var(--pink)" />
+        <path d="M53 6q-13-5-25 3v28q12-7 25-2z" fill="var(--mint)" />
+        <path d="M28 9v28" stroke="var(--violet)" strokeWidth="3" strokeLinecap="round" />
+        <path d="M9 15q6-1 12 2M9 22q6-1 12 2M35 17q6-3 12-2M35 24q6-3 12-2" stroke="var(--violet)" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.45" />
+      </svg>
+    );
+  if (jenis === "pensil")
+    return (
+      <svg viewBox="0 0 24 68" className={`${dasar} h-16 w-6`} aria-hidden>
+        <rect x="3" y="4" width="18" height="9" rx="3" fill="var(--pink)" />
+        <rect x="3" y="13" width="18" height="5" fill="var(--violet)" />
+        <rect x="3" y="18" width="18" height="30" fill="var(--lemon)" />
+        <path d="M3 48h18l-9 17z" fill="#f4c9a0" />
+        <path d="M9 59h6l-3 6z" fill="var(--ink)" />
+      </svg>
+    );
+  if (jenis === "penghapus")
+    return (
+      <svg viewBox="0 0 48 26" className={`${dasar} h-7 w-12`} aria-hidden>
+        <rect width="48" height="26" rx="7" fill="var(--pink)" />
+        <rect x="24" width="24" height="26" rx="7" fill="var(--violet)" />
+        <rect x="24" width="9" height="26" fill="var(--violet)" />
+      </svg>
+    );
+  return (
+    <svg viewBox="0 0 40 48" className={`${dasar} h-12 w-10`} aria-hidden>
+      <path d="M13 13V9a7 7 0 0 1 14 0v4" fill="none" stroke="var(--violet)" strokeWidth="3.5" strokeLinecap="round" />
+      <rect x="3" y="12" width="34" height="34" rx="11" fill="var(--violet)" />
+      <rect x="10" y="27" width="20" height="13" rx="6" fill="var(--lemon)" />
+      <path d="M13 33h14" stroke="var(--violet)" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function Balok({ huruf, className = "", warna }: { huruf: string; className?: string; warna: string }) {
+  return (
+    <span
+      className={`flex items-center justify-center rounded-[20px] font-display font-bold shadow-[0_6px_0_0_rgba(43,35,80,0.14)] ${warna} ${className}`}
+      aria-hidden
+    >
+      {huruf}
+    </span>
   );
 }
 
@@ -305,17 +359,22 @@ export default function Home() {
         {/* Slot */}
         <section id="slot" className="titik on-violet relative scroll-mt-24 bg-ink text-white">
           <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-            <div className="absolute -right-24 top-10 h-72 w-72 rounded-full bg-violet/40" />
-            <div className="absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-lemon/15" />
+            <Bintang className="melayang absolute right-[5%] top-10 h-9 w-9 text-lemon [--r:10deg]" />
+            <svg viewBox="0 0 40 40" className="melayang absolute bottom-10 left-[4%] hidden h-8 w-8 text-pink [--r:-8deg] md:block">
+              <path d="M20 4v32M4 20h32" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
+            </svg>
           </div>
           <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[0.8fr_1.6fr] lg:gap-14">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <h2 className={`${judul} text-white`}>Slot kosong per sesi</h2>
               <ul className="mt-6 space-y-4 text-lg leading-relaxed text-white/80">
                 <li>Setiap sesi hanya menerima anak sebanyak kapasitasnya, supaya pengajar bisa mendampingi satu per satu.</li>
-                <li>Pendaftaran hanya dibuka untuk sesi yang masih punya slot kosong.</li>
-                <li>Sesi yang penuh dibuka lagi saat ada siswa yang lulus atau keluar.</li>
+                <li>Sesi yang penuh tetap bisa dipilih dan masuk daftar tunggu.</li>
               </ul>
+              <p className="mt-6 rounded-panel bg-white/10 px-4 py-3 text-sm leading-relaxed text-white/90">
+                {biaya.kuota}. Ketersediaan bersifat perkiraan, kursi dikonfirmasi admin.
+                <span className="mt-1 block font-bold text-lemon">Diperbarui: {slotDiperbarui}</span>
+              </p>
               <div className="mt-7 flex gap-6 text-sm font-medium text-white">
                 <span className="flex items-center gap-2">
                   <span className="h-4 w-4 rounded-full border-2 border-violet bg-violet ring-2 ring-white/70" aria-hidden />
@@ -332,8 +391,13 @@ export default function Home() {
         </section>
 
         {/* Tiga kemampuan */}
-        <section id="kemampuan" className="relative scroll-mt-24">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <section id="kemampuan" className="relative scroll-mt-24 overflow-hidden">
+          <div className="pointer-events-none absolute inset-0" aria-hidden>
+            <Dekor jenis="buku" className="right-[4%] top-20 rotate-6" />
+            <Dekor jenis="pensil" className="left-[3%] bottom-20 -rotate-[25deg]" />
+            <Bintang className="melayang absolute right-[14%] bottom-16 h-8 w-8 text-lemon [--r:10deg]" />
+          </div>
+          <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <h2 className={judul}>Tiga kemampuan dasar</h2>
             <div className="mt-12 grid gap-8 md:grid-cols-3">
               {aspek.map((a, i) => {
@@ -353,57 +417,87 @@ export default function Home() {
         </section>
 
         {/* Kelas */}
-        <section id="program" className="relative scroll-mt-24 bg-lilac-soft">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-            <h2 className={judul}>Pilihan kelas</h2>
-            <ul className="mt-10 space-y-5">
+        <section id="program" className="relative scroll-mt-24 overflow-hidden bg-lilac-soft">
+          <div className="pointer-events-none absolute inset-0" aria-hidden>
+            <Bintang className="melayang absolute right-[12%] top-14 h-9 w-9 text-lemon [--r:10deg]" />
+            <Dekor jenis="pensil" className="right-[4%] top-24 rotate-[24deg]" />
+            <Dekor jenis="penghapus" className="left-[3%] bottom-20 -rotate-12" />
+          </div>
+          <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
+            <h2 className={judul}>Kelas</h2>
+            <ul className="mt-10">
               {program.map((p) => {
-                const sisa = p.kelasId ? kosongPerKelas(p.kelasId) : null;
+                const sisa = kosongPerKelas(p.kelasId);
+                const tile = "rounded-panel p-4";
+                const label = "text-sm font-medium text-muted";
+                const nilai = "mt-1 font-display text-2xl font-bold leading-tight text-ink";
                 return (
                   <li
                     key={p.nama}
-                    className="kartu-miring lapis grid items-center gap-5 rounded-card bg-white p-6 [--edge:#bba8f2] md:grid-cols-[1.3fr_1fr_1fr_auto] md:gap-8 md:px-8"
+                    className="kartu-miring lapis grid items-center gap-8 rounded-card bg-white p-7 [--edge:#bba8f2] md:grid-cols-[1fr_1.2fr] md:gap-12 md:p-10"
                   >
                     <div>
-                      <span className="mb-2.5 inline-block -rotate-3 rounded-full bg-lemon px-3 py-1.5 text-sm font-bold leading-none">
+                      <span className="mb-3 inline-block -rotate-3 rounded-full bg-lemon px-4 py-2 text-base font-bold leading-none">
                         {p.usia}
                       </span>
-                      <h3 className="font-display text-2xl font-bold leading-tight">{p.nama}</h3>
-                      <p className="mt-1 text-muted">{p.ringkas}</p>
+                      <h3 className="font-display text-3xl font-bold leading-tight sm:text-4xl">{p.nama}</h3>
+                      <p className="mt-3 text-lg leading-relaxed text-muted">{p.ringkas}</p>
                     </div>
-                    <dl className="space-y-3 text-sm">
-                      <div>
-                        <dt className="text-muted">Format</dt>
-                        <dd className="font-bold">{p.format}</dd>
+                    <dl className="grid grid-cols-2 gap-4">
+                      <div className={`${tile} bg-pink`}>
+                        <dt className={label}>Per sesi</dt>
+                        <dd className={nilai}>Maks. 6 anak</dd>
                       </div>
-                      <div>
-                        <dt className="text-muted">Sesi dimulai</dt>
-                        <dd className="font-bold">{p.kelasId ? `Pukul ${jamKelas(p.kelasId)}` : "Disepakati bersama"}</dd>
+                      <div className={`${tile} bg-lilac`}>
+                        <dt className={label}>Durasi</dt>
+                        <dd className={nilai}>{biaya.menit}</dd>
+                      </div>
+                      <div className={`${tile} bg-lemon/70`}>
+                        <dt className={label}>Sesi dimulai</dt>
+                        <dd className="mt-1 font-display text-xl font-bold leading-snug text-ink">{jamKelas(p.kelasId)}</dd>
+                      </div>
+                      <div className={`${tile} ${sisa > 0 ? "bg-mint" : "bg-lilac"}`}>
+                        <dt className={label}>Slot minggu ini</dt>
+                        <dd className={`${nilai} ${sisa > 0 ? "text-ok" : "text-muted"}`}>
+                          {sisa > 0 ? `${sisa} kosong` : "Penuh"}
+                        </dd>
                       </div>
                     </dl>
-                    <div className="text-sm">
-                      <p className="text-muted">Slot minggu ini</p>
-                      <p
-                        className={`mt-1 inline-block rounded-full px-3 py-1.5 font-bold ${
-                          sisa === null ? "bg-lilac" : sisa > 0 ? "bg-mint text-ok" : "bg-lilac text-muted"
-                        }`}
-                      >
-                        {sisa === null ? "Tanya lewat WhatsApp" : sisa > 0 ? `${sisa} kosong` : "Penuh"}
-                      </p>
-                    </div>
-                    <p className="justify-self-start whitespace-nowrap font-display text-2xl font-bold leading-[1.1] text-violet md:justify-self-end">
-                      {p.biaya}
-                    </p>
                   </li>
                 );
               })}
             </ul>
+
+            <div className="on-violet lapis relative mt-8 overflow-hidden rounded-card bg-violet p-7 text-white [--edge:#3b2594] md:p-10">
+              <div className="pointer-events-none absolute inset-0" aria-hidden>
+              </div>
+              <dl className="relative grid gap-4 sm:grid-cols-3">
+                {[
+                  { l: "SPP", v: biaya.spp },
+                  { l: "Biaya pendaftaran", v: biaya.pendaftaran },
+                  { l: "Usia", v: biaya.usia.replace(/\.$/, "") },
+                ].map((x) => (
+                  <div key={x.l} className="rounded-panel bg-white/12 p-5">
+                    <dt className="text-sm font-medium text-white/80">{x.l}</dt>
+                    <dd className="mt-1 font-display text-3xl font-bold leading-tight">{x.v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="relative mt-5 inline-block rounded-full bg-lemon px-4 py-2 text-sm font-bold text-ink">
+                SPP naik Rp 50.000 setiap awal tahun
+              </p>
+            </div>
           </div>
         </section>
 
         {/* Alur belajar */}
-        <section id="belajar" className="scroll-mt-24">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <section id="belajar" className="relative scroll-mt-24 overflow-hidden">
+          <div className="pointer-events-none absolute inset-0" aria-hidden>
+            <Dekor jenis="tas" className="right-[4%] top-16 rotate-6" />
+            <Dekor jenis="penghapus" className="left-[3%] bottom-16 -rotate-12" />
+            <svg viewBox="0 0 40 40" className="melayang absolute left-[6%] top-20 hidden h-7 w-7 text-violet [--r:8deg] md:block"><path d="M20 4v32M4 20h32" stroke="currentColor" strokeWidth="7" strokeLinecap="round" /></svg>
+          </div>
+          <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <h2 className={judul}>Begini anak belajar di sini</h2>
             <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {alurBelajar.map((l, i) => (
@@ -423,8 +517,13 @@ export default function Home() {
         </section>
 
         {/* Fasilitas dan bonus */}
-        <section id="fasilitas" className="relative scroll-mt-24 bg-lilac-soft">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <section id="fasilitas" className="relative scroll-mt-24 overflow-hidden bg-lilac-soft">
+          <div className="pointer-events-none absolute inset-0" aria-hidden>
+            <Dekor jenis="buku" className="left-[3%] top-16 -rotate-6" />
+            <Dekor jenis="pensil" className="right-[4%] bottom-16 rotate-[28deg]" />
+            <Bintang className="melayang absolute right-[8%] top-16 h-8 w-8 text-lemon [--r:-12deg]" />
+          </div>
+          <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <h2 className={judul}>Fasilitas dan bonus</h2>
             <div className="mt-12 grid items-start gap-8 md:grid-cols-2">
               <div className="lapis rounded-card bg-white p-7 [--edge:#bba8f2]">
@@ -444,7 +543,7 @@ export default function Home() {
               </div>
 
               <div className="on-violet kartu-miring lapis rounded-card bg-violet p-7 text-white [--edge:#3b2594] md:rotate-1">
-                <h3 className="font-display text-2xl font-bold">Gratis untuk pendaftar baru</h3>
+                <h3 className="font-display text-2xl font-bold">Gratis untuk murid Lensa Baca</h3>
                 <ul className="mt-5 space-y-3">
                   {bonusGratis.map((b) => (
                     <li key={b} className="flex items-center gap-3 rounded-panel bg-white/12 px-4 py-3 text-lg font-medium">
@@ -458,74 +557,65 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Pre-test */}
-        <section id="pretest" className="scroll-mt-24">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 md:grid-cols-2 md:gap-20">
-            <div>
-              <span className="inline-block rounded-full bg-lemon px-3 py-1.5 text-sm font-bold leading-none">Segera hadir</span>
-              <h2 className={`${judul} mt-4`}>{preTest.judul}</h2>
-              <p className="mt-5 text-lg leading-relaxed text-muted">{preTest.teks}</p>
-              <ul className="mt-6 flex flex-wrap gap-2">
-                {preTest.aspek.map((a) => (
-                  <li key={a} className="rounded-full bg-white px-4 py-2 text-sm font-bold">
-                    {a}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-6 leading-relaxed text-muted">{preTest.catatan}</p>
-            </div>
-            <div className="grid gap-5">
-              {preTest.jalur.map((j, i) => (
-                <div key={j.judul} className={`lapis rounded-card p-6 ${i === 0 ? "bg-pink [--edge:#e08db3]" : "bg-mint [--edge:#7fcfae]"}`}>
-                  <h3 className="text-xl font-bold">{j.judul}</h3>
-                  <p className="mt-1.5 leading-relaxed text-muted">{j.teks}</p>
-                </div>
-              ))}
-            </div>
+        {/* Manfaat */}
+        <section id="manfaat" className="relative scroll-mt-24 overflow-hidden">
+          <div className="pointer-events-none absolute inset-0" aria-hidden>
+            <Bintang className="melayang absolute left-[46%] top-12 h-9 w-9 text-lemon [--r:-8deg]" />
+            <Dekor jenis="buku" className="left-[3%] top-20 -rotate-6" />
+            <Dekor jenis="tas" className="right-[4%] bottom-14 rotate-6" />
+            <svg viewBox="0 0 40 40" className="melayang absolute bottom-16 right-[6%] h-8 w-8 text-violet [--r:8deg]">
+              <path d="M20 4v32M4 20h32" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
+            </svg>
           </div>
-        </section>
-
-        {/* Tentang */}
-        <section id="tentang" className="scroll-mt-24 bg-lilac-soft">
-          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 md:grid-cols-2 md:gap-20">
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-24 sm:px-6 md:grid-cols-[1fr_1.1fr] md:gap-16">
             <div>
-              <h2 className={judul}>Dikelola langsung {lembaga.pendiri}</h2>
-              <div className="mt-6 space-y-4 text-lg leading-relaxed text-muted">
-                {lembaga.cerita.map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
+              <h2 className={judul}>
+                Manfaat belajar di <span className="gelombang">Lensa Baca</span>
+              </h2>
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">{manfaat.tagline}</p>
+              <div className="mt-10 flex items-end gap-3" aria-hidden>
+                <Balok huruf="B" warna="bg-pink text-violet" className="h-16 w-16 -rotate-6 text-4xl" />
+                <Balok huruf="A" warna="bg-mint text-ink" className="h-20 w-20 rotate-3 text-5xl" />
+                <Balok huruf="C" warna="bg-lemon text-ink" className="h-16 w-16 -rotate-3 text-4xl" />
+                <Balok huruf="A" warna="bg-violet text-white" className="h-20 w-20 rotate-6 text-5xl" />
               </div>
             </div>
-            <dl className="grid grid-cols-2 gap-4 self-center">
-              {lembaga.statistik.map((s, i) => (
-                <div key={s.label} className={`lapis rounded-card p-6 [--edge:#bba8f2] ${warnaStatistik[i % warnaStatistik.length]}`}>
-                  <dt className="sr-only">{s.label}</dt>
-                  <dd>
-                    <span className="block font-display text-6xl font-bold leading-none text-violet">{s.angka}</span>
-                    <span className="mt-2 block text-muted">{s.label}</span>
-                  </dd>
-                </div>
+            <ul className="space-y-3.5">
+              {manfaat.item.map((m, i) => (
+                <li
+                  key={m}
+                  className={`lapis flex items-center gap-4 rounded-card bg-white px-5 py-4 text-lg font-medium [--edge:#bba8f2] ${i % 2 === 0 ? "md:-rotate-[0.6deg]" : "md:rotate-[0.6deg]"}`}
+                >
+                  <span
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-display text-xl font-bold text-ink ${warnaLangkah[i % warnaLangkah.length]}`}
+                    aria-hidden
+                  >
+                    {i + 1}
+                  </span>
+                  {m}
+                </li>
               ))}
-            </dl>
+            </ul>
           </div>
         </section>
 
         {/* Galeri */}
-        <section id="galeri" className="scroll-mt-24">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <section id="galeri" className="relative scroll-mt-24 overflow-hidden bg-lilac-soft">
+          <div className="pointer-events-none absolute inset-0" aria-hidden>
+            <Dekor jenis="tas" className="left-[3%] bottom-16 -rotate-6" />
+            <Dekor jenis="pensil" className="right-[4%] top-16 -rotate-[24deg]" />
+            <Bintang className="melayang absolute left-[8%] top-14 h-8 w-8 text-violet [--r:8deg]" />
+          </div>
+          <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <h2 className={judul}>Suasana belajar</h2>
             <ul className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
               {galeri.map((g, i) => (
                 <li
-                  key={g}
-                  className={`lapis flex aspect-[4/5] flex-col justify-between rounded-card p-4 [--edge:#bba8f2] ${warnaGaleri[i % warnaGaleri.length]}`}
+                  key={g.src}
+                  className={`lapis relative aspect-[4/5] overflow-hidden rounded-card [--edge:#bba8f2] ${warnaGaleri[i % warnaGaleri.length]}`}
                 >
-                  <svg viewBox="0 0 24 24" className="h-9 w-9 text-ink/40" aria-hidden>
-                    <rect x="3" y="5" width="18" height="14" rx="4" fill="none" stroke="currentColor" strokeWidth="2" />
-                    <circle cx="9" cy="11" r="2" fill="currentColor" />
-                    <path d="M4 17l5-4 4 3 3-2 4 3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-                  </svg>
-                  <span className="text-sm font-medium text-muted">Foto: {g.toLowerCase()}</span>
+                  <Image src={g.src} alt={g.alt} fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
+                  <span className="absolute inset-x-0 bottom-0 bg-ink/60 px-3 py-2 text-sm font-medium text-white">{g.judul}</span>
                 </li>
               ))}
             </ul>
@@ -554,7 +644,7 @@ export default function Home() {
             </ol>
             <div className="mt-16 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-xl">
-                Formulir online sedang disiapkan. Sementara itu, pilih sesi yang masih punya slot lalu daftar lewat WhatsApp.
+                Pendaftaran langsung di lokasi tetap dilayani. Formulir online sedang disiapkan. Sementara itu, Anda bisa bertanya dan memilih sesi lewat WhatsApp.
               </p>
               <div className="flex flex-wrap gap-4">
                 <a href="#slot" className={tombolTerang}>
@@ -579,13 +669,23 @@ export default function Home() {
         </section>
 
         {/* Ajakan penutup */}
-        <section className="px-3 pb-20 sm:px-6">
-          <div className="lapis mx-auto flex max-w-6xl flex-col items-center gap-6 rounded-card bg-lemon px-6 py-14 text-center [--edge:#cfa91c]">
-            <h2 className="max-w-2xl font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">
-              Belajar ceria bersama Lensa Baca. Ayo, daftar sekarang juga.
-            </h2>
-            <div className="flex flex-wrap justify-center gap-4">
-              <a href="#slot" className={tombolUtama}>
+        <section className="px-3 pb-16 sm:px-6">
+          <div className="lapis relative mx-auto max-w-5xl overflow-hidden rounded-card bg-lemon px-6 py-10 text-center [--edge:#cfa91c] sm:py-12">
+            <div className="pointer-events-none absolute inset-0" aria-hidden>
+              <Bintang className="melayang absolute right-[22%] top-6 hidden h-8 w-8 text-violet md:block [--r:12deg]" />
+              <Dekor jenis="buku" className="left-[22%] top-7 -rotate-6" />
+              <Dekor jenis="pensil" className="bottom-6 right-[24%] rotate-[28deg]" />
+              <Balok huruf="B" warna="bg-white text-violet" className="absolute left-[6%] top-1/2 hidden h-16 w-16 -translate-y-1/2 -rotate-12 text-4xl lg:flex" />
+              <Balok huruf="7" warna="bg-violet text-white" className="absolute right-[6%] top-1/2 hidden h-16 w-16 -translate-y-1/2 rotate-12 text-4xl lg:flex" />
+            </div>
+
+            <div className="relative mx-auto flex max-w-xl flex-col items-center gap-4">
+              <span className="rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-violet">{biaya.kuota}</span>
+              <h2 className="text-balance font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">
+                Belajar ceria bersama <span className="gelombang">Lensa Baca</span>
+              </h2>
+              <p className="text-lg leading-relaxed text-ink/80">Pilih sesi yang masih kosong, lalu daftar.</p>
+              <a href="#slot" className={`${tombolUtama} mt-1`}>
                 Cek slot kosong
               </a>
             </div>
@@ -617,6 +717,14 @@ export default function Home() {
                         <span className="text-muted">({h.nama})</span>
                       </p>
                     ))}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-medium text-muted">Instagram</dt>
+                  <dd className="mt-1 text-lg">
+                    <a href={kontak.instagram.url} className="underline decoration-violet/40 underline-offset-4 hover:decoration-violet">
+                      {kontak.instagram.handle}
+                    </a>
                   </dd>
                 </div>
               </dl>
@@ -694,6 +802,11 @@ export default function Home() {
                   ({h.nama})
                 </li>
               ))}
+              <li>
+                <a href={kontak.instagram.url} className="font-bold text-lemon underline underline-offset-4">
+                  {kontak.instagram.handle}
+                </a>
+              </li>
             </ul>
           </div>
         </div>

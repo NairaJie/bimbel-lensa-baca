@@ -1,11 +1,10 @@
 // Semua data lembaga untuk website ada di sini.
 //
-// PROTOTIPE: sebagian isi di bawah adalah DATA DUMMY untuk keperluan tampilan.
-// Terkonfirmasi dari lembaga: nama, pendiri, fokus calistung, ±90 siswa, 3 pengajar,
-// dan semua yang bertanda "SPANDUK" (diambil dari foto spanduk lembaga: alamat, kontak,
-// maks. 6 murid per sesi, fasilitas, bonus gratis, kelas pra sekolah).
-// Ganti sisanya dengan hasil wawancara 10 Nov (W1–W42) sebelum website dipublikasikan.
-// Bagian bertanda "DUMMY" wajib diganti.
+// PROTOTIPE: sebagian isi di bawah masih DATA DUMMY untuk keperluan tampilan.
+// Terkonfirmasi (spanduk + wawancara lanjutan Miss Rina, 21 Nov 2026): tanggal berdiri, alamat, jam,
+// kontak, SPP, biaya pendaftaran, ±90 siswa, 3 pengajar, maks. 6 anak per kelas, usia mulai 4 tahun,
+// test class gratis 30 menit, sertifikat dan video perpisahan, materi persiapan SD.
+// Yang masih menunggu konfirmasi ditandai TODO(konfirmasi Miss Rina). Bagian "DUMMY" wajib diganti.
 
 export const ISI = (kode: string, keterangan: string) => `[ISI-${kode}] ${keterangan}`;
 export const isPlaceholder = (teks: string) => teks.startsWith("[ISI-");
@@ -17,16 +16,11 @@ export const lembaga = {
   // Terkonfirmasi (kunjungan 28 Okt 2026)
   deskripsi:
     "Bimbel calistung untuk anak yang belum bisa, belum lancar, atau ingin makin mantap membaca, menulis, dan berhitung.",
-  // DUMMY (W1)
-  cerita: [
-    "Lensa Baca bermula dari ruang tamu Miss Rina, yang mengajar anak-anak tetangga membaca setelah sekolah.",
-    "Kelasnya sengaja dibuat kecil. Setiap anak dikenali kemampuannya satu per satu, jadi pengajar tahu kapan harus mengulang dan kapan boleh melangkah lebih jauh.",
-  ],
   statistik: [
-    { angka: "±90", label: "siswa" }, // terkonfirmasi, perlu dicek ulang (W6)
+    { angka: "±90", label: "siswa" }, // terkonfirmasi
     { angka: "3", label: "pengajar" }, // terkonfirmasi
     { angka: "6", label: "anak per sesi, paling banyak" }, // SPANDUK
-    { angka: "2019", label: "mulai mengajar" }, // DUMMY (W1)
+    { angka: "2023", label: "berdiri sejak 1 Agustus" }, // terkonfirmasi (wawancara lanjutan)
   ],
 };
 
@@ -56,26 +50,28 @@ export const aspek = [
 // Pendaftaran hanya dibuka untuk sesi yang masih punya slot kosong. Slot kosong baru muncul
 // saat ada siswa yang lulus atau keluar.
 //
-// DUMMY: jam sesi, kapasitas, kelas per sesi, dan jumlah terisi semuanya contoh (W3, W4, W6).
-// Nanti angka "terisi" dihitung dari database pendaftar yang berstatus aktif, bukan ditulis di sini.
+// DUMMY: jam sesi, kelas per sesi, dan jumlah terisi semuanya contoh.
+// Papan slot hanya info perkiraan. Angka diubah admin (bukan otomatis dari pendaftar online).
+// TODO(konfirmasi Miss Rina): jam sesi asli dan hari buka.
+export const slotDiperbarui = "21 November 2026"; // DUMMY: nanti diambil dari data yang diubah admin
 
 export const hariBelajar = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"] as const;
 
 export const kelasSlot = {
-  // Kapasitas 6 murid per sesi: SPANDUK. Nama kelas dan rentang usia: DUMMY. Spanduk hanya menyebut "kelas pra sekolah".
-  pemula: { nama: "Kelas Pra Sekolah", usia: "4–6 tahun", kapasitas: 6 },
-  lancar: { nama: "Lancar Membaca", usia: "6–8 tahun", kapasitas: 6 },
-  lanjutan: { nama: "Calistung Lanjutan", usia: "7–10 tahun", kapasitas: 6 },
+  // Keputusan user (22 Nov 2026): tidak ada pembagian kelas lain, semua disamaratakan jadi Pra Sekolah, mulai usia 4 tahun.
+  // Kapasitas 6 murid per sesi: SPANDUK.
+  pemula: { nama: "Kelas Pra Sekolah", usia: "Mulai 4 tahun", kapasitas: 6 },
 } as const;
 
 export type KelasId = keyof typeof kelasSlot;
 
+// DUMMY: lima sesi, tiap sesi 90 menit (BROSUR), mulai pukul 08.00. Jam asli menunggu Miss Rina.
 const jamSesi: { mulai: string; selesai: string; kelas: KelasId }[] = [
-  { mulai: "10.00", selesai: "11.00", kelas: "pemula" },
-  { mulai: "11.30", selesai: "12.30", kelas: "pemula" },
-  { mulai: "13.30", selesai: "14.30", kelas: "lancar" },
-  { mulai: "15.00", selesai: "16.00", kelas: "lancar" },
-  { mulai: "16.30", selesai: "17.30", kelas: "lanjutan" },
+  { mulai: "08.00", selesai: "09.30", kelas: "pemula" },
+  { mulai: "09.30", selesai: "11.00", kelas: "pemula" },
+  { mulai: "11.00", selesai: "12.30", kelas: "pemula" },
+  { mulai: "12.30", selesai: "14.00", kelas: "pemula" },
+  { mulai: "14.00", selesai: "15.30", kelas: "pemula" },
 ];
 
 // Baris = sesi (urutan sama dengan jamSesi), kolom = hari (Senin sampai Sabtu).
@@ -141,85 +137,82 @@ export const jamKelas = (id: KelasId) =>
   jamSesi
     .filter((j) => j.kelas === id)
     .map((j) => j.mulai)
-    .join(" dan ");
+    .join(", ");
 
 /* -------------------------------------------------------------------------- */
 
-// DUMMY (W3, W4, W8). Nama program, usia, dan biaya masih contoh.
+// Terkonfirmasi (wawancara lanjutan Miss Rina, 21 Nov 2026)
+export const biaya = {
+  spp: "Rp 250.000 / bulan",
+  sppCatatan: "Naik Rp 50.000 setiap awal tahun.",
+  pendaftaran: "Rp 50.000",
+  usia: "Mulai usia 4 tahun.",
+  durasi: "90 menit per sesi", // BROSUR
+  menit: "90 menit",
+  kuota: "Kuota terbatas", // BROSUR
+};
+
+// BROSUR: manfaat belajar di Lensa Baca
+export const manfaat = {
+  tagline: "Mengajarkan dasar yang kuat, untuk prestasi yang hebat.",
+  item: [
+    "Membangun kemampuan dasar calistung yang kuat",
+    "Meningkatkan kepercayaan diri",
+    "Melatih konsentrasi dan kemandirian",
+    "Membiasakan anak belajar dengan disiplin",
+    "Persiapan terbaik sebelum masuk SD",
+  ],
+};
+
+// Hanya satu kelas (Pra Sekolah, mulai 4 tahun). Harga per kelas tidak ditampilkan; tampil SPP di bawah.
 export const program: {
   nama: string;
   ringkas: string;
   usia: string;
   format: string;
-  biaya: string;
-  kelasId: KelasId | null;
+  kelasId: KelasId;
 }[] = [
   {
     nama: kelasSlot.pemula.nama,
     ringkas: "Khusus kelas pra sekolah. Metode belajar baca, tulis, dan berhitung yang lebih efektif dan menyenangkan.", // SPANDUK
     usia: kelasSlot.pemula.usia,
-    format: `Kelompok, maks. ${kelasSlot.pemula.kapasitas} anak`,
-    biaya: "Rp 250.000 / bulan",
+    format: `Kelompok, maks. ${kelasSlot.pemula.kapasitas} anak, ${biaya.durasi}`,
     kelasId: "pemula",
-  },
-  {
-    nama: kelasSlot.lancar.nama,
-    ringkas: "Untuk anak yang sudah kenal huruf tapi belum lancar merangkai kata.",
-    usia: kelasSlot.lancar.usia,
-    format: `Kelompok, maks. ${kelasSlot.lancar.kapasitas} anak`,
-    biaya: "Rp 300.000 / bulan",
-    kelasId: "lancar",
-  },
-  {
-    nama: kelasSlot.lanjutan.nama,
-    ringkas: "Memantapkan membaca, menulis, dan berhitung untuk anak yang sudah lancar.",
-    usia: kelasSlot.lanjutan.usia,
-    format: `Kelompok, maks. ${kelasSlot.lanjutan.kapasitas} anak`,
-    biaya: "Rp 300.000 / bulan",
-    kelasId: "lanjutan",
-  },
-  {
-    nama: "Kelas Privat",
-    ringkas: "Satu pengajar untuk satu anak, materi mengikuti kebutuhan anak.",
-    usia: "Semua usia",
-    format: "Privat, 1 anak",
-    biaya: "Rp 100.000 / pertemuan",
-    kelasId: null,
   },
 ];
 
-// Alur pendaftaran online (rancangan TO-BE, Bab II 2.7). Langkah 4 menunggu W27 (dummy).
+// Alur pendaftaran online (jalur tambahan; pendaftaran langsung di lokasi tetap ada). Formulir belum dibuat.
 export const alurDaftar = [
   {
     judul: "Pilih sesi",
-    teks: "Pilih sesi yang masih punya slot kosong. Sesi yang penuh tidak bisa dipilih.",
+    teks: "Pilih sesi yang Anda mau. Sesi yang penuh tetap bisa dipilih dan masuk daftar tunggu.",
   },
   {
     judul: "Isi formulir",
     teks: "Data anak dan orang tua atau wali. Anda perlu menyetujui penggunaan data anak sebelum mengirim.",
   },
   {
-    judul: "Pre-test, jika mau",
-    teks: "Soal singkat berbentuk gambar, dikerjakan anak bersama Anda. Boleh dilewati.",
+    judul: "Simpan kode pendaftaran",
+    teks: "Kode ini jadi bukti Anda sudah mengajukan pendaftaran.",
   },
   {
-    judul: "Simpan kode",
-    teks: "Kode pendaftaran jadi bukti Anda sudah mendaftar. Lembaga lalu menghubungi lewat WhatsApp untuk menjadwalkan test class.", // DUMMY (W27), perlu dicek: apa bedanya test class dengan tes langsung
+    judul: "Admin menghubungi Anda",
+    teks: "Admin menghubungi lewat WhatsApp untuk konfirmasi dan jadwal test class. Ketersediaan kursi dikonfirmasi admin.",
   },
 ];
 
-// Pertanyaan umum orang tua, dikelompokkan per topik. Jawaban DUMMY kecuali yang bertanda SPANDUK; perlu dicek ke lembaga.
+// Pertanyaan umum orang tua, dikelompokkan per topik.
 export const tanyaKelompok = [
   {
     nama: "Slot",
     item: [
       {
         q: "Sesi yang saya mau sudah penuh. Bagaimana?",
-        a: "Pendaftaran untuk sesi itu ditutup dulu. Pilih sesi lain yang masih punya slot kosong, atau tunggu sampai sesi itu dibuka lagi.",
+        a: "Anda bisa masuk daftar tunggu untuk sesi itu, atau memilih sesi lain. Ketersediaan kursi dikonfirmasi admin lewat WhatsApp.",
       },
       {
-        q: "Kapan sesi yang penuh dibuka lagi?",
-        a: "Saat ada siswa yang lulus atau keluar dari sesi itu. Slot yang kosong langsung tampil di papan slot di atas.",
+        q: "Apakah angka slot di papan pasti akurat?",
+        a: "Angka slot adalah perkiraan dan diperbarui admin. Kursi dipastikan oleh admin saat menghubungi Anda.",
       },
       {
         q: "Berapa anak dalam satu sesi?",
@@ -231,20 +224,28 @@ export const tanyaKelompok = [
     nama: "Pendaftaran",
     item: [
       {
-        q: "Apakah ada biaya pendaftaran?",
-        a: "Tidak. Biaya pendaftaran, test class, buku belajar (buku tulis kotak), dan perlengkapan tulis semuanya gratis.", // SPANDUK
+        q: "Berapa biaya pendaftaran dan SPP?",
+        a: `Biaya pendaftaran ${biaya.pendaftaran}. SPP ${biaya.spp}. ${biaya.sppCatatan}`,
+      },
+      {
+        q: "Berapa lama satu kali belajar?",
+        a: "90 menit (1,5 jam) per sesi, tidak terlalu lama dan tidak terlalu singkat.", // BROSUR
+      },
+      {
+        q: "Anak usia berapa yang bisa daftar?",
+        a: biaya.usia,
       },
       {
         q: "Bisa mencoba dulu sebelum daftar?",
-        a: "Bisa, lewat test class yang gratis. Tanyakan jadwalnya lewat WhatsApp.", // SPANDUK (jadwal test class: tanya lembaga)
+        a: "Bisa, lewat test class yang gratis selama 30 menit. Tanyakan jadwalnya lewat WhatsApp.",
       },
       {
-        q: "Apakah pre-test wajib?",
-        a: "Tidak. Pre-test hanya memberi gambaran awal kemampuan anak. Hasilnya bukan penentu diterima atau tidak, dan bukan penentu kelas. Kemampuan anak tetap dinilai langsung oleh pengajar di lokasi.",
+        q: "Apakah harus daftar online?",
+        a: "Tidak. Anda tetap bisa mendaftar langsung di lokasi. Pendaftaran online adalah jalur tambahan, dan konfirmasi akhirnya dilakukan admin lewat WhatsApp.",
       },
       {
         q: "Data anak saya disimpan di mana dan siapa yang bisa melihat?",
-        a: "Data hanya dipakai untuk pendaftaran dan hanya dapat dilihat admin lembaga. Anda diminta menyetujui penggunaan data sebelum formulir terkirim.",
+        a: "Data hanya dipakai untuk pendaftaran dan hanya dapat dilihat admin lembaga.",
       },
     ],
   },
@@ -256,25 +257,24 @@ export const tanyaKelompok = [
         a: "Boleh. Kelas Pra Sekolah dirancang untuk anak yang baru mulai, dari mengenal bentuk huruf dan angka.",
       },
       {
-        q: "Berapa lama sampai anak lancar membaca?",
-        a: "Tiap anak berbeda. Pengajar menyampaikan perkembangan anak secara berkala, dan lamanya bergantung pada titik awal dan kebiasaan berlatih di rumah.",
+        q: "Apa yang didapat anak setelah lulus?",
+        a: "Sertifikat dan video perpisahan, keduanya gratis. Setelah materi calistung, anak diperkenalkan materi persiapan SD.",
       },
     ],
   },
 ];
 
-// Alamat dan nomor kontak: SPANDUK. Jam buka: DUMMY (W7), spanduk tidak menyebutnya.
+// Alamat: terkonfirmasi. Jam operasional 08.00–17.30 terkonfirmasi.
+// TODO(konfirmasi Miss Rina): hari buka belum dikonfirmasi, jadi tidak ditampilkan.
 export const kontak = {
   alamat: "Ruko Tiban Global Blok E No. 5, Kelurahan Tiban Indah, Kecamatan Sekupang, Batam, Kepulauan Riau",
-  jam: "Senin–Sabtu, 09.30–18.00",
+  jam: "08.00–17.30",
   // Kontak utama untuk tombol WhatsApp (format 62xxxxxxxxxx)
   whatsapp: "6281261423116",
   telepon: "0812-6142-3116",
-  hubungi: [
-    { nama: "Rina", telepon: "0812-6142-3116", whatsapp: "6281261423116" },
-    { nama: "Nini", telepon: "0815-3666-4907", whatsapp: "6281536664907" },
-  ],
-  // Pencarian Google Maps dari alamat di spanduk. Ganti dengan tautan lokasi resmi dari lembaga kalau sudah ada.
+  hubungi: [{ nama: "Miss Rina", telepon: "0812-6142-3116", whatsapp: "6281261423116" }],
+  instagram: { handle: "@bimbelensabaca", url: "https://www.instagram.com/bimbelensabaca" },
+  // TODO(konfirmasi Miss Rina): tautan peta resmi. Pencarian Google Maps dari alamat di spanduk. Ganti dengan tautan lokasi resmi dari lembaga kalau sudah ada.
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Ruko+Tiban+Global+Blok+E+No+5+Tiban+Indah+Sekupang+Batam",
   // Peta tersemat (tanpa API key). Ganti dengan embed dari "Bagikan > Sematkan peta" kalau lembaga sudah punya pin resmi.
@@ -283,6 +283,7 @@ export const kontak = {
 };
 
 // SPANDUK: fasilitas lembaga
+// TODO(konfirmasi Miss Rina): CCTV serta ruang tunggu dan area bermain belum dikonfirmasi ulang.
 export const fasilitas = [
   "Ruang belajar luas dan nyaman",
   "Ruang tunggu dengan area bermain anak",
@@ -291,12 +292,14 @@ export const fasilitas = [
   "Dilengkapi CCTV",
 ];
 
-// SPANDUK: yang gratis untuk pendaftar
+// Test class, sertifikat, dan video perpisahan terkonfirmasi.
+// TODO(konfirmasi Miss Rina): buku belajar dan perlengkapan tulis gratis (dari spanduk) belum dikonfirmasi.
 export const bonusGratis = [
-  "Biaya pendaftaran",
-  "Test class",
+  "Test class (30 menit)",
   "Buku belajar (buku tulis kotak)",
   "Perlengkapan tulis",
+  "Sertifikat kelulusan",
+  "Video perpisahan",
 ];
 
 // DUMMY (W3, W5): alur belajar di kelas. Cocokkan dengan cara mengajar Miss Rina.
@@ -307,36 +310,22 @@ export const alurBelajar = [
   },
   {
     judul: "Berlatih bertahap",
-    teks: "Belajar dalam kelompok kecil, selangkah demi selangkah, dari huruf sampai kalimat.",
+    teks: "Belajar dalam kelompok kecil dengan metode menyenangkan, media menarik, dan aktivitas interaktif yang disukai anak.", // BROSUR
   },
   {
     judul: "Diulang sampai mantap",
     teks: "Materi diulang bila perlu dan baru lanjut saat anak siap.",
   },
   {
-    judul: "Orang tua dikabari",
-    teks: "Perkembangan anak disampaikan secara berkala kepada Anda.",
+    judul: "Lanjut ke persiapan SD",
+    teks: "Setelah materi calistung, anak diperkenalkan materi persiapan SD: Pancasila, rukun iman, dan rukun Islam.",
   },
 ];
 
-// Pre-test versi minimal (keputusan D9): dua jalur, ringkasan per aspek, tanpa level, bukan penentu penerimaan.
-// Soal dan kunci berasal dari lembaga (Q-G); fitur belum dibuat (sprint 3).
-export const preTest = {
-  judul: "Pre-test singkat, hasilnya untuk Anda",
-  teks: "Saat mendaftar, Anda bisa mencoba pre-test untuk melihat gambaran awal kemampuan anak. Hasilnya berupa ringkasan per kemampuan, bukan nilai lulus atau tidak.",
-  aspek: ["Mengenal huruf", "Merangkai suku kata", "Berhitung"],
-  jalur: [
-    {
-      judul: "Dikerjakan anak, didampingi Anda",
-      teks: "Anak menjawab soal bergambar sementara Anda menemani di sampingnya.",
-    },
-    {
-      judul: "Diisi Anda dari pengamatan",
-      teks: "Cocok kalau anak belum mau duduk lama. Anda mengisi berdasarkan yang Anda lihat sehari-hari.",
-    },
-  ],
-  catatan: "Pre-test bukan penentu diterima atau kelas. Kemampuan anak tetap dinilai langsung oleh pengajar di lokasi.",
-};
-
-// Galeri menunggu foto dari lembaga. Jangan pakai foto anak tanpa izin orang tua.
-export const galeri = ["Suasana kelas", "Anak berlatih menulis", "Permainan huruf", "Ruang belajar"];
+// Foto kegiatan dari lembaga (public/galeri). TODO(konfirmasi Miss Rina): izin penggunaan foto anak dan pengajar belum dikonfirmasi.
+export const galeri = [
+  { src: "/galeri/foto-bersama.webp", judul: "Foto bersama pengajar", alt: "Tiga pengajar Lensa Baca berfoto bersama murid di depan balon huruf Lensa Baca" },
+  { src: "/galeri/belajar-menulis.webp", judul: "Belajar menulis", alt: "Pengajar mendampingi murid menulis di meja hijau" },
+  { src: "/galeri/mewarnai.webp", judul: "Mewarnai bersama", alt: "Murid mewarnai gambar di meja hijau" },
+  { src: "/galeri/belajar-bersama.webp", judul: "Belajar dalam kelompok kecil", alt: "Pengajar mendampingi murid menulis di meja biru" },
+];
