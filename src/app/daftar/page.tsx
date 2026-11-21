@@ -4,7 +4,8 @@ import DaftarForm from "@/components/DaftarForm";
 import PastelBackdrop from "@/components/PastelBackdrop";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import { bonusGratis, jadwal, kontak } from "@/content/lembaga";
+import { jadwal, kontak } from "@/content/lembaga";
+import { getKonten } from "@/lib/kontenCache";
 
 export const metadata: Metadata = {
   title: "Pendaftaran Murid Baru — Bimbel Lensa Baca",
@@ -20,7 +21,8 @@ function FormFallback() {
   );
 }
 
-export default function DaftarPage() {
+export default async function DaftarPage() {
+  const { bonus: bonusGratis } = await getKonten();
   const intro = (
     <div className="max-w-4xl">
       <h1 className="font-display text-3xl font-bold leading-[1.15] text-violet [text-shadow:0_3px_0_#d9ccff] sm:text-4xl lg:text-5xl">

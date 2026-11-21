@@ -203,7 +203,8 @@ export const alurDaftar = [
 ];
 
 // Pertanyaan umum orang tua, dikelompokkan per topik.
-export const tanyaKelompok = [
+export function tanyaKelompokDengan(b: { spp: string; sppCatatan: string; pendaftaran: string }) {
+  return [
   {
     nama: "Slot",
     item: [
@@ -226,7 +227,7 @@ export const tanyaKelompok = [
     item: [
       {
         q: "Berapa biaya pendaftaran dan SPP?",
-        a: `Biaya pendaftaran ${biaya.pendaftaran}. SPP ${biaya.spp}. ${biaya.sppCatatan}`,
+        a: `Biaya pendaftaran ${b.pendaftaran}. SPP ${b.spp}.${b.sppCatatan ? ` ${b.sppCatatan}` : ""}`,
       },
       {
         q: "Berapa lama satu kali belajar?",
@@ -263,7 +264,12 @@ export const tanyaKelompok = [
       },
     ],
   },
-];
+  ];
+}
+
+// Nilai bawaan (sebelum admin mengubah biaya)
+export const tanyaKelompok = tanyaKelompokDengan(biaya);
+
 
 // Alamat: terkonfirmasi. Jam operasional 08.00–17.30 terkonfirmasi.
 // TODO(konfirmasi Miss Rina): hari buka belum dikonfirmasi, jadi tidak ditampilkan.

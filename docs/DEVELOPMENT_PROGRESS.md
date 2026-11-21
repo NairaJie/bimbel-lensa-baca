@@ -57,6 +57,13 @@
 
 ## Log sesi
 
+### 22 November 2026 (konten website bisa diedit admin)
+- Menu admin baru **Konten Website**: SPP dan biaya pendaftaran (angka + catatan SPP), daftar Fasilitas, daftar Bonus gratis (tambah, hapus, urutkan; maks. 12 baris), dan foto galeri (unggah JPG/PNG/WebP maks. 4 MB, **maks. 8 foto**, edit keterangan, geser urutan, hapus).
+- Penyimpanan sementara di `data/konten.json` dan `data/galeri/` (foto unggahan disajikan lewat `/api/galeri/<uuid>`; jenis file dicek dari isinya). Landing dan `/daftar` membaca lewat `getKonten()` (`use cache` + tag `konten`), dan cache dibuang saat admin menyimpan, jadi perubahan langsung tampil tanpa deploy.
+- Landing: bagian "Suasana belajar" dibuat bergaya foto polaroid dengan selotip, rata tengah untuk 1-8 foto.
+- Upload memakai badan mentah (bukan multipart) karena Next memperlakukan POST multipart sebagai Server Action dan membatasi 1 MB.
+- Dicatat: menjalankan `npm run build` saat `npm run dev` hidup dapat merusak cache `.next` dev (rute baru 404). Restart `npm run dev` bila terjadi.
+
 ### 22 November 2026 (input manual oleh admin)
 - Pendaftar sekarang punya `sumber`: `form` (formulir online) atau `manual` (diinput admin). Data lama otomatis bersumber `form`.
 - Admin: tombol "+ Tambah manual" di menu Pendaftaran membuka formulir dengan kolom yang sama seperti formulir online, ditambah status awal dan catatan admin, serta konfirmasi persetujuan data dari orang tua. API: `POST /api/admin/pendaftar` (wajib login). Validasi dibagi dengan formulir publik lewat `src/lib/validasiPendaftar.ts`.

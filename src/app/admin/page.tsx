@@ -6,6 +6,7 @@ import AdminLoginForm from "@/components/AdminLoginForm";
 import { getAdminSession } from "@/lib/adminAuth";
 import { listNotifikasi } from "@/lib/notifStore";
 import { listPendaftar } from "@/lib/pendaftarStore";
+import { getKontenConfig } from "@/lib/kontenStore";
 import { getJadwalConfig } from "@/lib/slotStore";
 
 export const metadata: Metadata = {
@@ -25,16 +26,18 @@ async function AdminArea() {
     );
   }
 
-  const [items, notifs, config] = await Promise.all([
+  const [items, notifs, config, konten] = await Promise.all([
     listPendaftar(),
     listNotifikasi(),
     getJadwalConfig(),
+    getKontenConfig(),
   ]);
   return (
     <AdminDashboard
       initialItems={items}
       initialNotifs={notifs}
       initialConfig={config}
+      initialKonten={konten}
       username={session.username}
     />
   );

@@ -2,22 +2,21 @@ import Image from "next/image";
 import Link from "next/link";
 import FaqTabs from "@/components/FaqTabs";
 import SlotBoard from "@/components/SlotBoard";
+import { formatRupiah, teksSpp } from "@/lib/konten";
+import { getKonten } from "@/lib/kontenCache";
 import { DiperbaruiText, HeroSlotCard, JamSesiText, SisaSlotTile, SlotProvider } from "@/components/SlotLive";
 import {
   alurBelajar,
   alurDaftar,
   aspek,
   biaya,
-  bonusGratis,
-  fasilitas,
-  galeri,
   jadwal,
   kontak,
   lembaga,
   manfaat,
   program,
   ringkasSlot,
-  tanyaKelompok,
+  tanyaKelompokDengan,
 } from "@/content/lembaga";
 
 async function Tahun() {
@@ -49,7 +48,6 @@ const kartuKemampuan = [
 ];
 
 const warnaLangkah = ["bg-pink", "bg-mint", "bg-lemon", "bg-lilac"];
-const warnaGaleri = ["bg-pink", "bg-mint", "bg-lemon", "bg-lilac"];
 
 const fontSvg = { fontFamily: "var(--font-heading), system-ui, sans-serif" } as const;
 
@@ -61,15 +59,14 @@ function Bintang({ className = "" }: { className?: string }) {
   );
 }
 
-const itemPita = [
-  ...bonusGratis.map((b) => `Gratis ${b.toLowerCase()}`),
-  "Maksimal 6 murid per sesi",
-  "Ruang tunggu dengan area bermain anak",
-  "Dilengkapi CCTV",
-];
-
-// Pita berjalan berisi hal-hal nyata dari spanduk lembaga
-function Pita() {
+// Pita berjalan berisi hal-hal nyata dari lembaga. Daftar bonus mengikuti yang diatur admin.
+function Pita({ bonus }: { bonus: string[] }) {
+  const itemPita = [
+    ...bonus.map((b) => `Gratis ${b.toLowerCase()}`),
+    "Maksimal 6 murid per sesi",
+    "Ruang tunggu dengan area bermain anak",
+    "Dilengkapi CCTV",
+  ];
   const baris = (tersembunyi: boolean) => (
     <ul className="flex shrink-0 items-center" aria-hidden={tersembunyi || undefined}>
       {itemPita.map((t) => (
@@ -243,7 +240,13 @@ function IlustrasiLensa() {
 // Data awal papan slot (render server). Setelah halaman terbuka, angka terbaru diambil dari /api/slots (diubah admin).
 const slotAwal = { jadwal, ringkasSlot, diperbarui: "2026-11-21T00:00:00+07:00" };
 
-export default function Home() {
+export default async function Home() {
+  const konten = await getKonten();
+  const teksBiaya = {
+    spp: teksSpp(konten.biaya),
+    pendaftaran: formatRupiah(konten.biaya.pendaftaranRupiah),
+    sppCatatan: konten.biaya.sppCatatan,
+  };
   const waLink = `https://wa.me/${kontak.whatsapp}`;
 
   return (
@@ -336,7 +339,7 @@ export default function Home() {
           </div>
         </section>
 
-        <Pita />
+        <Pita bonus={konten.bonus} />
 
         {/* Slot */}
         <section id="slot" className="titik on-violet relative scroll-mt-24 bg-ink text-white">
@@ -452,8 +455,8 @@ export default function Home() {
               </div>
               <dl className="relative grid gap-4 sm:grid-cols-3">
                 {[
-                  { l: "SPP", v: biaya.spp },
-                  { l: "Biaya pendaftaran", v: biaya.pendaftaran },
+                  { l: "SPP", v: teksBiaya.spp },
+                  { l: "Biaya pendaftaran", v: teksBiaya.pendaftaran },
                   { l: "Usia", v: biaya.usia.replace(/\.$/, "") },
                 ].map((x) => (
                   <div key={x.l} className="rounded-panel bg-white/12 p-5">
@@ -462,9 +465,11 @@ export default function Home() {
                   </div>
                 ))}
               </dl>
-              <p className="relative mt-5 inline-block rounded-full bg-lemon px-4 py-2 text-sm font-bold text-ink">
-                SPP naik Rp 50.000 setiap awal tahun
-              </p>
+              {konten.biaya.sppCatatan && (
+                <p className="relative mt-5 inline-block rounded-full bg-lemon px-4 py-2 text-sm font-bold text-ink">
+                  SPP: {konten.biaya.sppCatatan.replace(/\.$/, "")}
+                </p>
+              )}
             </div>
           </div>
         </section>
@@ -508,7 +513,7 @@ export default function Home() {
               <div className="lapis rounded-card bg-white p-7 [--edge:#bba8f2]">
                 <h3 className="font-display text-2xl font-bold">Fasilitas</h3>
                 <ul className="mt-5 space-y-4">
-                  {fasilitas.map((f) => (
+                  {konten.fasilitas.map((f) => (
                     <li key={f} className="flex items-start gap-3 text-lg leading-snug">
                       <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mint" aria-hidden>
                         <svg viewBox="0 0 20 20" className="h-4 w-4 text-ok">
@@ -524,7 +529,7 @@ export default function Home() {
               <div className="on-violet kartu-miring lapis rounded-card bg-violet p-7 text-white [--edge:#3b2594] md:rotate-1">
                 <h3 className="font-display text-2xl font-bold">Gratis untuk murid Lensa Baca</h3>
                 <ul className="mt-5 space-y-3">
-                  {bonusGratis.map((b) => (
+                  {konten.bonus.map((b) => (
                     <li key={b} className="flex items-center gap-3 rounded-panel bg-white/12 px-4 py-3 text-lg font-medium">
                       <span className="rounded-full bg-lemon px-3 py-1 text-sm font-bold leading-none text-ink">Gratis</span>
                       {b}
@@ -582,21 +587,46 @@ export default function Home() {
         <section id="galeri" className="relative scroll-mt-24 overflow-hidden bg-lilac-soft">
           <div className="pointer-events-none absolute inset-0" aria-hidden>
             <Dekor jenis="tas" className="left-[3%] bottom-16 -rotate-6" />
-            <Dekor jenis="pensil" className="right-[4%] top-16 -rotate-[24deg]" />
+            <Dekor jenis="pensil" className="bottom-8 right-[3%] -rotate-[24deg]" />
             <Bintang className="melayang absolute left-[8%] top-14 h-8 w-8 text-violet [--r:8deg]" />
           </div>
           <div className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6">
-            <h2 className={judul}>Suasana belajar</h2>
-            <ul className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
-              {galeri.map((g, i) => (
-                <li
-                  key={g.src}
-                  className={`lapis relative aspect-[4/5] overflow-hidden rounded-card [--edge:#bba8f2] ${warnaGaleri[i % warnaGaleri.length]}`}
-                >
-                  <Image src={g.src} alt={g.alt} fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
-                  <span className="absolute inset-x-0 bottom-0 bg-ink/60 px-3 py-2 text-sm font-medium text-white">{g.judul}</span>
-                </li>
-              ))}
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className={judul}>
+                Suasana <span className="gelombang">belajar</span>
+              </h2>
+              <p className="max-w-sm text-lg leading-relaxed text-muted">
+                Sekilas keseruan anak-anak belajar membaca, menulis, dan berhitung bersama pengajar di Lensa Baca.
+              </p>
+            </div>
+            <ul className="mt-12 flex flex-wrap justify-center gap-x-5 gap-y-9">
+              {konten.galeri.map((g, i) => {
+                const miring = ["-rotate-2", "rotate-1", "rotate-2", "-rotate-1"][i % 4];
+                const selotip = ["bg-lemon/85", "bg-pink/90", "bg-mint/90", "bg-lilac"][i % 4];
+                return (
+                  <li
+                    key={g.id}
+                    className={`group relative w-[calc(50%-0.625rem)] md:w-[calc(25%-0.95rem)] ${miring} transition-transform duration-200 hover:z-10 hover:rotate-0 hover:scale-[1.03]`}
+                  >
+                    <span
+                      className={`absolute -top-3 left-1/2 z-10 h-6 w-20 -translate-x-1/2 -rotate-3 rounded-[3px] shadow-sm ${selotip}`}
+                      aria-hidden
+                    />
+                    <figure className="rounded-[22px] bg-white p-2.5 pb-3 shadow-[0_6px_0_0_#bba8f2,0_20px_30px_-16px_rgb(43_35_80/0.4)]">
+                      <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-lilac">
+                        <Image
+                          src={g.src}
+                          alt={g.keterangan}
+                          fill
+                          sizes="(min-width: 768px) 25vw, 50vw"
+                          className="object-cover"
+                        />
+                      </div>
+                      <figcaption className="mt-3 px-1 font-display text-lg font-bold leading-tight text-ink">{g.keterangan}</figcaption>
+                    </figure>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </section>
@@ -642,7 +672,7 @@ export default function Home() {
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <h2 className={`${judul} text-center`}>Pertanyaan orang tua</h2>
             <div className="mt-10">
-              <FaqTabs kelompok={tanyaKelompok} />
+              <FaqTabs kelompok={tanyaKelompokDengan(teksBiaya)} />
             </div>
           </div>
         </section>

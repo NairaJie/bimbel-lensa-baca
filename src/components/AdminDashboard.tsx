@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Logo, tombolSekunder } from "@/components/BrandMark";
 import JadwalEditor from "@/components/JadwalEditor";
+import KontenEditor from "@/components/KontenEditor";
+import type { Konten } from "@/lib/konten";
 import PendaftarManualForm from "@/components/PendaftarManualForm";
 import { kontak } from "@/content/lembaga";
 import { formatTanggalIndo, formatWaktuIndo, hitungUsiaRingkas, keNomorWa } from "@/lib/formatPendaftar";
@@ -20,7 +22,7 @@ import {
   warnaStatus,
 } from "@/lib/statusPendaftar";
 
-type MenuAdmin = "ringkasan" | "pendaftaran" | "jadwal";
+type MenuAdmin = "ringkasan" | "pendaftaran" | "jadwal" | "konten";
 type TabPendaftaran = "semua" | StatusPendaftar;
 
 const avatarWarna = ["bg-pink text-violet", "bg-mint text-ok", "bg-lemon text-ink", "bg-lilac text-violet"];
@@ -98,17 +100,20 @@ export default function AdminDashboard({
   initialItems,
   initialNotifs,
   initialConfig,
+  initialKonten,
   username,
 }: {
   initialItems: Pendaftar[];
   initialNotifs: NotifikasiAdmin[];
   initialConfig: JadwalConfig;
+  initialKonten: Konten;
   username: string;
 }) {
   const router = useRouter();
   const [items, setItems] = useState<Pendaftar[]>(initialItems);
   const [notifs, setNotifs] = useState<NotifikasiAdmin[]>(initialNotifs);
   const [config, setConfig] = useState<JadwalConfig>(initialConfig);
+  const [konten, setKonten] = useState<Konten>(initialKonten);
 
   const [menuAktif, setMenuAktif] = useState<MenuAdmin>("ringkasan");
   const [tabPendaftaran, setTabPendaftaran] = useState<TabPendaftaran>("semua");
@@ -344,6 +349,17 @@ export default function AdminDashboard({
         </svg>
       ),
     },
+    {
+      id: "konten",
+      label: "Konten Website",
+      ikon: (
+        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+          <rect x="3" y="3.5" width="14" height="13" rx="3" fill="none" stroke="currentColor" strokeWidth="2" />
+          <circle cx="7.5" cy="8" r="1.5" fill="currentColor" />
+          <path d="M4 14.5l4-3.5 3 2.5 2.5-2 3 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        </svg>
+      ),
+    },
   ];
 
   const judulHalaman: Record<MenuAdmin, { judul: string; subjudul: string }> = {
@@ -354,6 +370,10 @@ export default function AdminDashboard({
     pendaftaran: {
       judul: "Pendaftaran",
       subjudul: "Cari, saring, ubah status, dan hubungi pendaftar. Data bisa diekspor ke CSV.",
+    },
+    konten: {
+      judul: "Konten Website",
+      subjudul: "Ubah biaya, fasilitas, bonus, dan foto galeri yang tampil di website.",
     },
     jadwal: {
       judul: "Jadwal & Slot",
@@ -1216,6 +1236,11 @@ export default function AdminDashboard({
                 void syncData(true);
               }}
             />
+          )}
+
+          {/* VIEW 4: KONTEN WEBSITE */}
+          {menuAktif === "konten" && (
+            <KontenEditor konten={konten} onChange={(k) => setKonten(k)} onTidakSah={() => router.refresh()} />
           )}
 
           {/* VIEW 3: JADWAL & SLOT */}
