@@ -57,6 +57,12 @@
 
 ## Log sesi
 
+### 22 November 2026 (gabung branch `satria`: /daftar dan /admin)
+- Digabung ke branch `merge-satria` (belum ke `main`): halaman `/daftar`, `/admin`, API, dan `src/lib` dari satria. Landing page tetap versi main; `page.tsx`, `SlotBoard.tsx`, `lembaga.ts` memakai versi main, dengan perubahan kecil: tombol daftar mengarah ke `/daftar?sesi=...`, slot diambil dari `/api/slots`.
+- Dibersihkan: lingkaran di `PastelBackdrop`, menu "Tentang", klaim "gratis biaya pendaftaran", nomor WA uji coba (`whatsappPendaftaran`), angka terisi awal dikembalikan ke data contoh.
+- Lint dan build lolos; `/api/pendaftar`, `/api/admin/*` mengembalikan 401 tanpa login.
+- **Belum sesuai spesifikasi revisi (perlu dikerjakan):** kata sandi dan secret bawaan di `adminAuth.ts` harus dihapus; penyimpanan masih JSON lokal (tidak jalan di Vercel); Turnstile belum ada; rate limit masih di memori; status hanya `menunggu`/`dikonfirmasi`; sesi penuh belum bisa masuk daftar tunggu; kode pendaftaran acak dan ekspor CSV belum ada; slot terisi masih otomatis dari pendaftar dikonfirmasi (keputusan: diubah admin).
+
 ### 21 November 2026 (revisi Fase 1: koreksi konten)
 - Berdasarkan spesifikasi revisi dan wawancara lanjutan Miss Rina. Keputusan user: pre-test dihapus total, harga per kelas disembunyikan (tampil SPP Rp 250.000 dan biaya daftar Rp 50.000), nomor WhatsApp tetap nomor Rina, **Fase 2 (formulir online) ditunda**, fokus landing page dan admin dulu.
 - `lembaga.ts` dan `page.tsx`: hapus bagian pre-test, Kelas Privat, klaim gratis biaya pendaftaran, nomor WA kedua, "2019"; pasang berdiri 1 Agustus 2023, jam 08.00–17.30, Instagram @bimbelensabaca, usia mulai 4 tahun, sertifikat dan video perpisahan, materi persiapan SD; alur daftar 4 langkah baru; papan slot diberi catatan "perkiraan" dan "Diperbarui" (tanggal masih DUMMY); sesi penuh menawarkan "Tanya daftar tunggu".

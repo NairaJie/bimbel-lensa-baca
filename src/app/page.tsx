@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import FaqTabs from "@/components/FaqTabs";
 import SlotBoard from "@/components/SlotBoard";
 import {
@@ -244,7 +245,6 @@ function IlustrasiLensa() {
 export default function Home() {
   const waLink = `https://wa.me/${kontak.whatsapp}`;
   const { kosong, kapasitas, sesiTerdekat: t, hariAwal } = ringkasSlot;
-  const pesanTerdekat = t ? `Halo Lensa Baca, saya mau daftar sesi ${t.hari} ${t.mulai}–${t.selesai} (${t.kelas}).` : "";
 
   return (
     <>
@@ -339,12 +339,12 @@ export default function Home() {
                 <p className="mt-1 text-muted">
                   {t.kelas}, tersisa {t.kosong} slot
                 </p>
-                <a
-                  href={`${waLink}?text=${encodeURIComponent(pesanTerdekat)}`}
+                <Link
+                  href={`/daftar?sesi=${encodeURIComponent(t.id)}`}
                   className={`${tombolUtama} mt-4 min-h-11 w-full px-5 py-2.5 text-sm`}
                 >
                   Daftar sesi ini
-                </a>
+                </Link>
                 <p className="mt-3 text-center text-sm text-muted">
                   Minggu ini {kosong} dari {kapasitas} slot masih kosong
                 </p>
@@ -644,14 +644,14 @@ export default function Home() {
             </ol>
             <div className="mt-16 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-xl">
-                Pendaftaran langsung di lokasi tetap dilayani. Formulir online sedang disiapkan. Sementara itu, Anda bisa bertanya dan memilih sesi lewat WhatsApp.
+                Pendaftaran online adalah jalur tambahan. Daftar langsung di lokasi tetap dilayani.
               </p>
               <div className="flex flex-wrap gap-4">
-                <a href="#slot" className={tombolTerang}>
+                <Link href="/daftar" className={tombolTerang}>
+                  Isi formulir pendaftaran
+                </Link>
+                <a href="#slot" className="chunky inline-flex items-center justify-center rounded-full bg-white px-7 py-3 font-bold text-violet [--edge:#bba8f2] hover:bg-lilac">
                   Pilih sesi
-                </a>
-                <a href={waLink} className="chunky inline-flex items-center justify-center rounded-full bg-white px-7 py-3 font-bold text-violet [--edge:#bba8f2] hover:bg-lilac">
-                  Chat WhatsApp
                 </a>
               </div>
             </div>

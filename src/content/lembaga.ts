@@ -75,6 +75,7 @@ const jamSesi: { mulai: string; selesai: string; kelas: KelasId }[] = [
 ];
 
 // Baris = sesi (urutan sama dengan jamSesi), kolom = hari (Senin sampai Sabtu).
+// DUMMY: angka terisi awal. Pendaftar yang dikonfirmasi admin ditambahkan di atas angka ini.
 const terisi = [
   [6, 6, 5, 6, 6, 4],
   [6, 5, 6, 6, 6, 6],

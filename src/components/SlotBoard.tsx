@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import type { JadwalHari } from "@/content/lembaga";
 
 type Props = {
@@ -9,10 +10,25 @@ type Props = {
   awal: number;
 };
 
-export default function SlotBoard({ jadwal, waBase, awal }: Props) {
+export default function SlotBoard({ jadwal: jadwalAwal, waBase, awal }: Props) {
+  const [jadwal, setJadwal] = useState<JadwalHari[]>(jadwalAwal);
   const [aktif, setAktif] = useState(awal);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const hari = jadwal[aktif];
+
+  // Ambil angka slot terbaru (sudah termasuk pendaftar yang dikonfirmasi admin)
+  useEffect(() => {
+    let aktifMount = true;
+    fetch("/api/slots", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { jadwal?: JadwalHari[] } | null) => {
+        if (aktifMount && data?.jadwal) setJadwal(data.jadwal);
+      })
+      .catch(() => undefined);
+    return () => {
+      aktifMount = false;
+    };
+  }, []);
 
   function pindah(ke: number) {
     const n = (ke + jadwal.length) % jadwal.length;
@@ -132,13 +148,13 @@ export default function SlotBoard({ jadwal, waBase, awal }: Props) {
                     Tanya daftar tunggu
                   </a>
                 ) : (
-                  <a
-                    href={`${waBase}?text=${encodeURIComponent(pesan)}`}
+                  <Link
+                    href={`/daftar?sesi=${encodeURIComponent(s.id)}`}
                     className="chunky inline-flex min-h-11 items-center justify-center rounded-full bg-violet px-4 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark"
                     aria-label={`Daftar sesi ${hari.hari} ${s.mulai} sampai ${s.selesai}, ${s.kelas}`}
                   >
                     Daftar sesi ini
-                  </a>
+                  </Link>
                 )}
               </li>
             );
