@@ -6,9 +6,9 @@ import { createHash } from "node:crypto";
 
 export type HasilLimit = { ok: true } | { ok: false; tungguDetik: number };
 
-const memori = (globalThis as typeof globalThis & { __lbRl?: Map<string, { n: number; reset: number }> }).__lbRl ??
+const memori = (globalThis as typeof globalThis & { __lbRl2?: Map<string, { n: number; reset: number }> }).__lbRl2 ??
   new Map<string, { n: number; reset: number }>();
-(globalThis as typeof globalThis & { __lbRl?: typeof memori }).__lbRl = memori;
+(globalThis as typeof globalThis & { __lbRl2?: typeof memori }).__lbRl2 = memori;
 
 function hitMemori(kunci: string, maks: number, jendelaDetik: number): HasilLimit {
   const sekarang = Date.now();
@@ -58,4 +58,35 @@ export function kunciKlien(request: Request): string {
 export async function batasiLaju(lingkup: string, kunci: string, maks: number, jendelaDetik: number): Promise<HasilLimit> {
   const k = `lb:rl:${lingkup}:${kunci}`;
   return (await hitUpstash(k, maks, jendelaDetik)) ?? hitMemori(k, maks, jendelaDetik);
+}
+
+// Hanya membaca: apakah kunci sudah mencapai batas? (tanpa menambah hitungan)
+export async function sudahTerbatas(lingkup: string, kunci: string, maks: number): Promise<HasilLimit> {
+  const k = `lb:rl:${lingkup}:${kunci}`;
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (url && token) {
+    try {
+      const res = await fetch(`${url.replace(/\/$/, "")}/pipeline`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify([["GET", k], ["TTL", k]]),
+        signal: AbortSignal.timeout(3000),
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { result?: string | number | null }[];
+        const n = Number(data[0]?.result ?? 0);
+        if (n >= maks) return { ok: false, tungguDetik: Math.max(1, Number(data[1]?.result ?? 60)) };
+        return { ok: true };
+      }
+    } catch {
+      // pakai memori
+    }
+  }
+  const ada = memori.get(k);
+  if (ada && ada.reset > Date.now() && ada.n >= maks) {
+    return { ok: false, tungguDetik: Math.max(1, Math.ceil((ada.reset - Date.now()) / 1000)) };
+  }
+  return { ok: true };
 }

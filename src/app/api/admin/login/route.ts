@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { clearAdminSessionCookie, setAdminSessionCookie, verifyAdminCredentials } from "@/lib/adminAuth";
-import { batasiLaju, kunciKlien } from "@/lib/rateLimit";
+import { batasiLaju, kunciKlien, sudahTerbatas } from "@/lib/rateLimit";
 
 export async function POST(request: Request) {
-  // Batasi percobaan masuk agar kata sandi tidak bisa ditebak berulang.
-  const limit = await batasiLaju("login", kunciKlien(request), 8, 10 * 60);
+  // Batasi percobaan GAGAL (maks. 10 per 10 menit per IP) agar kata sandi tidak bisa ditebak berulang.
+  // Login yang berhasil tidak dihitung.
+  const klien = kunciKlien(request);
+  const limit = await sudahTerbatas("login", klien, 10);
   if (!limit.ok) {
     return NextResponse.json(
       { error: "Terlalu banyak percobaan masuk. Coba lagi beberapa menit lagi." },
@@ -24,6 +26,7 @@ export async function POST(request: Request) {
   const password = typeof r.password === "string" ? r.password : "";
 
   if (!username.trim() || !password || username.length > 100 || password.length > 200) {
+    await batasiLaju("login", klien, 10, 10 * 60);
     return NextResponse.json({ error: "Nama akun atau kata sandi salah." }, { status: 401 });
   }
 
@@ -35,6 +38,7 @@ export async function POST(request: Request) {
     );
   }
   if (hasil !== "ok") {
+    await batasiLaju("login", klien, 10, 10 * 60);
     return NextResponse.json({ error: "Nama akun atau kata sandi salah." }, { status: 401 });
   }
 

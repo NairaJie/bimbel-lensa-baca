@@ -1,15 +1,34 @@
 import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { cookies } from "next/headers";
 
 const COOKIE_NAME = "lb_admin_session";
 const MAX_AGE_SECONDS = 60 * 60 * 12; // 12 jam
 
-// Semua kredensial dibaca dari variabel lingkungan. Tidak ada nilai bawaan di kode.
-//   ADMIN_USERNAME, ADMIN_SESSION_SECRET (min. 32 karakter),
-//   ADMIN_PASSWORD_HASH (disarankan, buat dengan `npm run admin:hash`) atau ADMIN_PASSWORD (hanya untuk pengembangan).
+// Kredensial admin dibaca dari data/admin.json (dibuat dengan `npm run admin:set`, di-ignore git, berisi hash
+// kata sandi, bukan kata sandi asli). Jika file itu tidak ada, dipakai variabel lingkungan sebagai cadangan:
+//   ADMIN_USERNAME, ADMIN_SESSION_SECRET (min. 32 karakter), ADMIN_PASSWORD_HASH atau ADMIN_PASSWORD (hanya lokal).
+// Tidak ada nilai bawaan di kode.
 type KonfigAdmin = { username: string; passwordHash?: string; password?: string; secret: string };
 
+const FILE_ADMIN = path.join(process.cwd(), "data", "admin.json");
+
+function bacaFile(): KonfigAdmin | null {
+  try {
+    const j = JSON.parse(readFileSync(FILE_ADMIN, "utf8")) as { username?: string; passwordHash?: string; sessionSecret?: string };
+    if (j.username && j.passwordHash && j.sessionSecret && j.sessionSecret.length >= 32) {
+      return { username: j.username.trim(), passwordHash: j.passwordHash, secret: j.sessionSecret };
+    }
+  } catch {
+    // file belum ada
+  }
+  return null;
+}
+
 function bacaKonfig(): KonfigAdmin | null {
+  const dariFile = bacaFile();
+  if (dariFile) return dariFile;
   const username = process.env.ADMIN_USERNAME?.trim();
   const secret = process.env.ADMIN_SESSION_SECRET;
   const passwordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
@@ -25,8 +44,7 @@ export function adminTerkonfigurasi(): boolean {
 
 // Rahasia untuk token lain (mis. token pengisian formulir). Null jika belum dikonfigurasi.
 export function rahasiaServer(): string | null {
-  const secret = process.env.ADMIN_SESSION_SECRET;
-  return secret && secret.length >= 32 ? secret : null;
+  return bacaKonfig()?.secret ?? null;
 }
 
 function samaPersis(a: string, b: string): boolean {
