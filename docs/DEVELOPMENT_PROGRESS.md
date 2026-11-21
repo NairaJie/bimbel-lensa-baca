@@ -57,6 +57,11 @@
 
 ## Log sesi
 
+### 22 November 2026 (input manual oleh admin)
+- Pendaftar sekarang punya `sumber`: `form` (formulir online) atau `manual` (diinput admin). Data lama otomatis bersumber `form`.
+- Admin: tombol "+ Tambah manual" di menu Pendaftaran membuka formulir dengan kolom yang sama seperti formulir online, ditambah status awal dan catatan admin, serta konfirmasi persetujuan data dari orang tua. API: `POST /api/admin/pendaftar` (wajib login). Validasi dibagi dengan formulir publik lewat `src/lib/validasiPendaftar.ts`.
+- Tabel pendaftar menampilkan lencana sumber dan ada saringan sumber; ekspor CSV punya kolom Sumber.
+
 ### 22 November 2026 (bagian belakang: keamanan, status, jadwal, kode, CSV)
 - **Keamanan admin:** kata sandi dan secret bawaan dihapus dari `adminAuth.ts`. Akun admin disimpan sebagai hash di `data/admin.json` (di-ignore git), dibuat dengan `npm run admin:set -- <username> "<kata-sandi>"`; cadangan lewat env (`.env.example`) untuk hosting serverless. Kata sandi bisa berupa hash scrypt (`npm run admin:hash -- "kata-sandi"` ke `ADMIN_PASSWORD_HASH`). Tanpa env, login mengembalikan 503. Hanya percobaan login yang gagal dihitung: maks. 10 per 10 menit per IP.
 - **Anti-spam:** honeypot (ditolak diam-diam), Cloudflare Turnstile diverifikasi di server (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`; di produksi tanpa kunci pendaftaran ditolak), batas 5 pengajuan per jam per IP, token waktu pengisian, validasi server (panjang teks, nomor HP, usia 3-12 tahun), deteksi duplikat 30 hari. Rate limit memakai Upstash Redis lewat REST jika `UPSTASH_REDIS_REST_URL/TOKEN` diisi (tahan di server serverless); tanpa itu memakai memori proses (cukup untuk lokal saja).

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Logo, tombolSekunder } from "@/components/BrandMark";
 import JadwalEditor from "@/components/JadwalEditor";
+import PendaftarManualForm from "@/components/PendaftarManualForm";
 import { kontak } from "@/content/lembaga";
 import { formatTanggalIndo, formatWaktuIndo, hitungUsiaRingkas, keNomorWa } from "@/lib/formatPendaftar";
 import type { NotifikasiAdmin } from "@/lib/notifStore";
@@ -112,6 +113,8 @@ export default function AdminDashboard({
   const [menuAktif, setMenuAktif] = useState<MenuAdmin>("ringkasan");
   const [tabPendaftaran, setTabPendaftaran] = useState<TabPendaftaran>("semua");
   const [filterSesi, setFilterSesi] = useState("");
+  const [filterSumber, setFilterSumber] = useState<"" | "form" | "manual">("");
+  const [formManualTerbuka, setFormManualTerbuka] = useState(false);
   const [sidebarDesktop, setSidebarDesktop] = useState(true);
   const [sidebarMobile, setSidebarMobile] = useState(false);
   const [notifDropdown, setNotifDropdown] = useState(false);
@@ -152,6 +155,7 @@ export default function AdminDashboard({
     return items.filter((p) => {
       if (tabPendaftaran !== "semua" && p.status !== tabPendaftaran) return false;
       if (filterSesi && p.sesiId !== filterSesi) return false;
+      if (filterSumber && p.sumber !== filterSumber) return false;
       if (!q) return true;
       return (
         p.namaAnak.toLowerCase().includes(q) ||
@@ -162,7 +166,7 @@ export default function AdminDashboard({
         (p.sesiLabel ?? "").toLowerCase().includes(q)
       );
     });
-  }, [items, tabPendaftaran, filterSesi, cari]);
+  }, [items, tabPendaftaran, filterSesi, filterSumber, cari]);
 
   const selectedItem = useMemo(() => items.find((p) => p.id === selectedId) ?? null, [items, selectedId]);
 
@@ -889,6 +893,28 @@ export default function AdminDashboard({
                       ))}
                     </select>
                   </div>
+                  <div>
+                    <label htmlFor="filter-sumber" className="sr-only">
+                      Saring berdasarkan sumber data
+                    </label>
+                    <select
+                      id="filter-sumber"
+                      value={filterSumber}
+                      onChange={(e) => setFilterSumber(e.target.value as "" | "form" | "manual")}
+                      className="w-full rounded-panel bg-lilac-soft/85 px-3 py-2.5 text-sm font-medium text-ink focus:bg-white focus:outline-none focus:ring-3 focus:ring-violet/35 md:w-44"
+                    >
+                      <option value="">Semua sumber</option>
+                      <option value="form">Formulir online</option>
+                      <option value="manual">Input manual</option>
+                    </select>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setFormManualTerbuka(true)}
+                    className="chunky inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-violet px-5 py-2 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark"
+                  >
+                    + Tambah manual
+                  </button>
                   <a
                     href={urlCsv}
                     download
@@ -940,6 +966,13 @@ export default function AdminDashboard({
                                   <span className="font-mono font-bold tracking-wider">{item.kode}</span>
                                   {usia ? ` · ${usia}` : ""}
                                 </p>
+                                <span
+                                  className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                    item.sumber === "manual" ? "bg-pink text-[#b4235a]" : "bg-lilac text-violet"
+                                  }`}
+                                >
+                                  {item.sumber === "manual" ? "Manual" : "Formulir"}
+                                </span>
                               </td>
                               <td className={sel}>
                                 <p className="font-medium text-ink">
@@ -1166,6 +1199,23 @@ export default function AdminDashboard({
                 </div>
               )}
             </div>
+          )}
+
+          {formManualTerbuka && (
+            <PendaftarManualForm
+              jadwal={jadwalLive}
+              onTutup={() => setFormManualTerbuka(false)}
+              onTidakSah={() => router.refresh()}
+              onSukses={(item) => {
+                setItems((prev) => [item, ...prev]);
+                setFormManualTerbuka(false);
+                setTabPendaftaran("semua");
+                setFilterSesi("");
+                setFilterSumber("");
+                setSelectedId(item.id);
+                void syncData(true);
+              }}
+            />
           )}
 
           {/* VIEW 3: JADWAL & SLOT */}

@@ -5,6 +5,8 @@ import { type Hubungan, hubunganValid, type StatusPendaftar, statusValid } from 
 
 export type { Hubungan, StatusPendaftar } from "@/lib/statusPendaftar";
 
+export type Sumber = "form" | "manual";
+
 export type Pendaftar = {
   id: string;
   kode: string; // kode pendaftaran acak untuk orang tua
@@ -18,6 +20,7 @@ export type Pendaftar = {
   sesiId: string;
   sesiLabel: string;
   status: StatusPendaftar;
+  sumber: Sumber; // dari formulir online atau diinput manual oleh admin
   catatanAdmin?: string;
   persetujuanPada: string;
   dibuatPada: string;
@@ -35,6 +38,8 @@ export type NewPendaftarInput = {
   sesiId: string;
   sesiLabel: string;
   status: StatusPendaftar;
+  sumber: Sumber;
+  catatanAdmin?: string;
 };
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -82,6 +87,7 @@ function normalisasi(mentah: RekamanLama[]): Pendaftar[] {
       sesiId: r.sesiId ?? "",
       sesiLabel: r.sesiLabel ?? "",
       status,
+      sumber: r.sumber === "manual" ? "manual" : "form",
       catatanAdmin: r.catatanAdmin ?? r.catatanKonfirmasi,
       persetujuanPada: r.persetujuanPada ?? r.dibuatPada ?? new Date().toISOString(),
       dibuatPada: r.dibuatPada ?? new Date().toISOString(),
@@ -95,7 +101,7 @@ async function readStore(): Promise<Pendaftar[]> {
   const cache = globalForStore.__lbPendaftarCache;
   if (cache) {
     // Cache dari versi kode sebelumnya (mis. saat hot reload) mungkin belum punya kode/status baru.
-    if (cache.some((it) => !it.kode)) {
+    if (cache.some((it) => !it.kode || !it.sumber)) {
       globalForStore.__lbPendaftarCache = normalisasi(cache as RekamanLama[]);
       await writeStore(globalForStore.__lbPendaftarCache);
     }

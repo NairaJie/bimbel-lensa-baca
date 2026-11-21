@@ -1,15 +1,14 @@
 import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
-import { validasiNomorHp } from "@/lib/formatPendaftar";
 import { verifyHumanChallenge } from "@/lib/humanChallenge";
 import { addNotifikasi } from "@/lib/notifStore";
 import { addPendaftar, findDuplicatePendaftar, listPendaftar } from "@/lib/pendaftarStore";
 import { batasiLaju, kunciKlien } from "@/lib/rateLimit";
 import { bangunJadwal, cariSesiDiJadwal, formatLabelSesi } from "@/lib/slotHelper";
 import { getJadwalConfig } from "@/lib/slotStore";
-import { hubunganValid } from "@/lib/statusPendaftar";
 import { verifikasiTurnstile } from "@/lib/turnstile";
+import { validasiPendaftar } from "@/lib/validasiPendaftar";
 
 const BATAS_UKURAN_BODY = 10_000; // byte
 const MAKS_PENGAJUAN_PER_JAM = 5;
@@ -21,27 +20,6 @@ export async function GET() {
 
   const items = await listPendaftar();
   return NextResponse.json({ items });
-}
-
-// Bersihkan spasi berlebih dan karakter kontrol; potong sesuai batas panjang.
-function bersihkan(nilai: unknown, maks: number): string {
-  if (typeof nilai !== "string") return "";
-  return nilai.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, maks);
-}
-
-// Usia dalam tahun penuh pada hari ini, atau null jika tanggal tidak valid / di masa depan.
-function usiaTahun(tanggal: string): number | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) return null;
-  const lahir = new Date(`${tanggal}T00:00:00`);
-  if (Number.isNaN(lahir.getTime())) return null;
-  const sekarang = new Date();
-  if (lahir > sekarang) return null;
-  let usia = sekarang.getFullYear() - lahir.getFullYear();
-  const belumUlangTahun =
-    sekarang.getMonth() < lahir.getMonth() ||
-    (sekarang.getMonth() === lahir.getMonth() && sekarang.getDate() < lahir.getDate());
-  if (belumUlangTahun) usia -= 1;
-  return usia;
 }
 
 const ALFABET_KODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -96,39 +74,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: humanCheck.reason }, { status: 400 });
   }
 
-  // 5. Validasi kolom di server
-  const namaAnak = bersihkan(r.namaAnak, 100);
-  const tempatLahir = bersihkan(r.tempatLahir, 60);
-  const tanggalLahir = bersihkan(r.tanggalLahir, 10);
-  const namaOrtu = bersihkan(r.namaOrtu, 100);
-  const alamat = bersihkan(r.alamat, 300);
-  const noHp = bersihkan(r.noHp, 20);
-  const sesiId = bersihkan(r.sesiId, 40);
-  const hubungan = r.hubungan;
-  const setuju = r.setuju === true;
-
-  if (namaAnak.length < 2 || tempatLahir.length < 2 || namaOrtu.length < 2 || alamat.length < 5) {
-    return NextResponse.json({ error: "Pastikan nama, tempat lahir, dan alamat terisi dengan benar." }, { status: 400 });
+  // 5. Validasi kolom di server (aturan sama dengan input manual admin)
+  const cek = validasiPendaftar(r);
+  if (!cek.ok) {
+    return NextResponse.json({ error: cek.error }, { status: 400 });
   }
-  if (!hubunganValid(hubungan)) {
-    return NextResponse.json({ error: "Pilih hubungan Anda dengan anak (ibu, ayah, atau saudara)." }, { status: 400 });
-  }
-  if (!validasiNomorHp(noHp)) {
-    return NextResponse.json({ error: "Nomor HP / WhatsApp tidak valid." }, { status: 400 });
-  }
-  const usia = usiaTahun(tanggalLahir);
-  if (usia === null || usia < 3 || usia > 12) {
-    return NextResponse.json(
-      { error: "Tanggal lahir tidak sesuai. Lensa Baca menerima anak usia sekitar 3 sampai 12 tahun." },
-      { status: 400 },
-    );
-  }
-  if (!sesiId) {
-    return NextResponse.json({ error: "Pilih salah satu sesi kelas." }, { status: 400 });
-  }
-  if (!setuju) {
-    return NextResponse.json({ error: "Persetujuan penggunaan data anak wajib dicentang." }, { status: 400 });
-  }
+  const { namaAnak, tempatLahir, tanggalLahir, namaOrtu, hubungan, alamat, noHp, sesiId } = cek.data;
 
   // 6. Duplikat
   const duplikat = await findDuplicatePendaftar(namaAnak, tanggalLahir, noHp);
@@ -161,6 +112,7 @@ export async function POST(request: Request) {
     sesiId: sesi.id,
     sesiLabel: formatLabelSesi(sesi),
     status,
+    sumber: "form",
   });
 
   await addNotifikasi({
