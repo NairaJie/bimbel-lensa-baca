@@ -71,6 +71,7 @@ Akun admin ada di database, jadi tidak perlu `ADMIN_*` di Vercel.
 - **Cadangan data:** pendaftar adalah data anak. Ekspor CSV dari menu Pendaftaran secara berkala. Paket gratis tidak
   punya pemulihan titik waktu.
 - **Privasi:** jangan membagikan `DATABASE_URL`, dan jangan pernah menaruhnya di kode atau di variabel berawalan `NEXT_PUBLIC_`.
+- **Pengaturan koneksi:** `src/lib/db.ts` memakai `max_pipeline: 1` dan `prepare: false` karena pooler Supabase (mode transaksi) tidak cocok dengan query yang dikirim berurutan tanpa menunggu. Jangan dihapus.
 - **Keluar (logout)** menghapus cookie di browser. Token sesi berlaku maksimal 12 jam dan tidak bisa dicabut dari server.
 
 ## Jika ada masalah

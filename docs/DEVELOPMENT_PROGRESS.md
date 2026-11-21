@@ -63,7 +63,8 @@
 - Perubahan jadwal dan konten memakai transaksi dengan kunci baris (`for update`), kode pendaftaran dijamin unik oleh batasan UNIQUE.
 - Halaman publik tetap tampil dengan data bawaan jika database tidak terjangkau; formulir menjawab 503 yang ramah.
 - Skrip: `db:setup` (tabel), `admin:set` (akun), `db:import-json` (pindahkan data lama dari `data/`).
-- Diuji terhadap PostgreSQL 18 (PGlite) lokal: seluruh skenario API lama lulus, ditambah injeksi SQL, 8 perubahan jadwal paralel, 12 pendaftaran paralel (kode unik), dan DB mati. **Belum diuji terhadap proyek Supabase sungguhan** (perlu `DATABASE_URL` milik tim).
+- Klien database memakai `max_pipeline: 1` (wajib untuk pooler Supabase: tanpa itu query bersamaan bisa macet tanpa pesan galat) dan `serverExternalPackages: ["postgres"]` di `next.config.ts` (tanpa itu server dev sangat lambat). Perubahan jadwal/konten diantrekan per proses di `ubahDokumen`.
+- Diuji terhadap PostgreSQL 18 (PGlite) lokal: seluruh skenario API lama lulus, ditambah injeksi SQL, 8 perubahan jadwal paralel, 12 pendaftaran paralel (kode unik), dan DB mati. Sudah diuji terhadap proyek Supabase sungguhan (22 Nov 2026) dengan akun admin sementara yang dihapus setelahnya.
 
 ### 22 November 2026 (konten website bisa diedit admin)
 - Menu admin baru **Konten Website**: SPP dan biaya pendaftaran (angka + catatan SPP), daftar Fasilitas, daftar Bonus gratis (tambah, hapus, urutkan; maks. 12 baris), dan foto galeri (unggah JPG/PNG/WebP maks. 4 MB, **maks. 8 foto**, edit keterangan, geser urutan, hapus).

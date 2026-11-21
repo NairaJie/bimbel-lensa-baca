@@ -25,6 +25,8 @@ export function sql(): Sql {
     g.__lbSql = postgres(url, {
       max: Number(process.env.DATABASE_POOL_MAX ?? 3),
       prepare: false, // wajib untuk pooler mode transaksi
+      // Wajib untuk pooler Supabase: tanpa ini, beberapa query yang dikirim berurutan bisa macet tanpa kesalahan.
+      max_pipeline: 1,
       idle_timeout: 20,
       connect_timeout: 10,
       onnotice: () => undefined,
@@ -43,14 +45,27 @@ export async function bacaDokumen<T>(key: string): Promise<T | null> {
 
 // Baca-ubah-tulis dokumen dalam satu transaksi dengan kunci baris, supaya dua perubahan bersamaan tidak saling menimpa.
 // Jika `fn` melempar error, seluruh perubahan dibatalkan.
-export async function ubahDokumen<T>(key: string, bawaan: () => T, fn: (nilai: T, tx: Tx) => T | Promise<T>): Promise<T> {
-  return sql().begin(async (tx) => {
-    await tx`insert into app_settings (key, value) values (${key}, ${tx.json(bawaan() as never)}) on conflict (key) do nothing`;
-    const [row] = await tx`select value from app_settings where key = ${key} for update`;
-    const baru = await fn(row.value as T, tx);
-    await tx`update app_settings set value = ${tx.json(baru as never)}, diubah_pada = now() where key = ${key}`;
-    return baru;
-  });
+//
+// Di dalam satu proses, transaksi dijalankan satu per satu (antrean di JS). Tanpa ini, beberapa transaksi yang menunggu
+// kunci baris bisa menahan seluruh koneksi di pool sehingga query lain (mis. baca jadwal) tidak kebagian koneksi dan macet.
+// Kunci baris di database tetap dipakai untuk menjaga antar-proses (mis. beberapa instance serverless).
+const antrean = globalThis as typeof globalThis & { __lbAntreanDok?: Promise<unknown> };
+
+export function ubahDokumen<T>(key: string, bawaan: () => T, fn: (nilai: T, tx: Tx) => T | Promise<T>): Promise<T> {
+  const jalankan = () =>
+    sql().begin(async (tx) => {
+      await tx`insert into app_settings (key, value) values (${key}, ${tx.json(bawaan() as never)}) on conflict (key) do nothing`;
+      const [row] = await tx`select value from app_settings where key = ${key} for update`;
+      const baru = await fn(row.value as T, tx);
+      await tx`update app_settings set value = ${tx.json(baru as never)}, diubah_pada = now() where key = ${key}`;
+      return baru;
+    });
+  const hasil = (antrean.__lbAntreanDok ?? Promise.resolve()).then(jalankan, jalankan);
+  antrean.__lbAntreanDok = hasil.then(
+    () => undefined,
+    () => undefined,
+  );
+  return hasil;
 }
 
 export const kodeGalatUnik = "23505";
