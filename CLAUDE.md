@@ -29,7 +29,7 @@ laporan dan keputusan ada di Project claude.ai "Capstone Project".
 - Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. Sumber kode di `src/app/`.
 - Next.js versi ini punya perubahan besar dari yang umum dikenal. Ikuti `AGENTS.md`: baca docs di `node_modules/next/dist/docs/` sebelum menulis kode.
 - Perintah: `npm run dev`, `npm run build`, `npm run lint`.
-- Pilihan teknologi final (backend, database, hosting produksi) belum diputuskan. Itu bagian Bab III. Tanyakan sebelum memilih.
+- Database: Supabase (PostgreSQL), diakses dari server lewat `DATABASE_URL` (driver `postgres`). Skema di `supabase/schema.sql`, panduan di `docs/SUPABASE_SETUP.md`. Hosting produksi dan layanan lain (Turnstile, Upstash) belum final; tanyakan sebelum memilih.
 - Prototipe statis sudah live di Vercel: https://bimbel-lensa-baca.vercel.app (deploy manual `npx vercel deploy --prod`, akun nairajie, belum tersambung Git). Perubahan yang mau terlihat orang lain harus di-deploy ulang.
 - Data lembaga ada di `src/content/lembaga.ts`. Penanda: `SPANDUK` = terkonfirmasi dari foto spanduk, `DUMMY` = contoh untuk prototipe (wajib diganti), `[ISI-Wn]` = menunggu wawancara.
 

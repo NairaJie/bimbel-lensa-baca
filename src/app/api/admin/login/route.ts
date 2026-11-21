@@ -30,10 +30,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Nama akun atau kata sandi salah." }, { status: 401 });
   }
 
-  const hasil = verifyAdminCredentials(username, password);
+  const hasil = await verifyAdminCredentials(username, password);
   if (hasil === "belum_dikonfigurasi") {
     return NextResponse.json(
-      { error: "Admin belum dikonfigurasi di server. Isi variabel lingkungan admin (lihat .env.example)." },
+      { error: "Admin belum siap: pastikan database terhubung dan akun admin sudah dibuat (`npm run admin:set`, lihat docs/SUPABASE_SETUP.md)." },
       { status: 503 },
     );
   }

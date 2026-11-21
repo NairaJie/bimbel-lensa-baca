@@ -8,10 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "admin:hash": "node scripts/hash-password.mjs",
-    "admin:set": "node scripts/set-admin.mjs"
+    "admin:set": "node scripts/set-admin.mjs",
+    "db:setup": "node scripts/db-setup.mjs",
+    "db:import-json": "node scripts/import-json.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
+    "postgres": "^4.1.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

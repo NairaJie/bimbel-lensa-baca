@@ -1,6 +1,4 @@
-import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { sql } from "@/lib/db";
 
 export type JenisNotifikasi =
   | "pendaftar_baru"
@@ -21,91 +19,64 @@ export type NotifikasiAdmin = {
   dibuatPada: string;
 };
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const NOTIF_FILE = path.join(DATA_DIR, "notifikasi.json");
 const MAX_NOTIF = 60;
 
-const globalForNotif = globalThis as typeof globalThis & {
-  __lbNotifCache?: NotifikasiAdmin[];
-  __lbNotifLock?: Promise<void>;
+type Baris = {
+  id: string;
+  jenis: string;
+  judul: string;
+  pesan: string;
+  pendaftar_id: string | null;
+  dibaca: boolean;
+  dibuat_pada: Date | string;
 };
 
-async function readNotifs(): Promise<NotifikasiAdmin[]> {
-  if (globalForNotif.__lbNotifCache) {
-    return globalForNotif.__lbNotifCache;
-  }
-  try {
-    const raw = await readFile(NOTIF_FILE, "utf8");
-    const parsed = JSON.parse(raw);
-    const items = Array.isArray(parsed) ? (parsed as NotifikasiAdmin[]) : [];
-    globalForNotif.__lbNotifCache = items;
-    return items;
-  } catch {
-    globalForNotif.__lbNotifCache = [];
-    return [];
-  }
+function dariBaris(r: Baris): NotifikasiAdmin {
+  return {
+    id: r.id,
+    jenis: r.jenis as JenisNotifikasi,
+    judul: r.judul,
+    pesan: r.pesan,
+    pendaftarId: r.pendaftar_id ?? undefined,
+    dibaca: r.dibaca,
+    dibuatPada: r.dibuat_pada instanceof Date ? r.dibuat_pada.toISOString() : new Date(r.dibuat_pada).toISOString(),
+  };
 }
 
-async function writeNotifs(items: NotifikasiAdmin[]): Promise<void> {
-  const trimmed = items.slice(0, MAX_NOTIF);
-  globalForNotif.__lbNotifCache = trimmed;
-  try {
-    await mkdir(DATA_DIR, { recursive: true });
-    await writeFile(NOTIF_FILE, JSON.stringify(trimmed, null, 2), "utf8");
-  } catch {
-    // Fallback memori jika filesystem read-only
-  }
-}
-
-function runSerialized<T>(task: () => Promise<T>): Promise<T> {
-  const prev = globalForNotif.__lbNotifLock ?? Promise.resolve();
-  const next = prev.then(task, task);
-  globalForNotif.__lbNotifLock = next.then(
-    () => undefined,
-    () => undefined,
-  );
-  return next;
-}
+const POLA_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function listNotifikasi(): Promise<NotifikasiAdmin[]> {
-  const items = await readNotifs();
-  return [...items].sort((a, b) => b.dibuatPada.localeCompare(a.dibuatPada));
+  const rows = await sql().unsafe<Baris[]>(
+    `select id, jenis, judul, pesan, pendaftar_id, dibaca, dibuat_pada from notifikasi order by dibuat_pada desc limit ${MAX_NOTIF}`,
+  );
+  return rows.map(dariBaris);
 }
 
-export function addNotifikasi(input: {
+export async function addNotifikasi(input: {
   jenis: JenisNotifikasi;
   judul: string;
   pesan: string;
   pendaftarId?: string;
 }): Promise<NotifikasiAdmin> {
-  return runSerialized(async () => {
-    const items = await readNotifs();
-    const item: NotifikasiAdmin = {
-      id: randomUUID(),
-      ...input,
-      dibaca: false,
-      dibuatPada: new Date().toISOString(),
-    };
-    await writeNotifs([item, ...items]);
-    return item;
-  });
+  const pendaftarId = input.pendaftarId && POLA_UUID.test(input.pendaftarId) ? input.pendaftarId : null;
+  const rows = await sql().unsafe<Baris[]>(
+    `insert into notifikasi (jenis, judul, pesan, pendaftar_id) values ($1, $2, $3, $4)
+     returning id, jenis, judul, pesan, pendaftar_id, dibaca, dibuat_pada`,
+    [input.jenis, input.judul, input.pesan, pendaftarId],
+  );
+  // Simpan hanya notifikasi terbaru
+  await sql().unsafe(
+    `delete from notifikasi where id not in (select id from notifikasi order by dibuat_pada desc limit ${MAX_NOTIF})`,
+  );
+  return dariBaris(rows[0]);
 }
 
-export function markAllNotifikasiRead(): Promise<NotifikasiAdmin[]> {
-  return runSerialized(async () => {
-    const items = await readNotifs();
-    const updated = items.map((n) => (n.dibaca ? n : { ...n, dibaca: true }));
-    await writeNotifs(updated);
-    return updated;
-  });
+export async function markAllNotifikasiRead(): Promise<NotifikasiAdmin[]> {
+  await sql().unsafe(`update notifikasi set dibaca = true where not dibaca`);
+  return listNotifikasi();
 }
 
-export function markNotifikasiRead(id: string): Promise<NotifikasiAdmin[]> {
-  return runSerialized(async () => {
-    const items = await readNotifs();
-    const updated = items.map((n) => (n.id === id ? { ...n, dibaca: true } : n));
-    await writeNotifs(updated);
-    return updated;
-  });
+export async function markNotifikasiRead(id: string): Promise<NotifikasiAdmin[]> {
+  if (POLA_UUID.test(id)) await sql().unsafe(`update notifikasi set dibaca = true where id = $1`, [id]);
+  return listNotifikasi();
 }
-

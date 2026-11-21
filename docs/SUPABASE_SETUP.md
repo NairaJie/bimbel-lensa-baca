@@ -1,0 +1,81 @@
+# Menyiapkan database Supabase
+
+Data pendaftar, jadwal, isi website, foto galeri, notifikasi, dan akun admin disimpan di database PostgreSQL milik Supabase.
+Aplikasi hanya mengakses database **dari server** lewat `DATABASE_URL`. Kunci publik Supabase tidak dipakai.
+
+## 1. Buat proyek Supabase (sekali saja)
+
+1. Daftar di https://supabase.com lalu klik **New project**.
+2. Pilih region yang dekat dengan pengguna (misalnya **Southeast Asia, Singapore**).
+3. Buat **Database password**. Pakai huruf dan angka saja (tanpa simbol) supaya tidak perlu di-encode di URL, dan simpan di password manager.
+
+## 2. Ambil connection string
+
+1. Di proyek, klik tombol **Connect** di bagian atas.
+2. Pilih **Transaction pooler** (port 6543) dan salin URI-nya.
+3. Ganti `[YOUR-PASSWORD]` dengan password database Anda.
+
+Isi file `.env.local` (tidak ikut git):
+
+```
+DATABASE_URL=postgresql://postgres.xxxx:PASSWORD@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres
+```
+
+## 3. Buat tabel dan akun admin
+
+```bash
+npm run db:setup
+npm run admin:set -- admin "kata-sandi-karangan-anda"
+```
+
+- `db:setup` membuat semua tabel dari `supabase/schema.sql` (aman dijalankan berulang kali). Semua tabel memakai
+  Row Level Security tanpa kebijakan, jadi tidak bisa dibaca lewat kunci publik Supabase.
+- `admin:set` menyimpan akun admin. Yang tersimpan hanya hash kata sandi. Jalankan lagi dengan kata sandi baru untuk menggantinya.
+
+## 4. (Opsional) Pindahkan data lama dari file JSON
+
+Jika sebelumnya Anda sudah memakai aplikasi ini dan ada folder `data/` berisi `pendaftar.json`, `jadwal.json`,
+`konten.json`, `admin.json`, dan `galeri/`:
+
+```bash
+npm run db:import-json
+```
+
+Data yang sudah ada di database tidak ditimpa, jadi aman dijalankan lebih dari sekali. Setelah memeriksa hasilnya di
+`/admin`, folder `data/` boleh dihapus.
+
+## 5. Jalankan
+
+```bash
+npm run dev
+```
+
+## 6. Deploy (Vercel)
+
+Tambahkan di Vercel > Project > Settings > Environment Variables:
+
+| Variabel | Keterangan |
+|---|---|
+| `DATABASE_URL` | Connection string Transaction pooler |
+| `DATABASE_POOL_MAX` | `1` (disarankan untuk serverless) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Kunci Cloudflare Turnstile asli |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Pembatas laju yang tahan di server (disarankan) |
+
+Akun admin ada di database, jadi tidak perlu `ADMIN_*` di Vercel.
+
+## Hal yang perlu diperhatikan
+
+- **Proyek gratis Supabase otomatis dijeda setelah sekitar 7 hari tanpa aktivitas.** Saat dijeda, formulir pendaftaran
+  gagal sampai proyek dihidupkan lagi dari dashboard. Landing page tetap tampil karena memakai data bawaan sebagai cadangan.
+  Untuk lembaga yang aktif, pertimbangkan paket berbayar atau buka dashboard secara berkala.
+- **Cadangan data:** pendaftar adalah data anak. Ekspor CSV dari menu Pendaftaran secara berkala. Paket gratis tidak
+  punya pemulihan titik waktu.
+- **Privasi:** jangan membagikan `DATABASE_URL`, dan jangan pernah menaruhnya di kode atau di variabel berawalan `NEXT_PUBLIC_`.
+- **Keluar (logout)** menghapus cookie di browser. Token sesi berlaku maksimal 12 jam dan tidak bisa dicabut dari server.
+
+## Jika ada masalah
+
+- *"DATABASE_URL belum diisi"*: isi `.env.local`, lalu restart `npm run dev`.
+- *Gagal terhubung / timeout*: pastikan memakai connection string **pooler** dan passwordnya benar. Pada jaringan yang hanya
+  mendukung IPv4, connection string "Direct connection" tidak akan bisa tersambung.
+- *Login admin 503*: akun belum dibuat. Jalankan `npm run admin:set`.

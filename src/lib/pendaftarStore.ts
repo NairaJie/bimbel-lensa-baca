@@ -1,6 +1,5 @@
-import { randomInt, randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { randomInt } from "node:crypto";
+import { kodeGalatUnik, sql } from "@/lib/db";
 import { type Hubungan, hubunganValid, type StatusPendaftar, statusValid } from "@/lib/statusPendaftar";
 
 export type { Hubungan, StatusPendaftar } from "@/lib/statusPendaftar";
@@ -12,7 +11,7 @@ export type Pendaftar = {
   kode: string; // kode pendaftaran acak untuk orang tua
   namaAnak: string;
   tempatLahir: string;
-  tanggalLahir: string;
+  tanggalLahir: string; // YYYY-MM-DD
   namaOrtu: string;
   hubungan?: Hubungan;
   alamat: string;
@@ -42,9 +41,6 @@ export type NewPendaftarInput = {
   catatanAdmin?: string;
 };
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const DATA_FILE = path.join(DATA_DIR, "pendaftar.json");
-
 // 8 karakter, tanpa huruf/angka yang mirip (0/O, 1/I/L).
 const ALFABET_KODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
@@ -54,181 +50,150 @@ function buatKode(): string {
   return kode;
 }
 
-function kodeUnik(items: { kode: string }[]): string {
-  for (let i = 0; i < 50; i++) {
-    const kode = buatKode();
-    if (!items.some((it) => it.kode === kode)) return kode;
-  }
-  throw new Error("Gagal membuat kode pendaftaran unik.");
-}
+const POLA_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const globalForStore = globalThis as typeof globalThis & {
-  __lbPendaftarCache?: Pendaftar[];
-  __lbPendaftarLock?: Promise<void>;
+type Baris = {
+  id: string;
+  kode: string;
+  nama_anak: string;
+  tempat_lahir: string;
+  tanggal_lahir: string;
+  nama_ortu: string;
+  hubungan: string | null;
+  alamat: string;
+  no_hp: string;
+  sesi_id: string;
+  sesi_label: string;
+  status: string;
+  sumber: string;
+  catatan_admin: string | null;
+  persetujuan_pada: Date | string;
+  dibuat_pada: Date | string;
+  diubah_pada: Date | string | null;
 };
 
-type RekamanLama = Partial<Pendaftar> & { status?: string; catatanKonfirmasi?: string };
+const iso = (d: Date | string) => (d instanceof Date ? d.toISOString() : new Date(d).toISOString());
 
-// Data dari versi lama (status "dikonfirmasi", tanpa kode) dirapikan saat dibaca.
-function normalisasi(mentah: RekamanLama[]): Pendaftar[] {
-  const hasil: Pendaftar[] = [];
-  for (const r of mentah) {
-    const status: StatusPendaftar = statusValid(r.status) ? r.status : r.status === "dikonfirmasi" ? "diterima" : "menunggu";
-    hasil.push({
-      id: r.id ?? randomUUID(),
-      kode: r.kode && /^[A-Z0-9]{8}$/.test(r.kode) ? r.kode : kodeUnik([...hasil]),
-      namaAnak: r.namaAnak ?? "",
-      tempatLahir: r.tempatLahir ?? "",
-      tanggalLahir: r.tanggalLahir ?? "",
-      namaOrtu: r.namaOrtu ?? "",
-      hubungan: hubunganValid(r.hubungan) ? r.hubungan : undefined,
-      alamat: r.alamat ?? "",
-      noHp: r.noHp ?? "",
-      sesiId: r.sesiId ?? "",
-      sesiLabel: r.sesiLabel ?? "",
-      status,
-      sumber: r.sumber === "manual" ? "manual" : "form",
-      catatanAdmin: r.catatanAdmin ?? r.catatanKonfirmasi,
-      persetujuanPada: r.persetujuanPada ?? r.dibuatPada ?? new Date().toISOString(),
-      dibuatPada: r.dibuatPada ?? new Date().toISOString(),
-      diubahPada: r.diubahPada,
-    });
-  }
-  return hasil;
+// tanggal_lahir dibaca sebagai teks (YYYY-MM-DD) lewat tanggal_lahir::text agar tidak bergeser zona waktu.
+const KOLOM = `id, kode, nama_anak, tempat_lahir, tanggal_lahir::text as tanggal_lahir, nama_ortu, hubungan, alamat, no_hp,
+  sesi_id, sesi_label, status, sumber, catatan_admin, persetujuan_pada, dibuat_pada, diubah_pada`;
+
+function dariBaris(r: Baris): Pendaftar {
+  return {
+    id: r.id,
+    kode: r.kode,
+    namaAnak: r.nama_anak,
+    tempatLahir: r.tempat_lahir,
+    tanggalLahir: r.tanggal_lahir,
+    namaOrtu: r.nama_ortu,
+    hubungan: hubunganValid(r.hubungan) ? r.hubungan : undefined,
+    alamat: r.alamat,
+    noHp: r.no_hp,
+    sesiId: r.sesi_id,
+    sesiLabel: r.sesi_label,
+    status: statusValid(r.status) ? r.status : "menunggu",
+    sumber: r.sumber === "manual" ? "manual" : "form",
+    catatanAdmin: r.catatan_admin ?? undefined,
+    persetujuanPada: iso(r.persetujuan_pada),
+    dibuatPada: iso(r.dibuat_pada),
+    diubahPada: r.diubah_pada ? iso(r.diubah_pada) : undefined,
+  };
 }
 
-async function readStore(): Promise<Pendaftar[]> {
-  const cache = globalForStore.__lbPendaftarCache;
-  if (cache) {
-    // Cache dari versi kode sebelumnya (mis. saat hot reload) mungkin belum punya kode/status baru.
-    if (cache.some((it) => !it.kode || !it.sumber)) {
-      globalForStore.__lbPendaftarCache = normalisasi(cache as RekamanLama[]);
-      await writeStore(globalForStore.__lbPendaftarCache);
-    }
-    return globalForStore.__lbPendaftarCache!;
-  }
-  try {
-    const parsed = JSON.parse(await readFile(DATA_FILE, "utf8"));
-    const items = Array.isArray(parsed) ? normalisasi(parsed as RekamanLama[]) : [];
-    globalForStore.__lbPendaftarCache = items;
-    return items;
-  } catch {
-    globalForStore.__lbPendaftarCache = [];
-    return [];
-  }
-}
-
-async function writeStore(items: Pendaftar[]): Promise<void> {
-  globalForStore.__lbPendaftarCache = items;
-  try {
-    await mkdir(DATA_DIR, { recursive: true });
-    await writeFile(DATA_FILE, JSON.stringify(items, null, 2), "utf8");
-  } catch {
-    // Jika filesystem read-only, cache memori tetap menyimpan selama instance aktif.
-  }
-}
-
-function serial<T>(task: () => Promise<T>): Promise<T> {
-  const prev = globalForStore.__lbPendaftarLock ?? Promise.resolve();
-  const next = prev.then(task, task);
-  globalForStore.__lbPendaftarLock = next.then(
-    () => undefined,
-    () => undefined,
-  );
-  return next;
-}
-
-function normalizePhone(nilai: string): string {
+export function normalisasiHp(nilai: string): string {
   const digit = nilai.replace(/\D/g, "");
   if (digit.startsWith("62")) return `0${digit.slice(2)}`;
   return digit;
 }
 
 export async function listPendaftar(): Promise<Pendaftar[]> {
-  const items = await readStore();
-  return [...items].sort((a, b) => b.dibuatPada.localeCompare(a.dibuatPada));
+  const rows = await sql().unsafe<Baris[]>(`select ${KOLOM} from pendaftar order by dibuat_pada desc`);
+  return rows.map(dariBaris);
 }
 
 export async function getPendaftarById(id: string): Promise<Pendaftar | null> {
-  const items = await readStore();
-  return items.find((item) => item.id === id) ?? null;
+  if (!POLA_UUID.test(id)) return null;
+  const rows = await sql().unsafe<Baris[]>(`select ${KOLOM} from pendaftar where id = $1`, [id]);
+  return rows[0] ? dariBaris(rows[0]) : null;
 }
 
-const JENDELA_DUPLIKAT_MS = 30 * 24 * 60 * 60 * 1000; // 30 hari
-
-// Duplikat = nama anak + tanggal lahir + nomor HP yang sama dalam waktu dekat (selama belum ditolak/dibatalkan).
-export async function findDuplicatePendaftar(
-  namaAnak: string,
-  tanggalLahir: string,
-  noHp: string,
-): Promise<Pendaftar | null> {
-  const items = await readStore();
-  const targetNama = namaAnak.trim().toLowerCase();
-  const targetHp = normalizePhone(noHp);
-  const batas = Date.now() - JENDELA_DUPLIKAT_MS;
-
-  return (
-    items.find((item) => {
-      if (item.status === "ditolak" || item.status === "dibatalkan") return false;
-      const sama =
-        item.namaAnak.trim().toLowerCase() === targetNama &&
-        item.tanggalLahir === tanggalLahir &&
-        normalizePhone(item.noHp) === targetHp;
-      if (!sama) return false;
-      const waktu = new Date(item.dibuatPada).getTime();
-      return Number.isFinite(waktu) && waktu > batas;
-    }) ?? null
+// Duplikat = nama anak + tanggal lahir + nomor HP yang sama dalam 30 hari terakhir (selama belum ditolak/dibatalkan).
+export async function findDuplicatePendaftar(namaAnak: string, tanggalLahir: string, noHp: string): Promise<Pendaftar | null> {
+  const rows = await sql().unsafe<Baris[]>(
+    `select ${KOLOM} from pendaftar
+     where lower(nama_anak) = lower($1) and tanggal_lahir = $2::date and no_hp_norm = $3
+       and status not in ('ditolak', 'dibatalkan') and dibuat_pada > now() - interval '30 days'
+     limit 1`,
+    [namaAnak.trim(), tanggalLahir, normalisasiHp(noHp)],
   );
+  return rows[0] ? dariBaris(rows[0]) : null;
 }
 
-export function addPendaftar(input: NewPendaftarInput): Promise<Pendaftar> {
-  return serial(async () => {
-    const items = await readStore();
-    const sekarang = new Date().toISOString();
-    const item: Pendaftar = {
-      id: randomUUID(),
-      kode: kodeUnik(items),
-      ...input,
-      persetujuanPada: sekarang,
-      dibuatPada: sekarang,
-    };
-    await writeStore([item, ...items]);
-    return item;
-  });
+export async function addPendaftar(input: NewPendaftarInput): Promise<Pendaftar> {
+  // Kode acak dijamin unik oleh batasan UNIQUE di database; jika bentrok (sangat jarang), coba kode lain.
+  for (let percobaan = 0; percobaan < 8; percobaan++) {
+    try {
+      const rows = await sql().unsafe<Baris[]>(
+        `insert into pendaftar (kode, nama_anak, tempat_lahir, tanggal_lahir, nama_ortu, hubungan, alamat, no_hp, no_hp_norm,
+                                sesi_id, sesi_label, status, sumber, catatan_admin)
+         values ($1, $2, $3, $4::date, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+         returning ${KOLOM}`,
+        [
+          buatKode(),
+          input.namaAnak,
+          input.tempatLahir,
+          input.tanggalLahir,
+          input.namaOrtu,
+          input.hubungan,
+          input.alamat,
+          input.noHp,
+          normalisasiHp(input.noHp),
+          input.sesiId,
+          input.sesiLabel,
+          input.status,
+          input.sumber,
+          input.catatanAdmin ?? null,
+        ],
+      );
+      return dariBaris(rows[0]);
+    } catch (e) {
+      const kode = (e as { code?: string }).code;
+      const batasan = (e as { constraint_name?: string }).constraint_name ?? "";
+      if (kode === kodeGalatUnik && batasan.includes("kode")) continue;
+      throw e;
+    }
+  }
+  throw new Error("Gagal membuat kode pendaftaran unik.");
 }
 
-export function updatePendaftar(
+export async function updatePendaftar(
   id: string,
   patch: { status?: StatusPendaftar; sesiId?: string; sesiLabel?: string; catatanAdmin?: string },
 ): Promise<Pendaftar | null> {
-  return serial(async () => {
-    const items = await readStore();
-    const index = items.findIndex((item) => item.id === id);
-    if (index === -1) return null;
-
-    const current = items[index];
-    const updated: Pendaftar = {
-      ...current,
-      sesiId: patch.sesiId ?? current.sesiId,
-      sesiLabel: patch.sesiLabel ?? current.sesiLabel,
-      status: patch.status ?? current.status,
-      catatanAdmin: patch.catatanAdmin !== undefined ? patch.catatanAdmin || undefined : current.catatanAdmin,
-      diubahPada: new Date().toISOString(),
-    };
-
-    const nextItems = [...items];
-    nextItems[index] = updated;
-    await writeStore(nextItems);
-    return updated;
-  });
+  if (!POLA_UUID.test(id)) return null;
+  const rows = await sql().unsafe<Baris[]>(
+    `update pendaftar set
+       status = coalesce($2, status),
+       sesi_id = coalesce($3, sesi_id),
+       sesi_label = coalesce($4, sesi_label),
+       catatan_admin = case when $5::boolean then $6 else catatan_admin end,
+       diubah_pada = now()
+     where id = $1
+     returning ${KOLOM}`,
+    [
+      id,
+      patch.status ?? null,
+      patch.sesiId ?? null,
+      patch.sesiLabel ?? null,
+      patch.catatanAdmin !== undefined,
+      patch.catatanAdmin ? patch.catatanAdmin : null,
+    ],
+  );
+  return rows[0] ? dariBaris(rows[0]) : null;
 }
 
-export function deletePendaftar(id: string): Promise<Pendaftar | null> {
-  return serial(async () => {
-    const items = await readStore();
-    const target = items.find((item) => item.id === id) ?? null;
-    if (!target) return null;
-    await writeStore(items.filter((item) => item.id !== id));
-    return target;
-  });
+export async function deletePendaftar(id: string): Promise<Pendaftar | null> {
+  if (!POLA_UUID.test(id)) return null;
+  const rows = await sql().unsafe<Baris[]>(`delete from pendaftar where id = $1 returning ${KOLOM}`, [id]);
+  return rows[0] ? dariBaris(rows[0]) : null;
 }

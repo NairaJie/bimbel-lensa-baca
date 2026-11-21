@@ -1,50 +1,56 @@
 import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { cookies } from "next/headers";
+import { bacaDokumen, sql } from "@/lib/db";
 
 const COOKIE_NAME = "lb_admin_session";
 const MAX_AGE_SECONDS = 60 * 60 * 12; // 12 jam
 
-// Kredensial admin dibaca dari data/admin.json (dibuat dengan `npm run admin:set`, di-ignore git, berisi hash
-// kata sandi, bukan kata sandi asli). Jika file itu tidak ada, dipakai variabel lingkungan sebagai cadangan:
+// Akun admin disimpan di database (tabel admin_users, hanya hash kata sandi) dan rahasia sesi di app_settings.
+// Buat/ubah akun dengan `npm run admin:set -- <username> "<kata-sandi>"`.
+// Cadangan lewat variabel lingkungan jika database belum berisi akun:
 //   ADMIN_USERNAME, ADMIN_SESSION_SECRET (min. 32 karakter), ADMIN_PASSWORD_HASH atau ADMIN_PASSWORD (hanya lokal).
 // Tidak ada nilai bawaan di kode.
-type KonfigAdmin = { username: string; passwordHash?: string; password?: string; secret: string };
+type Akun = { hash?: string; plain?: string };
+type KonfigAdmin = { akun: Map<string, Akun>; secret: string };
 
-const FILE_ADMIN = path.join(process.cwd(), "data", "admin.json");
+const g = globalThis as typeof globalThis & { __lbAdminCfg?: { dibaca: number; nilai: KonfigAdmin | null } };
+const TTL_MS = 10_000; // perubahan kata sandi berlaku paling lambat 10 detik
 
-function bacaFile(): KonfigAdmin | null {
+async function dariDatabase(): Promise<KonfigAdmin | null> {
   try {
-    const j = JSON.parse(readFileSync(FILE_ADMIN, "utf8")) as { username?: string; passwordHash?: string; sessionSecret?: string };
-    if (j.username && j.passwordHash && j.sessionSecret && j.sessionSecret.length >= 32) {
-      return { username: j.username.trim(), passwordHash: j.passwordHash, secret: j.sessionSecret };
-    }
+    const users = await sql()<{ username: string; password_hash: string }[]>`select username, password_hash from admin_users`;
+    const rahasia = await bacaDokumen<{ secret?: string }>("session_secret");
+    if (users.length === 0 || !rahasia?.secret || rahasia.secret.length < 32) return null;
+    return { akun: new Map(users.map((u) => [u.username, { hash: u.password_hash }])), secret: rahasia.secret };
   } catch {
-    // file belum ada
+    return null; // database belum siap
   }
-  return null;
 }
 
-function bacaKonfig(): KonfigAdmin | null {
-  const dariFile = bacaFile();
-  if (dariFile) return dariFile;
+function dariEnv(): KonfigAdmin | null {
   const username = process.env.ADMIN_USERNAME?.trim();
   const secret = process.env.ADMIN_SESSION_SECRET;
-  const passwordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
-  const password = process.env.ADMIN_PASSWORD;
-  if (!username || !secret || secret.length < 32) return null;
-  if (!passwordHash && !password) return null;
-  return { username, secret, passwordHash: passwordHash || undefined, password: password || undefined };
+  const hash = process.env.ADMIN_PASSWORD_HASH?.trim();
+  const plain = process.env.ADMIN_PASSWORD;
+  if (!username || !secret || secret.length < 32 || (!hash && !plain)) return null;
+  return { akun: new Map([[username, { hash: hash || undefined, plain: hash ? undefined : plain }]]), secret };
 }
 
-export function adminTerkonfigurasi(): boolean {
-  return bacaKonfig() !== null;
+async function bacaKonfig(): Promise<KonfigAdmin | null> {
+  const sekarang = Date.now();
+  if (g.__lbAdminCfg && sekarang - g.__lbAdminCfg.dibaca < TTL_MS) return g.__lbAdminCfg.nilai;
+  const nilai = (await dariDatabase()) ?? dariEnv();
+  g.__lbAdminCfg = { dibaca: sekarang, nilai };
+  return nilai;
+}
+
+export async function adminTerkonfigurasi(): Promise<boolean> {
+  return (await bacaKonfig()) !== null;
 }
 
 // Rahasia untuk token lain (mis. token pengisian formulir). Null jika belum dikonfigurasi.
-export function rahasiaServer(): string | null {
-  return bacaKonfig()?.secret ?? null;
+export async function rahasiaServer(): Promise<string | null> {
+  return (await bacaKonfig())?.secret ?? null;
 }
 
 function samaPersis(a: string, b: string): boolean {
@@ -65,6 +71,9 @@ function cekHash(password: string, simpan: string): boolean {
     return false;
   }
 }
+
+// Hash palsu agar waktu pemeriksaan tetap sama walaupun nama akun tidak ada.
+const HASH_PALSU = `scrypt$${"00".repeat(16)}$${"00".repeat(64)}`;
 
 function tandatangani(payload: string, secret: string): string {
   return `${payload}.${createHmac("sha256", secret).update(payload).digest("hex")}`;
@@ -88,23 +97,32 @@ function bacaToken(token: string, secret: string): { username: string } | null {
 
 export type HasilLogin = "ok" | "salah" | "belum_dikonfigurasi";
 
-export function verifyAdminCredentials(username: string, password: string): HasilLogin {
-  const konfig = bacaKonfig();
+export async function verifyAdminCredentials(username: string, password: string): Promise<HasilLogin> {
+  const konfig = await bacaKonfig();
   if (!konfig) return "belum_dikonfigurasi";
-  const userOk = samaPersis(username.trim(), konfig.username);
-  const passOk = konfig.passwordHash ? cekHash(password, konfig.passwordHash) : samaPersis(password, konfig.password ?? "");
-  return userOk && passOk ? "ok" : "salah";
+  const nama = username.trim();
+  const akun = konfig.akun.get(nama);
+  let passOk: boolean;
+  if (!akun) {
+    cekHash(password, HASH_PALSU);
+    passOk = false;
+  } else if (akun.hash) {
+    passOk = cekHash(password, akun.hash);
+  } else {
+    passOk = samaPersis(password, akun.plain ?? "");
+  }
+  return akun && passOk ? "ok" : "salah";
 }
 
 export async function getAdminSession(): Promise<{ username: string } | null> {
-  const konfig = bacaKonfig();
+  const konfig = await bacaKonfig();
   if (!konfig) return null;
   const store = await cookies();
   const token = store.get(COOKIE_NAME)?.value;
   if (!token) return null;
   const sesi = bacaToken(token, konfig.secret);
-  // Sesi hanya sah untuk akun yang sedang dikonfigurasi.
-  return sesi && samaPersis(sesi.username, konfig.username) ? sesi : null;
+  // Sesi hanya sah untuk akun yang masih ada.
+  return sesi && konfig.akun.has(sesi.username) ? sesi : null;
 }
 
 export async function isAdminAuthenticated(): Promise<boolean> {
@@ -112,7 +130,7 @@ export async function isAdminAuthenticated(): Promise<boolean> {
 }
 
 export async function setAdminSessionCookie(username: string): Promise<void> {
-  const konfig = bacaKonfig();
+  const konfig = await bacaKonfig();
   if (!konfig) throw new Error("Admin belum dikonfigurasi.");
   const kedaluwarsa = Date.now() + MAX_AGE_SECONDS * 1000;
   const token = tandatangani(`${username.trim()}|${kedaluwarsa}`, konfig.secret);

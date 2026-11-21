@@ -57,6 +57,14 @@
 
 ## Log sesi
 
+### 22 November 2026 (pindah ke Supabase/PostgreSQL)
+- Penyimpanan JSON lokal diganti PostgreSQL (Supabase) lewat `DATABASE_URL` dan driver `postgres` (dependensi baru). Tabel: `pendaftar`, `notifikasi`, `admin_users`, `app_settings` (dokumen jadwal, konten, rahasia sesi), `galeri_foto` (foto sebagai bytea). Skema di `supabase/schema.sql`; semua tabel RLS aktif tanpa kebijakan sehingga kunci publik Supabase tidak bisa mengaksesnya.
+- Akun admin sekarang di database (hash scrypt), dibuat dengan `npm run admin:set`; sesi divalidasi terhadap database (cache 10 detik). Variabel `ADMIN_*` tinggal sebagai cadangan.
+- Perubahan jadwal dan konten memakai transaksi dengan kunci baris (`for update`), kode pendaftaran dijamin unik oleh batasan UNIQUE.
+- Halaman publik tetap tampil dengan data bawaan jika database tidak terjangkau; formulir menjawab 503 yang ramah.
+- Skrip: `db:setup` (tabel), `admin:set` (akun), `db:import-json` (pindahkan data lama dari `data/`).
+- Diuji terhadap PostgreSQL 18 (PGlite) lokal: seluruh skenario API lama lulus, ditambah injeksi SQL, 8 perubahan jadwal paralel, 12 pendaftaran paralel (kode unik), dan DB mati. **Belum diuji terhadap proyek Supabase sungguhan** (perlu `DATABASE_URL` milik tim).
+
 ### 22 November 2026 (konten website bisa diedit admin)
 - Menu admin baru **Konten Website**: SPP dan biaya pendaftaran (angka + catatan SPP), daftar Fasilitas, daftar Bonus gratis (tambah, hapus, urutkan; maks. 12 baris), dan foto galeri (unggah JPG/PNG/WebP maks. 4 MB, **maks. 8 foto**, edit keterangan, geser urutan, hapus).
 - Penyimpanan sementara di `data/konten.json` dan `data/galeri/` (foto unggahan disajikan lewat `/api/galeri/<uuid>`; jenis file dicek dari isinya). Landing dan `/daftar` membaca lewat `getKonten()` (`use cache` + tag `konten`), dan cache dibuang saat admin menyimpan, jadi perubahan langsung tampil tanpa deploy.

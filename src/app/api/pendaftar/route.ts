@@ -69,7 +69,7 @@ export async function POST(request: Request) {
   }
 
   // 4. Waktu pengisian minimal (token bertanda tangan)
-  const humanCheck = verifyHumanChallenge(typeof r.challengeToken === "string" ? r.challengeToken : "");
+  const humanCheck = await verifyHumanChallenge(typeof r.challengeToken === "string" ? r.challengeToken : "");
   if (!humanCheck.ok) {
     return NextResponse.json({ error: humanCheck.reason }, { status: 400 });
   }
@@ -81,47 +81,56 @@ export async function POST(request: Request) {
   }
   const { namaAnak, tempatLahir, tanggalLahir, namaOrtu, hubungan, alamat, noHp, sesiId } = cek.data;
 
-  // 6. Duplikat
-  const duplikat = await findDuplicatePendaftar(namaAnak, tanggalLahir, noHp);
-  if (duplikat) {
+  try {
+    // 6. Duplikat
+    const duplikat = await findDuplicatePendaftar(namaAnak, tanggalLahir, noHp);
+    if (duplikat) {
+      return NextResponse.json(
+        {
+          error:
+            "Pendaftaran untuk anak ini dengan nomor HP yang sama sudah kami terima. Admin akan menghubungi lewat WhatsApp.",
+        },
+        { status: 409 },
+      );
+    }
+
+    // 7. Sesi: sesi penuh tetap boleh dipilih dan masuk daftar tunggu
+    const { jadwal } = bangunJadwal(await getJadwalConfig());
+    const sesi = cariSesiDiJadwal(jadwal, sesiId);
+    if (!sesi) {
+      return NextResponse.json({ error: "Sesi kelas yang dipilih tidak ditemukan." }, { status: 400 });
+    }
+    const status = sesi.kosong > 0 ? "menunggu" : "daftar_tunggu";
+
+    const item = await addPendaftar({
+      namaAnak,
+      tempatLahir,
+      tanggalLahir,
+      namaOrtu,
+      hubungan,
+      alamat,
+      noHp,
+      sesiId: sesi.id,
+      sesiLabel: formatLabelSesi(sesi),
+      status,
+      sumber: "form",
+    });
+
+    await addNotifikasi({
+      jenis: status === "daftar_tunggu" ? "daftar_tunggu" : "pendaftar_baru",
+      judul: `${status === "daftar_tunggu" ? "Daftar tunggu" : "Pendaftar baru"}: ${item.namaAnak}`,
+      pesan: `Kode ${item.kode}. Sesi ${item.sesiLabel}. Menunggu dihubungi admin lewat WhatsApp.`,
+      pendaftarId: item.id,
+    });
+
+    // Hanya kode dan status yang dikembalikan ke publik. Data anak tidak dikirim balik.
+    return NextResponse.json({ kode: item.kode, status: item.status }, { status: 201 });
+  } catch (e) {
+    // Jangan bocorkan detail galat ke pengguna dan jangan mencatat data anak.
+    console.error("Pendaftaran gagal diproses:", e instanceof Error ? e.message : "galat tidak dikenal");
     return NextResponse.json(
-      {
-        error:
-          "Pendaftaran untuk anak ini dengan nomor HP yang sama sudah kami terima. Admin akan menghubungi lewat WhatsApp.",
-      },
-      { status: 409 },
+      { error: "Layanan pendaftaran sedang bermasalah. Mohon coba lagi sebentar lagi." },
+      { status: 503 },
     );
   }
-
-  // 7. Sesi: sesi penuh tetap boleh dipilih dan masuk daftar tunggu
-  const { jadwal } = bangunJadwal(await getJadwalConfig());
-  const sesi = cariSesiDiJadwal(jadwal, sesiId);
-  if (!sesi) {
-    return NextResponse.json({ error: "Sesi kelas yang dipilih tidak ditemukan." }, { status: 400 });
-  }
-  const status = sesi.kosong > 0 ? "menunggu" : "daftar_tunggu";
-
-  const item = await addPendaftar({
-    namaAnak,
-    tempatLahir,
-    tanggalLahir,
-    namaOrtu,
-    hubungan,
-    alamat,
-    noHp,
-    sesiId: sesi.id,
-    sesiLabel: formatLabelSesi(sesi),
-    status,
-    sumber: "form",
-  });
-
-  await addNotifikasi({
-    jenis: status === "daftar_tunggu" ? "daftar_tunggu" : "pendaftar_baru",
-    judul: `${status === "daftar_tunggu" ? "Daftar tunggu" : "Pendaftar baru"}: ${item.namaAnak}`,
-    pesan: `Kode ${item.kode}. Sesi ${item.sesiLabel}. Menunggu dihubungi admin lewat WhatsApp.`,
-    pendaftarId: item.id,
-  });
-
-  // Hanya kode dan status yang dikembalikan ke publik. Data anak tidak dikirim balik.
-  return NextResponse.json({ kode: item.kode, status: item.status }, { status: 201 });
 }

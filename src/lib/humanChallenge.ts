@@ -4,8 +4,8 @@ import { rahasiaServer } from "@/lib/adminAuth";
 const MIN_FILL_MS = 2000; // Manusia butuh minimal 2 detik mengisi formulir
 const CHALLENGE_TTL_MS = 30 * 60 * 1000; // 30 menit
 
-function sign(payload: string): string {
-  const secret = rahasiaServer();
+async function sign(payload: string): Promise<string> {
+  const secret = await rahasiaServer();
   if (!secret) throw new Error("ADMIN_SESSION_SECRET belum dikonfigurasi.");
   return createHmac("sha256", secret).update(payload).digest("hex");
 }
@@ -17,15 +17,15 @@ function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(bufA, bufB);
 }
 
-export function createHumanChallenge(): { token: string } {
+export async function createHumanChallenge(): Promise<{ token: string }> {
   const issuedAt = Date.now();
   const nonce = randomInt(1000, 9999);
   const payload = `${issuedAt}|${nonce}`;
-  const token = Buffer.from(`${payload}.${sign(payload)}`).toString("base64url");
+  const token = Buffer.from(`${payload}.${await sign(payload)}`).toString("base64url");
   return { token };
 }
 
-export function verifyHumanChallenge(token: string): { ok: boolean; reason?: string } {
+export async function verifyHumanChallenge(token: string): Promise<{ ok: boolean; reason?: string }> {
   if (!token) {
     return { ok: false, reason: "Sesi formulir belum siap. Muat ulang halaman lalu coba lagi." };
   }
@@ -46,7 +46,7 @@ export function verifyHumanChallenge(token: string): { ok: boolean; reason?: str
   const sig = decoded.slice(dot + 1);
   let harapan = "";
   try {
-    harapan = sign(payload);
+    harapan = await sign(payload);
   } catch {
     return { ok: false, reason: "Formulir belum dikonfigurasi. Hubungi admin." };
   }
