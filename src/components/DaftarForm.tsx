@@ -100,6 +100,13 @@ type HasilDaftar = {
   namaAnak: string;
 };
 
+// Kolom per langkah (di HP formulir dibagi 3 langkah; di tablet/desktop semuanya tampil sekaligus)
+const LANGKAH: Record<number, (keyof FormDataState)[]> = {
+  1: ["namaAnak", "tempatLahir", "tanggalLahir"],
+  2: ["namaOrtu", "hubungan", "alamat", "noHp"],
+  3: ["sesiId", "setuju", "website"],
+};
+
 const inputKelas =
   "mt-2 w-full rounded-panel bg-lilac-soft/80 px-4 py-3.5 text-ink placeholder:text-muted/65 transition-colors duration-150 focus:bg-white focus:outline-none focus:ring-3 focus:ring-violet/35";
 
@@ -207,8 +214,27 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
     if (serverError) setServerError("");
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  const [langkah, setLangkah] = useState(1);
+  const formRef = useRef<HTMLFormElement>(null);
+  const tampil = (n: number) => (langkah === n ? "" : "max-md:hidden");
+
+  function keLangkah(n: number) {
+    setLangkah(n);
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function lanjut() {
+    const galat = hitungGalat();
+    const kunci = LANGKAH[langkah].filter((k) => galat[k]);
+    if (kunci.length > 0) {
+      setErrors((prev) => ({ ...prev, ...Object.fromEntries(kunci.map((k) => [k, galat[k]])) }));
+      return;
+    }
+    keLangkah(langkah + 1);
+  }
+
+  // Validasi semua kolom (dipakai saat kirim, dan per langkah di HP)
+  function hitungGalat(): FormErrors {
     const galat: FormErrors = {};
 
     const namaAnak = form.namaAnak.trim();
@@ -265,9 +291,23 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
     if (!form.setuju) {
       galat.setuju = "Centang persetujuan penggunaan data anak terlebih dahulu ya.";
     }
+    return galat;
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const galat = hitungGalat();
+    const namaAnak = form.namaAnak.trim();
+    const tempatLahir = form.tempatLahir.trim();
+    const tanggalLahir = form.tanggalLahir.trim();
+    const namaOrtu = form.namaOrtu.trim();
+    const alamat = form.alamat.trim();
+    const noHp = form.noHp.trim();
 
     if (Object.keys(galat).length > 0) {
       setErrors(galat);
+      const pertama = [1, 2, 3].find((n) => LANGKAH[n].some((k) => galat[k]));
+      if (pertama && pertama !== langkah) keLangkah(pertama);
       return;
     }
 
@@ -368,8 +408,19 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
     <>
       {intro}
       <div className="mt-8 grid items-start gap-6 sm:mt-10 sm:gap-8 lg:grid-cols-[1.35fr_0.85fr]">
-        <form onSubmit={handleSubmit} noValidate className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-9">
-      <div>
+        <form ref={formRef} onSubmit={handleSubmit} noValidate className="lapis scroll-mt-24 rounded-card bg-white p-5 [--edge:#bba8f2] sm:p-9">
+      <ol className="mb-5 flex items-start gap-2 md:hidden" aria-label="Langkah pengisian">
+        {["Data anak", "Data wali", "Pilih sesi"].map((nama, i) => (
+          <li key={nama} className="flex-1" aria-current={langkah === i + 1 ? "step" : undefined}>
+            <span className={`block h-2 rounded-full ${i + 1 <= langkah ? "bg-violet" : "bg-lilac"}`} />
+            <span className={`mt-1.5 block text-xs font-bold ${langkah === i + 1 ? "text-violet" : "text-muted"}`}>
+              {i + 1}. {nama}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <div className="max-md:hidden">
         <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Data calon murid &amp; orang tua</h2>
         <p className="mt-1 text-sm text-muted">Semua kolom wajib diisi dengan benar ya. Admin akan menghubungi lewat WhatsApp untuk konfirmasi.</p>
       </div>
@@ -390,7 +441,7 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
 
       <div className="mt-7 space-y-6">
         {/* 1. Nama lengkap anak */}
-        <div>
+        <div className={tampil(1)}>
           <label htmlFor="namaAnak" className="flex items-center gap-2.5 text-sm font-bold text-ink">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-pink text-violet" aria-hidden>
               <svg viewBox="0 0 20 20" className="h-4 w-4">
@@ -426,7 +477,7 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
         </div>
 
         {/* 2. Tempat & Tanggal Lahir */}
-        <fieldset>
+        <fieldset className={tampil(1)}>
           <legend className="flex flex-wrap items-center gap-2.5 text-sm font-bold text-ink">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-lemon text-ink" aria-hidden>
               <svg viewBox="0 0 20 20" className="h-4 w-4">
@@ -494,7 +545,7 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
         </fieldset>
 
         {/* 3. Nama orang tua */}
-        <div>
+        <div className={tampil(2)}>
           <label htmlFor="namaOrtu" className="flex items-center gap-2.5 text-sm font-bold text-ink">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-mint text-ok" aria-hidden>
               <svg viewBox="0 0 20 20" className="h-4 w-4">
@@ -525,7 +576,7 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
         </div>
 
         {/* Hubungan dengan anak */}
-        <fieldset>
+        <fieldset className={tampil(2)}>
           <legend className="text-sm font-bold text-ink">Hubungan dengan anak</legend>
           <div className="mt-2 flex flex-wrap gap-2.5">
             {HUBUNGAN.map((h) => {
@@ -554,7 +605,7 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
         </fieldset>
 
         {/* 4. Alamat */}
-        <div>
+        <div className={tampil(2)}>
           <label htmlFor="alamat" className="flex items-center gap-2.5 text-sm font-bold text-ink">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-lilac text-violet" aria-hidden>
               <svg viewBox="0 0 20 20" className="h-4 w-4">
@@ -586,7 +637,7 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
         </div>
 
         {/* 5. No HP */}
-        <div>
+        <div className={tampil(2)}>
           <label htmlFor="noHp" className="flex items-center gap-2.5 text-sm font-bold text-ink">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-pink text-violet" aria-hidden>
               <svg viewBox="0 0 20 20" className="h-4 w-4">
@@ -619,7 +670,7 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
         </div>
 
         {/* 6. Slot Sesi Kelas (Mengikuti Menu Slot) */}
-        <div className="rounded-panel bg-mint/45 p-4 sm:p-5">
+        <div className={`rounded-panel bg-mint/45 p-4 sm:p-5 ${tampil(3)}`}>
           <label htmlFor="sesiId" className="flex items-center gap-2.5 text-sm font-bold text-ink">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-ok" aria-hidden>
               <svg viewBox="0 0 20 20" className="h-4 w-4">
@@ -682,7 +733,7 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
         </div>
 
         {/* Persetujuan penggunaan data anak (FR-08) */}
-        <div className="rounded-panel bg-lilac-soft/90 p-4">
+        <div className={`rounded-panel bg-lilac-soft/90 p-4 ${tampil(3)}`}>
           <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-ink">
             <input
               type="checkbox"
@@ -700,8 +751,10 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
         </div>
       </div>
 
-      <TurnstileWidget onToken={setTurnstileToken} resetKey={turnstileReset} />
-      {errors.website && <p className="mt-2 text-sm font-medium text-[#b4235a]">{errors.website}</p>}
+      <div className={tampil(3)}>
+        <TurnstileWidget onToken={setTurnstileToken} resetKey={turnstileReset} />
+        {errors.website && <p className="mt-2 text-sm font-medium text-[#b4235a]">{errors.website}</p>}
+      </div>
 
       {serverError && (
         <p className="mt-5 rounded-panel bg-pink/70 px-4 py-3 text-sm font-bold text-[#b4235a]" role="alert">
@@ -709,11 +762,27 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
         </p>
       )}
 
-        <div className="mt-8">
+        <div className="mt-6 flex gap-3 md:mt-8">
+          {langkah > 1 && (
+            <button
+              type="button"
+              onClick={() => keLangkah(langkah - 1)}
+              className="cursor-pointer rounded-full bg-lilac px-6 py-3.5 text-base font-bold text-ink hover:bg-lemon md:hidden"
+            >
+              Kembali
+            </button>
+          )}
+          {langkah < 3 && (
+            <button type="button" onClick={lanjut} className={`${tombolUtama} flex-1 cursor-pointer px-8 py-3.5 text-base md:hidden`}>
+              Lanjut
+            </button>
+          )}
           <button
             type="submit"
             disabled={submitting}
-            className={`${tombolUtama} w-full cursor-pointer px-8 py-3.5 text-base disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto`}
+            className={`${tombolUtama} cursor-pointer px-8 py-3.5 text-base disabled:cursor-not-allowed disabled:opacity-60 md:w-auto ${
+              langkah < 3 ? "max-md:hidden" : "flex-1 md:flex-none"
+            }`}
           >
             {submitting ? "Memeriksa & mengirim..." : "Kirim pengajuan pendaftaran"}
           </button>

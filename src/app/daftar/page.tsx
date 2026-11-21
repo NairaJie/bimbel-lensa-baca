@@ -28,9 +28,12 @@ export default async function DaftarPage() {
       <h1 className="font-display text-3xl font-bold leading-[1.15] text-violet [text-shadow:0_3px_0_#d9ccff] sm:text-4xl lg:text-5xl">
         Yuk, daftarkan si kecil di <span className="gelombang whitespace-nowrap">Lensa Baca</span>
       </h1>
-      <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-        Cukup isi data singkat dan pilih slot sesi di bawah ini, Ayah &amp; Bunda. Setelah dikirim, admin akan mengecek
-        slot dan mengonfirmasi ulang jadwal belajar anak.
+      <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted sm:text-lg md:mt-4">
+        <span className="md:hidden">Isi 3 langkah singkat. Admin akan menghubungi lewat WhatsApp untuk konfirmasi.</span>
+        <span className="max-md:hidden">
+          Cukup isi data singkat dan pilih slot sesi di bawah ini, Ayah &amp; Bunda. Setelah dikirim, admin akan mengecek
+          slot dan mengonfirmasi ulang jadwal belajar anak.
+        </span>
       </p>
     </div>
   );
@@ -38,7 +41,7 @@ export default async function DaftarPage() {
   const sidebar = (
     <aside className="grid gap-6 md:grid-cols-2 lg:grid-cols-1">
       {/* Kartu bonus gratis */}
-      <div className="on-violet kartu-miring lapis rounded-card bg-violet p-6 text-white [--edge:#3b2594] sm:p-7 lg:rotate-1">
+      <div className="on-violet kartu-miring lapis rounded-card bg-violet p-6 text-white [--edge:#3b2594] max-md:hidden sm:p-7 lg:rotate-1">
         <h2 className="font-display text-2xl font-bold">Gratis untuk murid Lensa Baca</h2>
         <p className="mt-1 text-sm text-white/85">Yang didapat si kecil di Lensa Baca:</p>
         <ul className="mt-5 space-y-2.5">

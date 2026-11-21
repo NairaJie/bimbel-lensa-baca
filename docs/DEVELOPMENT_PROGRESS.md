@@ -57,6 +57,14 @@
 
 ## Log sesi
 
+### 22 November 2026 (tampilan mobile dirancang ulang)
+- Di bawah lebar 768 px, landing page memakai tata letak khusus (komponen dan data sama dengan desktop, jadi isi yang diedit admin tetap sinkron; gaya visual tidak berubah, hanya susunannya). Panjang halaman turun dari sekitar 17 layar ke sekitar 12-13 layar.
+- Layar pertama: judul singkat, kartu "slot kosong terdekat", lalu tombol; ilustrasi besar disembunyikan di HP.
+- Menu bawah (`BottomNav`): Slot, Kelas, Daftar (menonjol), Tanya, Kontak. Header HP hanya logo dan tombol Daftar.
+- Papan slot: chip hari yang bisa digeser, baris sesi satu tampilan dengan tombol di kanan. Kemampuan dan galeri berupa kartu yang bisa digeser. Langkah belajar dan cara mendaftar berupa daftar rapat. Footer diringkas.
+- Formulir `/daftar` di HP dibagi 3 langkah (Data anak, Data wali, Pilih sesi) dengan validasi per langkah; di tablet/desktop tetap satu halaman penuh.
+- Catatan uji: emulator panel browser memotong elemen `fixed` di bawah layar, jadi menu bawah hanya terverifikasi lewat DOM dan satu tangkapan dengan posisi disesuaikan; perlu dicek di HP sungguhan.
+
 ### 22 November 2026 (pindah ke Supabase/PostgreSQL)
 - Penyimpanan JSON lokal diganti PostgreSQL (Supabase) lewat `DATABASE_URL` dan driver `postgres` (dependensi baru). Tabel: `pendaftar`, `notifikasi`, `admin_users`, `app_settings` (dokumen jadwal, konten, rahasia sesi), `galeri_foto` (foto sebagai bytea). Skema di `supabase/schema.sql`; semua tabel RLS aktif tanpa kebijakan sehingga kunci publik Supabase tidak bisa mengaksesnya.
 - Akun admin sekarang di database (hash scrypt), dibuat dengan `npm run admin:set`; sesi divalidasi terhadap database (cache 10 detik). Variabel `ADMIN_*` tinggal sebagai cadangan.

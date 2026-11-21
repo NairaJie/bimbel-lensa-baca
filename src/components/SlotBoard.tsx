@@ -32,12 +32,13 @@ export default function SlotBoard() {
   }
 
   return (
-    <div className="rounded-card bg-white p-4 text-ink shadow-[0_8px_0_0_var(--violet),0_30px_50px_-20px_rgb(0_0_0/0.55)] sm:p-6">
+    <div className="min-w-0 rounded-card bg-white p-3 text-ink shadow-[0_6px_0_0_var(--violet),0_30px_50px_-20px_rgb(0_0_0/0.55)] sm:p-6 md:shadow-[0_8px_0_0_var(--violet),0_30px_50px_-20px_rgb(0_0_0/0.55)]">
       <div
         role="tablist"
         aria-label="Hari"
-        className="grid gap-1.5 sm:gap-2"
-        style={{ gridTemplateColumns: `repeat(${Math.max(1, jadwal.length)}, minmax(0, 1fr))` }}
+        // Mobile: chip hari yang bisa digeser menyamping. Tablet/desktop: kolom sama lebar sesuai jumlah hari.
+        className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:overflow-visible md:px-0 md:pb-0 md:[grid-template-columns:repeat(var(--kolom),minmax(0,1fr))] [&::-webkit-scrollbar]:hidden"
+        style={{ "--kolom": Math.max(1, jadwal.length) } as React.CSSProperties}
       >
         {jadwal.map((d, i) => {
           const dipilih = i === aktif;
@@ -54,7 +55,7 @@ export default function SlotBoard() {
               tabIndex={dipilih ? 0 : -1}
               onClick={() => setAktif(i)}
               onKeyDown={(e) => tombol(e, i)}
-              className={`pop flex flex-col items-center gap-1.5 rounded-panel px-1 py-3 ${
+              className={`pop flex min-w-[4.5rem] shrink-0 snap-start flex-col items-center gap-1.5 rounded-panel px-3 py-2.5 md:min-w-0 md:px-1 md:py-3 ${
                 dipilih ? "bg-violet text-white shadow-[0_4px_0_0_#3b2594]" : "bg-lilac hover:bg-lemon"
               }`}
             >
@@ -89,40 +90,40 @@ export default function SlotBoard() {
             Belum ada sesi di hari ini.
           </p>
         )}
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-2 space-y-2.5 md:mt-4 md:space-y-3">
           {(hari?.sesi ?? []).map((s) => {
             const penuh = s.kosong === 0;
             return (
               <li
                 key={s.id}
-                className={`grid items-center gap-x-6 gap-y-3 rounded-panel px-5 py-4 md:grid-cols-[10.5rem_1fr_10.5rem] ${
+                className={`grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 rounded-panel px-4 py-3 md:grid-cols-[10.5rem_1fr_10.5rem] md:gap-x-6 md:gap-y-3 md:px-5 md:py-4 ${
                   penuh ? "bg-lilac/60" : "bg-mint/70"
                 }`}
               >
-                <div>
+                <div className="col-start-1 row-start-1 md:col-auto md:row-auto">
                   <p
-                    className={`whitespace-nowrap font-display text-3xl font-bold leading-none ${
+                    className={`whitespace-nowrap font-display text-2xl font-bold leading-none md:text-3xl ${
                       penuh ? "text-muted" : "text-violet"
                     }`}
                   >
                     {s.mulai}
                     <span className="ml-1.5 text-sm font-medium text-muted">–{s.selesai}</span>
                   </p>
-                  <p className="mt-1.5 whitespace-nowrap text-sm font-medium text-muted">{s.kelas}</p>
+                  <p className="mt-1 hidden whitespace-nowrap text-sm font-medium text-muted md:mt-1.5 md:block">{s.kelas}</p>
                 </div>
 
-                <div>
-                  <div className="flex flex-wrap gap-1.5" aria-hidden>
+                <div className="col-start-1 row-start-2 flex items-center gap-2.5 md:col-auto md:row-auto md:block">
+                  <div className="flex flex-wrap gap-1 md:gap-1.5" aria-hidden>
                     {Array.from({ length: s.kapasitas }, (_, i) => (
                       <span
                         key={i}
-                        className={`h-4 w-4 rounded-full border-2 ${
+                        className={`h-3.5 w-3.5 rounded-full border-2 md:h-4 md:w-4 ${
                           i < s.terisi ? "border-violet bg-violet" : "border-ink bg-lemon"
                         }`}
                       />
                     ))}
                   </div>
-                  <p className={`mt-2 text-sm font-bold ${penuh ? "text-muted" : "text-ok"}`}>
+                  <p className={`text-xs font-bold md:mt-2 md:text-sm ${penuh ? "text-muted" : "text-ok"}`}>
                     {penuh ? "Penuh" : `${s.kosong} slot kosong`}
                     <span className="sr-only">
                       , {s.terisi} dari {s.kapasitas} terisi
@@ -134,12 +135,12 @@ export default function SlotBoard() {
                   href={`/daftar?sesi=${encodeURIComponent(s.id)}`}
                   className={
                     penuh
-                      ? "inline-flex min-h-11 items-center justify-center rounded-full bg-white/70 px-3 py-2.5 text-center text-sm font-bold text-violet hover:bg-white"
-                      : "chunky inline-flex min-h-11 items-center justify-center rounded-full bg-violet px-4 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark"
+                      ? "col-start-2 row-span-2 row-start-1 inline-flex min-h-11 max-w-[5.5rem] items-center justify-center self-center rounded-full bg-white/70 px-3 py-2 text-center text-xs font-bold leading-tight text-violet hover:bg-white md:col-auto md:row-auto md:max-w-none md:px-3 md:py-2.5 md:text-sm"
+                      : "chunky col-start-2 row-span-2 row-start-1 inline-flex min-h-11 items-center justify-center self-center rounded-full bg-violet px-5 py-2 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark md:col-auto md:row-auto md:px-4 md:py-2.5"
                   }
                   aria-label={`${penuh ? "Daftar tunggu" : "Daftar"} sesi ${hari.hari} ${s.mulai} sampai ${s.selesai}, ${s.kelas}`}
                 >
-                  {penuh ? "Daftar tunggu" : "Daftar sesi ini"}
+                  {penuh ? "Daftar tunggu" : (<><span className="md:hidden">Daftar</span><span className="hidden md:inline">Daftar sesi ini</span></>)}
                 </Link>
               </li>
             );
