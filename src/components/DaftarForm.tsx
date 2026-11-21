@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { tombolSekunder, tombolUtama } from "@/components/BrandMark";
-import type { JadwalHari } from "@/content/lembaga";
+import { type JadwalHari, kontak } from "@/content/lembaga";
 import { formatNomorHp, hitungUsiaRingkas, validasiNomorHp } from "@/lib/formatPendaftar";
 import { cariSesiDiJadwal } from "@/lib/slotHelper";
 import { type Hubungan, HUBUNGAN, labelHubungan } from "@/lib/statusPendaftar";
@@ -336,7 +336,25 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
             {tunggu && " Sesi yang Anda pilih sedang penuh, jadi pengajuan Anda masuk daftar tunggu."}
           </p>
 
-          <div className="mt-9 flex justify-center">
+          {/* Opsional: orang tua bisa langsung mengabari admin. Pesannya hanya berisi kode, tanpa data anak. */}
+          <div className="mt-8 rounded-card bg-mint/50 p-5">
+            <p className="font-bold text-ink">Mau admin cepat tahu?</p>
+            <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-muted">
+              Kirim kode pendaftaran ke WhatsApp admin. Pesannya hanya berisi kode, tidak ada data anak.
+            </p>
+            <a
+              href={`https://wa.me/${kontak.whatsapp}?text=${encodeURIComponent(
+                `Halo Lensa Baca, saya baru mengajukan pendaftaran online. Kode pendaftaran: ${hasil.kode}`,
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${tombolUtama} mt-4 px-7 py-3 text-sm`}
+            >
+              Kabari admin via WhatsApp
+            </a>
+          </div>
+
+          <div className="mt-7 flex justify-center">
             <Link href="/" className={`${tombolSekunder} px-8 py-3.5`}>
               Kembali
             </Link>
