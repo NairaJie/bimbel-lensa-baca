@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Logo } from "@/components/BrandMark";
 import Link from "next/link";
 import FaqTabs from "@/components/FaqTabs";
 import BottomNav from "@/components/BottomNav";
@@ -140,16 +141,6 @@ function Balok({ huruf, className = "", warna }: { huruf: string; className?: st
     >
       {huruf}
     </span>
-  );
-}
-
-function Logo({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <circle cx="13" cy="13" r="9" fill="var(--lemon)" stroke="currentColor" strokeWidth="3" />
-      <line x1="20" y1="20" x2="28" y2="28" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="13" cy="13" r="3" fill="currentColor" />
-    </svg>
   );
 }
 

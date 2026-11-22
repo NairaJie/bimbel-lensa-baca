@@ -304,8 +304,7 @@ export default function JadwalEditor({ config, aktifPerSesi, onChange, onTidakSa
     <div className="space-y-3 md:space-y-5">
       <div className="lapis rounded-2xl bg-white p-4 [--edge:#bba8f2] md:rounded-card md:p-5">
         <p className="font-display text-lg font-bold text-ink md:text-xl">Jadwal &amp; slot sesi</p>
-        <p className="mt-1 text-sm text-muted md:hidden">Ubah jam, kapasitas, dan jumlah murid terisi. Perubahan langsung tampil di website.</p>
-        <p className="mt-1 hidden text-sm text-muted md:block">
+        <p className="mt-1 text-sm text-muted">
           Tampilan ini mengikuti papan slot di website. Angka <strong>terisi</strong> diubah di sini oleh admin, tidak
           berkurang otomatis dari pendaftar online. Perubahan langsung tampil di website dan formulir pendaftaran.
         </p>
@@ -349,11 +348,11 @@ export default function JadwalEditor({ config, aktifPerSesi, onChange, onTidakSa
                     <span className="hidden sm:inline">{h}</span>
                   </span>
                   <span
-                    className={`min-w-6 rounded-full px-2 py-1 text-xs font-bold leading-none ${
+                    className={`min-w-6 rounded-full px-2 py-1 text-xs font-bold leading-none max-md:px-1 max-md:text-[10px] ${
                       kosong === 0 ? (dipilih ? "text-white" : "text-muted") : dipilih ? "bg-lemon text-ink" : "bg-white text-ink"
                     }`}
                   >
-                    {kosong === 0 ? <><span className="md:hidden">0</span><span className="max-md:hidden">Penuh</span></> : kosong}
+                    {kosong === 0 ? "Penuh" : kosong}
                   </span>
                 </button>
               );

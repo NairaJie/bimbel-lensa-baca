@@ -205,11 +205,12 @@ select {
 /* Kolom tanggal/jam: di iPhone lebarnya bisa melebihi kotak. Dibatasi sesuai lebar kotak. */
 input[type="date"],
 input[type="time"] {
-  display: block;
   width: 100%;
   min-width: 0;
   max-width: 100%;
   min-height: 3.25rem;
+  display: flex;
+  align-items: center;
   -webkit-appearance: none;
   appearance: none;
   text-align: left;

@@ -167,6 +167,19 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
     }
   }, []);
 
+  // Sesi dari tautan (?sesi=...) dipilihkan otomatis. Data awal di halaman ini adalah jadwal bawaan, sedangkan jadwal
+  // sebenarnya (yang diubah admin) baru datang dari server sesaat kemudian. Jadi pilihannya dicocokkan lagi saat
+  // jadwal terbaru masuk, kalau pengguna belum memilih sendiri.
+  const paramSudahDipakai = useRef(false);
+  useEffect(() => {
+    if (paramSudahDipakai.current || !sesiParam) return;
+    const found = cariSesiDiJadwal(jadwal, sesiParam);
+    if (!found) return;
+    paramSudahDipakai.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- menyelaraskan pilihan dengan jadwal yang datang dari server
+    setForm((f) => (f.sesiId ? f : { ...f, sesiId: found.id }));
+  }, [jadwal, sesiParam]);
+
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     const raf = requestAnimationFrame(() => {
