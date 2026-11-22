@@ -39,7 +39,7 @@ const tombolSekunder =
 const tombolTerang =
   "chunky inline-flex items-center justify-center rounded-full bg-lemon px-7 py-3 font-bold text-ink [--edge:#cfa91c] hover:bg-paper";
 
-const judul = "font-display text-3xl font-bold leading-[1.05] text-ink sm:text-5xl";
+const judul = "font-display text-2xl font-bold leading-[1.1] text-ink sm:text-5xl";
 
 // Warna dan kemiringan tetap per kemampuan: Membaca, Menulis, Berhitung
 const kartuKemampuan = [
@@ -295,7 +295,7 @@ export default async function Home() {
             </svg>
           </div>
           {/* Mobile: judul, kartu slot, lalu tombol. Desktop: teks di kiri, ilustrasi dan kartu di kanan. */}
-          <div className="relative mx-auto grid max-w-6xl items-center gap-x-12 gap-y-5 px-4 pb-8 pt-5 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:gap-y-0 md:pb-16 md:pt-20">
+          <div className="relative mx-auto grid max-w-6xl items-center gap-x-12 gap-y-5 px-4 pb-8 pt-10 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:gap-y-0 md:pb-16 md:pt-20">
             <div className="md:col-start-1 md:row-start-1 md:self-end">
               <h1 className="font-display text-[2.6rem] font-bold leading-[1.02] text-violet [text-shadow:0_3px_0_#d9ccff] sm:text-6xl md:[text-shadow:0_4px_0_#d9ccff] lg:text-7xl">
                 Dari belum kenal huruf sampai <span className="gelombang">lancar membaca</span>
@@ -380,19 +380,19 @@ export default async function Home() {
             <Dekor jenis="pensil" className="left-[3%] bottom-20 -rotate-[25deg]" />
             <Bintang className="melayang absolute right-[14%] bottom-16 h-8 w-8 text-lemon [--r:10deg]" />
           </div>
-          <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-20">
+          <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
             <h2 className={judul}>Tiga kemampuan dasar</h2>
             {/* Mobile: kartu bisa digeser menyamping. Desktop: tiga kolom. */}
-            <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-5 pt-3 [scrollbar-width:none] md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
+            <div className="-mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 pt-2 [scrollbar-width:none] md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
               {aspek.map((a, i) => {
                 const k = kartuKemampuan[i % kartuKemampuan.length];
                 return (
-                  <article key={a.judul} className={`kartu-miring lapis w-[78%] shrink-0 snap-center rounded-card p-5 md:w-auto md:shrink md:p-7 ${k.edge} ${k.latar} ${k.miring}`}>
-                    <div className={`flex h-20 items-center font-display text-6xl font-bold md:h-28 md:text-7xl ${k.huruf}`} aria-hidden>
+                  <article key={a.judul} className={`kartu-miring lapis w-[58%] shrink-0 snap-start rounded-2xl p-3.5 md:w-auto md:shrink md:rounded-card md:p-7 ${k.edge} ${k.latar} ${k.miring}`}>
+                    <div className={`flex h-12 items-center font-display text-4xl font-bold md:h-28 md:text-7xl ${k.huruf}`} aria-hidden>
                       {a.contoh}
                     </div>
-                    <h3 className="mt-4 text-xl font-bold">{a.judul}</h3>
-                    <p className="mt-1.5 leading-relaxed text-muted">{a.teks}</p>
+                    <h3 className="mt-2 text-base font-bold md:mt-4 md:text-xl">{a.judul}</h3>
+                    <p className="mt-1 text-sm leading-snug text-muted md:mt-1.5 md:text-base md:leading-relaxed">{a.teks}</p>
                   </article>
                 );
               })}
@@ -407,26 +407,26 @@ export default async function Home() {
             <Dekor jenis="pensil" className="right-[4%] top-24 rotate-[24deg]" />
             <Dekor jenis="penghapus" className="left-[3%] bottom-20 -rotate-12" />
           </div>
-          <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-20">
+          <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
             <h2 className={judul}>Kelas</h2>
-            <ul className="mt-10">
+            <ul className="mt-4 md:mt-10">
               {program.map((p) => {
-                const tile = "rounded-panel p-4";
-                const label = "text-sm font-medium text-muted";
-                const nilai = "mt-1 font-display text-2xl font-bold leading-tight text-ink";
+                const tile = "rounded-xl p-3 md:rounded-panel md:p-4";
+                const label = "text-xs font-medium text-muted md:text-sm";
+                const nilai = "mt-0.5 font-display text-base font-bold leading-tight text-ink md:mt-1 md:text-2xl";
                 return (
                   <li
                     key={p.nama}
-                    className="kartu-miring lapis grid items-center gap-5 rounded-card bg-white p-5 [--edge:#bba8f2] md:grid-cols-[1fr_1.2fr] md:gap-12 md:p-10"
+                    className="kartu-miring lapis grid items-center gap-3 rounded-2xl bg-white p-4 [--edge:#bba8f2] md:grid-cols-[1fr_1.2fr] md:rounded-card md:gap-12 md:p-10"
                   >
                     <div>
-                      <span className="mb-3 inline-block -rotate-3 rounded-full bg-lemon px-4 py-2 text-base font-bold leading-none">
+                      <span className="mb-2 inline-block -rotate-3 rounded-full bg-lemon px-3 py-1.5 text-sm font-bold leading-none md:mb-3 md:px-4 md:py-2 md:text-base">
                         {p.usia}
                       </span>
-                      <h3 className="font-display text-2xl font-bold leading-tight sm:text-4xl">{p.nama}</h3>
-                      <p className="mt-2 text-base leading-relaxed text-muted md:mt-3 md:text-lg">{p.ringkas}</p>
+                      <h3 className="font-display text-xl font-bold leading-tight sm:text-4xl">{p.nama}</h3>
+                      <p className="mt-1 text-sm leading-snug text-muted md:mt-3 md:text-lg md:leading-relaxed">{p.ringkas}</p>
                     </div>
-                    <dl className="grid grid-cols-2 gap-3 md:gap-4">
+                    <dl className="grid grid-cols-2 gap-2 md:gap-4">
                       <div className={`${tile} bg-pink`}>
                         <dt className={label}>Per sesi</dt>
                         <dd className={nilai}>Maks. 6 anak</dd>
@@ -437,7 +437,7 @@ export default async function Home() {
                       </div>
                       <div className={`${tile} bg-lemon/70`}>
                         <dt className={label}>Sesi dimulai</dt>
-                        <dd className="mt-1 font-display text-xl font-bold leading-snug text-ink"><JamSesiText />
+                        <dd className="mt-0.5 font-display text-base font-bold leading-snug text-ink md:mt-1 md:text-xl"><JamSesiText />
                         </dd>
                       </div>
                       <SisaSlotTile className={tile} labelClass={label} nilaiClass={nilai} />
@@ -447,23 +447,23 @@ export default async function Home() {
               })}
             </ul>
 
-            <div className="on-violet lapis relative mt-6 overflow-hidden rounded-card bg-violet p-4 text-white [--edge:#3b2594] md:mt-8 md:p-10">
+            <div className="on-violet lapis relative mt-3 overflow-hidden rounded-2xl bg-violet p-3 text-white [--edge:#3b2594] md:mt-8 md:rounded-card md:p-10">
               <div className="pointer-events-none absolute inset-0" aria-hidden>
               </div>
-              <dl className="relative grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4">
+              <dl className="relative grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-4">
                 {[
                   { l: "SPP", v: teksBiaya.spp },
                   { l: "Biaya pendaftaran", v: teksBiaya.pendaftaran },
                   { l: "Usia", v: biaya.usia.replace(/\.$/, "") },
                 ].map((x) => (
-                  <div key={x.l} className={`rounded-panel bg-white/12 p-4 md:p-5 ${x.l === "Usia" ? "col-span-2 sm:col-span-1" : ""}`}>
-                    <dt className="text-sm font-medium text-white/80">{x.l}</dt>
-                    <dd className="mt-1 font-display text-2xl font-bold leading-tight md:text-3xl">{x.v}</dd>
+                  <div key={x.l} className={`rounded-xl bg-white/12 p-3 md:rounded-panel md:p-5 ${x.l === "Usia" ? "col-span-2 sm:col-span-1" : ""}`}>
+                    <dt className="text-xs font-medium text-white/80 md:text-sm">{x.l}</dt>
+                    <dd className="mt-0.5 font-display text-lg font-bold leading-tight md:mt-1 md:text-3xl">{x.v}</dd>
                   </div>
                 ))}
               </dl>
               {konten.biaya.sppCatatan && (
-                <p className="relative mt-4 inline-block rounded-full bg-lemon px-4 py-2 text-sm font-bold text-ink md:mt-5">
+                <p className="relative mt-3 inline-block rounded-full bg-lemon px-3 py-1.5 text-xs font-bold text-ink md:mt-5 md:px-4 md:py-2 md:text-sm">
                   SPP: {konten.biaya.sppCatatan.replace(/\.$/, "")}
                 </p>
               )}
@@ -478,20 +478,20 @@ export default async function Home() {
             <Dekor jenis="penghapus" className="left-[3%] bottom-16 -rotate-12" />
             <svg viewBox="0 0 40 40" className="melayang absolute left-[6%] top-20 hidden h-7 w-7 text-violet [--r:8deg] md:block"><path d="M20 4v32M4 20h32" stroke="currentColor" strokeWidth="7" strokeLinecap="round" /></svg>
           </div>
-          <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-20">
+          <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
             <h2 className={judul}>Begini anak belajar di sini</h2>
-            <ol className="mt-8 grid gap-3 sm:grid-cols-2 md:mt-12 md:gap-6 lg:grid-cols-4">
+            <ol className="mt-4 grid gap-2 sm:grid-cols-2 md:mt-12 md:gap-6 lg:grid-cols-4">
               {alurBelajar.map((l, i) => (
-                <li key={l.judul} className="lapis flex items-start gap-4 rounded-card bg-white p-4 [--edge:#bba8f2] md:block md:p-6">
+                <li key={l.judul} className="lapis flex items-start gap-3 rounded-2xl bg-white p-3 [--edge:#bba8f2] md:block md:rounded-card md:p-6">
                   <span
-                    className={`flex h-10 w-10 shrink-0 items-center md:h-12 md:w-12 justify-center rounded-full font-display text-2xl font-bold leading-none text-ink ${warnaLangkah[i % warnaLangkah.length]}`}
+                    className={`flex h-8 w-8 shrink-0 items-center md:h-12 md:w-12 justify-center rounded-full font-display text-lg md:text-2xl font-bold leading-none text-ink ${warnaLangkah[i % warnaLangkah.length]}`}
                     aria-hidden
                   >
                     {i + 1}
                   </span>
                   <div>
-                    <h3 className="text-lg font-bold md:mt-4 md:text-xl">{l.judul}</h3>
-                    <p className="mt-1 text-[15px] leading-relaxed text-muted md:mt-1.5 md:text-base">{l.teks}</p>
+                    <h3 className="text-base font-bold leading-tight md:mt-4 md:text-xl">{l.judul}</h3>
+                    <p className="mt-0.5 text-sm leading-snug text-muted md:mt-1.5 md:text-base md:leading-relaxed">{l.teks}</p>
                   </div>
                 </li>
               ))}
@@ -506,15 +506,15 @@ export default async function Home() {
             <Dekor jenis="pensil" className="right-[4%] bottom-16 rotate-[28deg]" />
             <Bintang className="melayang absolute right-[8%] top-16 h-8 w-8 text-lemon [--r:-12deg]" />
           </div>
-          <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-20">
+          <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
             <h2 className={judul}>Fasilitas dan bonus</h2>
-            <div className="mt-7 grid items-start gap-4 md:mt-12 md:grid-cols-2 md:gap-8">
-              <div className="lapis rounded-card bg-white p-5 [--edge:#bba8f2] md:p-7">
-                <h3 className="font-display text-2xl font-bold">Fasilitas</h3>
-                <ul className="mt-4 space-y-3 md:mt-5 md:space-y-4">
+            <div className="mt-4 grid items-start gap-3 md:mt-12 md:grid-cols-2 md:gap-8">
+              <div className="lapis rounded-2xl bg-white p-4 [--edge:#bba8f2] md:rounded-card md:p-7">
+                <h3 className="font-display text-lg font-bold md:text-2xl">Fasilitas</h3>
+                <ul className="mt-2.5 space-y-2 md:mt-5 md:space-y-4">
                   {konten.fasilitas.map((f) => (
-                    <li key={f} className="flex items-start gap-3 text-base leading-snug md:text-lg">
-                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mint" aria-hidden>
+                    <li key={f} className="flex items-start gap-2.5 text-sm leading-snug md:gap-3 md:text-lg">
+                      <span className="flex h-6 w-6 shrink-0 md:mt-0.5 md:h-7 md:w-7 items-center justify-center rounded-full bg-mint" aria-hidden>
                         <svg viewBox="0 0 20 20" className="h-4 w-4 text-ok">
                           <path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
@@ -525,12 +525,12 @@ export default async function Home() {
                 </ul>
               </div>
 
-              <div className="on-violet kartu-miring lapis rounded-card bg-violet p-5 text-white [--edge:#3b2594] md:rotate-1 md:p-7">
-                <h3 className="font-display text-2xl font-bold">Gratis untuk murid Lensa Baca</h3>
-                <ul className="mt-4 space-y-2.5 md:mt-5 md:space-y-3">
+              <div className="on-violet kartu-miring lapis rounded-2xl bg-violet p-4 text-white [--edge:#3b2594] md:rotate-1 md:rounded-card md:p-7">
+                <h3 className="font-display text-lg font-bold md:text-2xl">Gratis untuk murid Lensa Baca</h3>
+                <ul className="mt-2.5 space-y-1.5 md:mt-5 md:space-y-3">
                   {konten.bonus.map((b) => (
-                    <li key={b} className="flex items-center gap-3 rounded-panel bg-white/12 px-3.5 py-2.5 text-base font-medium md:px-4 md:py-3 md:text-lg">
-                      <span className="rounded-full bg-lemon px-3 py-1 text-sm font-bold leading-none text-ink">Gratis</span>
+                    <li key={b} className="flex items-center gap-3 rounded-xl bg-white/12 px-3 py-2 text-sm font-medium md:rounded-panel md:px-4 md:py-3 md:text-lg">
+                      <span className="rounded-full bg-lemon px-2.5 py-1 text-xs font-bold md:px-3 md:text-sm leading-none text-ink">Gratis</span>
                       {b}
                     </li>
                   ))}
@@ -550,12 +550,12 @@ export default async function Home() {
               <path d="M20 4v32M4 20h32" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
             </svg>
           </div>
-          <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-4 py-12 sm:px-6 md:grid-cols-[1fr_1.1fr] md:gap-16 md:py-24">
+          <div className="relative mx-auto grid max-w-6xl items-center gap-4 px-4 py-8 sm:px-6 md:grid-cols-[1fr_1.1fr] md:gap-16 md:py-24">
             <div>
               <h2 className={judul}>
                 Manfaat belajar di <span className="gelombang">Lensa Baca</span>
               </h2>
-              <p className="mt-3 max-w-md text-base leading-relaxed text-muted md:mt-5 md:text-lg">{manfaat.tagline}</p>
+              <p className="mt-2 max-w-md text-sm leading-snug text-muted md:mt-5 md:text-base md:text-lg">{manfaat.tagline}</p>
               <div className="mt-10 hidden items-end gap-3 md:flex" aria-hidden>
                 <Balok huruf="B" warna="bg-pink text-violet" className="h-16 w-16 -rotate-6 text-4xl" />
                 <Balok huruf="A" warna="bg-mint text-ink" className="h-20 w-20 rotate-3 text-5xl" />
@@ -563,14 +563,14 @@ export default async function Home() {
                 <Balok huruf="A" warna="bg-violet text-white" className="h-20 w-20 rotate-6 text-5xl" />
               </div>
             </div>
-            <ul className="space-y-2.5 md:space-y-3.5">
+            <ul className="space-y-2 md:space-y-3.5">
               {manfaat.item.map((m, i) => (
                 <li
                   key={m}
-                  className={`lapis flex items-center gap-3 rounded-card bg-white px-4 py-3 text-base font-medium [--edge:#bba8f2] md:gap-4 md:px-5 md:py-4 md:text-lg ${i % 2 === 0 ? "md:-rotate-[0.6deg]" : "md:rotate-[0.6deg]"}`}
+                  className={`lapis flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 text-sm font-medium [--edge:#bba8f2] md:rounded-card md:gap-4 md:px-5 md:py-4 md:text-lg ${i % 2 === 0 ? "md:-rotate-[0.6deg]" : "md:rotate-[0.6deg]"}`}
                 >
                   <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display text-lg font-bold text-ink md:h-11 md:w-11 md:text-xl ${warnaLangkah[i % warnaLangkah.length]}`}
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-base font-bold text-ink md:h-11 md:w-11 md:text-xl ${warnaLangkah[i % warnaLangkah.length]}`}
                     aria-hidden
                   >
                     {i + 1}
@@ -589,23 +589,23 @@ export default async function Home() {
             <Dekor jenis="pensil" className="bottom-8 right-[3%] -rotate-[24deg]" />
             <Bintang className="melayang absolute left-[8%] top-14 h-8 w-8 text-violet [--r:8deg]" />
           </div>
-          <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-20">
-            <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
+            <div className="flex flex-wrap items-end justify-between gap-2 md:gap-4">
               <h2 className={judul}>
                 Suasana <span className="gelombang">belajar</span>
               </h2>
-              <p className="max-w-sm text-lg leading-relaxed text-muted">
+              <p className="max-w-sm text-sm leading-snug text-muted md:text-lg md:leading-relaxed">
                 Sekilas keseruan anak-anak belajar membaca, menulis, dan berhitung bersama pengajar di Lensa Baca.
               </p>
             </div>
-            <ul className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-6 pt-3 [scrollbar-width:none] md:mx-0 md:mt-12 md:flex-wrap md:justify-center md:gap-x-5 md:gap-y-9 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
+            <ul className="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 pt-3 [scrollbar-width:none] md:mx-0 md:mt-12 md:flex-wrap md:justify-center md:gap-x-5 md:gap-y-9 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
               {konten.galeri.map((g, i) => {
                 const miring = ["-rotate-2", "rotate-1", "rotate-2", "-rotate-1"][i % 4];
                 const selotip = ["bg-lemon/85", "bg-pink/90", "bg-mint/90", "bg-lilac"][i % 4];
                 return (
                   <li
                     key={g.id}
-                    className={`group relative w-[64%] shrink-0 snap-center sm:w-[40%] md:w-[calc(25%-0.95rem)] md:shrink md:snap-align-none ${miring} transition-transform duration-200 hover:z-10 hover:rotate-0 hover:scale-[1.03]`}
+                    className={`group relative w-[46%] shrink-0 snap-start sm:w-[40%] md:w-[calc(25%-0.95rem)] md:shrink md:snap-align-none ${miring} transition-transform duration-200 hover:z-10 hover:rotate-0 hover:scale-[1.03]`}
                   >
                     <span
                       className={`absolute -top-3 left-1/2 z-10 h-6 w-20 -translate-x-1/2 -rotate-3 rounded-[3px] shadow-sm ${selotip}`}
@@ -621,7 +621,7 @@ export default async function Home() {
                           className="object-cover"
                         />
                       </div>
-                      <figcaption className="mt-3 px-1 font-display text-lg font-bold leading-tight text-ink">{g.keterangan}</figcaption>
+                      <figcaption className="mt-2 px-1 font-display text-sm font-bold leading-tight text-ink md:mt-3 md:text-lg">{g.keterangan}</figcaption>
                     </figure>
                   </li>
                 );
@@ -631,29 +631,29 @@ export default async function Home() {
         </section>
 
         {/* Pendaftaran */}
-        <section id="daftar" className="scroll-mt-24 px-3 py-10 sm:px-6 md:py-16">
-          <div className="on-violet lapis mx-auto max-w-6xl rounded-card bg-violet px-5 py-9 text-white [--edge:#3b2594] sm:px-10 md:py-14">
-            <h2 className="font-display text-3xl font-bold sm:text-4xl">
+        <section id="daftar" className="scroll-mt-24 px-3 py-6 sm:px-6 md:py-16">
+          <div className="on-violet lapis mx-auto max-w-6xl rounded-2xl bg-violet px-4 py-6 md:rounded-card md:px-5 md:py-9 text-white [--edge:#3b2594] sm:px-10 md:py-14">
+            <h2 className="font-display text-2xl font-bold sm:text-4xl">
               Cara <span className="gelombang">mendaftar</span>
             </h2>
-            <ol className="mt-7 grid gap-5 md:mt-12 md:grid-cols-4 md:gap-8">
+            <ol className="mt-4 grid gap-3 md:mt-12 md:grid-cols-4 md:gap-8">
               {alurDaftar.map((l, i) => (
-                <li key={l.judul} className="flex items-start gap-4 md:block md:even:translate-y-4">
+                <li key={l.judul} className="flex items-start gap-3 md:block md:even:translate-y-4">
                   <span
-                    className={`flex h-11 w-11 shrink-0 items-center md:h-14 md:w-14 justify-center rounded-full bg-lemon font-display text-3xl font-bold leading-none text-ink ${i % 2 === 0 ? "-rotate-6" : "rotate-6"}`}
+                    className={`flex h-9 w-9 shrink-0 items-center md:h-14 md:w-14 justify-center rounded-full bg-lemon font-display text-xl md:text-3xl font-bold leading-none text-ink ${i % 2 === 0 ? "-rotate-6" : "rotate-6"}`}
                     aria-hidden
                   >
                     {i + 1}
                   </span>
                   <div>
-                    <h3 className="text-lg font-bold md:mt-4">{l.judul}</h3>
-                    <p className="mt-1 text-[15px] leading-relaxed md:mt-1.5 md:text-base">{l.teks}</p>
+                    <h3 className="text-base font-bold leading-tight md:mt-4 md:text-lg">{l.judul}</h3>
+                    <p className="mt-0.5 text-sm leading-snug md:mt-1.5 md:text-base md:leading-relaxed">{l.teks}</p>
                   </div>
                 </li>
               ))}
             </ol>
-            <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between md:mt-16 md:gap-5">
-              <p className="max-w-xl">
+            <div className="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between md:mt-16 md:gap-5">
+              <p className="max-w-xl text-sm md:text-base">
                 Pendaftaran online adalah jalur tambahan. Daftar langsung di lokasi tetap dilayani.
               </p>
               <div className="flex w-full flex-wrap gap-3 md:w-auto md:gap-4 [&>a]:flex-1 md:[&>a]:flex-none">
@@ -670,17 +670,17 @@ export default async function Home() {
 
         {/* FAQ */}
         <section id="tanya" className="scroll-mt-24">
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-20">
+          <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
             <h2 className={`${judul} text-center`}>Pertanyaan orang tua</h2>
-            <div className="mt-10">
+            <div className="mt-4 md:mt-10">
               <FaqTabs kelompok={tanyaKelompokDengan(teksBiaya)} />
             </div>
           </div>
         </section>
 
         {/* Ajakan penutup */}
-        <section className="px-3 pb-16 sm:px-6">
-          <div className="lapis relative mx-auto max-w-5xl overflow-hidden rounded-card bg-lemon px-6 py-10 text-center [--edge:#cfa91c] sm:py-12">
+        <section className="px-3 pb-8 sm:px-6 md:pb-16">
+          <div className="lapis relative mx-auto max-w-5xl overflow-hidden rounded-2xl bg-lemon px-5 py-6 text-center md:rounded-card md:px-6 md:py-10 [--edge:#cfa91c] sm:py-12">
             <div className="pointer-events-none absolute inset-0" aria-hidden>
               <Bintang className="melayang absolute right-[22%] top-6 hidden h-8 w-8 text-violet md:block [--r:12deg]" />
               <Dekor jenis="buku" className="left-[22%] top-7 -rotate-6" />
@@ -689,12 +689,12 @@ export default async function Home() {
               <Balok huruf="7" warna="bg-violet text-white" className="absolute right-[6%] top-1/2 hidden h-16 w-16 -translate-y-1/2 rotate-12 text-4xl lg:flex" />
             </div>
 
-            <div className="relative mx-auto flex max-w-xl flex-col items-center gap-4">
+            <div className="relative mx-auto flex max-w-xl flex-col items-center gap-2.5 md:gap-4">
               <span className="rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-violet">{biaya.kuota}</span>
-              <h2 className="text-balance font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">
+              <h2 className="text-balance font-display text-2xl font-bold leading-tight text-ink sm:text-4xl">
                 Belajar ceria bersama <span className="gelombang">Lensa Baca</span>
               </h2>
-              <p className="text-lg leading-relaxed text-ink/80">Pilih sesi yang masih kosong, lalu daftar.</p>
+              <p className="text-sm leading-snug text-ink/80 md:text-lg">Pilih sesi yang masih kosong, lalu daftar.</p>
               <a href="#slot" className={`${tombolUtama} mt-1`}>
                 Cek slot kosong
               </a>
@@ -704,13 +704,13 @@ export default async function Home() {
 
         {/* Kontak */}
         <section id="kontak" className="scroll-mt-24 bg-lilac-soft">
-          <div className="mx-auto grid max-w-6xl items-stretch gap-6 px-4 py-12 sm:px-6 md:grid-cols-2 md:gap-14 md:py-20">
+          <div className="mx-auto grid max-w-6xl items-stretch gap-4 px-4 py-8 sm:px-6 md:grid-cols-2 md:gap-14 md:py-20">
             <div>
               <h2 className={judul}>Kontak</h2>
               <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 md:mt-8 md:block md:space-y-6">
                 <div className="col-span-2">
                   <dt className="text-sm font-medium text-muted">Alamat</dt>
-                  <dd className="mt-1 text-base md:text-lg">{kontak.alamat}</dd>
+                  <dd className="mt-0.5 text-sm md:mt-1 md:text-lg">{kontak.alamat}</dd>
                 </div>
                 <div>
                   <dt className="text-sm font-medium text-muted">Jam buka</dt>
@@ -765,7 +765,7 @@ export default async function Home() {
       </main>
 
       <footer className="on-violet bg-ink pb-20 text-white/80 md:pb-0">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1.3fr] md:gap-12 md:py-16">
+        <div className="mx-auto grid max-w-6xl gap-5 px-4 py-6 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1.3fr] md:gap-12 md:py-16">
           <div>
             <a href="#" className="flex items-center gap-2 text-white" aria-label={`${lembaga.nama}, ke atas`}>
               <Logo className="h-9 w-9" />

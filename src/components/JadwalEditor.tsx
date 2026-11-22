@@ -66,8 +66,8 @@ function BarisSesi({
   }
 
   return (
-    <li className={`rounded-panel p-4 ${penuh ? "bg-lilac/60" : "bg-mint/70"}`}>
-      <div className="grid gap-3 md:grid-cols-[8.5rem_8.5rem_1fr]">
+    <li className={`rounded-xl p-3 md:rounded-panel md:p-4 ${penuh ? "bg-lilac/60" : "bg-mint/70"}`}>
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-[8.5rem_8.5rem_1fr] md:gap-3">
         <label className="block text-xs font-bold text-muted">
           Mulai
           <input
@@ -86,7 +86,7 @@ function BarisSesi({
             className={`${inputKecil} mt-1`}
           />
         </label>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="col-span-2 grid gap-2.5 sm:grid-cols-2 md:col-span-1 md:gap-3">
           <label className="block text-xs font-bold text-muted">
             Nama sesi / kelas
             <input
@@ -301,14 +301,15 @@ export default function JadwalEditor({ config, aktifPerSesi, onChange, onTidakSa
   }
 
   return (
-    <div className="space-y-5">
-      <div className="lapis rounded-card bg-white p-5 [--edge:#bba8f2]">
-        <p className="font-display text-xl font-bold text-ink">Jadwal &amp; slot sesi</p>
-        <p className="mt-1 text-sm text-muted">
+    <div className="space-y-3 md:space-y-5">
+      <div className="lapis rounded-2xl bg-white p-4 [--edge:#bba8f2] md:rounded-card md:p-5">
+        <p className="font-display text-lg font-bold text-ink md:text-xl">Jadwal &amp; slot sesi</p>
+        <p className="mt-1 text-sm text-muted md:hidden">Ubah jam, kapasitas, dan jumlah murid terisi. Perubahan langsung tampil di website.</p>
+        <p className="mt-1 hidden text-sm text-muted md:block">
           Tampilan ini mengikuti papan slot di website. Angka <strong>terisi</strong> diubah di sini oleh admin, tidak
           berkurang otomatis dari pendaftar online. Perubahan langsung tampil di website dan formulir pendaftaran.
         </p>
-        <p className="mt-2 text-xs font-bold text-violet">Terakhir diperbarui: {formatTanggal(config.diperbarui)}</p>
+        <p className="mt-1.5 text-xs font-bold text-violet md:mt-2">Terakhir diperbarui: {formatTanggal(config.diperbarui)}</p>
       </div>
 
       {error && (
@@ -317,7 +318,7 @@ export default function JadwalEditor({ config, aktifPerSesi, onChange, onTidakSa
         </p>
       )}
 
-      <div className="lapis rounded-card bg-white p-4 [--edge:#bba8f2] sm:p-6">
+      <div className="lapis rounded-2xl bg-white p-3 [--edge:#bba8f2] sm:p-6 md:rounded-card">
         {/* Tab hari: jumlah kolom menyesuaikan jumlah hari, sama seperti di website */}
         <div className="flex flex-wrap items-stretch gap-2">
           <div
@@ -339,7 +340,7 @@ export default function JadwalEditor({ config, aktifPerSesi, onChange, onTidakSa
                     setHariAktif(h);
                     setKonfirmasiHapusHari(false);
                   }}
-                  className={`pop flex cursor-pointer flex-col items-center gap-1.5 rounded-panel px-1 py-3 ${
+                  className={`pop flex cursor-pointer flex-col items-center gap-1.5 rounded-xl px-1 py-2 md:rounded-panel md:py-3 ${
                     dipilih ? "bg-violet text-white shadow-[0_4px_0_0_#3b2594]" : "bg-lilac hover:bg-lemon"
                   }`}
                 >
@@ -352,7 +353,7 @@ export default function JadwalEditor({ config, aktifPerSesi, onChange, onTidakSa
                       kosong === 0 ? (dipilih ? "text-white" : "text-muted") : dipilih ? "bg-lemon text-ink" : "bg-white text-ink"
                     }`}
                   >
-                    {kosong === 0 ? "Penuh" : kosong}
+                    {kosong === 0 ? <><span className="md:hidden">0</span><span className="max-md:hidden">Penuh</span></> : kosong}
                   </span>
                 </button>
               );
@@ -366,7 +367,7 @@ export default function JadwalEditor({ config, aktifPerSesi, onChange, onTidakSa
                 setFormHariTerbuka((v) => !v);
                 setHariBaru(hariTersedia[0]);
               }}
-              className="pop cursor-pointer rounded-panel bg-lemon px-4 py-3 text-sm font-bold text-ink hover:bg-paper"
+              className="pop cursor-pointer rounded-xl bg-lemon px-4 py-2.5 text-sm font-bold text-ink hover:bg-paper max-md:w-full md:rounded-panel md:py-3"
               aria-expanded={formHariTerbuka}
             >
               + Tambah hari
@@ -414,7 +415,7 @@ export default function JadwalEditor({ config, aktifPerSesi, onChange, onTidakSa
         )}
 
         {hari && (
-          <div role="tabpanel" className="mt-5">
+          <div role="tabpanel" className="mt-3 md:mt-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="font-display text-xl font-bold text-ink">{hari}</p>
               {konfirmasiHapusHari ? (
@@ -457,7 +458,7 @@ export default function JadwalEditor({ config, aktifPerSesi, onChange, onTidakSa
                 Belum ada sesi di hari ini.
               </p>
             ) : (
-              <ul className="mt-4 space-y-3">
+              <ul className="mt-3 space-y-2.5 md:mt-4 md:space-y-3">
                 {sesiHari.map((s) => (
                   <BarisSesi
                     key={`${s.id}|${s.mulai}|${s.selesai}|${s.kelas}|${s.usia}|${s.kapasitas}|${s.terisi}`}
