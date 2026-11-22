@@ -201,3 +201,21 @@ select {
   background-position: right 0.9rem center;
   background-size: 1rem;
 }
+
+/* Kolom tanggal/jam: di iPhone lebarnya bisa melebihi kotak. Dibatasi sesuai lebar kotak. */
+input[type="date"],
+input[type="time"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 3.25rem;
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.5em;
+}
