@@ -44,6 +44,13 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Halaman tidak boleh melebar ke samping: di HP itu membuat layar tampak ter-zoom out dan bisa digeser. */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 :focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;

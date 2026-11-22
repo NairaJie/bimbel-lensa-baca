@@ -130,7 +130,7 @@ function BarisSesi({
           </div>
 
           {/* Murid terisi: sama dengan titik-titik di papan slot website */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
             <span className="text-xs font-bold text-muted">Terisi</span>
             <button
               type="button"
@@ -158,7 +158,7 @@ function BarisSesi({
             >
               +
             </button>
-            <span className={`min-w-24 text-sm font-bold ${penuh ? "text-muted" : "text-ok"}`}>
+            <span className={`text-sm font-bold md:min-w-24 ${penuh ? "text-muted" : "text-ok"}`}>
               {penuh ? "Penuh" : `${kosong} slot kosong`}
             </span>
           </div>

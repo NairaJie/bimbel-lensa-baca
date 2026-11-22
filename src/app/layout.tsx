@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Baloo_2, DM_Sans } from "next/font/google";
 import "./globals.css";
 
@@ -12,6 +12,13 @@ const body = DM_Sans({
   variable: "--font-body",
   subsets: ["latin"],
 });
+
+// Tidak boleh lebih kecil dari ukuran layar (tidak bisa di-zoom out); memperbesar tetap boleh demi aksesibilitas.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  minimumScale: 1,
+};
 
 export const metadata: Metadata = {
   title: "Bimbel Lensa Baca",
