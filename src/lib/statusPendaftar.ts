@@ -1,5 +1,5 @@
 // Status pendaftar. File ini aman dipakai di server maupun klien.
-export const STATUS_PENDAFTAR = ["menunggu", "daftar_tunggu", "diterima", "mulai_belajar", "ditolak", "dibatalkan"] as const;
+export const STATUS_PENDAFTAR = ["menunggu", "daftar_tunggu", "mulai_belajar", "ditolak", "dibatalkan"] as const;
 
 export type StatusPendaftar = (typeof STATUS_PENDAFTAR)[number];
 
@@ -21,9 +21,8 @@ export function hubunganValid(nilai: unknown): nilai is Hubungan {
 }
 
 export const labelStatus: Record<StatusPendaftar, string> = {
-  menunggu: "Menunggu konfirmasi",
+  menunggu: "Menunggu konfirmasi test",
   daftar_tunggu: "Daftar tunggu",
-  diterima: "Diterima",
   mulai_belajar: "Mulai belajar",
   ditolak: "Ditolak",
   dibatalkan: "Dibatalkan",
@@ -33,14 +32,13 @@ export const labelStatus: Record<StatusPendaftar, string> = {
 export const warnaStatus: Record<StatusPendaftar, string> = {
   menunggu: "bg-lemon text-ink",
   daftar_tunggu: "bg-lilac text-violet",
-  diterima: "bg-mint text-ok",
   mulai_belajar: "bg-violet text-white",
   ditolak: "bg-pink text-[#b4235a]",
   dibatalkan: "bg-paper text-muted",
 };
 
 // Status yang masih "hidup" (belum selesai atau gugur).
-export const STATUS_AKTIF: readonly StatusPendaftar[] = ["menunggu", "daftar_tunggu", "diterima", "mulai_belajar"];
+export const STATUS_AKTIF: readonly StatusPendaftar[] = ["menunggu", "daftar_tunggu", "mulai_belajar"];
 
 export function statusAktif(s: StatusPendaftar): boolean {
   return STATUS_AKTIF.includes(s);

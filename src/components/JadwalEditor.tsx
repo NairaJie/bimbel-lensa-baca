@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { HARI_MINGGU, KAPASITAS_MAKS, urutHari } from "@/lib/hari";
+import { HARI_BELAJAR_TEKS, KAPASITAS_MAKS } from "@/lib/hari";
 import type { JadwalConfig, SlotConfigShape } from "@/lib/slotHelper";
 
 type Props = {
   config: JadwalConfig;
-  aktifPerSesi: Record<string, number>; // jumlah pendaftar aktif per id sesi, untuk peringatan saat menghapus
+  aktifPerSesi: Record<string, number>;
+  tungguPerSesi: Record<string, number>;
+  onLihatTunggu: (sesiId: string) => void;
   onChange: (config: JadwalConfig) => void;
   onTidakSah: () => void;
 };
@@ -41,12 +43,16 @@ function BarisSesi({
   sesi,
   menyimpan,
   aktif,
+  tunggu,
+  onLihatTunggu,
   onSimpan,
   onHapus,
 }: {
   sesi: SlotConfigShape;
   menyimpan: boolean;
   aktif: number;
+  tunggu: number;
+  onLihatTunggu: (sesiId: string) => void;
   onSimpan: (s: SlotConfigShape) => void;
   onHapus: (id: string) => void;
 }) {
@@ -88,7 +94,7 @@ function BarisSesi({
         </label>
         <div className="col-span-2 grid gap-2.5 sm:grid-cols-2 md:col-span-1 md:gap-3">
           <label className="block text-xs font-bold text-muted">
-            Nama sesi / kelas
+            Nama sesi
             <input
               type="text"
               value={draft.kelas}
@@ -112,7 +118,6 @@ function BarisSesi({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4">
-          {/* Kapasitas */}
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-muted">Kapasitas</span>
             <select
@@ -129,7 +134,6 @@ function BarisSesi({
             </select>
           </div>
 
-          {/* Murid terisi: sama dengan titik-titik di papan slot website */}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
             <span className="text-xs font-bold text-muted">Terisi</span>
             <button
@@ -162,6 +166,16 @@ function BarisSesi({
               {penuh ? "Penuh" : `${kosong} slot kosong`}
             </span>
           </div>
+
+          {tunggu > 0 && (
+            <button
+              type="button"
+              onClick={() => onLihatTunggu(sesi.id)}
+              className="cursor-pointer rounded-full bg-lemon px-3 py-1 text-xs font-bold text-ink hover:bg-white"
+            >
+              {tunggu} daftar tunggu →
+            </button>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -223,21 +237,33 @@ function BarisSesi({
   );
 }
 
-export default function JadwalEditor({ config, aktifPerSesi, onChange, onTidakSah }: Props) {
-  const [hariAktif, setHariAktif] = useState<string>(config.hari[0] ?? "");
+export default function JadwalEditor({
+  config,
+  aktifPerSesi,
+  tungguPerSesi,
+  onLihatTunggu,
+  onChange,
+  onTidakSah,
+}: Props) {
+  const [pengajarAktif, setPengajarAktif] = useState<string>(config.pengajar[0] ?? "");
   const [menyimpan, setMenyimpan] = useState(false);
   const [error, setError] = useState("");
-  const [formHariTerbuka, setFormHariTerbuka] = useState(false);
-  const [hariBaru, setHariBaru] = useState("");
+  const [formPengajarTerbuka, setFormPengajarTerbuka] = useState(false);
+  const [pengajarBaru, setPengajarBaru] = useState("");
   const [salin, setSalin] = useState(true);
-  const [konfirmasiHapusHari, setKonfirmasiHapusHari] = useState(false);
+  const [konfirmasiHapusPengajar, setKonfirmasiHapusPengajar] = useState(false);
 
-  const hari = config.hari.includes(hariAktif) ? hariAktif : (config.hari[0] ?? "");
-  const sesiHari = config.sesi.filter((s) => s.hari === hari).sort((a, b) => a.mulai.localeCompare(b.mulai));
-  const hariTersedia = HARI_MINGGU.filter((h) => !config.hari.includes(h));
-  const kosongHari = (h: string) =>
-    config.sesi.filter((s) => s.hari === h).reduce((n, s) => n + Math.max(0, s.kapasitas - s.terisi), 0);
-  const aktifDiHari = sesiHari.reduce((n, s) => n + (aktifPerSesi[s.id] ?? 0), 0);
+  const pengajar = config.pengajar.includes(pengajarAktif) ? pengajarAktif : (config.pengajar[0] ?? "");
+  const sesiPengajar = config.sesi.filter((s) => s.pengajar === pengajar).sort((a, b) => a.mulai.localeCompare(b.mulai));
+  const statsPengajar = (nama: string) => {
+    const daftar = config.sesi.filter((s) => s.pengajar === nama);
+    const kapasitas = daftar.reduce((n, s) => n + s.kapasitas, 0);
+    const terisi = daftar.reduce((n, s) => n + Math.min(s.kapasitas, Math.max(0, s.terisi)), 0);
+    return { kapasitas, terisi, kosong: Math.max(0, kapasitas - terisi) };
+  };
+  const aktifDiPengajar = sesiPengajar.reduce((n, s) => n + (aktifPerSesi[s.id] ?? 0), 0);
+  const totalKapasitasSemua = config.sesi.reduce((n, s) => n + s.kapasitas, 0);
+  const totalTerisiSemua = config.sesi.reduce((n, s) => n + Math.min(s.kapasitas, Math.max(0, s.terisi)), 0);
 
   async function kirim(aksi: Record<string, unknown>): Promise<JadwalConfig | null> {
     setMenyimpan(true);
@@ -267,46 +293,61 @@ export default function JadwalEditor({ config, aktifPerSesi, onChange, onTidakSa
     }
   }
 
-  async function tambahHari() {
-    if (!hariBaru) return;
-    const hasil = await kirim({ aksi: "tambah_hari", hari: hariBaru, salinDari: salin && hari ? hari : undefined });
+  async function submitTambahPengajar() {
+    const nama = pengajarBaru.replace(/\s+/g, " ").trim();
+    if (nama.length < 2) {
+      setError("Nama pengajar minimal 2 karakter.");
+      return;
+    }
+    const hasil = await kirim({
+      aksi: "tambah_pengajar",
+      pengajar: nama,
+      salinDari: salin && pengajar ? pengajar : undefined,
+    });
     if (hasil) {
-      setHariAktif(hariBaru);
-      setFormHariTerbuka(false);
-      setHariBaru("");
+      setPengajarAktif(nama);
+      setFormPengajarTerbuka(false);
+      setPengajarBaru("");
     }
   }
 
-  async function hapusHari() {
-    const hasil = await kirim({ aksi: "hapus_hari", hari });
+  async function submitHapusPengajar() {
+    const hasil = await kirim({ aksi: "hapus_pengajar", pengajar });
     if (hasil) {
-      setKonfirmasiHapusHari(false);
-      setHariAktif(hasil.hari[0] ?? "");
+      setKonfirmasiHapusPengajar(false);
+      setPengajarAktif(hasil.pengajar[0] ?? "");
     }
   }
 
   function tambahSesi() {
-    const terakhir = sesiHari[sesiHari.length - 1];
+    const terakhir = sesiPengajar[sesiPengajar.length - 1];
     const mulai = terakhir ? terakhir.selesai : "08.00";
+    const nomorBerikutnya = sesiPengajar.length + 1;
     return kirim({
       aksi: "tambah_sesi",
-      hari,
+      pengajar,
       mulai,
       selesai: tambahMenit(mulai, 90),
-      kelas: terakhir?.kelas ?? "Kelas Pra Sekolah",
+      kelas: `Sesi ${nomorBerikutnya}`,
       usia: terakhir?.usia ?? "Mulai 4 tahun",
       kapasitas: KAPASITAS_MAKS,
       terisi: 0,
     });
   }
 
+  const statAktif = statsPengajar(pengajar);
+
   return (
     <div className="space-y-3 md:space-y-5">
       <div className="lapis rounded-2xl bg-white p-4 [--edge:#bba8f2] md:rounded-card md:p-5">
-        <p className="font-display text-lg font-bold text-ink md:text-xl">Jadwal &amp; slot sesi</p>
-        <p className="mt-1 text-sm text-muted">
-          Tampilan ini mengikuti papan slot di website. Angka <strong>terisi</strong> diubah di sini oleh admin, tidak
-          berkurang otomatis dari pendaftar online. Perubahan langsung tampil di website dan formulir pendaftaran.
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-display text-lg font-bold text-ink md:text-xl">Jadwal &amp; slot sesi per pengajar</p>
+          <span className="rounded-full bg-lilac px-3 py-1 text-xs font-bold text-violet">
+            Total semua pengajar: {totalTerisiSemua}/{totalKapasitasSemua} murid ({Math.max(0, totalKapasitasSemua - totalTerisiSemua)} kosong)
+          </span>
+        </div>
+        <p className="mt-1.5 text-sm text-muted">
+          Murid belajar setiap <strong>{HARI_BELAJAR_TEKS}</strong> pada jam sesi &amp; bersama pengajar yang sama (maks. 6 murid per sesi). Jika suatu sesi ada kursi kosong, kurangi angka <strong>Terisi</strong> lalu tawarkan ke murid di <strong>daftar tunggu</strong>.
         </p>
         <p className="mt-1.5 text-xs font-bold text-violet md:mt-2">Terakhir diperbarui: {formatTanggal(config.diperbarui)}</p>
       </div>
@@ -318,94 +359,83 @@ export default function JadwalEditor({ config, aktifPerSesi, onChange, onTidakSa
       )}
 
       <div className="lapis rounded-2xl bg-white p-3 [--edge:#bba8f2] sm:p-6 md:rounded-card">
-        {/* Tab hari: jumlah kolom menyesuaikan jumlah hari, sama seperti di website */}
         <div className="flex flex-wrap items-stretch gap-2">
           <div
             role="tablist"
-            aria-label="Hari belajar"
+            aria-label="Daftar pengajar"
             className="grid min-w-0 flex-1 gap-1.5 sm:gap-2"
-            style={{ gridTemplateColumns: `repeat(${Math.max(1, config.hari.length)}, minmax(0, 1fr))` }}
+            style={{ gridTemplateColumns: `repeat(${Math.max(1, config.pengajar.length)}, minmax(0, 1fr))` }}
           >
-            {config.hari.map((h) => {
-              const dipilih = h === hari;
-              const kosong = kosongHari(h);
+            {config.pengajar.map((nama) => {
+              const dipilih = nama === pengajar;
+              const stat = statsPengajar(nama);
               return (
                 <button
-                  key={h}
+                  key={nama}
                   type="button"
                   role="tab"
                   aria-selected={dipilih}
                   onClick={() => {
-                    setHariAktif(h);
-                    setKonfirmasiHapusHari(false);
+                    setPengajarAktif(nama);
+                    setKonfirmasiHapusPengajar(false);
                   }}
-                  className={`pop flex cursor-pointer flex-col items-center gap-1.5 rounded-xl px-1 py-2 md:rounded-panel md:py-3 ${
+                  className={`pop flex cursor-pointer flex-col items-center gap-1.5 rounded-xl px-2 py-2.5 md:rounded-panel md:py-3 ${
                     dipilih ? "bg-violet text-white shadow-[0_4px_0_0_#3b2594]" : "bg-lilac hover:bg-lemon"
                   }`}
                 >
-                  <span className="font-display text-base font-bold leading-none sm:text-lg">
-                    <span className="sm:hidden">{h.slice(0, 3)}</span>
-                    <span className="hidden sm:inline">{h}</span>
-                  </span>
+                  <span className="font-display text-sm font-bold leading-none sm:text-lg">{nama}</span>
                   <span
-                    className={`min-w-6 rounded-full px-2 py-1 text-xs font-bold leading-none max-md:px-1 max-md:text-[10px] ${
-                      kosong === 0 ? (dipilih ? "text-white" : "text-muted") : dipilih ? "bg-lemon text-ink" : "bg-white text-ink"
+                    className={`min-w-6 rounded-full px-2 py-1 text-[11px] font-bold leading-none ${
+                      stat.kosong === 0 ? (dipilih ? "text-white" : "text-muted") : dipilih ? "bg-lemon text-ink" : "bg-white text-ink"
                     }`}
                   >
-                    {kosong === 0 ? "Penuh" : kosong}
+                    {stat.kosong === 0 ? "Penuh" : `${stat.kosong} kosong`}
                   </span>
                 </button>
               );
             })}
           </div>
 
-          {hariTersedia.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                setFormHariTerbuka((v) => !v);
-                setHariBaru(hariTersedia[0]);
-              }}
-              className="pop cursor-pointer rounded-xl bg-lemon px-4 py-2.5 text-sm font-bold text-ink hover:bg-paper max-md:w-full md:rounded-panel md:py-3"
-              aria-expanded={formHariTerbuka}
-            >
-              + Tambah hari
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setFormPengajarTerbuka((v) => !v)}
+            className="pop cursor-pointer rounded-xl bg-lemon px-4 py-2.5 text-sm font-bold text-ink hover:bg-paper max-md:w-full md:rounded-panel md:py-3"
+            aria-expanded={formPengajarTerbuka}
+          >
+            + Tambah pengajar
+          </button>
         </div>
 
-        {formHariTerbuka && (
+        {formPengajarTerbuka && (
           <div className="mt-4 flex flex-wrap items-end gap-3 rounded-panel bg-lilac-soft p-4">
             <label className="block text-xs font-bold text-muted">
-              Hari
-              <select value={hariBaru} onChange={(e) => setHariBaru(e.target.value)} className={`${inputKecil} mt-1 w-40`}>
-                {hariTersedia
-                  .slice()
-                  .sort((a, b) => urutHari(a) - urutHari(b))
-                  .map((h) => (
-                    <option key={h} value={h}>
-                      {h}
-                    </option>
-                  ))}
-              </select>
+              Nama pengajar
+              <input
+                type="text"
+                maxLength={50}
+                value={pengajarBaru}
+                onChange={(e) => setPengajarBaru(e.target.value)}
+                placeholder="Contoh: Miss Sari"
+                className={`${inputKecil} mt-1 w-48`}
+              />
             </label>
-            {hari && sesiHari.length > 0 && (
+            {pengajar && sesiPengajar.length > 0 && (
               <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-ink">
                 <input type="checkbox" checked={salin} onChange={(e) => setSalin(e.target.checked)} className="h-5 w-5 accent-violet" />
-                Salin jam sesi dari {hari}
+                Salin 5 jam sesi dari {pengajar}
               </label>
             )}
             <button
               type="button"
-              disabled={menyimpan || !hariBaru}
-              onClick={() => void tambahHari()}
+              disabled={menyimpan || pengajarBaru.trim().length < 2}
+              onClick={() => void submitTambahPengajar()}
               className="chunky cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:opacity-60"
             >
               {menyimpan ? "Menyimpan..." : "Tambah"}
             </button>
             <button
               type="button"
-              onClick={() => setFormHariTerbuka(false)}
+              onClick={() => setFormPengajarTerbuka(false)}
               className="cursor-pointer rounded-full bg-white px-4 py-2.5 text-sm font-bold text-ink hover:bg-lemon"
             >
               Batal
@@ -413,57 +443,66 @@ export default function JadwalEditor({ config, aktifPerSesi, onChange, onTidakSa
           </div>
         )}
 
-        {hari && (
-          <div role="tabpanel" className="mt-3 md:mt-5">
+        {pengajar && (
+          <div role="tabpanel" className="mt-4 md:mt-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="font-display text-xl font-bold text-ink">{hari}</p>
-              {konfirmasiHapusHari ? (
+              <div>
+                <p className="font-display text-xl font-bold text-ink">
+                  {pengajar} <span className="text-sm font-semibold text-muted">({HARI_BELAJAR_TEKS})</span>
+                </p>
+                <p className="text-xs font-medium text-muted">
+                  Terisi {statAktif.terisi} dari {statAktif.kapasitas} murid ({sesiPengajar.length} sesi)
+                </p>
+              </div>
+              {konfirmasiHapusPengajar ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-bold text-[#b4235a]">
-                    Hapus {hari} beserta {sesiHari.length} sesinya?
-                    {aktifDiHari > 0 ? ` ${aktifDiHari} pendaftar aktif memilih sesi di hari ini.` : ""}
+                    Hapus {pengajar} beserta {sesiPengajar.length} sesinya?
+                    {aktifDiPengajar > 0 ? ` ${aktifDiPengajar} pendaftar aktif memilih sesi pengajar ini.` : ""}
                   </span>
                   <button
                     type="button"
                     disabled={menyimpan}
-                    onClick={() => void hapusHari()}
+                    onClick={() => void submitHapusPengajar()}
                     className="cursor-pointer rounded-full bg-[#b4235a] px-3.5 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
                   >
-                    Ya, hapus hari
+                    Ya, hapus pengajar
                   </button>
                   <button
                     type="button"
-                    onClick={() => setKonfirmasiHapusHari(false)}
+                    onClick={() => setKonfirmasiHapusPengajar(false)}
                     className="cursor-pointer rounded-full bg-lilac px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon"
                   >
                     Batal
                   </button>
                 </div>
               ) : (
-                config.hari.length > 1 && (
+                config.pengajar.length > 1 && (
                   <button
                     type="button"
-                    onClick={() => setKonfirmasiHapusHari(true)}
+                    onClick={() => setKonfirmasiHapusPengajar(true)}
                     className="cursor-pointer rounded-full px-3.5 py-2 text-xs font-bold text-muted hover:bg-pink/60 hover:text-[#b4235a]"
                   >
-                    Hapus hari {hari}
+                    Hapus jadwal {pengajar}
                   </button>
                 )
               )}
             </div>
 
-            {sesiHari.length === 0 ? (
+            {sesiPengajar.length === 0 ? (
               <p className="mt-4 rounded-panel bg-lilac/60 px-5 py-6 text-center font-medium text-muted">
-                Belum ada sesi di hari ini.
+                Belum ada sesi untuk {pengajar}.
               </p>
             ) : (
               <ul className="mt-3 space-y-2.5 md:mt-4 md:space-y-3">
-                {sesiHari.map((s) => (
+                {sesiPengajar.map((s) => (
                   <BarisSesi
                     key={`${s.id}|${s.mulai}|${s.selesai}|${s.kelas}|${s.usia}|${s.kapasitas}|${s.terisi}`}
                     sesi={s}
                     menyimpan={menyimpan}
                     aktif={aktifPerSesi[s.id] ?? 0}
+                    tunggu={tungguPerSesi[s.id] ?? 0}
+                    onLihatTunggu={onLihatTunggu}
                     onSimpan={(d) => void kirim({ ...d, aksi: "ubah_sesi", id: s.id })}
                     onHapus={(id) => void kirim({ aksi: "hapus_sesi", id })}
                   />
@@ -477,7 +516,7 @@ export default function JadwalEditor({ config, aktifPerSesi, onChange, onTidakSa
               onClick={() => void tambahSesi()}
               className="chunky mt-4 cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:opacity-60"
             >
-              + Tambah sesi di {hari}
+              + Tambah sesi untuk {pengajar}
             </button>
           </div>
         )}

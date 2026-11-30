@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { tombolSekunder, tombolUtama } from "@/components/BrandMark";
-import { type JadwalHari, kontak } from "@/content/lembaga";
+import { tombolSekunder, tombolTerang, tombolUtama } from "@/components/BrandMark";
+import { hariBelajarTeks, type JadwalPengajar, kontak } from "@/content/lembaga";
 import { formatNomorHp, hitungUsiaRingkas, validasiNomorHp } from "@/lib/formatPendaftar";
 import { cariSesiDiJadwal } from "@/lib/slotHelper";
 import { type Hubungan, HUBUNGAN, labelHubungan } from "@/lib/statusPendaftar";
@@ -74,7 +74,7 @@ function TurnstileWidget({ onToken, resetKey }: { onToken: (token: string) => vo
 }
 
 type Props = {
-  initialJadwal: JadwalHari[];
+  initialJadwal: JadwalPengajar[];
   intro?: ReactNode;
   sidebar?: ReactNode;
 };
@@ -114,7 +114,7 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
   const searchParams = useSearchParams();
   const sesiParam = searchParams.get("sesi") ?? "";
 
-  const [jadwal, setJadwal] = useState<JadwalHari[]>(initialJadwal);
+  const [jadwal, setJadwal] = useState<JadwalPengajar[]>(initialJadwal);
   const [challengeToken, setChallengeToken] = useState("");
 
   const sesiAwalValid = useMemo(() => {
@@ -159,7 +159,7 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
     try {
       const res = await fetch("/api/slots", { cache: "no-store" });
       if (res.ok) {
-        const data = (await res.json()) as { jadwal: JadwalHari[] };
+        const data = (await res.json()) as { jadwal: JadwalPengajar[] };
         setJadwal(data.jadwal);
       }
     } catch {
@@ -201,7 +201,7 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
 
     fetch("/api/slots", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { jadwal?: JadwalHari[] } | null) => {
+      .then((data: { jadwal?: JadwalPengajar[] } | null) => {
         if (aktif && data?.jadwal) {
           setJadwal(data.jadwal);
         }
@@ -407,7 +407,10 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
             </a>
           </div>
 
-          <div className="mt-7 flex justify-center">
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link href="/cek-status" className={`${tombolTerang} px-7 py-3.5`}>
+              Cek status pendaftaran
+            </Link>
             <Link href="/" className={`${tombolSekunder} px-8 py-3.5`}>
               Kembali
             </Link>
@@ -691,7 +694,7 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
                 <path d="M10 6v4.2l2.8 1.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
             </span>
-            Slot sesi kelas yang diajukan
+            Slot sesi &amp; pengajar ({hariBelajarTeks})
           </label>
 
           <select
@@ -703,14 +706,15 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
             aria-describedby={errors.sesiId ? "err-sesiId" : undefined}
             className="mt-2.5 w-full rounded-panel bg-white px-4 py-3.5 text-ink transition-colors focus:outline-none focus:ring-3 focus:ring-violet/35"
           >
-            <option value="">-- Pilih jadwal sesi --</option>
+            <option value="">-- Pilih pengajar &amp; jam sesi --</option>
             {jadwal.map((d) => (
-              <optgroup key={d.hari} label={`${d.hari} (${d.kosong > 0 ? `${d.kosong} slot kosong` : "Penuh"})`}>
+              <optgroup key={d.pengajar} label={`${d.pengajar} (${d.kosong > 0 ? `${d.kosong} slot kosong` : "Penuh"})`}>
                 {d.sesi.map((s) => {
                   const penuh = s.kosong <= 0;
                   return (
                     <option key={s.id} value={s.id}>
-                      {d.hari}, {s.mulai}–{s.selesai} · {s.kelas} ({penuh ? "Penuh, masuk daftar tunggu" : `tersisa ${s.kosong} slot`})
+                      {d.pengajar} · {s.kelas} ({s.mulai}–{s.selesai}, {hariBelajarTeks}) ·{" "}
+                      {penuh ? "Penuh, masuk daftar tunggu" : `tersisa ${s.kosong} slot`}
                     </option>
                   );
                 })}
@@ -719,22 +723,28 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
           </select>
 
           {sesiDipilih && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-panel bg-white/85 px-3.5 py-2.5 text-xs">
-              <div className="flex items-center gap-1.5" aria-hidden>
-                {Array.from({ length: sesiDipilih.kapasitas }, (_, i) => (
-                  <span
-                    key={i}
-                    className={`h-3.5 w-3.5 rounded-full border-2 ${
-                      i < sesiDipilih.terisi ? "border-violet bg-violet" : "border-ink bg-lemon"
-                    }`}
-                  />
-                ))}
+            <div className="mt-3 space-y-2 rounded-panel bg-white/85 px-3.5 py-2.5 text-xs">
+              <p className="font-bold text-ink">
+                {sesiDipilih.pengajar} · {sesiDipilih.kelas} ({sesiDipilih.mulai}–{sesiDipilih.selesai}) · Setiap{" "}
+                {hariBelajarTeks}
+              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5" aria-hidden>
+                  {Array.from({ length: sesiDipilih.kapasitas }, (_, i) => (
+                    <span
+                      key={i}
+                      className={`h-3.5 w-3.5 rounded-full border-2 ${
+                        i < sesiDipilih.terisi ? "border-violet bg-violet" : "border-ink bg-lemon"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className={`font-bold ${sesiDipilih.kosong > 0 ? "text-ok" : "text-[#b4235a]"}`}>
+                  {sesiDipilih.kosong > 0
+                    ? `Tersisa ${sesiDipilih.kosong} dari ${sesiDipilih.kapasitas} slot (${sesiDipilih.usia})`
+                    : "Sesi ini penuh. Pengajuan Anda masuk daftar tunggu."}
+                </span>
               </div>
-              <span className={`font-bold ${sesiDipilih.kosong > 0 ? "text-ok" : "text-[#b4235a]"}`}>
-                {sesiDipilih.kosong > 0
-                  ? `Tersisa ${sesiDipilih.kosong} dari ${sesiDipilih.kapasitas} slot (${sesiDipilih.usia})`
-                  : "Sesi ini penuh. Pengajuan Anda masuk daftar tunggu."}
-              </span>
             </div>
           )}
 

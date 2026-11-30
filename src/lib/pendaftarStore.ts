@@ -51,6 +51,7 @@ function buatKode(): string {
 }
 
 const POLA_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const POLA_KODE = /^[A-Z0-9]{8}$/;
 
 type Baris = {
   id: string;
@@ -91,7 +92,7 @@ function dariBaris(r: Baris): Pendaftar {
     noHp: r.no_hp,
     sesiId: r.sesi_id,
     sesiLabel: r.sesi_label,
-    status: statusValid(r.status) ? r.status : "menunggu",
+    status: r.status === "diterima" ? "mulai_belajar" : statusValid(r.status) ? r.status : "menunggu",
     sumber: r.sumber === "manual" ? "manual" : "form",
     catatanAdmin: r.catatan_admin ?? undefined,
     persetujuanPada: iso(r.persetujuan_pada),
@@ -114,6 +115,13 @@ export async function listPendaftar(): Promise<Pendaftar[]> {
 export async function getPendaftarById(id: string): Promise<Pendaftar | null> {
   if (!POLA_UUID.test(id)) return null;
   const rows = await sql().unsafe<Baris[]>(`select ${KOLOM} from pendaftar where id = $1`, [id]);
+  return rows[0] ? dariBaris(rows[0]) : null;
+}
+
+export async function getPendaftarByKode(kode: string): Promise<Pendaftar | null> {
+  const bersih = kode.trim().toUpperCase();
+  if (!POLA_KODE.test(bersih)) return null;
+  const rows = await sql().unsafe<Baris[]>(`select ${KOLOM} from pendaftar where kode = $1 limit 1`, [bersih]);
   return rows[0] ? dariBaris(rows[0]) : null;
 }
 

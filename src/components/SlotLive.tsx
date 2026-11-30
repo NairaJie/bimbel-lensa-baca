@@ -51,14 +51,16 @@ export function JamSesiText() {
   return <>{jam.length > 0 ? jam.join(", ") : "Belum ada jadwal"}</>;
 }
 
-// Kotak "Slot minggu ini" di kartu kelas.
+// Kotak "Slot tersedia" di kartu kelas.
 export function SisaSlotTile({ className, labelClass, nilaiClass }: { className: string; labelClass: string; nilaiClass: string }) {
   const { ringkasSlot } = useSlot();
   const ada = ringkasSlot.kosong > 0;
   return (
     <div className={`${className} ${ada ? "bg-mint" : "bg-lilac"}`}>
-      <dt className={labelClass}>Slot minggu ini</dt>
-      <dd className={`${nilaiClass} ${ada ? "text-ok" : "text-muted"}`}>{ada ? `${ringkasSlot.kosong} kosong` : "Penuh"}</dd>
+      <dt className={labelClass}>Slot tersedia</dt>
+      <dd className={`${nilaiClass} ${ada ? "text-ok" : "text-muted"}`}>
+        {ada ? `${ringkasSlot.kosong} dari ${ringkasSlot.kapasitas}` : "Penuh"}
+      </dd>
     </div>
   );
 }
@@ -71,11 +73,11 @@ export function HeroSlotCard() {
   return (
     <div className="lapis mt-2 rounded-card bg-white p-5 [--edge:#bba8f2] md:absolute md:-bottom-10 md:-left-6 md:mt-0 md:w-72 md:-rotate-2 lg:-left-12">
       <p className="inline-block rounded-full bg-mint px-3 py-1 text-sm font-bold text-ok">Slot kosong terdekat</p>
-      <p className="mt-3 font-display text-3xl font-bold leading-none text-ink">
-        {t.hari}, {t.mulai}
+      <p className="mt-3 font-display text-2xl font-bold leading-tight text-ink">
+        {t.pengajar}, {t.mulai}
       </p>
-      <p className="mt-1 text-muted">
-        {t.kelas}, tersisa {t.kosong} slot
+      <p className="mt-1 text-sm text-muted">
+        {t.kelas} (Senin–Jumat), tersisa {t.kosong} slot
       </p>
       <Link
         href={`/daftar?sesi=${encodeURIComponent(t.id)}`}
@@ -84,7 +86,7 @@ export function HeroSlotCard() {
         Daftar sesi ini
       </Link>
       <p className="mt-3 text-center text-sm text-muted">
-        Minggu ini {ringkasSlot.kosong} dari {ringkasSlot.kapasitas} slot masih kosong
+        Tersisa {ringkasSlot.kosong} dari {ringkasSlot.kapasitas} kursi belajar
       </p>
     </div>
   );

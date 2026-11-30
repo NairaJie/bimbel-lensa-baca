@@ -1,14 +1,10 @@
-// Nama hari yang boleh dipakai di jadwal. Urutan di sini menentukan urutan tab di website.
-export const HARI_MINGGU = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"] as const;
+// Pengaturan umum jadwal belajar tetap Senin – Jumat dan kapasitas maksimal per sesi.
+export const HARI_BELAJAR_TEKS = "Senin – Jumat";
 
-export type NamaHari = (typeof HARI_MINGGU)[number];
+export const PENGAJAR_BAWAAN = ["Miss Rina", "Miss Julia", "Miss Niki"] as const;
 
-export function hariValid(nilai: string): nilai is NamaHari {
-  return (HARI_MINGGU as readonly string[]).includes(nilai);
-}
-
-export function urutHari(hari: string): number {
-  const i = (HARI_MINGGU as readonly string[]).indexOf(hari);
+export function urutPengajar(nama: string, daftar: readonly string[] = PENGAJAR_BAWAAN): number {
+  const i = daftar.indexOf(nama);
   return i === -1 ? 99 : i;
 }
 

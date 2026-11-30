@@ -30,7 +30,7 @@ export default function SiteHeader() {
 
         <nav className="hidden items-center gap-1 text-sm font-medium text-muted md:flex" aria-label="Utama">
           {navItems.map((n) => {
-            const aktif = n.href === "/daftar" && pathname === "/daftar";
+            const aktif = !n.href.startsWith("/#") && (pathname === n.href || pathname.startsWith(`${n.href}/`));
             return (
               <Link
                 key={n.href}
@@ -61,7 +61,7 @@ export default function SiteHeader() {
             </summary>
             <nav className="absolute right-0 mt-3 w-56 rounded-panel bg-paper p-2 shadow-card" aria-label="Menu seluler">
               {navItems.map((n) => {
-                const aktif = n.href === "/daftar" && pathname === "/daftar";
+                const aktif = !n.href.startsWith("/#") && (pathname === n.href || pathname.startsWith(`${n.href}/`));
                 return (
                   <Link
                     key={n.href}

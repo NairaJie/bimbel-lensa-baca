@@ -1,12 +1,11 @@
-import type { JadwalHari, Sesi } from "@/content/lembaga";
-import { urutHari } from "@/lib/hari";
+import { hariBelajarTeks, type JadwalPengajar, type Sesi } from "@/content/lembaga";
 
-export type SesiDenganHari = Sesi & { hari: string };
+export type SesiDenganPengajar = Sesi & { pengajar: string };
 
-// Satu sesi pada konfigurasi jadwal yang disimpan admin. `terisi` diisi manual oleh admin.
+// Satu kelas sesi tetap (Senin–Jumat) pada pengajar tertentu. `terisi` diisi manual oleh admin.
 export type SlotConfigShape = {
   id: string;
-  hari: string;
+  pengajar: string;
   mulai: string;
   selesai: string;
   kelas: string;
@@ -16,7 +15,7 @@ export type SlotConfigShape = {
 };
 
 export type JadwalConfig = {
-  hari: string[];
+  pengajar: string[];
   sesi: SlotConfigShape[];
   diperbarui: string; // ISO
 };
@@ -24,23 +23,23 @@ export type JadwalConfig = {
 export type RingkasSlot = {
   kosong: number;
   kapasitas: number;
-  sesiTerdekat: SesiDenganHari | null;
-  hariAwal: number;
+  sesiTerdekat: SesiDenganPengajar | null;
+  pengajarAwal: number;
 };
 
 export type JadwalPublik = {
-  jadwal: JadwalHari[];
+  jadwal: JadwalPengajar[];
   ringkasSlot: RingkasSlot;
   diperbarui: string;
 };
 
-// Ubah konfigurasi admin menjadi bentuk yang dipakai website (tab hari + daftar sesi).
+// Ubah konfigurasi admin menjadi bentuk yang dipakai website (tab pengajar + daftar 5 sesi tetap Senin–Jumat).
 export function bangunJadwal(config: JadwalConfig): JadwalPublik {
-  const hariUrut = [...new Set(config.hari)].sort((a, b) => urutHari(a) - urutHari(b));
+  const pengajarUnik = [...new Set(config.pengajar)];
 
-  const jadwal: JadwalHari[] = hariUrut.map((hari) => {
+  const jadwal: JadwalPengajar[] = pengajarUnik.map((pengajar) => {
     const sesi: Sesi[] = config.sesi
-      .filter((s) => s.hari === hari)
+      .filter((s) => s.pengajar === pengajar)
       .sort((a, b) => a.mulai.localeCompare(b.mulai))
       .map((s) => {
         const terisi = Math.min(s.kapasitas, Math.max(0, s.terisi));
@@ -56,36 +55,41 @@ export function bangunJadwal(config: JadwalConfig): JadwalPublik {
           kosong: s.kapasitas - terisi,
         };
       });
-    return { hari, sesi, kosong: sesi.reduce((n, s) => n + s.kosong, 0) };
+    return {
+      pengajar,
+      sesi,
+      kosong: sesi.reduce((n, s) => n + s.kosong, 0),
+      kapasitas: sesi.reduce((n, s) => n + s.kapasitas, 0),
+    };
   });
 
   return { jadwal, ringkasSlot: ringkasKan(jadwal), diperbarui: config.diperbarui };
 }
 
-export function ringkasKan(jadwal: JadwalHari[]): RingkasSlot {
-  const semua: SesiDenganHari[] = jadwal.flatMap((d) => d.sesi.map((s) => ({ hari: d.hari, ...s })));
-  const hariKosong = jadwal.findIndex((d) => d.kosong > 0);
+export function ringkasKan(jadwal: JadwalPengajar[]): RingkasSlot {
+  const semua: SesiDenganPengajar[] = jadwal.flatMap((d) => d.sesi.map((s) => ({ pengajar: d.pengajar, ...s })));
+  const pengajarKosong = jadwal.findIndex((d) => d.kosong > 0);
   return {
     kosong: semua.reduce((n, s) => n + s.kosong, 0),
     kapasitas: semua.reduce((n, s) => n + s.kapasitas, 0),
     sesiTerdekat: semua.find((s) => s.kosong > 0) ?? null,
-    hariAwal: hariKosong >= 0 ? hariKosong : 0,
+    pengajarAwal: pengajarKosong >= 0 ? pengajarKosong : 0,
   };
 }
 
-export function cariSesiDiJadwal(jadwal: JadwalHari[], sesiId: string): SesiDenganHari | null {
+export function cariSesiDiJadwal(jadwal: JadwalPengajar[], sesiId: string): SesiDenganPengajar | null {
   for (const d of jadwal) {
     const found = d.sesi.find((s) => s.id === sesiId);
-    if (found) return { hari: d.hari, ...found };
+    if (found) return { pengajar: d.pengajar, ...found };
   }
   return null;
 }
 
-export function formatLabelSesi(sesi: SesiDenganHari): string {
-  return `${sesi.hari}, ${sesi.mulai}–${sesi.selesai} (${sesi.kelas})`;
+export function formatLabelSesi(sesi: SesiDenganPengajar): string {
+  return `${sesi.pengajar} · ${sesi.kelas} (${sesi.mulai}–${sesi.selesai}, ${hariBelajarTeks})`;
 }
 
 // Jam mulai unik di seluruh jadwal, untuk ringkasan "Sesi dimulai".
-export function jamMulaiUnik(jadwal: JadwalHari[]): string[] {
+export function jamMulaiUnik(jadwal: JadwalPengajar[]): string[] {
   return [...new Set(jadwal.flatMap((d) => d.sesi.map((s) => s.mulai)))].sort();
 }

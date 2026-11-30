@@ -1,10 +1,13 @@
 import Image from "next/image";
-import { Logo } from "@/components/BrandMark";
+import { Logo, SosialIkonBar } from "@/components/BrandMark";
 import Link from "next/link";
 import FaqTabs from "@/components/FaqTabs";
+import GuruSlider from "@/components/GuruSlider";
+import KartuBerita from "@/components/KartuBerita";
+import PastelBackdrop from "@/components/PastelBackdrop";
 import BottomNav from "@/components/BottomNav";
 import SlotBoard from "@/components/SlotBoard";
-import { formatRupiah, teksSpp } from "@/lib/konten";
+import { formatRupiah, teksSpp, urutBeritaTerbaru } from "@/lib/konten";
 import { getKonten } from "@/lib/kontenCache";
 import { DiperbaruiText, HeroSlotCard, JamSesiText, SisaSlotTile, SlotProvider } from "@/components/SlotLive";
 import {
@@ -29,7 +32,10 @@ async function Tahun() {
 const nav = [
   { href: "#slot", label: "Slot" },
   { href: "#program", label: "Kelas" },
+  { href: "#guru", label: "Guru" },
   { href: "#daftar", label: "Pendaftaran" },
+  { href: "/cek-status", label: "Cek Status" },
+  { href: "/berita", label: "Berita" },
   { href: "#kontak", label: "Kontak" },
 ];
 
@@ -240,6 +246,7 @@ export default async function Home() {
     sppCatatan: konten.biaya.sppCatatan,
   };
   const waLink = `https://wa.me/${kontak.whatsapp}`;
+  const beritaBeranda = urutBeritaTerbaru(konten.berita.filter((b) => b.terbit)).slice(0, 3);
 
   return (
     <>
@@ -251,15 +258,25 @@ export default async function Home() {
           </a>
 
           <nav className="hidden items-center gap-1 text-sm font-medium text-muted md:flex" aria-label="Utama">
-            {nav.map((n) => (
-              <a
-                key={n.href}
-                href={n.href}
-                className="rounded-full px-3.5 py-2 transition-colors duration-150 hover:bg-lemon hover:text-ink"
-              >
-                {n.label}
-              </a>
-            ))}
+            {nav.map((n) =>
+              n.href.startsWith("/") ? (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  className="whitespace-nowrap rounded-full px-2.5 py-2 transition-colors duration-150 hover:bg-lemon hover:text-ink lg:px-3.5"
+                >
+                  {n.label}
+                </Link>
+              ) : (
+                <a
+                  key={n.href}
+                  href={n.href}
+                  className="whitespace-nowrap rounded-full px-2.5 py-2 transition-colors duration-150 hover:bg-lemon hover:text-ink lg:px-3.5"
+                >
+                  {n.label}
+                </a>
+              ),
+            )}
           </nav>
 
           <div className="flex items-center gap-2">
@@ -338,9 +355,11 @@ export default async function Home() {
           </div>
           <div className="relative mx-auto grid max-w-6xl gap-5 px-4 py-10 sm:px-6 md:gap-12 md:py-24 lg:grid-cols-[0.8fr_1.6fr] lg:gap-14">
             <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
-              <h2 className={`${judul} text-white`}>Slot kosong per sesi</h2>
+              <h2 className={`${judul} text-white`}>Slot kosong per pengajar</h2>
               <ul className="mt-3 space-y-4 text-base leading-relaxed text-white/80 md:mt-6 md:text-lg">
-                <li className="hidden md:list-item">Setiap sesi hanya menerima anak sebanyak kapasitasnya, supaya pengajar bisa mendampingi satu per satu.</li>
+                <li className="hidden md:list-item">
+                  Anak belajar setiap <strong>Senin – Jumat</strong> pada jam sesi &amp; bersama pengajar yang sama (maks. 6 anak per sesi).
+                </li>
                 <li>Sesi yang penuh tetap bisa dipilih dan masuk daftar tunggu.</li>
               </ul>
               <p className="mt-3 rounded-panel bg-white/10 px-3.5 py-2.5 text-xs leading-relaxed text-white/90 md:mt-6 md:px-4 md:py-3 md:text-sm">
@@ -621,37 +640,89 @@ export default async function Home() {
           </div>
         </section>
 
+        {/* Profil Guru (slide) */}
+        <GuruSlider
+          guru={konten.guru}
+          dekorasi={
+            <>
+              <PastelBackdrop variant="kertas" />
+              <Dekor jenis="buku" className="left-[3%] top-16 -rotate-6" />
+              <Dekor jenis="penghapus" className="right-[4%] top-28 rotate-12" />
+            </>
+          }
+        />
+
         {/* Pendaftaran */}
         <section id="daftar" className="scroll-mt-24 px-3 py-6 sm:px-6 md:py-16">
-          <div className="on-violet lapis mx-auto max-w-6xl rounded-2xl bg-violet px-4 py-6 md:rounded-card md:px-5 md:py-9 text-white [--edge:#3b2594] sm:px-10 md:py-14">
+          <div className="on-violet lapis mx-auto max-w-6xl rounded-2xl bg-violet px-5 py-7 text-white [--edge:#3b2594] sm:px-10 md:rounded-card md:py-14">
             <h2 className="font-display text-2xl font-bold sm:text-4xl">
               Cara <span className="gelombang">mendaftar</span>
             </h2>
-            <ol className="mt-4 grid gap-3 md:mt-12 md:grid-cols-4 md:gap-8">
-              {alurDaftar.map((l, i) => (
-                <li key={l.judul} className="flex items-start gap-3 md:block md:even:translate-y-4">
-                  <span
-                    className={`flex h-9 w-9 shrink-0 items-center md:h-14 md:w-14 justify-center rounded-full bg-lemon font-display text-xl md:text-3xl font-bold leading-none text-ink ${i % 2 === 0 ? "-rotate-6" : "rotate-6"}`}
-                    aria-hidden
-                  >
-                    {i + 1}
-                  </span>
-                  <div>
-                    <h3 className="text-base font-bold leading-tight md:mt-4 md:text-lg">{l.judul}</h3>
-                    <p className="mt-0.5 text-sm leading-snug md:mt-1.5 md:text-base md:leading-relaxed">{l.teks}</p>
-                  </div>
-                </li>
-              ))}
+            <ol className="relative mt-5 grid gap-4 md:mt-12 md:grid-cols-4 md:gap-7">
+              {alurDaftar.map((l, i) => {
+                const keBawah = i % 2 === 0;
+                return (
+                  <li key={l.judul} className="relative flex items-start gap-3 md:block md:even:translate-y-4">
+                    {/* Tali penghubung melengkung antar nomor 1 sampai 4 di layar desktop */}
+                    {i < alurDaftar.length - 1 && (
+                      <svg
+                        viewBox={keBawah ? "0 0 100 32" : "0 0 100 40"}
+                        preserveAspectRatio="none"
+                        aria-hidden
+                        className={`pointer-events-none absolute left-7 hidden w-[calc(100%+1.75rem)] md:block ${
+                          keBawah ? "top-5 h-8" : "top-0 h-10"
+                        }`}
+                      >
+                        <path
+                          d={keBawah ? "M 0 8 C 38 0, 62 28, 100 24" : "M 0 28 C 38 36, 62 4, 100 12"}
+                          fill="none"
+                          stroke="#ffe66d"
+                          strokeOpacity="0.65"
+                          strokeWidth="2.5"
+                          strokeDasharray="6 6"
+                          strokeLinecap="round"
+                          vectorEffect="non-scaling-stroke"
+                        />
+                      </svg>
+                    )}
+
+                    <span
+                      className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lemon font-display text-xl font-bold leading-none text-ink md:h-14 md:w-14 md:text-3xl ${
+                        keBawah ? "-rotate-6" : "rotate-6"
+                      }`}
+                      aria-hidden
+                    >
+                      {i + 1}
+                    </span>
+                    <div className="relative z-10">
+                      <h3 className="text-base font-bold leading-tight md:mt-4 md:text-lg">{l.judul}</h3>
+                      <p className="mt-0.5 text-sm leading-snug text-white/90 md:mt-1.5 md:text-base md:leading-relaxed">
+                        {l.teks}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
-            <div className="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between md:mt-16 md:gap-5">
-              <p className="max-w-xl text-sm md:text-base">
+
+            <div className="mt-6 flex flex-col items-start gap-4 md:mt-14 md:border-t md:border-white/20 md:pt-8 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+              <p className="text-sm leading-relaxed text-white/90 md:text-base lg:max-w-md">
                 Pendaftaran online adalah jalur tambahan. Daftar langsung di lokasi tetap dilayani.
               </p>
-              <div className="flex w-full flex-wrap gap-3 md:w-auto md:gap-4 [&>a]:flex-1 md:[&>a]:flex-none">
-                <Link href="/daftar" className={tombolTerang}>
+              <div className="flex w-full flex-wrap gap-3 md:w-auto md:flex-nowrap md:gap-3.5 [&>a]:flex-1 sm:[&>a]:flex-none">
+                <Link href="/daftar" className={`${tombolTerang} whitespace-nowrap px-6`}>
                   Isi formulir pendaftaran
                 </Link>
-                <a href="#slot" className="chunky inline-flex items-center justify-center rounded-full bg-white px-7 py-3 font-bold text-violet [--edge:#bba8f2] hover:bg-lilac">
+                <Link
+                  href="/cek-status"
+                  className="chunky inline-flex items-center justify-center whitespace-nowrap rounded-full bg-white px-6 py-3 font-bold text-violet [--edge:#bba8f2] hover:bg-lilac"
+                >
+                  Cek status
+                </Link>
+                <a
+                  href="#slot"
+                  className="chunky inline-flex items-center justify-center whitespace-nowrap rounded-full bg-white px-6 py-3 font-bold text-violet [--edge:#bba8f2] hover:bg-lilac"
+                >
                   Pilih sesi
                 </a>
               </div>
@@ -693,6 +764,32 @@ export default async function Home() {
           </div>
         </section>
 
+        {/* Berita & Update */}
+        {beritaBeranda.length > 0 && (
+          <section id="berita" className="relative scroll-mt-24 overflow-hidden">
+            <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
+              <div className="mx-auto max-w-2xl text-center">
+                <h2 className={judul}>Berita &amp; Update</h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base md:mt-3 md:text-lg">
+                  Rilis berita, pengumuman, dan informasi kegiatan terbaru Bimbel Lensa Baca.
+                </p>
+              </div>
+
+              <div className="mt-6 grid gap-6 md:mt-10 md:grid-cols-2 lg:grid-cols-3">
+                {beritaBeranda.map((item) => (
+                  <KartuBerita key={item.id} berita={item} />
+                ))}
+              </div>
+
+              <div className="mt-8 text-center md:mt-10">
+                <Link href="/berita" className={tombolTerang}>
+                  Lihat semua berita
+                </Link>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Kontak */}
         <section id="kontak" className="scroll-mt-24 bg-lilac-soft">
           <div className="mx-auto grid max-w-6xl items-stretch gap-4 px-4 py-8 sm:px-6 md:grid-cols-2 md:gap-14 md:py-20">
@@ -708,37 +805,18 @@ export default async function Home() {
                   <dd className="mt-1 text-base md:text-lg">{kontak.jam}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-medium text-muted">Info lengkap</dt>
-                  <dd className="mt-1 space-y-1 text-base md:text-lg">
-                    {kontak.hubungi.map((h) => (
-                      <p key={h.nama}>
-                        <a href={`https://wa.me/${h.whatsapp}`} className="underline decoration-violet/40 underline-offset-4 hover:decoration-violet">
-                          {h.telepon}
-                        </a>{" "}
-                        <span className="text-muted">({h.nama})</span>
-                      </p>
-                    ))}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-sm font-medium text-muted">Instagram</dt>
-                  <dd className="mt-1 text-base md:text-lg">
-                    <a href={kontak.instagram.url} className="underline decoration-violet/40 underline-offset-4 hover:decoration-violet">
-                      {kontak.instagram.handle}
-                    </a>
+                  <dt className="sr-only">WhatsApp, Instagram, dan Google Maps</dt>
+                  <dd>
+                    <SosialIkonBar
+                      waHref={waLink}
+                      igHref={kontak.instagram.url}
+                      igHandle={kontak.instagram.handle}
+                      mapsHref={kontak.mapsUrl}
+                      ukuran="kontak"
+                    />
                   </dd>
                 </div>
               </dl>
-              <div className="mt-5 flex flex-wrap gap-3 md:mt-8 md:gap-4 [&>a]:flex-1 md:[&>a]:flex-none">
-                <a href={waLink} className={tombolUtama}>
-                  Chat WhatsApp
-                </a>
-                {kontak.mapsUrl && (
-                  <a href={kontak.mapsUrl} className={tombolTerang}>
-                    Buka di Google Maps
-                  </a>
-                )}
-              </div>
             </div>
             <div className="min-h-56 overflow-hidden rounded-card bg-white shadow-card md:min-h-80">
               <iframe
@@ -770,9 +848,15 @@ export default async function Home() {
             <ul className="mt-4 space-y-3">
               {[...nav, { href: "#tanya", label: "Tanya jawab" }].map((n) => (
                 <li key={n.href}>
-                  <a href={n.href} className="transition-colors duration-150 hover:text-lemon">
-                    {n.label}
-                  </a>
+                  {n.href.startsWith("/") ? (
+                    <Link href={n.href} className="transition-colors duration-150 hover:text-lemon">
+                      {n.label}
+                    </Link>
+                  ) : (
+                    <a href={n.href} className="transition-colors duration-150 hover:text-lemon">
+                      {n.label}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
@@ -796,18 +880,13 @@ export default async function Home() {
             <ul className="mt-4 space-y-3">
               <li>{kontak.alamat}</li>
               <li>{kontak.jam}</li>
-              {kontak.hubungi.map((h) => (
-                <li key={h.nama}>
-                  <a href={`https://wa.me/${h.whatsapp}`} className="font-bold text-lemon underline underline-offset-4">
-                    {h.telepon}
-                  </a>{" "}
-                  ({h.nama})
-                </li>
-              ))}
-              <li>
-                <a href={kontak.instagram.url} className="font-bold text-lemon underline underline-offset-4">
-                  {kontak.instagram.handle}
-                </a>
+              <li className="pt-1">
+                <SosialIkonBar
+                  waHref={waLink}
+                  igHref={kontak.instagram.url}
+                  igHandle={kontak.instagram.handle}
+                  ukuran="footer"
+                />
               </li>
             </ul>
           </div>
