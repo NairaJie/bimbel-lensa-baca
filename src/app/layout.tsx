@@ -22,6 +22,8 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "Bimbel Lensa Baca",
+  // Nama di bawah ikon saat ditambahkan ke layar utama iPhone.
+  appleWebApp: { title: "Lensa Baca" },
   description:
     "Bimbingan belajar calistung (membaca, menulis, berhitung) untuk anak di Sekupang, Batam. Maksimal 6 murid per sesi.",
 };
