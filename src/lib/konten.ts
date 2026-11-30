@@ -221,7 +221,7 @@ const beritaBawaan: Berita[] = [
 // Nilai awal sebelum admin mengubah apa pun.
 export function kontenBawaan(): Konten {
   return {
-    biaya: { sppRupiah: 250_000, pendaftaranRupiah: 50_000, sppCatatan: "Naik Rp 50.000 setiap awal tahun." },
+    biaya: { sppRupiah: 250_000, pendaftaranRupiah: 50_000, sppCatatan: "" },
     fasilitas: [...fasilitas],
     bonus: [...bonusGratis],
     galeri: galeriBawaan.map((f) => ({ ...f })),

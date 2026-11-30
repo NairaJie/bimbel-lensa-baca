@@ -151,7 +151,7 @@ export const jamKelas = (id: KelasId) =>
 // Terkonfirmasi (wawancara lanjutan Miss Rina, 21 Nov 2026)
 export const biaya = {
   spp: "Rp 250.000 / bulan",
-  sppCatatan: "Naik Rp 50.000 setiap awal tahun.",
+  sppCatatan: "", // keputusan user (30 Nov 2026): kenaikan tahunan tidak ditampilkan
   pendaftaran: "Rp 50.000",
   usia: "Mulai usia 4 tahun.",
   durasi: "90 menit per sesi", // BROSUR

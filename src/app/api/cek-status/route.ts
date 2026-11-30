@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       namaSamaran: samarkanNama(data.namaAnak),
       status: data.status,
       sesiLabel: data.sesiLabel,
-      catatanAdmin: data.catatanAdmin ?? null,
+      pesanOrtu: data.pesanOrtu ?? null, // catatanAdmin bersifat internal, jangan dikirim
       dibuatPada: data.dibuatPada,
       diubahPada: data.diubahPada ?? null,
     });

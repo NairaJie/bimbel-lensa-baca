@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Logo, tombolUtama } from "@/components/BrandMark";
-import { lembaga } from "@/content/lembaga";
+import { useEffect, useMemo, useState } from "react";
+import { tombolSekunder, tombolUtama } from "@/components/BrandMark";
+import { galeri } from "@/content/lembaga";
+import { formatRupiah, type Konten, teksSpp } from "@/lib/konten";
+import { gambarPoster, pdfA5 } from "@/lib/posterQr";
 import { buatMatriksQr } from "@/lib/qr";
 
 type ModeCetak = "poster" | "kartu";
@@ -16,10 +18,32 @@ function rapikanBaseUrl(url: string): string {
   return `https://${bersih}`;
 }
 
-export default function QrPendaftaran() {
+function unduh(blob: Blob, nama: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nama;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function muatGambar(src: string): Promise<HTMLImageElement> {
+  return new Promise((selesai, gagal) => {
+    const img = new Image();
+    img.onload = () => selesai(img);
+    img.onerror = () => gagal(new Error("Foto gagal dimuat."));
+    img.src = src;
+  });
+}
+
+export default function QrPendaftaran({ konten }: { konten: Konten }) {
+  const { biaya, fasilitas, bonus } = konten;
   const [baseUrl, setBaseUrl] = useState(DOMAIN_ONLINE_BAWAAN);
   const [modeCetak, setModeCetak] = useState<ModeCetak>("poster");
-  const [judulPoster, setJudulPoster] = useState("Daftar Bimbel Lensa Baca");
+  const [judulPoster, setJudulPoster] = useState("Penerimaan Murid Baru");
+  const [pakaiFoto, setPakaiFoto] = useState(true);
+  const [poster, setPoster] = useState<{ png: Blob; jpeg: string; pratinjau: string } | null>(null);
+  const [galatPoster, setGalatPoster] = useState("");
   const [subjudulPoster, setSubjudulPoster] = useState(
     "Arahkan kamera HP ke kode QR untuk langsung membuka formulir pendaftaran online.",
   );
@@ -29,14 +53,7 @@ export default function QrPendaftaran() {
   const hasilQr = useMemo(() => {
     try {
       const matriks = buatMatriksQr(targetUrl);
-      const total = matriks.length + 8; // quiet zone 4 modul di tiap sisi
-      const jalur: string[] = [];
-      for (let r = 0; r < matriks.length; r++) {
-        for (let c = 0; c < matriks[r].length; c++) {
-          if (matriks[r][c]) jalur.push(`M${c + 4},${r + 4}h1v1h-1z`);
-        }
-      }
-      return { ok: true as const, matriks, total, d: jalur.join("") };
+      return { ok: true as const, matriks };
     } catch (e) {
       return {
         ok: false as const,
@@ -44,6 +61,51 @@ export default function QrPendaftaran() {
       };
     }
   }, [targetUrl]);
+
+  // Gambar ulang poster setiap pengaturan berubah.
+  useEffect(() => {
+    if (!hasilQr.ok) return;
+    let batal = false;
+    (async () => {
+      const gaya = getComputedStyle(document.documentElement);
+      const font = {
+        judul: gaya.getPropertyValue("--font-heading").trim() || "sans-serif",
+        isi: gaya.getPropertyValue("--font-body").trim() || "sans-serif",
+      };
+      await Promise.all(
+        [`700 40px ${font.judul}`, `800 40px ${font.judul}`, `400 40px ${font.isi}`, `700 40px ${font.isi}`].map((f) =>
+          document.fonts.load(f),
+        ),
+      );
+      const foto = pakaiFoto ? await Promise.all(galeri.slice(0, 3).map((g) => muatGambar(g.src))) : [];
+      const kanvas = document.createElement("canvas");
+      gambarPoster(kanvas, font, {
+        mode: modeCetak,
+        judul: judulPoster.trim() || "Penerimaan Murid Baru",
+        keterangan: subjudulPoster.trim(),
+        url: targetUrl.replace(/^https?:\/\//, ""),
+        qr: hasilQr.matriks,
+        teksPendaftaran: formatRupiah(biaya.pendaftaranRupiah),
+        teksSpp: teksSpp(biaya),
+        fasilitas,
+        bonus,
+        foto,
+      });
+      const png = await new Promise<Blob | null>((r) => kanvas.toBlob(r, "image/png"));
+      if (batal || !png) return;
+      const jpeg = kanvas.toDataURL("image/jpeg", 0.94);
+      setPoster({ png, jpeg, pratinjau: jpeg });
+      setGalatPoster("");
+    })().catch((e) => {
+      if (!batal) setGalatPoster(e instanceof Error ? e.message : "Gagal membuat poster.");
+    });
+    return () => {
+      batal = true;
+    };
+  }, [hasilQr, targetUrl, modeCetak, judulPoster, subjudulPoster, pakaiFoto, biaya, fasilitas, bonus]);
+
+  const siap = hasilQr.ok && poster !== null;
+  const namaBerkas = `${modeCetak === "kartu" ? "kartu-qr" : "poster-pendaftaran"}-lensa-baca-A5`;
 
   const labelKelas = "block text-xs font-bold text-ink";
   const inputKelas =
@@ -53,9 +115,9 @@ export default function QrPendaftaran() {
     <div className="grid gap-6 xl:grid-cols-[24rem_1fr]">
       {/* Panel Pengaturan QR (disembunyikan saat print) */}
       <section className="lapis h-fit rounded-card bg-white p-5 [--edge:#bba8f2] sm:p-6 print:hidden">
-        <h2 className="font-display text-xl font-bold text-ink">Pengaturan QR</h2>
+        <h2 className="font-display text-xl font-bold text-ink">Pengaturan Poster</h2>
         <p className="mt-1 text-xs leading-relaxed text-muted">
-          Sesuaikan tautan pendaftaran dan tampilan lembar sebelum dicetak.
+          Ukuran A5. Sesuaikan isinya, lalu cetak atau unduh. Biaya, fasilitas, dan bonus mengikuti menu Konten.
         </p>
 
         <div className="mt-5 space-y-4">
@@ -83,7 +145,7 @@ export default function QrPendaftaran() {
           </div>
 
           <div>
-            <span className={labelKelas}>Tampilan cetak</span>
+            <span className={labelKelas}>Tampilan</span>
             <div className="mt-1.5 grid grid-cols-2 gap-2">
               {(
                 [
@@ -121,105 +183,83 @@ export default function QrPendaftaran() {
             />
           </div>
 
-          <div>
-            <label htmlFor="qr-subjudul" className={labelKelas}>
-              Keterangan singkat
+          {modeCetak === "kartu" ? (
+            <div>
+              <label htmlFor="qr-subjudul" className={labelKelas}>
+                Keterangan singkat
+              </label>
+              <textarea
+                id="qr-subjudul"
+                rows={2}
+                maxLength={140}
+                value={subjudulPoster}
+                onChange={(e) => setSubjudulPoster(e.target.value)}
+                className={inputKelas}
+              />
+            </div>
+          ) : (
+            <label className="flex cursor-pointer items-start gap-2 rounded-panel bg-lilac-soft/80 p-3 text-xs text-ink">
+              <input type="checkbox" checked={pakaiFoto} onChange={(e) => setPakaiFoto(e.target.checked)} className="mt-0.5" />
+              <span>
+                <span className="font-bold">Pakai foto kegiatan</span>
+                <span className="block text-muted">Pastikan orang tua sudah mengizinkan foto anaknya dicetak.</span>
+              </span>
             </label>
-            <textarea
-              id="qr-subjudul"
-              rows={2}
-              maxLength={140}
-              value={subjudulPoster}
-              onChange={(e) => setSubjudulPoster(e.target.value)}
-              className={inputKelas}
-            />
-          </div>
+          )}
 
           <div className="rounded-panel bg-lilac-soft/80 p-3">
             <p className="text-[11px] font-bold text-muted">Tautan aktif QR:</p>
             <p className="mt-1 break-all font-mono text-xs font-bold text-violet">{targetUrl}</p>
           </div>
 
-          <div className="pt-1">
+          <div className="space-y-2.5 pt-1">
             <button
               type="button"
-              disabled={!hasilQr.ok}
-              onClick={() => window.print()}
-              aria-label="Cetak QR"
-              title="Cetak QR"
-              className={`${tombolUtama} w-full cursor-pointer py-3 disabled:opacity-50`}
+              disabled={!siap}
+              onClick={() => poster && unduh(pdfA5(poster.jpeg), `${namaBerkas}.pdf`)}
+              className={`${tombolUtama} w-full cursor-pointer py-3 text-sm disabled:opacity-50`}
             >
-              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M6 9V3h12v6" />
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                <rect x="6" y="14" width="12" height="7" rx="1" />
-              </svg>
+              Download PDF (A5)
             </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={!siap}
+                onClick={() => poster && unduh(poster.png, `${namaBerkas}.png`)}
+                className={`${tombolSekunder} cursor-pointer py-3 text-sm disabled:opacity-50`}
+              >
+                Download PNG
+              </button>
+              <button
+                type="button"
+                disabled={!siap}
+                onClick={() => window.print()}
+                className={`${tombolSekunder} cursor-pointer py-3 text-sm disabled:opacity-50`}
+              >
+                Cetak
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Area Pratinjau & Lembar Siap Cetak */}
+      {/* Pratinjau: gambar yang sama dengan hasil cetak dan unduhan */}
       <section id="qr-print-sheet" className="flex flex-col items-center">
-        <div
-          id="qr-print-area"
-          className={`lapis w-full rounded-card bg-white text-center [--edge:#bba8f2] print:mx-auto print:shadow-none print:ring-2 print:ring-violet/30 ${
-            modeCetak === "kartu"
-              ? "max-w-md p-6 sm:p-8 print:max-w-[10.5cm]"
-              : "max-w-xl p-6 sm:p-10 print:max-w-[16cm] print:p-8"
-          }`}
-        >
-          {/* Header Lembaga */}
-          <div className="flex items-center justify-center gap-3">
-            <Logo className="h-11 w-11 shrink-0" />
-            <p className="font-display text-xl font-bold leading-none text-violet">{lembaga.namaLengkap}</p>
-          </div>
-
-          <h3 className="mt-6 font-display text-2xl font-bold leading-tight text-ink sm:text-3xl">
-            {judulPoster.trim() || "Daftar Bimbel Lensa Baca"}
-          </h3>
-          {subjudulPoster.trim() && (
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">{subjudulPoster.trim()}</p>
-          )}
-
-          {/* Bingkai QR Code */}
-          <div className="mt-6 flex justify-center">
-            {hasilQr.ok ? (
-              <div className="inline-block rounded-3xl border-4 border-violet bg-white p-3 sm:p-4">
-                <svg
-                  viewBox={`0 0 ${hasilQr.total} ${hasilQr.total}`}
-                  shapeRendering="crispEdges"
-                  className={modeCetak === "kartu" ? "h-52 w-52 sm:h-60 sm:w-60" : "h-64 w-64 sm:h-72 sm:w-72"}
-                  role="img"
-                  aria-label={`Kode QR menuju ${targetUrl}`}
-                >
-                  <rect width={hasilQr.total} height={hasilQr.total} fill="#ffffff" />
-                  <path d={hasilQr.d} fill="#000000" />
-                </svg>
-              </div>
-            ) : (
-              <p className="rounded-panel bg-pink px-4 py-3 text-sm font-bold text-[#b4235a]">{hasilQr.pesan}</p>
-            )}
-          </div>
-
-          {modeCetak === "poster" && (
-            <ol className="mx-auto mt-6 grid max-w-lg gap-2.5 text-left sm:grid-cols-3">
-              {[
-                { no: "1", judul: "Scan QR", teks: "Buka kamera HP atau Google Lens" },
-                { no: "2", judul: "Isi Formulir", teks: "Pilih sesi kosong & lengkapi data anak" },
-                { no: "3", judul: "Konfirmasi", teks: "Admin hubungi via WhatsApp + test class gratis" },
-              ].map((step) => (
-                <li key={step.no} className="rounded-panel bg-lilac-soft/80 p-3">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-violet text-xs font-bold text-white">
-                    {step.no}
-                  </span>
-                  <p className="mt-1.5 text-xs font-bold text-ink">{step.judul}</p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-muted">{step.teks}</p>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
+        {!hasilQr.ok || galatPoster ? (
+          <p className="rounded-panel bg-pink px-4 py-3 text-sm font-bold text-[#b4235a]">
+            {hasilQr.ok ? galatPoster : hasilQr.pesan}
+          </p>
+        ) : poster ? (
+          // eslint-disable-next-line @next/next/no-img-element -- gambar dibuat di browser dari canvas
+          <img
+            id="qr-print-area"
+            src={poster.pratinjau}
+            alt={`Poster pendaftaran A5 dengan kode QR menuju ${targetUrl}`}
+            className="lapis aspect-[148/210] w-full max-w-lg rounded-xl [--edge:#bba8f2] print:h-[209mm] print:w-[148mm] print:max-w-none print:rounded-none print:shadow-none"
+          />
+        ) : (
+          <p className="text-sm font-bold text-muted">Menyiapkan poster...</p>
+        )}
       </section>
     </div>
   );

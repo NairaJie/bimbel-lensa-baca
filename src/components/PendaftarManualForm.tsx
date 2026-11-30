@@ -189,7 +189,7 @@ export default function PendaftarManualForm({ jadwal, onSukses, onTutup, onTidak
             </select>
           </label>
           <label className={`${label} sm:col-span-2`}>
-            Catatan admin (opsional)
+            Catatan internal, hanya terlihat admin (opsional)
             <textarea className={input} rows={2} maxLength={500} value={f.catatanAdmin} onChange={(e) => ubah("catatanAdmin", e.target.value)} />
           </label>
         </div>

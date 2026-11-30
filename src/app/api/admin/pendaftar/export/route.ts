@@ -40,7 +40,8 @@ export async function GET(request: Request) {
     "Alamat",
     "No. HP/WhatsApp",
     "Sesi",
-    "Catatan admin",
+    "Catatan internal",
+    "Pesan untuk orang tua",
     "Persetujuan data",
   ];
 
@@ -59,6 +60,7 @@ export async function GET(request: Request) {
       p.noHp,
       p.sesiLabel,
       p.catatanAdmin,
+      p.pesanOrtu,
       p.persetujuanPada,
     ]
       .map((v) => sel(v))

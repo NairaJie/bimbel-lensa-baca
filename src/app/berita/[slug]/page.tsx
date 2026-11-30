@@ -40,10 +40,10 @@ async function BeritaDetail({ params }: { params: Promise<{ slug: string }> }) {
 
   return (
     <>
-      {/* Header artikel */}
-      <section className="on-violet relative overflow-hidden bg-violet text-white">
+      {/* Header artikel: ditarik setinggi navbar (60px) supaya latar ungu menempel ke atas layar */}
+      <section className="on-violet relative -mt-[60px] overflow-hidden bg-violet text-white">
         <PastelBackdrop variant="gelap" />
-        <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        <div className="relative mx-auto max-w-6xl px-4 pb-8 pt-[100px] sm:px-6 sm:pb-12 sm:pt-[116px]">
           <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-white/90">
             <span className={`rounded-full px-3 py-1 text-xs font-bold ${warnaKategoriBerita(artikel.kategori)} ring-2 ring-white/25`}>
               {artikel.kategori}

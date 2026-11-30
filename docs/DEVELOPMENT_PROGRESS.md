@@ -57,6 +57,22 @@
 
 ## Log sesi
 
+### 30 November 2026 (gabung branch `satria`)
+- Commit `595bda4` digabung ke `main` lokal (merge `75e0466`), belum di-push dan belum di-deploy.
+- Isi menurut pesan commit: profil pengajar, berita, cek status (`/cek-status`, FR-11), QR pendaftaran, slot per pengajar, smooth scroll (dependensi baru `lenis`).
+- `npm install`, lint, dan build lolos. Tampilan dan alur fitur baru belum diuji di browser.
+- Catatan dipisah (disetujui user): `catatan_admin` kini internal saja; kolom baru `pesan_ortu` tampil di Cek Status dan ikut di pesan WhatsApp (status mulai belajar/ditolak). CSV memuat keduanya.
+- Kolom `pesan_ortu` sudah ditambahkan ke database yang dipakai `.env.local`. Database lain perlu `npm run db:setup` sebelum kode ini dijalankan.
+- Teruji di lokal dengan data uji (sudah dihapus): Cek Status menampilkan pesan, tidak mengirim catatan internal. Form di dashboard admin belum diuji di browser.
+- Beranda: banner ajakan penutup dipindah ke bawah section Berita (permintaan user).
+- Cek Status: hasil dan isian lama dikosongkan saat kode diketik ulang atau halaman ditinggalkan (penting karena `cacheComponents` menyimpan state antar halaman). Diuji di browser dengan respons tiruan.
+- Detail berita: latar ungu header ditarik sampai atas layar di belakang navbar. Klik kartu berita (foto/teks) diuji sudah membuka detail, tidak ada perubahan kode.
+- Admin > QR: jadi poster A5 (`src/lib/posterQr.ts`, canvas 1748x2480) dengan info lembaga; tombol Download PDF, Download PNG, Cetak. QR terbaca di ketiga varian (poster, poster + foto, kartu). Cetak ke printer dan unduhan lewat dashboard login belum diuji.
+- Poster A5 ditata ulang (referensi user): area aman 8,5 mm, foto di bawah judul (bawaan menyala, bisa dimatikan; izin cetak foto tetap harus dikonfirmasi), alur pendaftaran 4 langkah, hanya info penting. Usia ditulis "mulai 4 tahun"; brosur contoh buatan AI menulis 4-7 tahun, perlu dikonfirmasi.
+- Poster dirombak lagi (revisi user): kepala ringkas, kolase 3 foto, kotak Keunggulan, Syarat, Gratis, Manfaat, biaya, alur, dan QR. Keunggulan dan Gratis mengikuti menu Konten. Perlu konfirmasi Miss Rina sebelum cetak: CCTV, area bermain, buku dan perlengkapan tulis gratis, daftar syarat pendaftaran (disusun dari isian formulir), izin foto.
+- Catatan kenaikan SPP dihapus dari poster dan website (permintaan user): data `konten.biaya.sppCatatan` di database dikosongkan, bawaan di kode juga. Angkanya sempat berbeda (database Rp 25.000, bawaan wawancara Rp 50.000); konfirmasi ke Miss Rina kalau mau ditampilkan lagi.
+- Pertanyaan terbuka untuk poster: hari buka, buku/perlengkapan tulis gratis, CCTV (belum dikonfirmasi, tidak dicantumkan); izin cetak foto anak.
+
 ### 22 November 2026 (tampilan mobile dirancang ulang)
 - Di bawah lebar 768 px, landing page memakai tata letak khusus (komponen dan data sama dengan desktop, jadi isi yang diedit admin tetap sinkron; gaya visual tidak berubah, hanya susunannya). Panjang halaman turun dari sekitar 17 layar ke sekitar 12-13 layar.
 - Layar pertama: judul singkat, kartu "slot kosong terdekat", lalu tombol; ilustrasi besar disembunyikan di HP.

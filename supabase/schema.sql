@@ -33,11 +33,14 @@ create table if not exists pendaftar (
   status text not null default 'menunggu'
     check (status in ('menunggu', 'daftar_tunggu', 'diterima', 'mulai_belajar', 'ditolak', 'dibatalkan')),
   sumber text not null default 'form' check (sumber in ('form', 'manual')),
-  catatan_admin text,
+  catatan_admin text, -- internal, hanya untuk admin
+  pesan_ortu text, -- terlihat orang tua di halaman cek status
   persetujuan_pada timestamptz not null default now(),
   dibuat_pada timestamptz not null default now(),
   diubah_pada timestamptz
 );
+-- Untuk database yang tabelnya sudah ada sebelum kolom pesan_ortu ditambahkan.
+alter table pendaftar add column if not exists pesan_ortu text;
 create index if not exists pendaftar_dibuat_idx on pendaftar (dibuat_pada desc);
 create index if not exists pendaftar_status_idx on pendaftar (status);
 create index if not exists pendaftar_sesi_idx on pendaftar (sesi_id);

@@ -43,7 +43,7 @@ function buatPesanWa(p: Pendaftar): string {
   const sesi = p.sesiLabel || "yang dipilih";
   const salam = `Halo ${p.namaOrtu},`;
   const kode = `(kode pendaftaran ${p.kode})`;
-  const catatan = p.catatanAdmin?.trim();
+  const pesan = p.pesanOrtu?.trim(); // catatan internal tidak ikut dikirim
 
   switch (p.status) {
     case "menunggu":
@@ -63,13 +63,13 @@ function buatPesanWa(p: Pendaftar): string {
         salam,
         `Selamat bergabung di Lensa Baca! *${p.namaAnak}* mulai belajar di sesi *${sesi}*.`,
         `Lokasi: ${kontak.alamat}`,
-        ...(catatan ? [catatan] : []),
+        ...(pesan ? [pesan] : []),
       ].join("\n\n");
     case "ditolak":
       return [
         salam,
         `Mohon maaf, pendaftaran *${p.namaAnak}* ${kode} belum dapat kami terima.`,
-        catatan || "Silakan hubungi kami jika ada yang ingin ditanyakan.",
+        pesan || "Silakan hubungi kami jika ada yang ingin ditanyakan.",
       ].join("\n\n");
     case "dibatalkan":
       return [
@@ -179,6 +179,9 @@ export default function AdminDashboard({
   // Isi kotak catatan: draf yang sedang diketik, atau catatan tersimpan untuk pendaftar yang dipilih.
   const catatan = catatanDraft.id === selectedId ? catatanDraft.teks : (selectedItem?.catatanAdmin ?? "");
   const setCatatan = (teks: string) => setCatatanDraft({ id: selectedId, teks });
+  const [pesanDraft, setPesanDraft] = useState<{ id: string | null; teks: string }>({ id: null, teks: "" });
+  const pesanOrtu = pesanDraft.id === selectedId ? pesanDraft.teks : (selectedItem?.pesanOrtu ?? "");
+  const setPesanOrtu = (teks: string) => setPesanDraft({ id: selectedId, teks });
 
   const urlCsv = useMemo(() => {
     const q = new URLSearchParams();
@@ -249,7 +252,7 @@ export default function AdminDashboard({
 
   async function updatePendaftarApi(
     id: string,
-    patch: { status?: StatusPendaftar; sesiId?: string; catatanAdmin?: string },
+    patch: { status?: StatusPendaftar; sesiId?: string; catatanAdmin?: string; pesanOrtu?: string },
   ): Promise<Pendaftar | null> {
     setBusyId(id);
     setPesanError("");
@@ -1252,7 +1255,7 @@ export default function AdminDashboard({
 
                     <div className="mt-4">
                       <label htmlFor="catatan-admin" className="block text-xs font-bold text-muted">
-                        Catatan admin
+                        Catatan internal (hanya terlihat admin)
                       </label>
                       <textarea
                         id="catatan-admin"
@@ -1260,7 +1263,7 @@ export default function AdminDashboard({
                         maxLength={500}
                         value={catatan}
                         onChange={(e) => setCatatan(e.target.value)}
-                        placeholder="Contoh: Test class dijadwalkan Selasa pukul 10.00."
+                        placeholder="Contoh: Sudah ditelepon, minta dihubungi sore."
                         className="mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/65 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
                       />
                       <button
@@ -1270,6 +1273,29 @@ export default function AdminDashboard({
                         className="mt-2 cursor-pointer rounded-full bg-lilac px-4 py-2 text-xs font-bold text-ink hover:bg-lemon disabled:cursor-default disabled:opacity-50"
                       >
                         {busyId === selectedItem.id ? "Menyimpan..." : "Simpan catatan"}
+                      </button>
+                    </div>
+
+                    <div className="mt-4">
+                      <label htmlFor="pesan-ortu" className="block text-xs font-bold text-muted">
+                        Pesan untuk orang tua (tampil di Cek Status)
+                      </label>
+                      <textarea
+                        id="pesan-ortu"
+                        rows={3}
+                        maxLength={500}
+                        value={pesanOrtu}
+                        onChange={(e) => setPesanOrtu(e.target.value)}
+                        placeholder="Contoh: Test class dijadwalkan Selasa pukul 10.00."
+                        className="mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/65 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
+                      />
+                      <button
+                        type="button"
+                        disabled={busyId === selectedItem.id || pesanOrtu.trim() === (selectedItem.pesanOrtu ?? "")}
+                        onClick={() => void updatePendaftarApi(selectedItem.id, { pesanOrtu: pesanOrtu.trim() })}
+                        className="mt-2 cursor-pointer rounded-full bg-lilac px-4 py-2 text-xs font-bold text-ink hover:bg-lemon disabled:cursor-default disabled:opacity-50"
+                      >
+                        {busyId === selectedItem.id ? "Menyimpan..." : "Simpan pesan"}
                       </button>
                     </div>
 
@@ -1367,7 +1393,7 @@ export default function AdminDashboard({
           )}
 
           {/* VIEW 5: QR PENDAFTARAN */}
-          {menuAktif === "qr" && <QrPendaftaran />}
+          {menuAktif === "qr" && <QrPendaftaran konten={konten} />}
         </div>
       </div>
     </div>

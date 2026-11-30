@@ -226,8 +226,8 @@ input[type="time"]::-webkit-date-and-time-value {
 
 @media print {
   @page {
-    size: auto;
-    margin: 12mm;
+    size: A5 portrait;
+    margin: 0;
   }
   body {
     background: #ffffff;

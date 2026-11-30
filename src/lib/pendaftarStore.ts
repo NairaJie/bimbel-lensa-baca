@@ -20,7 +20,8 @@ export type Pendaftar = {
   sesiLabel: string;
   status: StatusPendaftar;
   sumber: Sumber; // dari formulir online atau diinput manual oleh admin
-  catatanAdmin?: string;
+  catatanAdmin?: string; // internal, jangan dikirim ke publik
+  pesanOrtu?: string; // terlihat orang tua di halaman cek status
   persetujuanPada: string;
   dibuatPada: string;
   diubahPada?: string;
@@ -68,6 +69,7 @@ type Baris = {
   status: string;
   sumber: string;
   catatan_admin: string | null;
+  pesan_ortu: string | null;
   persetujuan_pada: Date | string;
   dibuat_pada: Date | string;
   diubah_pada: Date | string | null;
@@ -77,7 +79,7 @@ const iso = (d: Date | string) => (d instanceof Date ? d.toISOString() : new Dat
 
 // tanggal_lahir dibaca sebagai teks (YYYY-MM-DD) lewat tanggal_lahir::text agar tidak bergeser zona waktu.
 const KOLOM = `id, kode, nama_anak, tempat_lahir, tanggal_lahir::text as tanggal_lahir, nama_ortu, hubungan, alamat, no_hp,
-  sesi_id, sesi_label, status, sumber, catatan_admin, persetujuan_pada, dibuat_pada, diubah_pada`;
+  sesi_id, sesi_label, status, sumber, catatan_admin, pesan_ortu, persetujuan_pada, dibuat_pada, diubah_pada`;
 
 function dariBaris(r: Baris): Pendaftar {
   return {
@@ -95,6 +97,7 @@ function dariBaris(r: Baris): Pendaftar {
     status: r.status === "diterima" ? "mulai_belajar" : statusValid(r.status) ? r.status : "menunggu",
     sumber: r.sumber === "manual" ? "manual" : "form",
     catatanAdmin: r.catatan_admin ?? undefined,
+    pesanOrtu: r.pesan_ortu ?? undefined,
     persetujuanPada: iso(r.persetujuan_pada),
     dibuatPada: iso(r.dibuat_pada),
     diubahPada: r.diubah_pada ? iso(r.diubah_pada) : undefined,
@@ -176,7 +179,7 @@ export async function addPendaftar(input: NewPendaftarInput): Promise<Pendaftar>
 
 export async function updatePendaftar(
   id: string,
-  patch: { status?: StatusPendaftar; sesiId?: string; sesiLabel?: string; catatanAdmin?: string },
+  patch: { status?: StatusPendaftar; sesiId?: string; sesiLabel?: string; catatanAdmin?: string; pesanOrtu?: string },
 ): Promise<Pendaftar | null> {
   if (!POLA_UUID.test(id)) return null;
   const rows = await sql().unsafe<Baris[]>(
@@ -185,6 +188,7 @@ export async function updatePendaftar(
        sesi_id = coalesce($3, sesi_id),
        sesi_label = coalesce($4, sesi_label),
        catatan_admin = case when $5::boolean then $6 else catatan_admin end,
+       pesan_ortu = case when $7::boolean then $8 else pesan_ortu end,
        diubah_pada = now()
      where id = $1
      returning ${KOLOM}`,
@@ -195,6 +199,8 @@ export async function updatePendaftar(
       patch.sesiLabel ?? null,
       patch.catatanAdmin !== undefined,
       patch.catatanAdmin ? patch.catatanAdmin : null,
+      patch.pesanOrtu !== undefined,
+      patch.pesanOrtu ? patch.pesanOrtu : null,
     ],
   );
   return rows[0] ? dariBaris(rows[0]) : null;

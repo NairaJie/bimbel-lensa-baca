@@ -740,30 +740,6 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* Ajakan penutup */}
-        <section className="px-3 pb-8 sm:px-6 md:pb-16">
-          <div className="lapis relative mx-auto max-w-5xl overflow-hidden rounded-2xl bg-lemon px-5 py-6 text-center md:rounded-card md:px-6 md:py-10 [--edge:#cfa91c] sm:py-12">
-            <div className="pointer-events-none absolute inset-0" aria-hidden>
-              <Bintang className="melayang absolute right-[22%] top-6 hidden h-8 w-8 text-violet md:block [--r:12deg]" />
-              <Dekor jenis="buku" className="left-[22%] top-7 -rotate-6" />
-              <Dekor jenis="pensil" className="bottom-6 right-[24%] rotate-[28deg]" />
-              <Balok huruf="B" warna="bg-white text-violet" className="absolute left-[6%] top-1/2 hidden h-16 w-16 -translate-y-1/2 -rotate-12 text-4xl lg:flex" />
-              <Balok huruf="7" warna="bg-violet text-white" className="absolute right-[6%] top-1/2 hidden h-16 w-16 -translate-y-1/2 rotate-12 text-4xl lg:flex" />
-            </div>
-
-            <div className="relative mx-auto flex max-w-xl flex-col items-center gap-2.5 md:gap-4">
-              <span className="rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-violet">{biaya.kuota}</span>
-              <h2 className="text-balance font-display text-2xl font-bold leading-tight text-ink sm:text-4xl">
-                Belajar ceria bersama <span className="gelombang">Lensa Baca</span>
-              </h2>
-              <p className="text-sm leading-snug text-ink/80 md:text-lg">Pilih sesi yang masih kosong, lalu daftar.</p>
-              <a href="#slot" className={`${tombolUtama} mt-1`}>
-                Cek slot kosong
-              </a>
-            </div>
-          </div>
-        </section>
-
         {/* Berita & Update */}
         {beritaBeranda.length > 0 && (
           <section id="berita" className="relative scroll-mt-24 overflow-hidden">
@@ -789,6 +765,30 @@ export default async function Home() {
             </div>
           </section>
         )}
+
+        {/* Ajakan penutup */}
+        <section className="px-3 pb-8 sm:px-6 md:pb-16">
+          <div className="lapis relative mx-auto max-w-5xl overflow-hidden rounded-2xl bg-lemon px-5 py-6 text-center md:rounded-card md:px-6 md:py-10 [--edge:#cfa91c] sm:py-12">
+            <div className="pointer-events-none absolute inset-0" aria-hidden>
+              <Bintang className="melayang absolute right-[22%] top-6 hidden h-8 w-8 text-violet md:block [--r:12deg]" />
+              <Dekor jenis="buku" className="left-[22%] top-7 -rotate-6" />
+              <Dekor jenis="pensil" className="bottom-6 right-[24%] rotate-[28deg]" />
+              <Balok huruf="B" warna="bg-white text-violet" className="absolute left-[6%] top-1/2 hidden h-16 w-16 -translate-y-1/2 -rotate-12 text-4xl lg:flex" />
+              <Balok huruf="7" warna="bg-violet text-white" className="absolute right-[6%] top-1/2 hidden h-16 w-16 -translate-y-1/2 rotate-12 text-4xl lg:flex" />
+            </div>
+
+            <div className="relative mx-auto flex max-w-xl flex-col items-center gap-2.5 md:gap-4">
+              <span className="rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-violet">{biaya.kuota}</span>
+              <h2 className="text-balance font-display text-2xl font-bold leading-tight text-ink sm:text-4xl">
+                Belajar ceria bersama <span className="gelombang">Lensa Baca</span>
+              </h2>
+              <p className="text-sm leading-snug text-ink/80 md:text-lg">Pilih sesi yang masih kosong, lalu daftar.</p>
+              <a href="#slot" className={`${tombolUtama} mt-1`}>
+                Cek slot kosong
+              </a>
+            </div>
+          </div>
+        </section>
 
         {/* Kontak */}
         <section id="kontak" className="scroll-mt-24 bg-lilac-soft">

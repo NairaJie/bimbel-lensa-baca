@@ -50,8 +50,13 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     catatanAdmin = rec.catatanAdmin.trim().slice(0, 500);
   }
 
+  let pesanOrtu: string | undefined;
+  if (typeof rec.pesanOrtu === "string") {
+    pesanOrtu = rec.pesanOrtu.trim().slice(0, 500);
+  }
+
   // Angka slot diubah admin secara manual (tab Jadwal). Mengubah status tidak mengubah angka slot.
-  const updated = await updatePendaftar(id, { status, sesiId, sesiLabel, catatanAdmin });
+  const updated = await updatePendaftar(id, { status, sesiId, sesiLabel, catatanAdmin, pesanOrtu });
   if (!updated) {
     return NextResponse.json({ error: "Data pendaftar tidak ditemukan." }, { status: 404 });
   }

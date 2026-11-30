@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { tombolSekunder, tombolUtama } from "@/components/BrandMark";
 import { kontak } from "@/content/lembaga";
 import { formatWaktuIndo } from "@/lib/formatPendaftar";
@@ -12,7 +12,7 @@ type HasilCekStatus = {
   namaSamaran: string;
   status: StatusPendaftar;
   sesiLabel: string;
-  catatanAdmin: string | null;
+  pesanOrtu: string | null;
   dibuatPada: string;
   diubahPada: string | null;
 };
@@ -61,7 +61,7 @@ function susunTigaAlur(status: StatusPendaftar): TahapAlur[] {
               : "Keputusan Hasil",
       keterangan:
         status === "ditolak"
-          ? "Mohon maaf, pengajuan belum dapat kami terima saat ini. Lihat catatan admin atau hubungi kami lewat WhatsApp."
+          ? "Mohon maaf, pengajuan belum dapat kami terima saat ini. Lihat pesan dari admin atau hubungi kami lewat WhatsApp."
           : status === "dibatalkan"
             ? "Pengajuan pendaftaran ini dibatalkan. Anda dapat mengajukan kembali kapan saja."
             : status === "mulai_belajar"
@@ -91,33 +91,66 @@ export default function CekStatusForm() {
   const [error, setError] = useState("");
   const [hasil, setHasil] = useState<HasilCekStatus | null>(null);
 
+  const permintaan = useRef<AbortController | null>(null);
+
+  // Buang hasil lama dan batalkan pengecekan yang masih berjalan.
+  const bersihkanHasil = useCallback(() => {
+    permintaan.current?.abort();
+    permintaan.current = null;
+    setHasil(null);
+    setError("");
+    setLoading(false);
+  }, []);
+
+  const kosongkan = useCallback(() => {
+    bersihkanHasil();
+    setKodeInput("");
+  }, [bersihkanHasil]);
+
+  // Pencarian tidak boleh tertinggal untuk pengguna berikutnya (HP/komputer bisa dipakai bergantian).
+  // Next.js (cacheComponents) hanya menyembunyikan halaman saat pindah, jadi state harus dikosongkan sendiri.
+  useLayoutEffect(() => () => kosongkan(), [kosongkan]);
+
+  // Sama halnya saat halaman dipulihkan dari cache browser lewat tombol kembali.
+  useEffect(() => {
+    const dipulihkan = (e: PageTransitionEvent) => {
+      if (e.persisted) kosongkan();
+    };
+    window.addEventListener("pageshow", dipulihkan);
+    return () => window.removeEventListener("pageshow", dipulihkan);
+  }, [kosongkan]);
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const bersih = kodeInput.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    bersihkanHasil();
     if (!/^[A-Z0-9]{8}$/.test(bersih)) {
       setError("Masukkan 8 huruf/angka kode pendaftaran (contoh: K7M3P9X2).");
       return;
     }
 
+    const ctrl = new AbortController();
+    permintaan.current = ctrl;
     setLoading(true);
-    setError("");
     try {
       const res = await fetch("/api/cek-status", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kode: bersih }),
+        signal: ctrl.signal,
       });
       const data = (await res.json().catch(() => ({}))) as Partial<HasilCekStatus> & { error?: string };
+      if (ctrl.signal.aborted) return;
       if (!res.ok || !data.kode || !data.status) {
-        setHasil(null);
         setError(data.error || "Kode pendaftaran tidak ditemukan.");
         return;
       }
       setHasil(data as HasilCekStatus);
     } catch {
+      if (ctrl.signal.aborted) return;
       setError("Gagal terhubung ke server. Periksa koneksi internet Anda lalu coba lagi.");
     } finally {
-      setLoading(false);
+      if (permintaan.current === ctrl) setLoading(false);
     }
   }
 
@@ -144,7 +177,7 @@ export default function CekStatusForm() {
               value={kodeInput}
               onChange={(e) => {
                 setKodeInput(e.target.value.toUpperCase());
-                if (error) setError("");
+                bersihkanHasil();
               }}
               placeholder="Contoh: K7M3P9X2"
               className="min-w-0 flex-1 rounded-panel bg-lilac-soft px-4 py-3.5 font-mono text-lg font-bold tracking-[0.18em] text-ink placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-muted/65 focus:bg-white focus:outline-none focus:ring-3 focus:ring-violet/40"
@@ -229,10 +262,10 @@ export default function CekStatusForm() {
               )}
             </dl>
 
-            {hasil.catatanAdmin && (
+            {hasil.pesanOrtu && (
               <div className="mt-4 rounded-panel bg-lemon/35 p-4">
-                <p className="text-xs font-bold text-ink">Catatan dari Admin</p>
-                <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink">{hasil.catatanAdmin}</p>
+                <p className="text-xs font-bold text-ink">Pesan dari Admin</p>
+                <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink">{hasil.pesanOrtu}</p>
               </div>
             )}
 
