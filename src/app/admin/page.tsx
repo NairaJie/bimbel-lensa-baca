@@ -55,7 +55,7 @@ function AdminFallback() {
 
 export default function AdminPage() {
   return (
-    <main className="min-h-screen bg-lilac-soft">
+    <main className="min-h-screen bg-lilac-soft print:min-h-0 print:bg-white">
       <Suspense fallback={<AdminFallback />}>
         <AdminArea />
       </Suspense>

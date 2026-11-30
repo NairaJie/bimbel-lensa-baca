@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { tombolUtama } from "@/components/BrandMark";
-import type { JadwalHari } from "@/content/lembaga";
+import { hariBelajarTeks, type JadwalPengajar } from "@/content/lembaga";
 import { formatNomorHp, validasiNomorHp } from "@/lib/formatPendaftar";
 import type { Pendaftar } from "@/lib/pendaftarStore";
 import {
@@ -15,7 +15,7 @@ import {
 } from "@/lib/statusPendaftar";
 
 type Props = {
-  jadwal: JadwalHari[];
+  jadwal: JadwalPengajar[];
   onSukses: (item: Pendaftar) => void;
   onTutup: () => void;
   onTidakSah: () => void;
@@ -164,14 +164,14 @@ export default function PendaftarManualForm({ jadwal, onSukses, onTutup, onTidak
             <textarea className={input} rows={2} maxLength={300} value={f.alamat} onChange={(e) => ubah("alamat", e.target.value)} />
           </label>
           <label className={label}>
-            Sesi kelas
+            Sesi &amp; pengajar ({hariBelajarTeks})
             <select className={input} value={f.sesiId} onChange={(e) => ubah("sesiId", e.target.value)}>
-              <option value="">-- Pilih sesi --</option>
+              <option value="">-- Pilih pengajar &amp; sesi --</option>
               {jadwal.map((d) => (
-                <optgroup key={d.hari} label={d.hari}>
+                <optgroup key={d.pengajar} label={d.pengajar}>
                   {d.sesi.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {d.hari}, {s.mulai}–{s.selesai} · {s.kosong > 0 ? `${s.kosong} kosong` : "Penuh"}
+                      {d.pengajar} · {s.kelas} ({s.mulai}–{s.selesai}) · {s.kosong > 0 ? `${s.kosong} kosong` : "Penuh"}
                     </option>
                   ))}
                 </optgroup>

@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Baloo_2, DM_Sans } from "next/font/google";
+import { Suspense } from "react";
+import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
 
 // Baloo 2 untuk judul dan angka (bulat, ramah anak), DM Sans untuk teks isi
@@ -31,7 +33,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="id" className={`${heading.variable} ${body.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <Suspense fallback={null}>
+          <SmoothScroll />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }

@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { hariBelajarTeks } from "@/content/lembaga";
 import { useSlot } from "@/components/SlotLive";
 
 export default function SlotBoard() {
   const { jadwal, ringkasSlot } = useSlot();
   const [dipilihManual, setAktif] = useState<number | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  // Tab awal = hari pertama yang masih punya slot kosong. Jika admin mengurangi hari, indeks disesuaikan.
-  const aktif = Math.min(dipilihManual ?? ringkasSlot.hariAwal, Math.max(0, jadwal.length - 1));
-  const hari = jadwal[aktif];
+  // Tab awal = pengajar pertama yang masih punya slot kosong. Jika admin mengubah daftar pengajar, indeks disesuaikan.
+  const aktif = Math.min(dipilihManual ?? ringkasSlot.pengajarAwal, Math.max(0, jadwal.length - 1));
+  const pengajarAktif = jadwal[aktif];
 
   function pindah(ke: number) {
     const n = (ke + jadwal.length) % jadwal.length;
@@ -35,8 +36,8 @@ export default function SlotBoard() {
     <div className="min-w-0 rounded-card bg-white p-3 text-ink shadow-[0_6px_0_0_var(--violet),0_30px_50px_-20px_rgb(0_0_0/0.55)] sm:p-6 md:shadow-[0_8px_0_0_var(--violet),0_30px_50px_-20px_rgb(0_0_0/0.55)]">
       <div
         role="tablist"
-        aria-label="Hari"
-        // Mobile: chip hari yang bisa digeser menyamping. Tablet/desktop: kolom sama lebar sesuai jumlah hari.
+        aria-label="Pengajar"
+        // Mobile: chip pengajar yang bisa digeser menyamping. Tablet/desktop: kolom sama lebar sesuai jumlah pengajar.
         className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:overflow-visible md:px-0 md:pb-0 md:[grid-template-columns:repeat(var(--kolom),minmax(0,1fr))] [&::-webkit-scrollbar]:hidden"
         style={{ "--kolom": Math.max(1, jadwal.length) } as React.CSSProperties}
       >
@@ -44,30 +45,24 @@ export default function SlotBoard() {
           const dipilih = i === aktif;
           return (
             <button
-              key={d.hari}
+              key={d.pengajar}
               ref={(el) => {
                 tabRefs.current[i] = el;
               }}
               role="tab"
-              id={`tab-${d.hari}`}
+              id={`tab-${i}`}
               aria-selected={dipilih}
               aria-controls="panel-slot"
               tabIndex={dipilih ? 0 : -1}
               onClick={() => setAktif(i)}
               onKeyDown={(e) => tombol(e, i)}
-              className={`pop flex min-w-[4.5rem] shrink-0 snap-start flex-col items-center gap-1.5 rounded-panel px-3 py-2.5 md:min-w-0 md:px-1 md:py-3 ${
+              className={`pop flex min-w-[6.5rem] shrink-0 snap-start flex-col items-center gap-1.5 rounded-panel px-3 py-2.5 md:min-w-0 md:px-2 md:py-3 ${
                 dipilih ? "bg-violet text-white shadow-[0_4px_0_0_#3b2594]" : "bg-lilac hover:bg-lemon"
               }`}
             >
-              <span className="font-display text-base font-bold leading-none sm:text-lg">
-                <span className="sm:hidden" aria-hidden>
-                  {d.hari.slice(0, 3)}
-                </span>
-                <span className="hidden sm:inline">{d.hari}</span>
-                <span className="sr-only sm:hidden">{d.hari}</span>
-              </span>
+              <span className="font-display text-base font-bold leading-none sm:text-lg">{d.pengajar}</span>
               <span
-                className={`min-w-6 rounded-full px-2 py-1 text-xs font-bold leading-none ${
+                className={`min-w-6 rounded-full px-2.5 py-1 text-xs font-bold leading-none ${
                   d.kosong === 0
                     ? dipilih
                       ? "text-white"
@@ -77,26 +72,38 @@ export default function SlotBoard() {
                       : "bg-white text-ink"
                 }`}
               >
-                {d.kosong === 0 ? "Penuh" : d.kosong}
+                {d.kosong === 0 ? "Penuh" : `${d.kosong} kosong`}
               </span>
             </button>
           );
         })}
       </div>
 
-      <div role="tabpanel" id="panel-slot" aria-labelledby={hari ? `tab-${hari.hari}` : undefined}>
-        {(!hari || hari.sesi.length === 0) && (
+      <div role="tabpanel" id="panel-slot" aria-labelledby={pengajarAktif ? `tab-${aktif}` : undefined}>
+        {pengajarAktif && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-panel bg-lilac-soft/75 px-3.5 py-2 text-xs font-semibold text-ink sm:text-sm">
+            <span>
+              Jadwal tetap: <strong>{hariBelajarTeks}</strong> (jam &amp; pengajar sama tiap hari)
+            </span>
+            <span className="text-muted">
+              {pengajarAktif.kapasitas - pengajarAktif.kosong}/{pengajarAktif.kapasitas} murid
+            </span>
+          </div>
+        )}
+
+        {(!pengajarAktif || pengajarAktif.sesi.length === 0) && (
           <p className="mt-4 rounded-panel bg-lilac/60 px-5 py-6 text-center font-medium text-muted">
-            Belum ada sesi di hari ini.
+            Belum ada sesi untuk pengajar ini.
           </p>
         )}
+
         <ul className="mt-2 space-y-2.5 md:mt-4 md:space-y-3">
-          {(hari?.sesi ?? []).map((s) => {
+          {(pengajarAktif?.sesi ?? []).map((s) => {
             const penuh = s.kosong === 0;
             return (
               <li
                 key={s.id}
-                className={`grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 rounded-panel px-4 py-3 md:grid-cols-[10.5rem_1fr_10.5rem] md:gap-x-6 md:gap-y-3 md:px-5 md:py-4 ${
+                className={`grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 rounded-panel px-4 py-3 md:grid-cols-[11.5rem_1fr_10.5rem] md:gap-x-6 md:gap-y-3 md:px-5 md:py-4 ${
                   penuh ? "bg-lilac/60" : "bg-mint/70"
                 }`}
               >
@@ -109,7 +116,9 @@ export default function SlotBoard() {
                     {s.mulai}
                     <span className="ml-1.5 text-sm font-medium text-muted">–{s.selesai}</span>
                   </p>
-                  <p className="mt-1 hidden whitespace-nowrap text-sm font-medium text-muted md:mt-1.5 md:block">{s.kelas}</p>
+                  <p className="mt-1 whitespace-nowrap text-xs font-medium text-muted md:mt-1.5 md:text-sm">
+                    {s.kelas} · {hariBelajarTeks}
+                  </p>
                 </div>
 
                 <div className="col-start-1 row-start-2 flex items-center gap-2.5 md:col-auto md:row-auto md:block">
@@ -138,9 +147,16 @@ export default function SlotBoard() {
                       ? "col-start-2 row-span-2 row-start-1 inline-flex min-h-11 max-w-[5.5rem] items-center justify-center self-center rounded-full bg-white/70 px-3 py-2 text-center text-xs font-bold leading-tight text-violet hover:bg-white md:col-auto md:row-auto md:max-w-none md:px-3 md:py-2.5 md:text-sm"
                       : "chunky col-start-2 row-span-2 row-start-1 inline-flex min-h-11 items-center justify-center self-center rounded-full bg-violet px-5 py-2 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark md:col-auto md:row-auto md:px-4 md:py-2.5"
                   }
-                  aria-label={`${penuh ? "Daftar tunggu" : "Daftar"} sesi ${hari.hari} ${s.mulai} sampai ${s.selesai}, ${s.kelas}`}
+                  aria-label={`${penuh ? "Daftar tunggu" : "Daftar"} ${pengajarAktif.pengajar} ${s.kelas} jam ${s.mulai} sampai ${s.selesai} (${hariBelajarTeks})`}
                 >
-                  {penuh ? "Daftar tunggu" : (<><span className="md:hidden">Daftar</span><span className="hidden md:inline">Daftar sesi ini</span></>)}
+                  {penuh ? (
+                    "Daftar tunggu"
+                  ) : (
+                    <>
+                      <span className="md:hidden">Daftar</span>
+                      <span className="hidden md:inline">Daftar sesi ini</span>
+                    </>
+                  )}
                 </Link>
               </li>
             );

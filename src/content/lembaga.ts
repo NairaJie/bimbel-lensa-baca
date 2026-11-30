@@ -46,16 +46,15 @@ export const aspek = [
 /* -------------------------------------------------------------------------- */
 /* Slot sesi                                                                  */
 /* -------------------------------------------------------------------------- */
-// Sistem pendaftaran berbasis slot: tiap hari ada beberapa sesi, tiap sesi punya kapasitas tetap.
-// Pendaftaran hanya dibuka untuk sesi yang masih punya slot kosong. Slot kosong baru muncul
-// saat ada siswa yang lulus atau keluar.
-//
-// DUMMY: jam sesi, kelas per sesi, dan jumlah terisi semuanya contoh.
-// Papan slot hanya info perkiraan. Angka diubah admin (bukan otomatis dari pendaftar online).
-// TODO(konfirmasi Miss Rina): jam sesi asli dan hari buka.
-export const slotDiperbarui = "21 November 2026"; // DUMMY: nanti diambil dari data yang diubah admin
+// Sistem pendaftaran berbasis kelas pengajar tetap (Senin – Jumat):
+// tiap pengajar membuka 5 sesi per hari, tiap sesi maksimal 6 anak (= 30 murid/pengajar, total ±90 murid).
+// Anak yang masuk di 1 sesi (mis. Sesi 2, 10.00–11.30 dengan Miss Rina) selalu belajar Senin–Jumat di jam & pengajar yang sama.
+// Pendaftaran baru atau daftar tunggu dibuka ketika ada kursi kosong pada sesi tersebut.
+export const slotDiperbarui = "21 November 2026";
 
-export const hariBelajar = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"] as const;
+export const hariBelajarTeks = "Senin – Jumat";
+
+export const pengajarBawaan = ["Miss Rina", "Miss Julia", "Miss Niki"] as const;
 
 export const kelasSlot = {
   // Keputusan user (22 Nov 2026): tidak ada pembagian kelas lain, semua disamaratakan jadi Pra Sekolah, mulai usia 4 tahun.
@@ -65,23 +64,23 @@ export const kelasSlot = {
 
 export type KelasId = keyof typeof kelasSlot;
 
-// DUMMY: lima sesi, tiap sesi 90 menit (BROSUR), mulai pukul 08.00. Jam asli menunggu Miss Rina.
-const jamSesi: { mulai: string; selesai: string; kelas: KelasId }[] = [
-  { mulai: "08.00", selesai: "09.30", kelas: "pemula" },
-  { mulai: "09.30", selesai: "11.00", kelas: "pemula" },
-  { mulai: "11.00", selesai: "12.30", kelas: "pemula" },
-  { mulai: "12.30", selesai: "14.00", kelas: "pemula" },
-  { mulai: "14.00", selesai: "15.30", kelas: "pemula" },
+// Lima sesi tetap setiap hari Senin – Jumat (masing-masing 90 menit).
+const jamSesi: { namaSesi: string; mulai: string; selesai: string; kelas: KelasId }[] = [
+  { namaSesi: "Sesi 1", mulai: "08.00", selesai: "09.30", kelas: "pemula" },
+  { namaSesi: "Sesi 2", mulai: "10.00", selesai: "11.30", kelas: "pemula" },
+  { namaSesi: "Sesi 3", mulai: "12.30", selesai: "14.00", kelas: "pemula" },
+  { namaSesi: "Sesi 4", mulai: "14.00", selesai: "15.30", kelas: "pemula" },
+  { namaSesi: "Sesi 5", mulai: "16.00", selesai: "17.30", kelas: "pemula" },
 ];
 
-// Baris = sesi (urutan sama dengan jamSesi), kolom = hari (Senin sampai Sabtu).
-// DUMMY: angka terisi awal. Pendaftar yang dikonfirmasi admin ditambahkan di atas angka ini.
+// Baris = sesi (Sesi 1..5), kolom = pengajar (Miss Rina, Miss Julia, Miss Niki).
+// Total 6 murid x 5 sesi = 30 murid/pengajar, 30 x 3 pengajar = 90 murid.
 const terisi = [
-  [6, 6, 5, 6, 6, 4],
-  [6, 5, 6, 6, 6, 6],
-  [6, 6, 6, 6, 6, 5],
-  [6, 6, 6, 5, 6, 6],
-  [6, 6, 5, 6, 6, 6],
+  [6, 6, 6],
+  [6, 5, 6],
+  [5, 6, 6],
+  [6, 6, 5],
+  [6, 5, 6],
 ];
 
 export type Sesi = {
@@ -96,36 +95,43 @@ export type Sesi = {
   kosong: number;
 };
 
-export type JadwalHari = { hari: string; sesi: Sesi[]; kosong: number };
+export type JadwalPengajar = { pengajar: string; sesi: Sesi[]; kosong: number; kapasitas: number };
 
-export const jadwal: JadwalHari[] = hariBelajar.map((hari, h) => {
+function buatSlugIdPengajar(nama: string): string {
+  return nama.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+export const jadwal: JadwalPengajar[] = pengajarBawaan.map((pengajar, p) => {
   const sesi = jamSesi.map((j, s): Sesi => {
     const k = kelasSlot[j.kelas];
-    const isi = terisi[s][h];
+    const isi = terisi[s][p];
     return {
-      id: `${hari}-${j.mulai}`,
+      id: `${buatSlugIdPengajar(pengajar)}-${j.mulai}`,
       mulai: j.mulai,
       selesai: j.selesai,
       kelasId: j.kelas,
-      kelas: k.nama,
+      kelas: j.namaSesi,
       usia: k.usia,
       kapasitas: k.kapasitas,
       terisi: isi,
       kosong: k.kapasitas - isi,
     };
   });
-  return { hari, sesi, kosong: sesi.reduce((n, s) => n + s.kosong, 0) };
+  return {
+    pengajar,
+    sesi,
+    kosong: sesi.reduce((n, s) => n + s.kosong, 0),
+    kapasitas: sesi.reduce((n, s) => n + s.kapasitas, 0),
+  };
 });
 
-const semuaSesi = jadwal.flatMap((d) => d.sesi.map((s) => ({ hari: d.hari, ...s })));
+const semuaSesi = jadwal.flatMap((d) => d.sesi.map((s) => ({ pengajar: d.pengajar, ...s })));
 
 export const ringkasSlot = {
   kosong: semuaSesi.reduce((n, s) => n + s.kosong, 0),
   kapasitas: semuaSesi.reduce((n, s) => n + s.kapasitas, 0),
-  // Sesi pertama (urut hari lalu jam) yang masih punya slot
   sesiTerdekat: semuaSesi.find((s) => s.kosong > 0) ?? null,
-  // Hari pertama yang punya slot kosong, dipakai sebagai tab awal
-  hariAwal: Math.max(
+  pengajarAwal: Math.max(
     0,
     jadwal.findIndex((d) => d.kosong > 0),
   ),
@@ -209,16 +215,20 @@ export function tanyaKelompokDengan(b: { spp: string; sppCatatan: string; pendaf
     nama: "Slot",
     item: [
       {
+        q: "Bagaimana pembagian jadwal belajarnya?",
+        a: "Anak belajar setiap Senin – Jumat pada jam sesi dan bersama pengajar yang sama (mis. Sesi 2 pukul 10.00–11.30 dengan Miss Rina), bukan berpindah-pindah jam atau hari.",
+      },
+      {
         q: "Sesi yang saya mau sudah penuh. Bagaimana?",
-        a: "Anda bisa masuk daftar tunggu untuk sesi itu, atau memilih sesi lain. Ketersediaan kursi dikonfirmasi admin lewat WhatsApp.",
+        a: "Anda bisa masuk daftar tunggu untuk sesi pengajar tersebut, atau memilih sesi lain yang masih kosong. Bila ada kursi yang kosong (mis. murid lulus), admin menawarkan ke daftar tunggu lewat WhatsApp.",
       },
       {
         q: "Apakah angka slot di papan pasti akurat?",
-        a: "Angka slot adalah perkiraan dan diperbarui admin. Kursi dipastikan oleh admin saat menghubungi Anda.",
+        a: "Angka slot diperbarui oleh admin. Kursi dipastikan oleh admin saat menghubungi Anda.",
       },
       {
         q: "Berapa anak dalam satu sesi?",
-        a: "Paling banyak 6 anak, supaya pengajar bisa mendampingi satu per satu.", // SPANDUK
+        a: "Paling banyak 6 anak per sesi (5 sesi per pengajar = maksimal 30 murid per pengajar).", // SPANDUK
       },
     ],
   },
@@ -271,6 +281,8 @@ export function tanyaKelompokDengan(b: { spp: string; sppCatatan: string; pendaf
 export const tanyaKelompok = tanyaKelompokDengan(biaya);
 
 
+const titikPeta = encodeURIComponent("4XCJ+JQ Tiban Indah, Batam City, Riau Islands, Indonesia");
+
 // Alamat: terkonfirmasi. Jam operasional 08.00–17.30 terkonfirmasi.
 // TODO(konfirmasi Miss Rina): hari buka belum dikonfirmasi, jadi tidak ditampilkan.
 export const kontak = {
@@ -281,12 +293,8 @@ export const kontak = {
   telepon: "0812-6142-3116",
   hubungi: [{ nama: "Miss Rina", telepon: "0812-6142-3116", whatsapp: "6281261423116" }],
   instagram: { handle: "@bimbelensabaca", url: "https://www.instagram.com/bimbelensabaca" },
-  // TODO(konfirmasi Miss Rina): tautan peta resmi. Pencarian Google Maps dari alamat di spanduk. Ganti dengan tautan lokasi resmi dari lembaga kalau sudah ada.
-  mapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=Ruko+Tiban+Global+Blok+E+No+5+Tiban+Indah+Sekupang+Batam",
-  // Peta tersemat (tanpa API key). Ganti dengan embed dari "Bagikan > Sematkan peta" kalau lembaga sudah punya pin resmi.
-  mapsEmbed:
-    "https://www.google.com/maps?q=Ruko+Tiban+Global+Blok+E+No+5+Tiban+Indah+Sekupang+Batam&output=embed",
+  mapsUrl: `https://www.google.com/maps/search/?api=1&query=${titikPeta}`,
+  mapsEmbed: `https://www.google.com/maps?q=${titikPeta}&z=17&output=embed`,
 };
 
 // SPANDUK: fasilitas lembaga

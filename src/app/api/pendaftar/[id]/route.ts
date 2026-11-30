@@ -58,7 +58,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
   if (current.status !== updated.status) {
     await addNotifikasi({
-      jenis: updated.status === "diterima" || updated.status === "mulai_belajar" ? "dikonfirmasi" : "status",
+      jenis: updated.status === "mulai_belajar" ? "dikonfirmasi" : "status",
       judul: `${labelStatus[updated.status]}: ${updated.namaAnak}`,
       pesan: `Kode ${updated.kode}. Sesi ${updated.sesiLabel}.`,
       pendaftarId: updated.id,

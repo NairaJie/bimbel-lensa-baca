@@ -4,10 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Logo, tombolSekunder } from "@/components/BrandMark";
+import BeritaEditor from "@/components/BeritaEditor";
 import JadwalEditor from "@/components/JadwalEditor";
 import KontenEditor from "@/components/KontenEditor";
+import GuruEditor from "@/components/GuruEditor";
 import type { Konten } from "@/lib/konten";
 import PendaftarManualForm from "@/components/PendaftarManualForm";
+import QrPendaftaran from "@/components/QrPendaftaran";
+import { scrollKeAtasInstan } from "@/components/SmoothScroll";
 import { kontak } from "@/content/lembaga";
 import { formatTanggalIndo, formatWaktuIndo, hitungUsiaRingkas, keNomorWa } from "@/lib/formatPendaftar";
 import type { NotifikasiAdmin } from "@/lib/notifStore";
@@ -22,7 +26,7 @@ import {
   warnaStatus,
 } from "@/lib/statusPendaftar";
 
-type MenuAdmin = "ringkasan" | "pendaftaran" | "jadwal" | "konten";
+type MenuAdmin = "ringkasan" | "pendaftaran" | "jadwal" | "konten" | "guru" | "berita" | "qr";
 type TabPendaftaran = "semua" | StatusPendaftar;
 
 const avatarWarna = ["bg-pink text-violet", "bg-mint text-ok", "bg-lemon text-ink", "bg-lilac text-violet"];
@@ -53,14 +57,6 @@ function buatPesanWa(p: Pendaftar): string {
         salam,
         `Terima kasih sudah mengajukan pendaftaran *${p.namaAnak}* ${kode} untuk sesi *${sesi}*.`,
         "Sesi tersebut sedang penuh, jadi pengajuan Anda masuk daftar tunggu. Kami kabari lagi begitu ada kursi kosong, atau Anda bisa memilih sesi lain.",
-      ].join("\n\n");
-    case "diterima":
-      return [
-        salam,
-        `Kabar baik! Pendaftaran *${p.namaAnak}* ${kode} sudah *diterima* di sesi *${sesi}*.`,
-        `Lokasi: ${kontak.alamat}`,
-        ...(catatan ? [`Informasi:\n${catatan}`] : []),
-        "Terima kasih, sampai jumpa di Lensa Baca!",
       ].join("\n\n");
     case "mulai_belajar":
       return [
@@ -139,8 +135,8 @@ export default function AdminDashboard({
     () => items.filter((p) => p.status === "menunggu" || p.status === "daftar_tunggu"),
     [items],
   );
-  const diterimaItems = useMemo(
-    () => items.filter((p) => p.status === "diterima" || p.status === "mulai_belajar"),
+  const mulaiBelajarItems = useMemo(
+    () => items.filter((p) => p.status === "mulai_belajar"),
     [items],
   );
   const hitungStatus = useMemo(() => {
@@ -151,6 +147,11 @@ export default function AdminDashboard({
   const aktifPerSesi = useMemo(() => {
     const m: Record<string, number> = {};
     for (const p of items) if (statusAktif(p.status)) m[p.sesiId] = (m[p.sesiId] ?? 0) + 1;
+    return m;
+  }, [items]);
+  const tungguPerSesi = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const p of items) if (p.status === "daftar_tunggu") m[p.sesiId] = (m[p.sesiId] ?? 0) + 1;
     return m;
   }, [items]);
   const unreadCount = useMemo(() => notifs.filter((n) => !n.dibaca).length, [notifs]);
@@ -360,6 +361,44 @@ export default function AdminDashboard({
         </svg>
       ),
     },
+    {
+      id: "guru",
+      label: "Profil Guru",
+      jumlah: konten.guru.length,
+      badgeTone: "bg-pink text-ink",
+      ikon: (
+        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+          <circle cx="10" cy="6.8" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.9" />
+          <path d="M4 17c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+        </svg>
+      ),
+    },
+    {
+      id: "berita",
+      label: "Berita & Update",
+      jumlah: konten.berita.length,
+      badgeTone: "bg-lilac text-violet",
+      ikon: (
+        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+          <rect x="3" y="4" width="14" height="12" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M6.5 8h4M6.5 11h7M6.5 13.8h5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      ),
+    },
+    {
+      id: "qr",
+      label: "QR Pendaftaran",
+      ikon: (
+        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+          <rect x="3" y="3" width="5.5" height="5.5" rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <rect x="11.5" y="3" width="5.5" height="5.5" rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <rect x="3" y="11.5" width="5.5" height="5.5" rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <rect x="11.5" y="11.5" width="2.5" height="2.5" fill="currentColor" />
+          <rect x="15" y="11.5" width="2" height="2.5" fill="currentColor" />
+          <rect x="11.5" y="15" width="5.5" height="2" fill="currentColor" />
+        </svg>
+      ),
+    },
   ];
 
   const judulHalaman: Record<MenuAdmin, { judul: string; subjudul: string }> = {
@@ -378,6 +417,18 @@ export default function AdminDashboard({
     jadwal: {
       judul: "Jadwal & Slot",
       subjudul: `Atur hari, sesi, dan angka slot. Saat ini ${ringkas.kosong} dari ${ringkas.kapasitas} kursi kosong.`,
+    },
+    guru: {
+      judul: "Profil Guru",
+      subjudul: "Kelola daftar pengajar, deskripsi, dan foto profil yang tampil di slide Pengajar halaman utama.",
+    },
+    berita: {
+      judul: "Berita & Update",
+      subjudul: "Kelola artikel berita, pengumuman, dan foto kegiatan yang tampil di halaman utama dan menu Berita.",
+    },
+    qr: {
+      judul: "QR Pendaftaran",
+      subjudul: "Cetak poster atau kartu QR yang mengarahkan orang tua langsung ke formulir pendaftaran.",
     },
   };
 
@@ -403,7 +454,7 @@ export default function AdminDashboard({
       case "daftar_tunggu":
         return "Daftar tunggu";
       case "dikonfirmasi":
-        return "Diterima";
+        return "Mulai belajar";
       case "status":
         return "Pembaruan";
       case "slot_penuh":
@@ -420,6 +471,7 @@ export default function AdminDashboard({
     if (subTab) setTabPendaftaran(subTab);
     setSidebarMobile(false);
     setNotifDropdown(false);
+    scrollKeAtasInstan();
   }
 
   function tutupSidebar() {
@@ -545,19 +597,19 @@ export default function AdminDashboard({
   }
 
   return (
-    <div className={`min-h-screen ${sidebarDesktop ? "lg:grid lg:grid-cols-[17rem_1fr]" : ""}`}>
+    <div className={`min-h-screen print:block ${sidebarDesktop ? "lg:grid lg:grid-cols-[17rem_1fr]" : ""}`}>
       {sidebarMobile && (
         <button
           type="button"
           aria-label="Tutup navigasi"
           onClick={() => setSidebarMobile(false)}
-          className="fixed inset-0 z-30 bg-ink/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-ink/40 lg:hidden print:hidden"
         />
       )}
 
       {/* Sidebar Mobile Drawer & Desktop Sidebar (bisa ditutup/buka) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-72 bg-white shadow-card transition-transform duration-200 ${
+        className={`fixed inset-y-0 left-0 z-40 w-72 bg-white shadow-card transition-transform duration-200 print:hidden ${
           sidebarMobile ? "translate-x-0" : "-translate-x-full"
         } ${
           sidebarDesktop
@@ -570,7 +622,7 @@ export default function AdminDashboard({
 
       <div className="flex min-w-0 flex-col">
         {/* Topbar Workspace */}
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-paper/90 px-3 py-3 backdrop-blur-sm sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-paper/90 px-3 py-3 backdrop-blur-sm sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8 print:hidden">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <button
               type="button"
@@ -709,7 +761,7 @@ export default function AdminDashboard({
           </div>
         </header>
 
-        <div className="min-w-0 flex-1 space-y-6 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+        <div className="min-w-0 flex-1 space-y-6 px-4 py-5 sm:px-6 lg:px-8 lg:py-7 print:p-0">
           {pesanError && (
             <p className="rounded-panel bg-pink px-4 py-3 text-sm font-bold text-[#b4235a]" role="alert">
               {pesanError}
@@ -719,12 +771,11 @@ export default function AdminDashboard({
           {/* VIEW 1: RINGKASAN */}
           {menuAktif === "ringkasan" && (
             <>
-              <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
+              <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
                 {[
                   { l: "Total pengajuan", v: items.length, tone: "bg-white [--edge:#bba8f2]", teks: "text-violet" },
-                  { l: "Menunggu konfirmasi", v: hitungStatus.menunggu, tone: "bg-lemon [--edge:#cfa91c]", teks: "text-ink" },
+                  { l: "Menunggu konfirmasi test", v: hitungStatus.menunggu, tone: "bg-lemon [--edge:#cfa91c]", teks: "text-ink" },
                   { l: "Daftar tunggu", v: hitungStatus.daftar_tunggu, tone: "bg-lilac [--edge:#bba8f2]", teks: "text-violet" },
-                  { l: "Diterima", v: hitungStatus.diterima, tone: "bg-mint [--edge:#7fcfae]", teks: "text-ok" },
                   { l: "Mulai belajar", v: hitungStatus.mulai_belajar, tone: "bg-violet text-white [--edge:#3b2594]", teks: "text-white" },
                   { l: "Sisa slot", v: ringkas.kosong, tone: "bg-pink [--edge:#e08db3]", teks: "text-violet" },
                 ].map((k) => (
@@ -812,25 +863,25 @@ export default function AdminDashboard({
                 <section className="lapis rounded-card bg-white p-5 [--edge:#7fcfae] sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">Diterima &amp; belajar</h2>
-                      <p className="text-xs text-muted sm:text-sm">Murid yang sudah diterima atau mulai belajar.</p>
+                      <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">Mulai belajar</h2>
+                      <p className="text-xs text-muted sm:text-sm">Murid yang sudah aktif mulai belajar di sesi.</p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => pilihMenu("pendaftaran", "diterima")}
+                      onClick={() => pilihMenu("pendaftaran", "mulai_belajar")}
                       className="cursor-pointer rounded-full bg-mint px-3.5 py-1.5 text-xs font-bold text-ok hover:bg-lemon hover:text-ink"
                     >
-                      Lihat ({diterimaItems.length})
+                      Lihat ({mulaiBelajarItems.length})
                     </button>
                   </div>
 
-                  {diterimaItems.length === 0 ? (
+                  {mulaiBelajarItems.length === 0 ? (
                     <div className="mt-5 rounded-panel bg-lilac-soft/75 p-6 text-center">
-                      <p className="text-sm text-muted">Belum ada murid yang diterima.</p>
+                      <p className="text-sm text-muted">Belum ada murid yang mulai belajar.</p>
                     </div>
                   ) : (
                     <ul className="mt-4 space-y-3">
-                      {diterimaItems.slice(0, 5).map((item) => (
+                      {mulaiBelajarItems.slice(0, 5).map((item) => (
                         <li key={item.id} className="rounded-panel bg-mint/45 p-3.5">
                           <div className="flex items-center justify-between gap-2">
                             <p className="font-bold text-ink">{item.namaAnak}</p>
@@ -903,10 +954,10 @@ export default function AdminDashboard({
                     >
                       <option value="">Semua sesi</option>
                       {jadwalLive.map((d) => (
-                        <optgroup key={d.hari} label={d.hari}>
+                        <optgroup key={d.pengajar} label={d.pengajar}>
                           {d.sesi.map((s) => (
                             <option key={s.id} value={s.id}>
-                              {d.hari}, {s.mulai}–{s.selesai}
+                              {d.pengajar} · {s.kelas} ({s.mulai}–{s.selesai})
                             </option>
                           ))}
                         </optgroup>
@@ -1135,7 +1186,7 @@ export default function AdminDashboard({
                         ))}
                       </select>
                       <p className="mt-1.5 text-[11px] leading-snug text-muted">
-                        Alur: Menunggu konfirmasi, lalu Daftar tunggu atau Diterima, lalu Mulai belajar. Mengubah status tidak
+                        Alur: Menunggu konfirmasi test, lalu Daftar tunggu atau Mulai belajar. Mengubah status tidak
                         mengubah angka slot; atur angka di menu Jadwal &amp; Slot.
                       </p>
                     </div>
@@ -1155,10 +1206,10 @@ export default function AdminDashboard({
                           <option value={selectedItem.sesiId}>{selectedItem.sesiLabel || "Sesi sudah dihapus"} (sudah tidak ada)</option>
                         )}
                         {jadwalLive.map((d) => (
-                          <optgroup key={d.hari} label={d.hari}>
+                          <optgroup key={d.pengajar} label={d.pengajar}>
                             {d.sesi.map((s) => (
                               <option key={s.id} value={s.id}>
-                                {d.hari}, {s.mulai}–{s.selesai} · {s.kosong > 0 ? `${s.kosong} kosong` : "Penuh"}
+                                {d.pengajar} · {s.kelas} ({s.mulai}–{s.selesai}) · {s.kosong > 0 ? `${s.kosong} kosong` : "Penuh"}
                               </option>
                             ))}
                           </optgroup>
@@ -1288,15 +1339,35 @@ export default function AdminDashboard({
             <KontenEditor konten={konten} onChange={(k) => setKonten(k)} onTidakSah={() => router.refresh()} />
           )}
 
+          {/* VIEW 5: PROFIL GURU */}
+          {menuAktif === "guru" && (
+            <GuruEditor konten={konten} onChange={(k) => setKonten(k)} onTidakSah={() => router.refresh()} />
+          )}
+
+          {/* VIEW 6: BERITA & UPDATE */}
+          {menuAktif === "berita" && (
+            <BeritaEditor konten={konten} onChange={(k) => setKonten(k)} onTidakSah={() => router.refresh()} />
+          )}
+
           {/* VIEW 3: JADWAL & SLOT */}
           {menuAktif === "jadwal" && (
             <JadwalEditor
               config={config}
               aktifPerSesi={aktifPerSesi}
+              tungguPerSesi={tungguPerSesi}
+              onLihatTunggu={(sesiId) => {
+                setMenuAktif("pendaftaran");
+                setTabPendaftaran("daftar_tunggu");
+                setFilterSesi(sesiId);
+                setSelectedId(null);
+              }}
               onChange={(c) => setConfig(c)}
               onTidakSah={() => router.refresh()}
             />
           )}
+
+          {/* VIEW 5: QR PENDAFTARAN */}
+          {menuAktif === "qr" && <QrPendaftaran />}
         </div>
       </div>
     </div>

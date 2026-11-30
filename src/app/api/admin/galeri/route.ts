@@ -2,16 +2,7 @@ import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { hapusFoto, tambahFoto, ubahFoto } from "@/lib/kontenStore";
-
-const MAKS_BYTE = 4 * 1024 * 1024; // 4 MB
-
-// Kenali jenis gambar dari isi file (bukan dari nama atau tipe yang dikirim browser).
-function jenisGambar(b: Buffer): "jpg" | "png" | "webp" | null {
-  if (b.length > 12 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpg";
-  if (b.length > 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "png";
-  if (b.length > 12 && b.subarray(0, 4).toString("ascii") === "RIFF" && b.subarray(8, 12).toString("ascii") === "WEBP") return "webp";
-  return null;
-}
+import { MAKS_BYTE_GAMBAR, validasiBufferGambar } from "@/lib/uploadGambar";
 
 async function butuhAdmin() {
   return (await isAdminAuthenticated()) ? null : NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
@@ -28,19 +19,13 @@ export async function POST(request: Request) {
   if (tolak) return tolak;
 
   const panjang = Number(request.headers.get("content-length") ?? "0");
-  if (panjang > MAKS_BYTE) {
+  if (panjang > MAKS_BYTE_GAMBAR) {
     return NextResponse.json({ error: "Ukuran foto maksimal 4 MB. Perkecil dulu fotonya." }, { status: 413 });
   }
   const isi = Buffer.from(await request.arrayBuffer().catch(() => new ArrayBuffer(0)));
-  if (isi.length === 0) {
-    return NextResponse.json({ error: "Pilih file foto terlebih dahulu." }, { status: 400 });
-  }
-  if (isi.length > MAKS_BYTE) {
-    return NextResponse.json({ error: "Ukuran foto maksimal 4 MB. Perkecil dulu fotonya." }, { status: 413 });
-  }
-  const jenis = jenisGambar(isi);
-  if (!jenis) {
-    return NextResponse.json({ error: "Format foto harus JPG, PNG, atau WebP." }, { status: 400 });
+  const cek = validasiBufferGambar(isi);
+  if (!cek.ok) {
+    return NextResponse.json({ error: cek.error }, { status: cek.status });
   }
 
   let keterangan = "";
@@ -51,7 +36,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const konten = await tambahFoto(isi, jenis, keterangan);
+    const konten = await tambahFoto(cek.isi, cek.jenis, keterangan);
     revalidateTag("konten", { expire: 0 });
     return NextResponse.json({ konten }, { status: 201 });
   } catch (e) {

@@ -48,13 +48,13 @@ export default function BottomNav() {
           </Link>
         </li>
         <li className="flex flex-1">
-          <a href="#tanya" className={item}>
+          <Link href="/cek-status" className={item}>
             <Ikon>
-              <circle cx="12" cy="12" r="8.5" />
-              <path d="M9.6 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8M12 16.8h.01" />
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4 4" />
             </Ikon>
-            Tanya
-          </a>
+            Status
+          </Link>
         </li>
         <li className="flex flex-1">
           <a href="#kontak" className={item}>

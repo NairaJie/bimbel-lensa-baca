@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo, navItems } from "@/components/BrandMark";
+import { Logo, navItems, SosialIkonBar } from "@/components/BrandMark";
 import { kontak, lembaga, program } from "@/content/lembaga";
 
 async function Tahun() {
@@ -50,14 +50,14 @@ export default function SiteFooter() {
           <ul className="mt-4 space-y-3">
             <li>{kontak.alamat}</li>
             <li>{kontak.jam}</li>
-            {kontak.hubungi.map((h) => (
-              <li key={h.nama}>
-                <a href={`https://wa.me/${h.whatsapp}`} className="font-bold text-lemon underline underline-offset-4">
-                  {h.telepon}
-                </a>{" "}
-                ({h.nama})
-              </li>
-            ))}
+            <li className="pt-1">
+              <SosialIkonBar
+                waHref={`https://wa.me/${kontak.whatsapp}`}
+                igHref={kontak.instagram.url}
+                igHandle={kontak.instagram.handle}
+                ukuran="footer"
+              />
+            </li>
           </ul>
         </div>
       </div>

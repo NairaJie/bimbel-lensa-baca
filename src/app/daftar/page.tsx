@@ -72,7 +72,7 @@ export default async function DaftarPage() {
               rel="noopener noreferrer"
               className="chunky inline-flex w-full items-center justify-center rounded-full bg-white px-4 py-2.5 text-sm font-bold text-ink [--edge:#7fcfae] hover:bg-lemon sm:w-auto"
             >
-              Chat {h.nama} ({h.telepon})
+              Chat {h.nama} via WhatsApp
             </a>
           ))}
         </div>
