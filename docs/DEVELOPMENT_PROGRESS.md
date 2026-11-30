@@ -57,6 +57,11 @@
 
 ## Log sesi
 
+### 1 Desember 2026 (push dan deploy)
+- Commit `96efd01` di-push ke `main`, lalu di-deploy ke produksi Vercel (https://bimbel-lensa-baca.vercel.app) dari salinan bersih commit tersebut.
+- Dicek di live: halaman utama, daftar, cek status, berita, admin, dan API slot merespons 200; cek status dengan kode palsu menjawab 404 (query database jalan). Login admin dan unduh poster di live belum diuji.
+- Belum diatur di Vercel: `UPSTASH_REDIS_*`, jadi batas percobaan cek status hanya per instance server.
+
 ### 30 November 2026 (gabung branch `satria`)
 - Commit `595bda4` digabung ke `main` lokal (merge `75e0466`), belum di-push dan belum di-deploy.
 - Isi menurut pesan commit: profil pengajar, berita, cek status (`/cek-status`, FR-11), QR pendaftaran, slot per pengajar, smooth scroll (dependensi baru `lenis`).
