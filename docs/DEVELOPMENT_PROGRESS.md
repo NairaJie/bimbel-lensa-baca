@@ -57,6 +57,10 @@
 
 ## Log sesi
 
+### 3 Desember 2026 (deploy Isi Kelas, daftar tunggu, WhatsApp, testimoni)
+- Commit `0c44867` dan `4b8d3c4` di-push ke `main` lalu di-deploy ke produksi Vercel (https://bimbel-lensa-baca.vercel.app). Database yang sama dengan lokal (tabel `siswa`, kolom `pendaftar_id`, `pesan_ortu`, `ditawari_pada` sudah ada).
+- Dicek di live: beranda, daftar, cek status, berita, admin, dan API slot 200; cek status kode palsu 404 (query jalan); API admin siswa dan ekspor 401 tanpa login; `/api/slots` tidak memuat data anak. Login admin dan klik fitur baru di live belum diuji.
+
 ### 3 Desember 2026 (daftar tunggu, teks WhatsApp, testimoni)
 - **Daftar tunggu:** nomor antrean per sesi (urut waktu daftar) di daftar dan detail pendaftar; di tab Daftar tunggu ada kotak "Kursi yang bisa ditawarkan" (kursi longgar di Isi Kelas / angka website, jumlah yang menunggu) dengan tombol "Tawarkan ke {nama}" yang membuka WhatsApp berisi tawaran kursi dan mencatat waktu ditawari (kolom baru `pendaftar.ditawari_pada`; jalankan `npm run db:setup`) + notifikasi. Tidak mengubah angka slot website; setelah orang tua setuju, status diubah ke Mulai belajar (otomatis masuk Isi Kelas).
 - **Teks WhatsApp** dirapikan di `src/lib/pesanWa.ts`: sapaan menurut hubungan (Bunda/Ayah/Kak/Bapak-Ibu), nada hangat, dan beda untuk tiap status (menunggu, daftar tunggu + urutan antrean, tawaran kursi, mulai belajar, ditolak, dibatalkan). Pesan dari orang tua ke admin (tombol di website, setelah daftar, cek status) juga ramah. Tombol WhatsApp di admin berlabel sesuai status. Tidak ada data pribadi anak selain nama panggilan di pesan ke orang tua.
