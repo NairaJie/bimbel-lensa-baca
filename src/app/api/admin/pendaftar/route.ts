@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { addNotifikasi } from "@/lib/notifStore";
-import { addPendaftar, findDuplicatePendaftar } from "@/lib/pendaftarStore";
+import { addPendaftar, deletePendaftar, findDuplicatePendaftar } from "@/lib/pendaftarStore";
+import { masukkanDariPendaftar, SiswaError } from "@/lib/siswaStore";
 import { bangunJadwal, cariSesiDiJadwal, formatLabelSesi } from "@/lib/slotHelper";
 import { getJadwalConfig } from "@/lib/slotStore";
 import { labelStatus, statusValid } from "@/lib/statusPendaftar";
@@ -45,7 +46,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const { jadwal } = bangunJadwal(await getJadwalConfig());
+  const config = await getJadwalConfig();
+  const { jadwal } = bangunJadwal(config);
   const sesi = cariSesiDiJadwal(jadwal, d.sesiId);
   if (!sesi) {
     return NextResponse.json({ error: "Sesi kelas yang dipilih tidak ditemukan." }, { status: 400 });
@@ -59,6 +61,20 @@ export async function POST(request: Request) {
     sumber: "manual",
     catatanAdmin,
   });
+
+  // Input manual langsung berstatus Mulai belajar: anak ikut masuk ke daftar kelas, atau dibatalkan bila sesinya penuh.
+  if (item.status === "mulai_belajar") {
+    try {
+      await masukkanDariPendaftar(
+        { id: item.id, kode: item.kode, namaAnak: item.namaAnak, namaOrtu: item.namaOrtu, noHp: item.noHp, sesiId: item.sesiId },
+        new Map(config.sesi.map((s) => [s.id, s.kapasitas] as const)),
+      );
+    } catch (e) {
+      await deletePendaftar(item.id);
+      if (e instanceof SiswaError) return NextResponse.json({ error: e.message }, { status: e.status });
+      throw e;
+    }
+  }
 
   await addNotifikasi({
     jenis: "status",

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { addNotifikasi } from "@/lib/notifStore";
+import { keluarkanDariPendaftar, masukkanDariPendaftar, SiswaError } from "@/lib/siswaStore";
 import { deletePendaftar, getPendaftarById, updatePendaftar } from "@/lib/pendaftarStore";
 import { bangunJadwal, cariSesiDiJadwal, formatLabelSesi } from "@/lib/slotHelper";
 import { getJadwalConfig } from "@/lib/slotStore";
@@ -33,10 +34,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
   const status = statusValid(rec.status) ? rec.status : current.status;
 
+  const config = await getJadwalConfig();
   let sesiId = current.sesiId;
   let sesiLabel = current.sesiLabel;
   if (typeof rec.sesiId === "string" && rec.sesiId.trim() && rec.sesiId !== current.sesiId) {
-    const { jadwal } = bangunJadwal(await getJadwalConfig());
+    const { jadwal } = bangunJadwal(config);
     const target = cariSesiDiJadwal(jadwal, rec.sesiId.trim());
     if (!target) {
       return NextResponse.json({ error: "Sesi kelas tidak valid." }, { status: 400 });
@@ -55,9 +57,27 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     pesanOrtu = rec.pesanOrtu.trim().slice(0, 500);
   }
 
-  // Angka slot diubah admin secara manual (tab Jadwal). Mengubah status tidak mengubah angka slot.
+  // Status "Mulai belajar" memasukkan anak ke daftar kelas (menu Isi Kelas) pada sesinya; status lain mengeluarkannya.
+  // Dilakukan sebelum status disimpan: bila sesi penuh, perubahan status dibatalkan dan admin diberi tahu.
+  try {
+    // Hanya saat baru menjadi Mulai belajar atau saat sesinya berubah. Menyimpan catatan saja tidak boleh memasukkan ulang
+    // anak yang sengaja sudah dikeluarkan dari kelas.
+    if (status === "mulai_belajar" && (current.status !== "mulai_belajar" || sesiId !== current.sesiId)) {
+      await masukkanDariPendaftar(
+        { id: current.id, kode: current.kode, namaAnak: current.namaAnak, namaOrtu: current.namaOrtu, noHp: current.noHp, sesiId },
+        new Map(config.sesi.map((s) => [s.id, s.kapasitas] as const)),
+      );
+    } else if (current.status === "mulai_belajar") {
+      await keluarkanDariPendaftar(current.id);
+    }
+  } catch (e) {
+    if (e instanceof SiswaError) return NextResponse.json({ error: e.message }, { status: e.status });
+    throw e;
+  }
+
   const updated = await updatePendaftar(id, { status, sesiId, sesiLabel, catatanAdmin, pesanOrtu });
   if (!updated) {
+    await keluarkanDariPendaftar(current.id);
     return NextResponse.json({ error: "Data pendaftar tidak ditemukan." }, { status: 404 });
   }
 
@@ -87,6 +107,7 @@ export async function DELETE(_request: Request, context: { params: Promise<{ id:
 
   const { id } = await context.params;
   const deleted = await deletePendaftar(id);
+  if (deleted) await keluarkanDariPendaftar(deleted.id);
   if (!deleted) {
     return NextResponse.json({ error: "Data pendaftar tidak ditemukan." }, { status: 404 });
   }

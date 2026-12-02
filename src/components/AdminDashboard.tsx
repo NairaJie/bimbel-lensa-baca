@@ -9,6 +9,7 @@ import JadwalEditor from "@/components/JadwalEditor";
 import KontenEditor from "@/components/KontenEditor";
 import GuruEditor from "@/components/GuruEditor";
 import type { Konten } from "@/lib/konten";
+import KelasEditor from "@/components/KelasEditor";
 import PendaftarManualForm from "@/components/PendaftarManualForm";
 import QrPendaftaran from "@/components/QrPendaftaran";
 import { scrollKeAtasInstan } from "@/components/SmoothScroll";
@@ -26,7 +27,7 @@ import {
   warnaStatus,
 } from "@/lib/statusPendaftar";
 
-type MenuAdmin = "ringkasan" | "pendaftaran" | "jadwal" | "konten" | "guru" | "berita" | "qr";
+type MenuAdmin = "ringkasan" | "pendaftaran" | "jadwal" | "kelas" | "konten" | "guru" | "berita" | "qr";
 type TabPendaftaran = "semua" | StatusPendaftar;
 
 const avatarWarna = ["bg-pink text-violet", "bg-mint text-ok", "bg-lemon text-ink", "bg-lilac text-violet"];
@@ -112,6 +113,13 @@ export default function AdminDashboard({
   const [konten, setKonten] = useState<Konten>(initialKonten);
 
   const [menuAktif, setMenuAktif] = useState<MenuAdmin>("ringkasan");
+  // Pengajar yang dibuka saat berpindah antara Jadwal & Slot dan Isi Kelas (key dipakai untuk memuat ulang tab-nya).
+  const [fokusPengajar, setFokusPengajar] = useState<{ nama: string; n: number } | null>(null);
+  const lompat = (menu: MenuAdmin, nama: string) => {
+    setFokusPengajar((f) => ({ nama, n: (f?.n ?? 0) + 1 }));
+    setMenuAktif(menu);
+    scrollKeAtasInstan();
+  };
   const [tabPendaftaran, setTabPendaftaran] = useState<TabPendaftaran>("semua");
   const [filterSesi, setFilterSesi] = useState("");
   const [filterSumber, setFilterSumber] = useState<"" | "form" | "manual">("");
@@ -354,6 +362,17 @@ export default function AdminDashboard({
       ),
     },
     {
+      id: "kelas",
+      label: "Isi Kelas",
+      ikon: (
+        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+          <circle cx="7" cy="7" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <circle cx="14" cy="8" r="2.1" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M2.5 16c.3-2.8 2.3-4.2 4.5-4.2s4.2 1.4 4.5 4.2M12.5 12.3c2.2-.3 4.4.8 5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      ),
+    },
+    {
       id: "konten",
       label: "Konten Website",
       ikon: (
@@ -404,6 +423,19 @@ export default function AdminDashboard({
     },
   ];
 
+  // Menu dikelompokkan: operasional harian (pendaftaran, jadwal, kelas) dan pengelolaan isi website.
+  const kelompokMenu: { judul: string | null; menu: typeof navMenu }[] = [
+    { judul: null, menu: navMenu.filter((m) => m.id === "ringkasan") },
+    {
+      judul: "Pendaftaran & Operasional",
+      menu: navMenu.filter((m) => ["pendaftaran", "jadwal", "kelas", "qr"].includes(m.id)),
+    },
+    {
+      judul: "Konten Website",
+      menu: navMenu.filter((m) => ["konten", "guru", "berita"].includes(m.id)),
+    },
+  ];
+
   const judulHalaman: Record<MenuAdmin, { judul: string; subjudul: string }> = {
     ringkasan: {
       judul: "Ringkasan",
@@ -420,6 +452,10 @@ export default function AdminDashboard({
     jadwal: {
       judul: "Jadwal & Slot",
       subjudul: `Atur hari, sesi, dan angka slot. Saat ini ${ringkas.kosong} dari ${ringkas.kapasitas} kursi kosong.`,
+    },
+    kelas: {
+      judul: "Isi Kelas",
+      subjudul: "Lihat siapa saja di tiap sesi dan pengajar. Impor dari Excel (CSV) atau ekspor jadwal kelas.",
     },
     guru: {
       judul: "Profil Guru",
@@ -513,37 +549,45 @@ export default function AdminDashboard({
             </button>
           </div>
 
-          <p className="mt-7 px-3 text-[11px] font-bold uppercase tracking-wider text-muted">Menu</p>
-          <nav className="mt-2 space-y-1.5" aria-label="Navigasi Admin">
-            {navMenu.map((nav) => {
-              const aktif = menuAktif === nav.id;
-              return (
-                <button
-                  key={nav.id}
-                  type="button"
-                  onClick={() => pilihMenu(nav.id)}
-                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-panel px-3.5 py-2.5 text-left text-sm font-bold transition-colors ${
-                    aktif
-                      ? "bg-violet text-white shadow-[0_4px_0_0_#3b2594]"
-                      : "text-muted hover:bg-lilac-soft hover:text-ink"
-                  }`}
-                >
-                  <span className="flex items-center gap-3">
-                    {nav.ikon}
-                    <span>{nav.label}</span>
-                  </span>
-                  {typeof nav.jumlah === "number" && (
-                    <span
-                      className={`min-w-6 rounded-full px-2 py-0.5 text-center text-xs font-bold ${
-                        aktif ? "bg-white/20 text-white" : nav.badgeTone
+          <nav className="mt-7 space-y-5" aria-label="Navigasi Admin">
+            {kelompokMenu.map((k) => (
+              <div key={k.judul ?? "utama"}>
+                {k.judul && (
+                  <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-muted">{k.judul}</p>
+                )}
+                <div className={`${k.judul ? "mt-2" : ""} space-y-1.5`}>
+                  {k.menu.map((nav) => {
+                  const aktif = menuAktif === nav.id;
+                  return (
+                    <button
+                      key={nav.id}
+                      type="button"
+                      onClick={() => pilihMenu(nav.id)}
+                      className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-panel px-3.5 py-2.5 text-left text-sm font-bold transition-colors ${
+                        aktif
+                          ? "bg-violet text-white shadow-[0_4px_0_0_#3b2594]"
+                          : "text-muted hover:bg-lilac-soft hover:text-ink"
                       }`}
                     >
-                      {nav.jumlah}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+                      <span className="flex items-center gap-3">
+                        {nav.ikon}
+                        <span>{nav.label}</span>
+                      </span>
+                      {typeof nav.jumlah === "number" && (
+                        <span
+                          className={`min-w-6 rounded-full px-2 py-0.5 text-center text-xs font-bold ${
+                            aktif ? "bg-white/20 text-white" : nav.badgeTone
+                          }`}
+                        >
+                          {nav.jumlah}
+                        </span>
+                      )}
+                    </button>
+                  );
+                  })}
+                </div>
+              </div>
+            ))}
           </nav>
 
           <p className="mt-7 px-3 text-[11px] font-bold uppercase tracking-wider text-muted">Tautan Cepat</p>
@@ -1378,7 +1422,10 @@ export default function AdminDashboard({
           {/* VIEW 3: JADWAL & SLOT */}
           {menuAktif === "jadwal" && (
             <JadwalEditor
+              key={`jadwal-${fokusPengajar?.n ?? 0}`}
               config={config}
+              pengajarAwal={fokusPengajar?.nama}
+              onLihatKelas={(nama) => lompat("kelas", nama)}
               aktifPerSesi={aktifPerSesi}
               tungguPerSesi={tungguPerSesi}
               onLihatTunggu={(sesiId) => {
@@ -1388,6 +1435,18 @@ export default function AdminDashboard({
                 setSelectedId(null);
               }}
               onChange={(c) => setConfig(c)}
+              onTidakSah={() => router.refresh()}
+            />
+          )}
+
+          {/* VIEW: ISI KELAS */}
+          {menuAktif === "kelas" && (
+            <KelasEditor
+              key={`kelas-${fokusPengajar?.n ?? 0}`}
+              config={config}
+              pengajarAwal={fokusPengajar?.nama}
+              onAturSesi={(nama) => lompat("jadwal", nama)}
+              onBerubah={() => void syncData(true)}
               onTidakSah={() => router.refresh()}
             />
           )}

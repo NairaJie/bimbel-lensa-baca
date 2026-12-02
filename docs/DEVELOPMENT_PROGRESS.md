@@ -57,6 +57,18 @@
 
 ## Log sesi
 
+### 3 Desember 2026 (menu Isi Kelas)
+- Fitur bantu admin (permintaan user, bukan bagian Bab II): menu **Isi Kelas** untuk melihat dan mengatur anak per pengajar dan sesi (maks. 6 anak per sesi), impor dari Excel (disimpan sebagai CSV), ekspor daftar (bisa diimpor lagi), ekspor jadwal (tabel sesi x pengajar), dan templat.
+- Keputusan user: data di tabel baru `siswa` (hanya nama anak, nama ortu, no HP, sesi, catatan; tanpa alamat/tanggal lahir); angka terisi di website otomatis dari daftar ini (jika daftar masih kosong, angka manual lama tetap dipakai); format CSV saja, tanpa pustaka baru.
+- Kode: `supabase/schema.sql` (tabel `siswa`, jalankan `npm run db:setup`), `src/lib/siswaStore.ts`, `csv.ts`, `imporSiswa.ts`, API `/api/admin/siswa` (+ `/impor`, `/ekspor`), `KelasEditor.tsx`. Menghapus sesi/pengajar atau mengecilkan kapasitas ditolak bila masih ada anak di dalamnya.
+- Diuji dengan data sementara (sudah dihapus): impor titik koma dan koma, kolom salah, duplikat, sesi penuh, 3 penambahan bersamaan ke sesi yang tersisa 1 kursi (hanya 1 lolos), angka terisi otomatis. Tampilan dicek dengan data contoh; alur login dan unduh file belum diuji.
+- Tampilan Isi Kelas berupa tabel per tab pengajar (permintaan user). Menu sidebar admin dikelompokkan: Ringkasan | Pendaftaran & Operasional (Pendaftaran, Jadwal & Slot, Isi Kelas, QR Pendaftaran) | Konten Website (Konten Website, Profil Guru, Berita & Update).
+- Isi Kelas tersambung ke pendaftaran: status **Mulai belajar** memasukkan anak ke sesinya (kolom baru `siswa.pendaftar_id`; jalankan `npm run db:setup`), status lain mengeluarkannya, menghapus pendaftar juga mengeluarkannya, dan input manual berstatus Mulai belajar ikut masuk. Bila sesi penuh atau sesinya sudah tidak ada di jadwal, perubahan status ditolak dengan pesan. Memindahkan anak dari pendaftaran di Isi Kelas ikut mengubah sesi pendaftarnya. Dua pendaftar uji lama masih memakai id sesi hari lama (`Senin-08.00`, `Selasa-09.30`) sehingga tidak bisa masuk kelas sampai sesinya diganti.
+- Menghapus anak yang berasal dari pendaftaran di Isi Kelas harus disetujui admin ("Hapus & batalkan pendaftaran?") dan mengubah status pendaftarnya menjadi Dibatalkan (+ notifikasi), supaya status tidak tertinggal Mulai belajar (keputusan user, 3 Des 2026). Menyimpan perubahan lain pada pendaftar berstatus Mulai belajar tidak lagi memasukkan ulang anak ke kelas; itu hanya terjadi saat status baru menjadi Mulai belajar atau sesinya berubah.
+- KEPUTUSAN user (3 Des 2026): angka slot di website/Jadwal & Slot TIDAK otomatis dari Isi Kelas. Alasan: kursi yang kosong di kelas belum tentu langsung dibuka untuk pendaftar baru (daftar tunggu didahulukan), jadi admin yang membuka slot secara manual. Sinkronisasi otomatis dan saklarnya dihapus; Jadwal & Slot hanya menampilkan petunjuk "Isi Kelas: N anak" per sesi (kuning bila kelas lebih longgar dari angka Terisi). Kapasitas 6 per sesi tetap dijaga di Isi Kelas.
+- Isi Kelas dan Jadwal & Slot saling tertaut ("Atur sesi", "Lihat isi kelas"), tab pengajar ikut terbawa.
+- Data DUMMY: `npm run db:dummy-kelas` mengisi tiap sesi sesuai angka terisi di jadwal (catatan = DUMMY, 85 anak); `npm run db:dummy-kelas -- --hapus` menghapusnya. Anak dummy tidak mengubah angka slot website, tapi hapus sebelum mengimpor data asli.
+
 ### 1 Desember 2026 (push dan deploy)
 - Commit `96efd01` di-push ke `main`, lalu di-deploy ke produksi Vercel (https://bimbel-lensa-baca.vercel.app) dari salinan bersih commit tersebut.
 - Dicek di live: halaman utama, daftar, cek status, berita, admin, dan API slot merespons 200; cek status dengan kode palsu menjawab 404 (query database jalan). Login admin dan unduh poster di live belum diuji.

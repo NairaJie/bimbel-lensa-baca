@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { KAPASITAS_MAKS } from "@/lib/hari";
+import { hitungSiswaPerSesi } from "@/lib/siswaStore";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { addNotifikasi } from "@/lib/notifStore";
 import {
@@ -93,6 +94,14 @@ export async function POST(request: Request) {
       }
       case "hapus_pengajar": {
         const pengajar = typeof r.pengajar === "string" ? r.pengajar : "";
+        const perSesi = await hitungSiswaPerSesi().catch(() => ({}) as Record<string, number>);
+        const anak = sekarang.sesi.filter((s) => s.pengajar === pengajar).reduce((n, s) => n + (perSesi[s.id] ?? 0), 0);
+        if (anak > 0) {
+          return NextResponse.json(
+            { error: `${pengajar} masih punya ${anak} anak di menu Isi Kelas. Pindahkan atau hapus anaknya dulu.` },
+            { status: 409 },
+          );
+        }
         const config = await hapusPengajar(pengajar);
         await addNotifikasi({
           jenis: "dihapus",
@@ -111,11 +120,25 @@ export async function POST(request: Request) {
         const cek = cekSesi(r, sekarang.pengajar);
         if (!id) return NextResponse.json({ error: "ID sesi wajib diisi." }, { status: 400 });
         if (!cek.ok) return NextResponse.json({ error: cek.error }, { status: 400 });
+        const anak = (await hitungSiswaPerSesi().catch(() => ({}) as Record<string, number>))[id] ?? 0;
+        if (cek.data.kapasitas < anak) {
+          return NextResponse.json(
+            { error: `Sesi ini berisi ${anak} anak. Kapasitas tidak bisa lebih kecil dari itu.` },
+            { status: 409 },
+          );
+        }
         return NextResponse.json({ config: await ubahSesi(id, cek.data) });
       }
       case "hapus_sesi": {
         const id = typeof r.id === "string" ? r.id : "";
         if (!id) return NextResponse.json({ error: "ID sesi wajib diisi." }, { status: 400 });
+        const anak = (await hitungSiswaPerSesi().catch(() => ({}) as Record<string, number>))[id] ?? 0;
+        if (anak > 0) {
+          return NextResponse.json(
+            { error: `Sesi ini masih berisi ${anak} anak di menu Isi Kelas. Pindahkan atau hapus anaknya dulu.` },
+            { status: 409 },
+          );
+        }
         return NextResponse.json({ config: await hapusSesi(id) });
       }
       default:

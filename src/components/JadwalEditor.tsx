@@ -9,6 +9,8 @@ type Props = {
   aktifPerSesi: Record<string, number>;
   tungguPerSesi: Record<string, number>;
   onLihatTunggu: (sesiId: string) => void;
+  onLihatKelas: (pengajar: string) => void;
+  pengajarAwal?: string;
   onChange: (config: JadwalConfig) => void;
   onTidakSah: () => void;
 };
@@ -41,6 +43,8 @@ function formatTanggal(iso: string): string {
 
 function BarisSesi({
   sesi,
+  anakKelas,
+  onLihatKelas,
   menyimpan,
   aktif,
   tunggu,
@@ -49,6 +53,8 @@ function BarisSesi({
   onHapus,
 }: {
   sesi: SlotConfigShape;
+  anakKelas?: number; // jumlah anak di Isi Kelas (hanya petunjuk, tidak mengubah angka terisi)
+  onLihatKelas: () => void;
   menyimpan: boolean;
   aktif: number;
   tunggu: number;
@@ -165,6 +171,19 @@ function BarisSesi({
             <span className={`text-sm font-bold md:min-w-24 ${penuh ? "text-muted" : "text-ok"}`}>
               {penuh ? "Penuh" : `${kosong} slot kosong`}
             </span>
+            {anakKelas !== undefined && (
+              <button
+                type="button"
+                onClick={onLihatKelas}
+                title="Jumlah anak yang tercatat di menu Isi Kelas. Angka Terisi di atas diatur manual dan tidak ikut berubah."
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-bold hover:bg-lemon ${
+                  anakKelas < draft.terisi ? "bg-lemon text-ink" : "bg-white text-violet"
+                }`}
+              >
+                Isi Kelas: {anakKelas} anak
+                {anakKelas < draft.terisi ? ` · ${draft.terisi - anakKelas} kursi lebih longgar` : ""} →
+              </button>
+            )}
           </div>
 
           {tunggu > 0 && (
@@ -242,10 +261,12 @@ export default function JadwalEditor({
   aktifPerSesi,
   tungguPerSesi,
   onLihatTunggu,
+  onLihatKelas,
+  pengajarAwal,
   onChange,
   onTidakSah,
 }: Props) {
-  const [pengajarAktif, setPengajarAktif] = useState<string>(config.pengajar[0] ?? "");
+  const [pengajarAktif, setPengajarAktif] = useState<string>(pengajarAwal ?? config.pengajar[0] ?? "");
   const [menyimpan, setMenyimpan] = useState(false);
   const [error, setError] = useState("");
   const [formPengajarTerbuka, setFormPengajarTerbuka] = useState(false);
@@ -349,7 +370,16 @@ export default function JadwalEditor({
         <p className="mt-1.5 text-sm text-muted">
           Murid belajar setiap <strong>{HARI_BELAJAR_TEKS}</strong> pada jam sesi &amp; bersama pengajar yang sama (maks. 6 murid per sesi). Jika suatu sesi ada kursi kosong, kurangi angka <strong>Terisi</strong> lalu tawarkan ke murid di <strong>daftar tunggu</strong>.
         </p>
-        <p className="mt-1.5 text-xs font-bold text-violet md:mt-2">Terakhir diperbarui: {formatTanggal(config.diperbarui)}</p>
+        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 md:mt-2">
+          <p className="text-xs font-bold text-violet">Terakhir diperbarui: {formatTanggal(config.diperbarui)}</p>
+          <button
+            type="button"
+            onClick={() => onLihatKelas(pengajar)}
+            className="cursor-pointer rounded-full bg-lilac px-3.5 py-1.5 text-xs font-bold text-violet hover:bg-lemon"
+          >
+            Lihat isi kelas {pengajar} →
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -499,6 +529,8 @@ export default function JadwalEditor({
                   <BarisSesi
                     key={`${s.id}|${s.mulai}|${s.selesai}|${s.kelas}|${s.usia}|${s.kapasitas}|${s.terisi}`}
                     sesi={s}
+                    anakKelas={config.anakPerSesi?.[s.id]}
+                    onLihatKelas={() => onLihatKelas(pengajar)}
                     menyimpan={menyimpan}
                     aktif={aktifPerSesi[s.id] ?? 0}
                     tunggu={tungguPerSesi[s.id] ?? 0}

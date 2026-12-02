@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { jadwal as jadwalAwal, pengajarBawaan } from "@/content/lembaga";
 import { bacaDokumen, ubahDokumen } from "@/lib/db";
 import type { JadwalConfig, SlotConfigShape } from "@/lib/slotHelper";
+import { hitungSiswaPerSesi } from "@/lib/siswaStore";
 
 export type SlotItemConfig = SlotConfigShape;
 
@@ -53,15 +54,25 @@ function idBaru(config: JadwalConfig): string {
   return `s${randomBytes(6).toString("hex")}`;
 }
 
+// Menyertakan jumlah anak per sesi dari menu Isi Kelas sebagai petunjuk untuk admin. Angka `terisi` tidak diubah: kursi yang
+// kosong di kelas belum tentu langsung dibuka untuk pendaftar baru (daftar tunggu didahulukan), jadi admin yang memutuskan.
+async function sertakanJumlahAnak(config: JadwalConfig): Promise<JadwalConfig> {
+  try {
+    return { ...config, anakPerSesi: await hitungSiswaPerSesi() };
+  } catch {
+    return config;
+  }
+}
+
 // Baca jadwal untuk halaman publik. Jika database masih menyimpan format lama (berbasis hari), pakai bawaan berbasis pengajar.
 export async function getJadwalConfig(): Promise<JadwalConfig> {
   try {
     const nilai = await bacaDokumen<unknown>(KUNCI);
-    if (formatValid(nilai)) return rapikan(nilai);
+    if (formatValid(nilai)) return sertakanJumlahAnak(rapikan(nilai));
   } catch (e) {
     console.error("Gagal membaca jadwal dari database:", e instanceof Error ? e.message : e);
   }
-  return bawaan();
+  return sertakanJumlahAnak(bawaan());
 }
 
 // Satu pintu untuk semua perubahan: baca-ubah-tulis dalam transaksi, `diperbarui` otomatis diisi.
@@ -69,7 +80,7 @@ function ubah(fn: (config: JadwalConfig) => JadwalConfig): Promise<JadwalConfig>
   return ubahDokumen<JadwalConfig>(KUNCI, bawaan, (nilai) => {
     const dasar = formatValid(nilai) ? rapikan(nilai) : bawaan();
     return rapikan({ ...fn(dasar), diperbarui: new Date().toISOString() });
-  });
+  }).then(sertakanJumlahAnak);
 }
 
 export type InputSesi = Omit<SlotConfigShape, "id">;

@@ -65,19 +65,39 @@ create table if not exists galeri_foto (
   dibuat_pada timestamptz not null default now()
 );
 
+-- Daftar anak per kelas (pengajar + sesi) untuk membantu admin. Sengaja hanya data minimal: tanpa alamat dan tanggal lahir.
+-- sesi_id merujuk ke id sesi di dokumen jadwal (app_settings, key 'jadwal'). Maksimal anak per sesi dijaga oleh aplikasi.
+create table if not exists siswa (
+  id uuid primary key default gen_random_uuid(),
+  nama_anak text not null check (char_length(nama_anak) between 2 and 100),
+  nama_ortu text check (char_length(nama_ortu) <= 100),
+  no_hp text check (char_length(no_hp) <= 30),
+  no_hp_norm text not null default '', -- hanya digit, awalan 0, untuk deteksi duplikat
+  sesi_id text not null,
+  catatan text check (char_length(catatan) <= 200),
+  pendaftar_id uuid, -- terisi bila anak masuk otomatis dari pendaftaran yang berstatus Mulai belajar
+  dibuat_pada timestamptz not null default now(),
+  diubah_pada timestamptz
+);
+alter table siswa add column if not exists pendaftar_id uuid;
+create unique index if not exists siswa_pendaftar_idx on siswa (pendaftar_id) where pendaftar_id is not null;
+create index if not exists siswa_sesi_idx on siswa (sesi_id);
+create unique index if not exists siswa_unik_idx on siswa (lower(nama_anak), no_hp_norm);
+
 alter table app_settings enable row level security;
 alter table admin_users enable row level security;
 alter table pendaftar enable row level security;
 alter table notifikasi enable row level security;
 alter table galeri_foto enable row level security;
+alter table siswa enable row level security;
 
 -- Di Supabase, cabut juga hak bawaan untuk peran publik (tidak ada di PostgreSQL biasa).
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
-    revoke all on app_settings, admin_users, pendaftar, notifikasi, galeri_foto from anon;
+    revoke all on app_settings, admin_users, pendaftar, notifikasi, galeri_foto, siswa from anon;
   end if;
   if exists (select 1 from pg_roles where rolname = 'authenticated') then
-    revoke all on app_settings, admin_users, pendaftar, notifikasi, galeri_foto from authenticated;
+    revoke all on app_settings, admin_users, pendaftar, notifikasi, galeri_foto, siswa from authenticated;
   end if;
 end $$;

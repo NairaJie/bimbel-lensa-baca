@@ -18,6 +18,9 @@ export type JadwalConfig = {
   pengajar: string[];
   sesi: SlotConfigShape[];
   diperbarui: string; // ISO
+  // Jumlah anak tercatat di menu Isi Kelas per id sesi. Hanya informasi untuk admin; TIDAK mengubah angka `terisi`
+  // yang tampil di website (angka itu dibuka manual oleh admin, mis. setelah daftar tunggu ditawari lebih dulu).
+  anakPerSesi?: Record<string, number>;
 };
 
 export type RingkasSlot = {

@@ -10,7 +10,8 @@
     "admin:hash": "node scripts/hash-password.mjs",
     "admin:set": "node scripts/set-admin.mjs",
     "db:setup": "node scripts/db-setup.mjs",
-    "db:import-json": "node scripts/import-json.mjs"
+    "db:import-json": "node scripts/import-json.mjs",
+    "db:dummy-kelas": "node scripts/dummy-kelas.mjs"
   },
   "dependencies": {
     "lenis": "^1.3.29",
