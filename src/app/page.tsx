@@ -3,6 +3,8 @@ import { Logo, SosialIkonBar } from "@/components/BrandMark";
 import Link from "next/link";
 import FaqTabs from "@/components/FaqTabs";
 import GuruSlider from "@/components/GuruSlider";
+import TestimoniSection from "@/components/TestimoniSection";
+import { linkWaLembaga } from "@/lib/pesanWa";
 import KartuBerita from "@/components/KartuBerita";
 import PastelBackdrop from "@/components/PastelBackdrop";
 import BottomNav from "@/components/BottomNav";
@@ -245,7 +247,7 @@ export default async function Home() {
     pendaftaran: formatRupiah(konten.biaya.pendaftaranRupiah),
     sppCatatan: konten.biaya.sppCatatan,
   };
-  const waLink = `https://wa.me/${kontak.whatsapp}`;
+  const waLink = linkWaLembaga();
   const beritaBeranda = urutBeritaTerbaru(konten.berita.filter((b) => b.terbit)).slice(0, 3);
 
   return (
@@ -739,6 +741,9 @@ export default async function Home() {
             </div>
           </div>
         </section>
+
+        {/* Testimoni orang tua (hanya tampil bila ada yang tayang dan berizin) */}
+        <TestimoniSection testimoni={konten.testimoni} />
 
         {/* Berita & Update */}
         {beritaBeranda.length > 0 && (

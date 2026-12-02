@@ -57,6 +57,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     pesanOrtu = rec.pesanOrtu.trim().slice(0, 500);
   }
 
+  const tawarkan = rec.tawarkan === true && current.status === "daftar_tunggu";
+
   // Status "Mulai belajar" memasukkan anak ke daftar kelas (menu Isi Kelas) pada sesinya; status lain mengeluarkannya.
   // Dilakukan sebelum status disimpan: bila sesi penuh, perubahan status dibatalkan dan admin diberi tahu.
   try {
@@ -75,13 +77,20 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     throw e;
   }
 
-  const updated = await updatePendaftar(id, { status, sesiId, sesiLabel, catatanAdmin, pesanOrtu });
+  const updated = await updatePendaftar(id, { status, sesiId, sesiLabel, catatanAdmin, pesanOrtu, tawarkan });
   if (!updated) {
     await keluarkanDariPendaftar(current.id);
     return NextResponse.json({ error: "Data pendaftar tidak ditemukan." }, { status: 404 });
   }
 
-  if (current.status !== updated.status) {
+  if (tawarkan) {
+    await addNotifikasi({
+      jenis: "status",
+      judul: `Kursi ditawarkan: ${updated.namaAnak}`,
+      pesan: `Kode ${updated.kode}. Tawaran kursi dari daftar tunggu dikirim untuk ${updated.sesiLabel}.`,
+      pendaftarId: updated.id,
+    });
+  } else if (current.status !== updated.status) {
     await addNotifikasi({
       jenis: updated.status === "mulai_belajar" ? "dikonfirmasi" : "status",
       judul: `${labelStatus[updated.status]}: ${updated.namaAnak}`,

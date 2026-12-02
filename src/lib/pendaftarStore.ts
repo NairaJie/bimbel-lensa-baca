@@ -25,6 +25,7 @@ export type Pendaftar = {
   persetujuanPada: string;
   dibuatPada: string;
   diubahPada?: string;
+  ditawariPada?: string; // terakhir kali kursi ditawarkan dari daftar tunggu
 };
 
 export type NewPendaftarInput = {
@@ -73,13 +74,14 @@ type Baris = {
   persetujuan_pada: Date | string;
   dibuat_pada: Date | string;
   diubah_pada: Date | string | null;
+  ditawari_pada: Date | string | null;
 };
 
 const iso = (d: Date | string) => (d instanceof Date ? d.toISOString() : new Date(d).toISOString());
 
 // tanggal_lahir dibaca sebagai teks (YYYY-MM-DD) lewat tanggal_lahir::text agar tidak bergeser zona waktu.
 const KOLOM = `id, kode, nama_anak, tempat_lahir, tanggal_lahir::text as tanggal_lahir, nama_ortu, hubungan, alamat, no_hp,
-  sesi_id, sesi_label, status, sumber, catatan_admin, pesan_ortu, persetujuan_pada, dibuat_pada, diubah_pada`;
+  sesi_id, sesi_label, status, sumber, catatan_admin, pesan_ortu, persetujuan_pada, dibuat_pada, diubah_pada, ditawari_pada`;
 
 function dariBaris(r: Baris): Pendaftar {
   return {
@@ -101,6 +103,7 @@ function dariBaris(r: Baris): Pendaftar {
     persetujuanPada: iso(r.persetujuan_pada),
     dibuatPada: iso(r.dibuat_pada),
     diubahPada: r.diubah_pada ? iso(r.diubah_pada) : undefined,
+    ditawariPada: r.ditawari_pada ? iso(r.ditawari_pada) : undefined,
   };
 }
 
@@ -179,7 +182,7 @@ export async function addPendaftar(input: NewPendaftarInput): Promise<Pendaftar>
 
 export async function updatePendaftar(
   id: string,
-  patch: { status?: StatusPendaftar; sesiId?: string; sesiLabel?: string; catatanAdmin?: string; pesanOrtu?: string },
+  patch: { status?: StatusPendaftar; sesiId?: string; sesiLabel?: string; catatanAdmin?: string; pesanOrtu?: string; tawarkan?: boolean },
 ): Promise<Pendaftar | null> {
   if (!POLA_UUID.test(id)) return null;
   const rows = await sql().unsafe<Baris[]>(
@@ -189,6 +192,7 @@ export async function updatePendaftar(
        sesi_label = coalesce($4, sesi_label),
        catatan_admin = case when $5::boolean then $6 else catatan_admin end,
        pesan_ortu = case when $7::boolean then $8 else pesan_ortu end,
+       ditawari_pada = case when $9::boolean then now() else ditawari_pada end,
        diubah_pada = now()
      where id = $1
      returning ${KOLOM}`,
@@ -201,6 +205,7 @@ export async function updatePendaftar(
       patch.catatanAdmin ? patch.catatanAdmin : null,
       patch.pesanOrtu !== undefined,
       patch.pesanOrtu ? patch.pesanOrtu : null,
+      patch.tawarkan === true,
     ],
   );
   return rows[0] ? dariBaris(rows[0]) : null;

@@ -1,3 +1,4 @@
+import { linkWaLembaga } from "@/lib/pesanWa";
 import Link from "next/link";
 import { Logo, navItems, SosialIkonBar } from "@/components/BrandMark";
 import { kontak, lembaga, program } from "@/content/lembaga";
@@ -52,7 +53,7 @@ export default function SiteFooter() {
             <li>{kontak.jam}</li>
             <li className="pt-1">
               <SosialIkonBar
-                waHref={`https://wa.me/${kontak.whatsapp}`}
+                waHref={linkWaLembaga()}
                 igHref={kontak.instagram.url}
                 igHandle={kontak.instagram.handle}
                 ukuran="footer"

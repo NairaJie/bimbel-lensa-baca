@@ -80,6 +80,8 @@ create table if not exists siswa (
   diubah_pada timestamptz
 );
 alter table siswa add column if not exists pendaftar_id uuid;
+-- Kapan terakhir kursi ditawarkan ke pendaftar di daftar tunggu (agar admin tahu siapa yang sudah dihubungi).
+alter table pendaftar add column if not exists ditawari_pada timestamptz;
 create unique index if not exists siswa_pendaftar_idx on siswa (pendaftar_id) where pendaftar_id is not null;
 create index if not exists siswa_sesi_idx on siswa (sesi_id);
 create unique index if not exists siswa_unik_idx on siswa (lower(nama_anak), no_hp_norm);

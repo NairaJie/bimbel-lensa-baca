@@ -57,6 +57,11 @@
 
 ## Log sesi
 
+### 3 Desember 2026 (daftar tunggu, teks WhatsApp, testimoni)
+- **Daftar tunggu:** nomor antrean per sesi (urut waktu daftar) di daftar dan detail pendaftar; di tab Daftar tunggu ada kotak "Kursi yang bisa ditawarkan" (kursi longgar di Isi Kelas / angka website, jumlah yang menunggu) dengan tombol "Tawarkan ke {nama}" yang membuka WhatsApp berisi tawaran kursi dan mencatat waktu ditawari (kolom baru `pendaftar.ditawari_pada`; jalankan `npm run db:setup`) + notifikasi. Tidak mengubah angka slot website; setelah orang tua setuju, status diubah ke Mulai belajar (otomatis masuk Isi Kelas).
+- **Teks WhatsApp** dirapikan di `src/lib/pesanWa.ts`: sapaan menurut hubungan (Bunda/Ayah/Kak/Bapak-Ibu), nada hangat, dan beda untuk tiap status (menunggu, daftar tunggu + urutan antrean, tawaran kursi, mulai belajar, ditolak, dibatalkan). Pesan dari orang tua ke admin (tombol di website, setelah daftar, cek status) juga ramah. Tombol WhatsApp di admin berlabel sesuai status. Tidak ada data pribadi anak selain nama panggilan di pesan ke orang tua.
+- **Testimoni:** bagian "Kata orang tua" di beranda (hanya tampil bila ada yang tayang dan berizin) dan menu admin **Testimoni** (kelompok Konten Website) untuk tambah/ubah/hapus/tayangkan. Tayang hanya bila kotak "orang tua sudah mengizinkan" dicentang (dicek juga di server). Data di dokumen konten (tanpa tabel baru) dan sengaja dimulai KOSONG: isinya harus kutipan nyata dari orang tua.
+
 ### 3 Desember 2026 (menu Isi Kelas)
 - Fitur bantu admin (permintaan user, bukan bagian Bab II): menu **Isi Kelas** untuk melihat dan mengatur anak per pengajar dan sesi (maks. 6 anak per sesi), impor dari Excel (disimpan sebagai CSV), ekspor daftar (bisa diimpor lagi), ekspor jadwal (tabel sesi x pengajar), dan templat.
 - Keputusan user: data di tabel baru `siswa` (hanya nama anak, nama ortu, no HP, sesi, catatan; tanpa alamat/tanggal lahir); angka terisi di website otomatis dari daftar ini (jika daftar masih kosong, angka manual lama tetap dipakai); format CSV saja, tanpa pustaka baru.

@@ -1,5 +1,6 @@
 "use client";
 
+import { linkWa, pesanKeAdmin } from "@/lib/pesanWa";
 import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { tombolSekunder, tombolUtama } from "@/components/BrandMark";
@@ -271,9 +272,7 @@ export default function CekStatusForm() {
 
             <div className="mt-6 flex flex-wrap gap-3">
               <a
-                href={`https://wa.me/${kontak.whatsapp}?text=${encodeURIComponent(
-                  `Halo Admin Lensa Baca, saya ingin menanyakan status pendaftaran dengan kode: ${hasil.kode}. Terima kasih.`,
-                )}`}
+                href={linkWa(kontak.whatsapp, pesanKeAdmin.cekStatus(hasil.kode))}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`${tombolUtama} px-6 py-3 text-sm`}

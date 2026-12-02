@@ -1,5 +1,6 @@
 "use client";
 
+import { linkWa, pesanKeAdmin } from "@/lib/pesanWa";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -396,9 +397,7 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
               Boleh kirimkan kode pendaftaran ini ke WhatsApp admin kami. Isi pesannya hanya kode, tidak ada data si kecil.
             </p>
             <a
-              href={`https://wa.me/${kontak.whatsapp}?text=${encodeURIComponent(
-                `Halo Admin Lensa Baca, saya baru mengisi pendaftaran online. Kode pendaftaran saya: ${hasil.kode}. Terima kasih.`,
-              )}`}
+              href={linkWa(kontak.whatsapp, pesanKeAdmin.kodeBaru(hasil.kode))}
               target="_blank"
               rel="noopener noreferrer"
               className={`${tombolUtama} mt-4 px-7 py-3 text-sm`}

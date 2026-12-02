@@ -17,6 +17,8 @@ import {
   MAKS_FOTO,
   MAKS_FOTO_BERITA,
   MAKS_GURU,
+  MAKS_TESTIMONI,
+  type Testimoni,
 } from "@/lib/konten";
 import type { EkstensiGambar } from "@/lib/uploadGambar";
 
@@ -48,6 +50,29 @@ function normalisasiGuru(daftar: unknown, dasar: Guru[]): Guru[] {
       email: typeof g.email === "string" ? g.email : "",
       fotoSrc: typeof g.fotoSrc === "string" && g.fotoSrc ? g.fotoSrc : null,
     }));
+}
+
+function normalisasiTestimoni(daftar: unknown): Testimoni[] {
+  if (!Array.isArray(daftar)) return [];
+  const hasil: Testimoni[] = [];
+  for (const raw of daftar.slice(0, MAKS_TESTIMONI)) {
+    if (!raw || typeof raw !== "object") continue;
+    const t = raw as Partial<Testimoni>;
+    const nama = typeof t.nama === "string" ? t.nama.trim() : "";
+    const isi = typeof t.isi === "string" ? t.isi.trim() : "";
+    if (!nama || !isi) continue;
+    const izin = t.izin === true;
+    hasil.push({
+      id: typeof t.id === "string" && t.id ? t.id : randomUUID(),
+      nama,
+      keterangan: typeof t.keterangan === "string" ? t.keterangan : "",
+      isi,
+      izin,
+      terbit: izin && t.terbit === true, // tanpa izin tidak boleh tayang
+      tanggal: typeof t.tanggal === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t.tanggal) ? t.tanggal : new Date().toISOString().slice(0, 10),
+    });
+  }
+  return hasil;
 }
 
 function normalisasiBerita(daftar: unknown, dasar: Berita[]): Berita[] {
@@ -105,6 +130,7 @@ function gabung(j: Partial<Konten> | null): Konten {
     galeri: Array.isArray(j.galeri) ? j.galeri.filter((f) => f && typeof f.src === "string").slice(0, MAKS_FOTO) : dasar.galeri,
     guru: normalisasiGuru(j.guru, dasar.guru),
     berita: normalisasiBerita(j.berita, dasar.berita),
+    testimoni: normalisasiTestimoni(j.testimoni),
     diperbarui: typeof j.diperbarui === "string" ? j.diperbarui : dasar.diperbarui,
   };
 }
@@ -504,4 +530,45 @@ export async function bacaFileFoto(nama: string): Promise<{ isi: Buffer; tipe: s
   if (!POLA_NAMA_FOTO.test(nama)) return null;
   const rows = await sql().unsafe<{ isi: Buffer; tipe: string }[]>(`select isi, tipe from galeri_foto where file = $1`, [nama]);
   return rows[0] ? { isi: Buffer.from(rows[0].isi), tipe: rows[0].tipe } : null;
+}
+
+// --- Testimoni orang tua ---
+
+function periksaTestimoni(input: Record<string, unknown>): Omit<Testimoni, "id" | "tanggal"> {
+  const nama = bersihKet(input.nama, 60);
+  const keterangan = bersihKet(input.keterangan, 60);
+  const isi = typeof input.isi === "string" ? input.isi.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, " ").trim() : "";
+  const izin = input.izin === true;
+  const terbit = input.terbit === true;
+  if (nama.length < 2) throw new Error("Nama pengirim 2 sampai 60 karakter, mis. Bunda Maysille.");
+  if (isi.length < 10 || isi.length > 400) throw new Error("Isi testimoni 10 sampai 400 karakter.");
+  if (terbit && !izin) throw new Error("Testimoni hanya boleh tayang jika orang tua sudah memberi izin. Centang kotak izinnya dulu.");
+  return { nama, keterangan, isi, izin, terbit };
+}
+
+export function tambahTestimoni(input: Record<string, unknown>): Promise<Konten> {
+  const data = periksaTestimoni(input);
+  return ubah((konten) => {
+    if (konten.testimoni.length >= MAKS_TESTIMONI) throw new Error(`Testimoni sudah ${MAKS_TESTIMONI} (maksimal). Hapus salah satu dulu.`);
+    const baru: Testimoni = { ...data, id: randomUUID(), tanggal: new Date().toISOString().slice(0, 10) };
+    return { ...konten, testimoni: [baru, ...konten.testimoni] };
+  });
+}
+
+export function ubahTestimoni(id: string, input: Record<string, unknown>): Promise<Konten> {
+  const data = periksaTestimoni(input);
+  return ubah((konten) => {
+    const i = konten.testimoni.findIndex((t) => t.id === id);
+    if (i === -1) throw new Error("Testimoni tidak ditemukan.");
+    const testimoni = [...konten.testimoni];
+    testimoni[i] = { ...testimoni[i], ...data };
+    return { ...konten, testimoni };
+  });
+}
+
+export function hapusTestimoni(id: string): Promise<Konten> {
+  return ubah((konten) => {
+    if (!konten.testimoni.some((t) => t.id === id)) throw new Error("Testimoni tidak ditemukan.");
+    return { ...konten, testimoni: konten.testimoni.filter((t) => t.id !== id) };
+  });
 }

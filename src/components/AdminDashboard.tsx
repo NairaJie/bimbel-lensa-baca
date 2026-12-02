@@ -10,10 +10,11 @@ import KontenEditor from "@/components/KontenEditor";
 import GuruEditor from "@/components/GuruEditor";
 import type { Konten } from "@/lib/konten";
 import KelasEditor from "@/components/KelasEditor";
+import TestimoniEditor from "@/components/TestimoniEditor";
+import { linkWa, pesanPendaftar, pesanTawaranKursi } from "@/lib/pesanWa";
 import PendaftarManualForm from "@/components/PendaftarManualForm";
 import QrPendaftaran from "@/components/QrPendaftaran";
 import { scrollKeAtasInstan } from "@/components/SmoothScroll";
-import { kontak } from "@/content/lembaga";
 import { formatTanggalIndo, formatWaktuIndo, hitungUsiaRingkas, keNomorWa } from "@/lib/formatPendaftar";
 import type { NotifikasiAdmin } from "@/lib/notifStore";
 import type { Pendaftar } from "@/lib/pendaftarStore";
@@ -27,7 +28,7 @@ import {
   warnaStatus,
 } from "@/lib/statusPendaftar";
 
-type MenuAdmin = "ringkasan" | "pendaftaran" | "jadwal" | "kelas" | "konten" | "guru" | "berita" | "qr";
+type MenuAdmin = "ringkasan" | "pendaftaran" | "jadwal" | "kelas" | "konten" | "guru" | "berita" | "testimoni" | "qr";
 type TabPendaftaran = "semua" | StatusPendaftar;
 
 const avatarWarna = ["bg-pink text-violet", "bg-mint text-ok", "bg-lemon text-ink", "bg-lilac text-violet"];
@@ -39,50 +40,23 @@ function inisialNama(nama: string): string {
   return `${bagian[0][0]}${bagian[1][0]}`.toUpperCase();
 }
 
-// Pesan awal WhatsApp ke orang tua, disesuaikan dengan status pendaftar.
-function buatPesanWa(p: Pendaftar): string {
-  const sesi = p.sesiLabel || "yang dipilih";
-  const salam = `Halo ${p.namaOrtu},`;
-  const kode = `(kode pendaftaran ${p.kode})`;
-  const pesan = p.pesanOrtu?.trim(); // catatan internal tidak ikut dikirim
-
-  switch (p.status) {
-    case "menunggu":
-      return [
-        salam,
-        `Terima kasih sudah mengajukan pendaftaran *${p.namaAnak}* ${kode} di Bimbel Lensa Baca untuk sesi *${sesi}*.`,
-        "Kami sedang mengecek ketersediaan kursi. Untuk mengenal anak lebih dulu, tersedia test class gratis selama 30 menit. Kapan waktu yang pas untuk Anda?",
-      ].join("\n\n");
-    case "daftar_tunggu":
-      return [
-        salam,
-        `Terima kasih sudah mengajukan pendaftaran *${p.namaAnak}* ${kode} untuk sesi *${sesi}*.`,
-        "Sesi tersebut sedang penuh, jadi pengajuan Anda masuk daftar tunggu. Kami kabari lagi begitu ada kursi kosong, atau Anda bisa memilih sesi lain.",
-      ].join("\n\n");
-    case "mulai_belajar":
-      return [
-        salam,
-        `Selamat bergabung di Lensa Baca! *${p.namaAnak}* mulai belajar di sesi *${sesi}*.`,
-        `Lokasi: ${kontak.alamat}`,
-        ...(pesan ? [pesan] : []),
-      ].join("\n\n");
-    case "ditolak":
-      return [
-        salam,
-        `Mohon maaf, pendaftaran *${p.namaAnak}* ${kode} belum dapat kami terima.`,
-        pesan || "Silakan hubungi kami jika ada yang ingin ditanyakan.",
-      ].join("\n\n");
-    case "dibatalkan":
-      return [
-        salam,
-        `Pendaftaran *${p.namaAnak}* ${kode} sudah kami batalkan.`,
-        "Jika ingin mendaftar lagi, Anda bisa mengajukan kembali kapan saja.",
-      ].join("\n\n");
-  }
+function urlWa(p: Pendaftar, antrean?: { nomor: number; total: number }): string {
+  return linkWa(keNomorWa(p.noHp), pesanPendaftar(p, antrean));
 }
 
-function urlWa(p: Pendaftar): string {
-  return `https://wa.me/${keNomorWa(p.noHp)}?text=${encodeURIComponent(buatPesanWa(p))}`;
+function urlTawaran(p: Pendaftar): string {
+  return linkWa(keNomorWa(p.noHp), pesanTawaranKursi(p));
+}
+
+function labelWa(status: StatusPendaftar): string {
+  switch (status) {
+    case "menunggu":
+      return "Jadwalkan test class via WhatsApp";
+    case "mulai_belajar":
+      return "Sambut via WhatsApp";
+    default:
+      return "Kabari via WhatsApp";
+  }
 }
 
 function Lencana({ status, className = "" }: { status: StatusPendaftar; className?: string }) {
@@ -157,6 +131,61 @@ export default function AdminDashboard({
     for (const p of items) if (statusAktif(p.status)) m[p.sesiId] = (m[p.sesiId] ?? 0) + 1;
     return m;
   }, [items]);
+  // Urutan antrean di daftar tunggu per sesi: siapa yang mendaftar lebih dulu mendapat nomor lebih kecil.
+  const antreanPerId = useMemo(() => {
+    const m: Record<string, { nomor: number; total: number }> = {};
+    const perSesi: Record<string, Pendaftar[]> = {};
+    for (const p of items) if (p.status === "daftar_tunggu") (perSesi[p.sesiId] ??= []).push(p);
+    for (const daftar of Object.values(perSesi)) {
+      daftar.sort((a, b) => a.dibuatPada.localeCompare(b.dibuatPada));
+      daftar.forEach((p, i) => {
+        m[p.id] = { nomor: i + 1, total: daftar.length };
+      });
+    }
+    return m;
+  }, [items]);
+  const waUrl = (p: Pendaftar) => urlWa(p, antreanPerId[p.id]);
+
+  // Sesi yang punya orang menunggu, diurutkan dari yang kursinya paling longgar. "Kursi longgar" = kosong di Isi Kelas atau
+  // di angka slot website; admin yang memutuskan kapan kursi benar-benar ditawarkan.
+  const tawaranKursi = useMemo(() => {
+    const hasil: {
+      id: string;
+      label: string;
+      kursi: number;
+      longgarKelas: number | null;
+      kosongWebsite: number;
+      tunggu: Pendaftar[];
+      calon: Pendaftar;
+    }[] = [];
+    for (const d of jadwalLive) {
+      for (const s of d.sesi) {
+        const tunggu = items
+          .filter((p) => p.status === "daftar_tunggu" && p.sesiId === s.id)
+          .sort((a, b) => a.dibuatPada.localeCompare(b.dibuatPada));
+        if (tunggu.length === 0) continue;
+        const anak = config.anakPerSesi?.[s.id];
+        const longgarKelas = anak === undefined ? null : Math.max(0, s.kapasitas - anak);
+        hasil.push({
+          id: s.id,
+          label: `${d.pengajar} · ${s.kelas} (${s.mulai}–${s.selesai})`,
+          kursi: Math.max(s.kosong, longgarKelas ?? 0),
+          longgarKelas,
+          kosongWebsite: s.kosong,
+          tunggu,
+          calon: tunggu.find((p) => !p.ditawariPada) ?? tunggu[0],
+        });
+      }
+    }
+    return hasil.sort((a, b) => b.kursi - a.kursi);
+  }, [items, jadwalLive, config.anakPerSesi]);
+
+  // Tawarkan kursi: buka WhatsApp dulu (agar tidak diblokir browser), lalu catat bahwa kursi sudah ditawarkan.
+  function tawarkanKursi(p: Pendaftar) {
+    window.open(urlTawaran(p), "_blank", "noopener,noreferrer");
+    void updatePendaftarApi(p.id, { tawarkan: true });
+  }
+
   const tungguPerSesi = useMemo(() => {
     const m: Record<string, number> = {};
     for (const p of items) if (p.status === "daftar_tunggu") m[p.sesiId] = (m[p.sesiId] ?? 0) + 1;
@@ -260,7 +289,7 @@ export default function AdminDashboard({
 
   async function updatePendaftarApi(
     id: string,
-    patch: { status?: StatusPendaftar; sesiId?: string; catatanAdmin?: string; pesanOrtu?: string },
+    patch: { status?: StatusPendaftar; sesiId?: string; catatanAdmin?: string; pesanOrtu?: string; tawarkan?: boolean },
   ): Promise<Pendaftar | null> {
     setBusyId(id);
     setPesanError("");
@@ -408,6 +437,17 @@ export default function AdminDashboard({
       ),
     },
     {
+      id: "testimoni",
+      label: "Testimoni",
+      jumlah: konten.testimoni.length || undefined,
+      badgeTone: "bg-lilac text-ink",
+      ikon: (
+        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+          <path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H4A1.5 1.5 0 0 1 2.5 12V6A1.5 1.5 0 0 1 4 4.5z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        </svg>
+      ),
+    },
+    {
       id: "qr",
       label: "QR Pendaftaran",
       ikon: (
@@ -432,7 +472,7 @@ export default function AdminDashboard({
     },
     {
       judul: "Konten Website",
-      menu: navMenu.filter((m) => ["konten", "guru", "berita"].includes(m.id)),
+      menu: navMenu.filter((m) => ["konten", "guru", "berita", "testimoni"].includes(m.id)),
     },
   ];
 
@@ -464,6 +504,10 @@ export default function AdminDashboard({
     berita: {
       judul: "Berita & Update",
       subjudul: "Kelola artikel berita, pengumuman, dan foto kegiatan yang tampil di halaman utama dan menu Berita.",
+    },
+    testimoni: {
+      judul: "Testimoni",
+      subjudul: "Tambah dan tayangkan kesan orang tua murid (wajib sudah berizin) di bagian Kata orang tua website.",
     },
     qr: {
       judul: "QR Pendaftaran",
@@ -883,12 +927,12 @@ export default function AdminDashboard({
                           </div>
                           <div className="flex flex-wrap gap-2">
                             <a
-                              href={urlWa(item)}
+                              href={waUrl(item)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="rounded-full bg-mint px-3.5 py-1.5 text-xs font-bold text-ok hover:bg-lemon hover:text-ink"
                             >
-                              Hubungi via WhatsApp
+                              {labelWa(item.status)}
                             </a>
                             <button
                               type="button"
@@ -974,6 +1018,46 @@ export default function AdminDashboard({
                     );
                   })}
                 </div>
+
+                {tabPendaftaran === "daftar_tunggu" && (
+                  <div className="mt-3 rounded-panel bg-lemon/45 p-3.5 md:p-4">
+                    <p className="text-sm font-bold text-ink">Kursi yang bisa ditawarkan</p>
+                    {tawaranKursi.length === 0 ? (
+                      <p className="mt-1 text-xs text-muted">Belum ada yang menunggu di sesi mana pun.</p>
+                    ) : (
+                      <ul className="mt-2 space-y-2">
+                        {tawaranKursi.map((t) => (
+                          <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 rounded-panel bg-white px-3 py-2.5">
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-bold text-ink">{t.label}</p>
+                              <p className="text-xs text-muted">
+                                {t.tunggu.length} menunggu
+                                {t.longgarKelas !== null && ` · ${t.longgarKelas} kursi longgar di Isi Kelas`}
+                                {` · ${t.kosongWebsite} kosong di website`}
+                              </p>
+                            </div>
+                            {t.kursi > 0 ? (
+                              <button
+                                type="button"
+                                disabled={busyId === t.calon.id}
+                                onClick={() => tawarkanKursi(t.calon)}
+                                className="cursor-pointer rounded-full bg-mint px-3.5 py-1.5 text-xs font-bold text-ok hover:bg-lemon hover:text-ink disabled:opacity-60"
+                              >
+                                Tawarkan ke {t.calon.namaAnak} (#{antreanPerId[t.calon.id]?.nomor ?? 1})
+                              </button>
+                            ) : (
+                              <span className="rounded-full bg-lilac px-3 py-1 text-xs font-bold text-muted">Belum ada kursi kosong</span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <p className="mt-2 text-[11px] text-muted">
+                      Menawarkan kursi tidak mengubah angka slot di website. Setelah orang tua setuju, ubah statusnya menjadi Mulai
+                      belajar; anak langsung masuk ke Isi Kelas.
+                    </p>
+                  </div>
+                )}
 
                 <div className="mt-3 grid grid-cols-2 gap-2 md:mt-4 md:flex md:flex-row md:items-center md:gap-3">
                   <div className="col-span-2 min-w-0 flex-1">
@@ -1074,12 +1158,13 @@ export default function AdminDashboard({
                             </p>
                             <p className="mt-0.5 text-xs font-medium text-violet">
                               {(item.sesiLabel || "Belum pilih sesi").replace(/\s*\(.*\)$/, "")}
-                              {sesiInfo && sesiInfo.kosong === 0 ? " · Penuh" : ""} · <span className="font-mono font-bold">{item.kode}</span>
+                              {sesiInfo && sesiInfo.kosong === 0 ? " · Penuh" : ""}
+                              {antreanPerId[item.id] ? ` · Antrean #${antreanPerId[item.id].nomor}` : ""} · <span className="font-mono font-bold">{item.kode}</span>
                             </p>
                           </button>
                           <div className="mt-2 flex gap-2">
                             <a
-                              href={urlWa(item)}
+                              href={waUrl(item)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="flex-1 rounded-full bg-mint px-3 py-2 text-center text-xs font-bold text-ok"
@@ -1153,11 +1238,17 @@ export default function AdminDashboard({
                               </td>
                               <td className={sel}>
                                 <Lencana status={item.status} className="whitespace-nowrap" />
+                                {antreanPerId[item.id] && (
+                                  <p className="mt-1 text-[11px] font-bold text-violet">
+                                    Antrean #{antreanPerId[item.id].nomor}
+                                    {item.ditawariPada ? " · sudah ditawari" : ""}
+                                  </p>
+                                )}
                               </td>
                               <td className={`${sel} text-right`}>
                                 <div className="flex flex-wrap items-center justify-end gap-2">
                                   <a
-                                    href={urlWa(item)}
+                                    href={waUrl(item)}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onClick={(e) => e.stopPropagation()}
@@ -1237,6 +1328,27 @@ export default function AdminDashboard({
                         mengubah angka slot; atur angka di menu Jadwal &amp; Slot.
                       </p>
                     </div>
+
+                    {selectedItem.status === "daftar_tunggu" && (
+                      <div className="mt-3 rounded-panel bg-lemon/45 p-3.5">
+                        <p className="text-xs font-bold text-ink">
+                          Antrean #{antreanPerId[selectedItem.id]?.nomor ?? 1} dari {antreanPerId[selectedItem.id]?.total ?? 1} di sesi ini
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-muted">
+                          {selectedItem.ditawariPada
+                            ? `Kursi terakhir ditawarkan ${formatWaktuIndo(selectedItem.ditawariPada)}.`
+                            : "Belum pernah ditawari kursi."}
+                        </p>
+                        <button
+                          type="button"
+                          disabled={busyId === selectedItem.id}
+                          onClick={() => tawarkanKursi(selectedItem)}
+                          className="mt-2 w-full cursor-pointer rounded-full bg-mint px-3 py-2 text-xs font-bold text-ok hover:bg-lemon hover:text-ink disabled:opacity-60"
+                        >
+                          {selectedItem.ditawariPada ? "Tawarkan lagi via WhatsApp" : "Tawarkan kursi via WhatsApp"}
+                        </button>
+                      </div>
+                    )}
 
                     <div className="mt-3 rounded-panel bg-mint/45 p-3.5">
                       <label htmlFor="detail-sesi" className="block text-xs font-bold text-ok">
@@ -1345,12 +1457,12 @@ export default function AdminDashboard({
 
                     <div className="mt-5 space-y-2.5">
                       <a
-                        href={urlWa(selectedItem)}
+                        href={waUrl(selectedItem)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className={`${tombolSekunder} w-full py-2.5 text-sm`}
                       >
-                        Hubungi via WhatsApp
+                        {labelWa(selectedItem.status)}
                       </a>
 
                       {confirmDeleteId === selectedItem.id ? (
@@ -1437,6 +1549,10 @@ export default function AdminDashboard({
               onChange={(c) => setConfig(c)}
               onTidakSah={() => router.refresh()}
             />
+          )}
+
+          {menuAktif === "testimoni" && (
+            <TestimoniEditor konten={konten} onChange={(k) => setKonten(k)} onTidakSah={() => router.refresh()} />
           )}
 
           {/* VIEW: ISI KELAS */}

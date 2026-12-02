@@ -1,3 +1,4 @@
+import { linkWa, pesanKeAdmin } from "@/lib/pesanWa";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import DaftarForm from "@/components/DaftarForm";
@@ -67,7 +68,7 @@ export default async function DaftarPage() {
           {kontak.hubungi.map((h) => (
             <a
               key={h.nama}
-              href={`https://wa.me/${h.whatsapp}`}
+              href={linkWa(h.whatsapp, pesanKeAdmin.tanya)}
               target="_blank"
               rel="noopener noreferrer"
               className="chunky inline-flex w-full items-center justify-center rounded-full bg-white px-4 py-2.5 text-sm font-bold text-ink [--edge:#7fcfae] hover:bg-lemon sm:w-auto"

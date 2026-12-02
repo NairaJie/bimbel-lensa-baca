@@ -6,6 +6,7 @@ export const MAKS_GURU = 12;
 export const MAKS_BERITA = 30;
 export const MAKS_FOTO_BERITA = 6;
 export const MAKS_BARIS_DAFTAR = 12;
+export const MAKS_TESTIMONI = 12;
 
 export const KATEGORI_BERITA = ["Berita", "Pengumuman", "Kegiatan"] as const;
 export type KategoriBerita = (typeof KATEGORI_BERITA)[number];
@@ -39,6 +40,17 @@ export type Berita = {
   terbit: boolean;
 };
 
+// Kesan orang tua murid. Hanya tampil bila admin menandai "sudah ada izin" dan "tayang". Tidak berisi nama lengkap anak.
+export type Testimoni = {
+  id: string;
+  nama: string; // mis. "Bunda Maysille" (tanpa nama lengkap anak)
+  keterangan: string; // mis. "Orang tua murid"
+  isi: string;
+  izin: boolean; // orang tua sudah mengizinkan kutipannya ditampilkan
+  terbit: boolean;
+  tanggal: string; // YYYY-MM-DD
+};
+
 export type BiayaKonten = {
   sppRupiah: number;
   pendaftaranRupiah: number;
@@ -52,6 +64,7 @@ export type Konten = {
   galeri: Foto[];
   guru: Guru[];
   berita: Berita[];
+  testimoni: Testimoni[];
   diperbarui: string; // ISO
 };
 
@@ -227,6 +240,7 @@ export function kontenBawaan(): Konten {
     galeri: galeriBawaan.map((f) => ({ ...f })),
     guru: guruBawaan.map((g) => ({ ...g })),
     berita: beritaBawaan.map((b) => ({ ...b, galeriFoto: [...b.galeriFoto] })),
+    testimoni: [], // sengaja kosong: isinya kutipan nyata dari orang tua, diisi admin
     diperbarui: "2026-11-21T00:00:00+07:00",
   };
 }
