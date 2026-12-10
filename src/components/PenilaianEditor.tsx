@@ -1,5 +1,6 @@
 "use client";
 
+import { IkonMata, IkonUbah } from "@/components/TombolIkon";
 import { useRef, useCallback, useEffect, useMemo, useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
 import PenilaianGrid from "@/components/PenilaianGrid";
@@ -104,6 +105,7 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
 
   const periode = periodeList?.find((p) => p.id === periodeId) ?? null;
   const sesiPengajar = config.sesi.filter((s) => !filterPengajar || s.pengajar === filterPengajar);
+  const sesiBerisi = sesiPengajar.filter((s) => (items ?? []).some((b) => b.sesiId === s.id));
 
   // Saringan pengajar/sesi dipakai untuk progres; saringan status dan cari hanya untuk tabel.
   const dalamKelas = useMemo(
@@ -284,7 +286,18 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
             </button>
           ))}
         </div>
-        {mode === "grid" && !filterSesi && <span className="text-xs font-bold text-muted">Pilih satu sesi di atas untuk membuka grid.</span>}
+        {mode === "grid" && filterSesi && (
+          <span className="flex items-center gap-1.5 rounded-full bg-lilac-soft py-1 pl-3 pr-1 text-xs font-bold text-ink">
+            {labelSesi(filterSesi)}
+            <button
+              type="button"
+              onClick={() => setFilterSesi("")}
+              className="cursor-pointer rounded-full bg-white px-2.5 py-1 text-[11px] text-violet hover:bg-lemon"
+            >
+              Ganti sesi
+            </button>
+          </span>
+        )}
       </div>
 
       {mode === "grid" ? (
@@ -297,7 +310,44 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
             onTersimpan={() => void muatDaftar()}
             onBukaAnak={(id) => setBukaSiswa(id)}
           />
-        ) : null
+        ) : (
+          <div className={kartu}>
+            <p className="font-display text-lg font-bold text-ink">Pilih sesi yang mau dinilai</p>
+            <p className="mb-3 text-xs text-muted">Grid menampilkan semua anak di satu sesi sekaligus. Klik salah satu sesi.</p>
+            {sesiBerisi.length === 0 ? (
+              <p className="text-sm text-muted">Belum ada anak di sesi mana pun untuk saringan ini.</p>
+            ) : (
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {sesiBerisi.map((x) => {
+                  const anak = (items ?? []).filter((b) => b.sesiId === x.id);
+                  const draf = anak.filter((b) => statusBaris(b) === "belum" || statusBaris(b) === "draf").length;
+                  return (
+                    <button
+                      key={x.id}
+                      type="button"
+                      onClick={() => setFilterSesi(x.id)}
+                      className="flex cursor-pointer items-center justify-between gap-3 rounded-panel bg-lilac-soft/70 px-3.5 py-3 text-left hover:bg-lemon"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-bold text-ink">{x.kelas}</span>
+                        <span className="block text-xs text-muted">
+                          {x.pengajar} · {x.mulai}–{x.selesai}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-right text-xs font-bold">
+                        <span className="block text-ink">{anak.length} anak</span>
+                        <span className={draf ? "text-[#a87a00]" : "text-ok"}>{draf ? `${draf} belum terbit` : "semua terbit"}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {sesiPengajar.length > sesiBerisi.length && (
+              <p className="mt-2 text-[11px] text-muted">{sesiPengajar.length - sesiBerisi.length} sesi tanpa anak tidak ditampilkan.</p>
+            )}
+          </div>
+        )
       ) : (
       <div className={`${kartu} overflow-x-auto`}>
         <div className="mb-2 flex justify-end">
@@ -364,7 +414,11 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
                         ))}
                     </td>
                     <td className="px-3 py-2.5 text-right">
-                      <span className="text-xs font-bold text-violet">{st === "terbit" ? "Lihat ›" : "Nilai ›"}</span>
+                      <span className="inline-flex" aria-hidden title={st === "terbit" ? "Lihat rapot" : "Isi nilai"}>
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-lilac-soft text-violet">
+                          {st === "terbit" ? <IkonMata /> : <IkonUbah />}
+                        </span>
+                      </span>
                     </td>
                   </tr>
                 );

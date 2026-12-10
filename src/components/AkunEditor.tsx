@@ -1,5 +1,6 @@
 "use client";
 
+import TombolIkon, { IkonAktif, IkonKunci, IkonNonaktif, IkonTtd, IkonUbah } from "@/components/TombolIkon";
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import KotakAkunOrtu, { type InfoAkunOrtu } from "@/components/KotakAkunOrtu";
 import ModalAdmin from "@/components/ModalAdmin";
@@ -13,7 +14,6 @@ type FormUbah = { id: string; nama: string; username: string; namaPengajar: stri
 type FormSandi = { id: string; mode: "atur" | "sementara"; sandi: string; ulang: string; wajibGanti: boolean; lihat: boolean };
 type HasilStaf = { nama: string; username: string; sandi: string; sementara: boolean };
 
-const tombolAksi = `${tombolKecil} !bg-lilac-soft !px-3 !py-1.5 hover:!bg-lemon`;
 
 function waktu(iso: string | null) {
   if (!iso) return "Belum pernah";
@@ -195,43 +195,41 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
   function tombolBaris(a: Akun) {
     const sendiri = a.id === akunSaya;
     return (
-      <div className="flex justify-end gap-1.5 whitespace-nowrap">
-        <button
-          type="button"
-          className={tombolAksi}
+      <div className="flex justify-end gap-1">
+        <TombolIkon
+          label="Ubah nama/username"
           onClick={() => {
             setGalatModal("");
             setFormUbah({ id: a.id, nama: a.nama, username: a.username, namaPengajar: a.namaPengajar ?? "" });
           }}
         >
-          Ubah
-        </button>
+          <IkonUbah />
+        </TombolIkon>
         {!sendiri && (
-          <button
-            type="button"
-            className={tombolAksi}
+          <TombolIkon
+            label="Kata sandi"
             onClick={() => {
               setGalatModal("");
               setFormSandi({ id: a.id, mode: "atur", sandi: "", ulang: "", wajibGanti: a.peran === "ortu", lihat: false });
             }}
           >
-            Kata sandi
-          </button>
+            <IkonKunci />
+          </TombolIkon>
         )}
         {a.peran !== "ortu" && (
-          <button type="button" className={tombolAksi} onClick={() => setTtdId(a.id)}>
-            Tanda tangan
-          </button>
+          <TombolIkon label="Tanda tangan" onClick={() => setTtdId(a.id)}>
+            <IkonTtd />
+          </TombolIkon>
         )}
         {!sendiri && (
-          <button
-            type="button"
+          <TombolIkon
+            label={a.aktif ? "Nonaktifkan akun" : "Aktifkan akun"}
+            warna={a.aktif ? "bahaya" : "lembut"}
             disabled={sibuk}
-            className={`${tombolAksi} ${a.aktif ? "hover:!bg-pink" : ""}`}
             onClick={() => void aturAktif(a)}
           >
-            {a.aktif ? "Nonaktifkan" : "Aktifkan"}
-          </button>
+            {a.aktif ? <IkonNonaktif /> : <IkonAktif />}
+          </TombolIkon>
         )}
       </div>
     );
@@ -335,7 +333,7 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-display text-lg font-bold text-ink">Akun orang tua</h2>
-            <p className="mt-0.5 text-xs text-muted">Satu akun per anak, dibuat otomatis saat status pendaftar menjadi Mulai belajar.</p>
+            <p className="mt-0.5 text-xs text-muted">Satu akun per anak, dibuat otomatis saat status pendaftar menjadi Mulai belajar. Anak dari data lama atau impor: buatkan akunnya di Data Siswa.</p>
           </div>
           <input
             type="search"

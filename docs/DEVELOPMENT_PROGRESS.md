@@ -17,6 +17,21 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 11 Desember 2026 — Revisi minor batch 2 (profil, akun orang tua, grid, ikon)
+
+- **Profil Saya**: ubah nama tampilan (tercetak di rapot/sertifikat berikutnya) dan username (wajib kata sandi saat ini),
+  info peran, terakhir masuk, tanggal dibuat. `PATCH /api/admin/profil` (staf, dibatasi laju). Kartu akun di bawah sidebar
+  membuka Profil Saya.
+- **Akun orang tua untuk data lama**: Data Siswa menampilkan "N anak belum punya akun orang tua" + filter + tombol
+  **Buatkan semua akun** (Master; `POST /api/admin/akun {aksi:"buat_ortu_massal"}`), hasilnya daftar username + sandi sementara
+  (sekali) dengan tombol WA/salin per anak. Ikon "buat akun" per baris; anak nonaktif juga bisa dibuatkan akun.
+- **Penilaian**: tab Grid satu sesi kini punya pemilih sesi langsung (kartu sesi berisi anak + jumlah belum terbit) dan chip
+  "Ganti sesi"; sebelumnya hanya teks yang menyuruh memilih di saringan atas.
+- **Tombol ikon seragam** (TombolIkon + tooltip) untuk aksi baris: Akun, Indikator, Periode, Testimoni, Berita, Konten (↑↓ hapus),
+  Penilaian, antrean Ringkasan/Pendaftaran, Data Siswa. Panel detail tetap memakai tombol teks.
+- Uji lokal: ubah nama 200 (admin & guru), username tanpa/salah sandi 400, bentrok 409, nama pendek 400, ortu/anonim 401;
+  buat massal guru 403, ortu 401, admin membuat 2 akun dan notifikasi hilang. Lint, tsc, build lolos.
+
 ### Log 11 Desember 2026 — Revisi minor batch 1 (dasbor, status, navbar, siswa, slot, ikon)
 
 - **Ringkasan**: urutan Pendaftaran (4 kartu angka seragam + Perlu ditindaklanjuti + Mulai belajar) lalu **Siswa & rapot**

@@ -1,5 +1,6 @@
 "use client";
 
+import { IkonAtas, IkonBawah, IkonHapus } from "@/components/TombolIkon";
 import { useState } from "react";
 import { MAKS_BARIS_DAFTAR, MAKS_FOTO, type Foto, type Konten, formatRupiah } from "@/lib/konten";
 
@@ -184,11 +185,11 @@ function DaftarCard({
               aria-label={`${judul} baris ${i + 1}`}
               onChange={(e) => ubah(i, e.target.value)}
             />
-            <button type="button" className={ikon} disabled={i === 0} onClick={() => geser(i, -1)} aria-label="Naikkan">
-              ↑
+            <button type="button" className={ikon} disabled={i === 0} onClick={() => geser(i, -1)} aria-label="Naikkan" title="Naikkan">
+              <IkonAtas />
             </button>
-            <button type="button" className={ikon} disabled={i === baris.length - 1} onClick={() => geser(i, 1)} aria-label="Turunkan">
-              ↓
+            <button type="button" className={ikon} disabled={i === baris.length - 1} onClick={() => geser(i, 1)} aria-label="Turunkan" title="Turunkan">
+              <IkonBawah />
             </button>
             <button
               type="button"
@@ -196,8 +197,9 @@ function DaftarCard({
               disabled={baris.length <= 1}
               onClick={() => setBaris((p) => p.filter((_, j) => j !== i))}
               aria-label="Hapus baris"
+              title="Hapus baris"
             >
-              ×
+              <IkonHapus />
             </button>
           </li>
         ))}

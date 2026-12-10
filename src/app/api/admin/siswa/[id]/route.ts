@@ -59,7 +59,7 @@ export async function PATCH(request: Request, ctx: Ctx) {
 
     if (body.aksi === "buat_akun") {
       if (cek.sesi.peran !== "admin") throw new SiswaError("Membuat akun orang tua hanya untuk Master.", 403);
-      if (sebelum.status !== "aktif") throw new SiswaError("Akun hanya dibuat untuk anak yang masih aktif.", 409);
+      if (sebelum.status !== "aktif" && sebelum.status !== "nonaktif") throw new SiswaError("Akun hanya dibuat untuk anak yang masih aktif atau nonaktif sementara.", 409);
       const akunOrtu = await siapkanAkunOrtu(id, cek.sesi.akunId);
       return NextResponse.json({ akunOrtu }, { headers: TANPA_CACHE });
     }

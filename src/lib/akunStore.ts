@@ -1,5 +1,6 @@
 import {
   buatHash,
+  cekHash,
   buatSandiSementara,
   POLA_USERNAME,
   normalisasiUsername,
@@ -353,4 +354,73 @@ export async function simpanTandaTangan(akunId: string, png: Buffer | null, oleh
     objekId: akunId,
     detail: akunId === oleh.akunId ? { sendiri: true } : { olehAdmin: true },
   });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Profil Saya: ubah nama tampilan (tercetak di rapot/sertifikat yang diterbitkan setelahnya) dan username sendiri.
+// Ganti username wajib memasukkan kata sandi saat ini.
+// ---------------------------------------------------------------------------------------------------------------
+
+export async function ubahProfilSendiri(
+  akunId: string,
+  input: { nama?: unknown; username?: unknown; sandi?: unknown },
+): Promise<Akun> {
+  const akun = await getAkun(akunId);
+  if (!akun || akun.peran === "ortu") throw new AkunError("Akun tidak ditemukan.", 404);
+  const nama = input.nama !== undefined ? periksaNama(input.nama) : akun.nama;
+  const username = input.username !== undefined ? periksaUsername(input.username) : akun.username;
+  if (username !== akun.username) {
+    const sandi = typeof input.sandi === "string" ? input.sandi : "";
+    const [r] = await sql()<{ password_hash: string }[]>`select password_hash from akun where id = ${akunId}`;
+    if (!sandi || !r || !cekHash(sandi, r.password_hash)) throw new AkunError("Kata sandi saat ini salah.", 400);
+  }
+  if (nama === akun.nama && username === akun.username) return akun;
+  try {
+    await sql()`update akun set nama = ${nama}, username = ${username}, diubah_pada = now() where id = ${akunId}`;
+  } catch (e) {
+    return galatUnik(e);
+  }
+  const detail: Record<string, unknown> = {};
+  if (nama !== akun.nama) detail.nama = [akun.nama, nama];
+  if (username !== akun.username) detail.username = [akun.username, username];
+  await catatLog(akunId, "akun.profil", { objek: "akun", objekId: akunId, detail });
+  return (await getAkun(akunId))!;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Buat akun orang tua sekaligus untuk anak aktif/nonaktif yang belum punya akun (data lama, hasil impor, tambah manual).
+// Kata sandi sementara hanya dikembalikan sekali di sini.
+// ---------------------------------------------------------------------------------------------------------------
+
+export type HasilMassalOrtu = {
+  siswaId: string;
+  namaAnak: string;
+  namaOrtu: string;
+  noHp: string;
+  username: string;
+  sandiSementara: string;
+  perluCekUsername: boolean;
+};
+
+export async function buatAkunOrtuMassal(oleh: SesiStaf, siswaIds?: string[]): Promise<HasilMassalOrtu[]> {
+  const rows = await sql()<{ id: string; nama_anak: string; nama_ortu: string | null; no_hp: string | null }[]>`
+    select s.id, s.nama_anak, s.nama_ortu, s.no_hp from siswa s
+    where s.status in ('aktif', 'nonaktif') and not exists (select 1 from akun a where a.siswa_id = s.id)
+    order by lower(s.nama_anak) limit 300`;
+  const pilih = siswaIds ? rows.filter((r) => siswaIds.includes(r.id)) : rows;
+  const hasil: HasilMassalOrtu[] = [];
+  for (const r of pilih) {
+    const h = await siapkanAkunOrtu(r.id, oleh.akunId);
+    if (h.status !== "dibuat") continue;
+    hasil.push({
+      siswaId: r.id,
+      namaAnak: r.nama_anak,
+      namaOrtu: r.nama_ortu ?? "",
+      noHp: r.no_hp ?? "",
+      username: h.username,
+      sandiSementara: h.sandiSementara,
+      perluCekUsername: h.perluCekUsername,
+    });
+  }
+  return hasil;
 }

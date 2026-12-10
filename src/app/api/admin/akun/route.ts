@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { PERAN_ADMIN, PERAN_STAF, wajibStaf } from "@/lib/auth";
-import { AkunError, aturSandi, buatAkunStaf, listAkun, resetSandi, siapkanAkunOrtu, ubahAkun } from "@/lib/akunStore";
+import { AkunError, aturSandi, buatAkunOrtuMassal, buatAkunStaf, listAkun, resetSandi, siapkanAkunOrtu, ubahAkun } from "@/lib/akunStore";
 import { bacaJson, responsGalat, TANPA_CACHE } from "@/lib/apiBantu";
 
 // Menu Akun (UC-A04, A05, A06). Admin: semua. Guru: hanya reset sandi akun orang tua (lewat Data Siswa).
@@ -16,6 +16,7 @@ export async function GET() {
 }
 
 // { aksi: "buat_staf", nama, username, peran?, namaPengajar? } | { aksi: "buat_ortu", siswaId }
+// | { aksi: "buat_ortu_massal" }: semua anak aktif/nonaktif yang belum punya akun
 export async function POST(request: Request) {
   const cek = await wajibStaf(PERAN_ADMIN);
   if (!cek.ok) return cek.res;
@@ -24,6 +25,10 @@ export async function POST(request: Request) {
     if (body.aksi === "buat_ortu") {
       const hasil = await siapkanAkunOrtu(typeof body.siswaId === "string" ? body.siswaId : "", cek.sesi.akunId);
       return NextResponse.json({ akunOrtu: hasil }, { status: 201, headers: TANPA_CACHE });
+    }
+    if (body.aksi === "buat_ortu_massal") {
+      const hasil = await buatAkunOrtuMassal(cek.sesi);
+      return NextResponse.json({ items: hasil }, { status: 201, headers: TANPA_CACHE });
     }
     if (body.aksi === "buat_staf") {
       const hasil = await buatAkunStaf({ nama: body.nama, username: body.username, peran: body.peran, namaPengajar: body.namaPengajar }, cek.sesi);

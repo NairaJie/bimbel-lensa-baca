@@ -1,5 +1,6 @@
 "use client";
 
+import TombolIkon, { IkonBuka, IkonWa } from "@/components/TombolIkon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -684,7 +685,7 @@ export default function AdminDashboard({
     },
     profil: {
       judul: "Profil Saya",
-      subjudul: "Ganti kata sandi dan atur tanda tangan digital untuk rapot dan sertifikat.",
+      subjudul: "Ubah nama dan username, ganti kata sandi, dan atur tanda tangan digital untuk rapot dan sertifikat.",
     },
     akun: {
       judul: "Akun Pengguna",
@@ -877,13 +878,20 @@ export default function AdminDashboard({
 
         <div className="mt-auto pt-4">
           <div className="flex items-center gap-2.5 rounded-xl bg-lilac-soft p-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet font-display text-xs font-bold text-white">
-              {inisialNama(sesi.nama)}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-bold text-ink">{sesi.nama}</p>
-              <p className="truncate text-[11px] text-muted">{labelPeran(sesi.peran)} · {sesi.username}</p>
-            </div>
+            <button
+              type="button"
+              onClick={() => pilihMenu("profil")}
+              title="Buka Profil Saya"
+              className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg text-left hover:opacity-80"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet font-display text-xs font-bold text-white">
+                {inisialNama(sesi.nama)}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-bold text-ink">{sesi.nama}</span>
+                <span className="block truncate text-[11px] text-muted">{labelPeran(sesi.peran)} · {sesi.username}</span>
+              </span>
+            </button>
             <button
               type="button"
               onClick={logout}
@@ -1166,30 +1174,26 @@ export default function AdminDashboard({
                               </p>
                             </div>
                           </div>
-                          <div className="flex shrink-0 gap-2 pl-13 sm:pl-0">
+                          <div className="flex shrink-0 gap-1 pl-13 sm:pl-0">
                             <a
                               href={waUrl(item)}
                               target="_blank"
                               rel="noopener noreferrer"
                               title={labelWa(item.status)}
                               aria-label={`${labelWa(item.status)}: ${item.namaAnak}`}
-                              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-mint px-3.5 py-1.5 text-xs font-bold text-ok hover:bg-lemon hover:text-ink"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-mint text-ok hover:bg-lemon hover:text-ink"
                             >
-                              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" aria-hidden fill="currentColor">
-                                <path d="M10 2a8 8 0 0 0-6.9 12l-1 3.8 3.9-1A8 8 0 1 0 10 2Zm0 14.5a6.5 6.5 0 0 1-3.3-.9l-.3-.2-2.3.6.6-2.2-.2-.3A6.5 6.5 0 1 1 10 16.5Zm3.6-4.9c-.2-.1-1.2-.6-1.4-.6-.2-.1-.3-.1-.4.1l-.6.8c-.1.1-.2.1-.4 0a5.3 5.3 0 0 1-2.6-2.3c-.2-.3.2-.3.6-1 .1-.1 0-.2 0-.3l-.6-1.5c-.2-.4-.3-.3-.4-.3h-.4a.7.7 0 0 0-.5.2 2.2 2.2 0 0 0-.7 1.6 3.8 3.8 0 0 0 .8 2 8.7 8.7 0 0 0 3.3 2.9c1.2.5 1.7.6 2.3.5.4-.1 1.2-.5 1.4-1 .2-.4.2-.8.1-.9l-.5-.2Z" />
-                              </svg>
-                              {item.status === "menunggu" ? "Jadwalkan test" : "Kabari"}
+                              <IkonWa />
                             </a>
-                            <button
-                              type="button"
+                            <TombolIkon
+                              label="Lihat detail"
                               onClick={() => {
                                 pilihMenu("pendaftaran", "semua");
                                 setSelectedId(item.id);
                               }}
-                              className="cursor-pointer whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-ink hover:bg-lemon"
                             >
-                              Detail
-                            </button>
+                              <IkonBuka />
+                            </TombolIkon>
                           </div>
                         </li>
                       ))}
@@ -1413,22 +1417,20 @@ export default function AdminDashboard({
                               {antreanPerId[item.id] ? ` · Antrean #${antreanPerId[item.id].nomor}` : ""} · <span className="font-mono font-bold">{item.kode}</span>
                             </p>
                           </button>
-                          <div className="mt-2 flex gap-2">
+                          <div className="mt-2 flex justify-end gap-1">
                             <a
                               href={waUrl(item)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex-1 rounded-full bg-mint px-3 py-2 text-center text-xs font-bold text-ok"
+                              title={labelWa(item.status)}
+                              aria-label={`${labelWa(item.status)}: ${item.namaAnak}`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-mint text-ok"
                             >
-                              WhatsApp
+                              <IkonWa />
                             </a>
-                            <button
-                              type="button"
-                              onClick={() => setSelectedId(item.id)}
-                              className="flex-1 cursor-pointer rounded-full bg-white px-3 py-2 text-xs font-bold text-ink"
-                            >
-                              Detail
-                            </button>
+                            <TombolIkon label="Lihat detail" onClick={() => setSelectedId(item.id)}>
+                              <IkonBuka />
+                            </TombolIkon>
                           </div>
                         </li>
                       );

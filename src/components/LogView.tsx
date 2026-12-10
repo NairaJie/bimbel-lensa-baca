@@ -9,6 +9,7 @@ const LABEL_AKSI: Record<string, string> = {
   "akun.login": "Masuk",
   "akun.buat": "Buat akun",
   "akun.reset": "Reset kata sandi",
+  "akun.profil": "Ubah profil sendiri",
   "akun.ubah": "Ubah akun",
   "akun.aktifkan": "Aktifkan akun",
   "akun.ganti_sandi": "Ganti kata sandi sendiri",

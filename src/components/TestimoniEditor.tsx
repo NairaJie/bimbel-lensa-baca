@@ -1,5 +1,6 @@
 "use client";
 
+import TombolIkon, { IkonHapus, IkonMata, IkonSembunyi, IkonUbah } from "@/components/TombolIkon";
 import { type FormEvent, useState } from "react";
 import { type Konten, MAKS_TESTIMONI, type Testimoni } from "@/lib/konten";
 
@@ -196,25 +197,24 @@ export default function TestimoniEditor({ konten, onChange, onTidakSah }: Props)
               </div>
               <p className="mt-2 line-clamp-4 text-sm leading-relaxed text-ink/90">&ldquo;{t.isi}&rdquo;</p>
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
+                <TombolIkon
+                  label={t.terbit ? "Sembunyikan dari website" : t.izin ? "Tayangkan di website" : "Centang izin orang tua dulu"}
+                  warna="lembut"
                   disabled={menyimpan || (!t.izin && !t.terbit)}
-                  title={t.izin ? "" : "Centang izin orang tua dulu lewat Ubah"}
                   onClick={() => void ubahTayang(t)}
-                  className="cursor-pointer rounded-full bg-lilac px-3 py-1.5 text-xs font-bold text-ink hover:bg-lemon disabled:cursor-default disabled:opacity-50"
                 >
-                  {t.terbit ? "Sembunyikan" : "Tayangkan"}
-                </button>
-                <button
-                  type="button"
+                  {t.terbit ? <IkonSembunyi /> : <IkonMata />}
+                </TombolIkon>
+                <TombolIkon
+                  label="Ubah"
+                  warna="lembut"
                   onClick={() => {
                     setGalat("");
                     setForm({ id: t.id, nama: t.nama, keterangan: t.keterangan, isi: t.isi, izin: t.izin, terbit: t.terbit });
                   }}
-                  className="cursor-pointer rounded-full bg-lilac px-3 py-1.5 text-xs font-bold text-ink hover:bg-lemon"
                 >
-                  Ubah
-                </button>
+                  <IkonUbah />
+                </TombolIkon>
                 {hapusId === t.id ? (
                   <>
                     <button
@@ -232,9 +232,9 @@ export default function TestimoniEditor({ konten, onChange, onTidakSah }: Props)
                     </button>
                   </>
                 ) : (
-                  <button type="button" onClick={() => setHapusId(t.id)} className="cursor-pointer rounded-full bg-lilac px-3 py-1.5 text-xs font-bold text-ink hover:bg-lemon">
-                    Hapus
-                  </button>
+                  <TombolIkon label="Hapus" warna="bahaya" onClick={() => setHapusId(t.id)}>
+                    <IkonHapus />
+                  </TombolIkon>
                 )}
                 {!t.izin && <span className="text-[11px] font-bold text-[#b4235a]">belum ada izin</span>}
               </div>

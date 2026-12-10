@@ -1,5 +1,6 @@
 "use client";
 
+import TombolIkon, { IkonBukaKunci, IkonHapus, IkonKunci, IkonMata, IkonSembunyi, IkonUbah } from "@/components/TombolIkon";
 import { useRef, type FormEvent, useCallback, useEffect, useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
 import { inputIsi, kartu, pesanGalat, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
@@ -8,7 +9,6 @@ import type { Periode } from "@/lib/periodeStore";
 
 // Menu Indikator & Periode (Master): UC-I01, UC-I02.
 const KELOMPOK = ["Membaca", "Menulis", "Berhitung", "Persiapan SD"];
-const tombolAksi = `${tombolKecil} !bg-lilac-soft !px-3 !py-1.5 hover:!bg-lemon`;
 
 type FormIndikator = { id: string | null; judul: string; rincian: string; kelompok: string };
 type FormPeriode = { id: string | null; nama: string; mulai: string; selesai: string };
@@ -184,17 +184,17 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
                       </span>
                     </td>
                     <td className="px-3 py-2.5">
-                      <div className="flex justify-end gap-1.5 whitespace-nowrap">
-                        <button type="button" className={tombolAksi} onClick={() => { setGalatModal(""); setFormP({ id: p.id, nama: p.nama, mulai: p.mulai, selesai: p.selesai }); }}>
-                          Ubah
-                        </button>
-                        <button type="button" disabled={sibuk} className={tombolAksi} onClick={() => void tutupPeriode(p)}>
-                          {p.ditutup ? "Buka lagi" : "Tutup"}
-                        </button>
+                      <div className="flex justify-end gap-1">
+                        <TombolIkon label="Ubah periode" warna="lembut" onClick={() => { setGalatModal(""); setFormP({ id: p.id, nama: p.nama, mulai: p.mulai, selesai: p.selesai }); }}>
+                          <IkonUbah />
+                        </TombolIkon>
+                        <TombolIkon label={p.ditutup ? "Buka lagi periode" : "Tutup periode"} warna="lembut" disabled={sibuk} onClick={() => void tutupPeriode(p)}>
+                          {p.ditutup ? <IkonBukaKunci /> : <IkonKunci />}
+                        </TombolIkon>
                         {p.jumlahRapot === 0 && (
-                          <button type="button" disabled={sibuk} className={`${tombolAksi} hover:!bg-pink`} onClick={() => void hapusPeriode(p)}>
-                            Hapus
-                          </button>
+                          <TombolIkon label="Hapus periode" warna="bahaya" disabled={sibuk} onClick={() => void hapusPeriode(p)}>
+                            <IkonHapus />
+                          </TombolIkon>
                         )}
                       </div>
                     </td>
@@ -254,17 +254,17 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
                     {i.dipakai > 0 && <> · dinilai di {i.dipakai} rapot</>}
                   </p>
                 </div>
-                <div className="flex shrink-0 gap-1.5 whitespace-nowrap">
-                  <button type="button" className={tombolAksi} onClick={() => { setGalatModal(""); setFormI({ id: i.id, judul: i.judul, rincian: i.rincian ?? "", kelompok: i.kelompok ?? "" }); }}>
-                    Ubah
-                  </button>
-                  <button type="button" disabled={sibuk} className={tombolAksi} onClick={() => void aturAktif(i)}>
-                    {i.aktif ? "Nonaktifkan" : "Aktifkan"}
-                  </button>
+                <div className="flex shrink-0 gap-1">
+                  <TombolIkon label="Ubah indikator" warna="lembut" onClick={() => { setGalatModal(""); setFormI({ id: i.id, judul: i.judul, rincian: i.rincian ?? "", kelompok: i.kelompok ?? "" }); }}>
+                    <IkonUbah />
+                  </TombolIkon>
+                  <TombolIkon label={i.aktif ? "Nonaktifkan (tidak dipakai di rapot baru)" : "Aktifkan lagi"} warna="lembut" disabled={sibuk} onClick={() => void aturAktif(i)}>
+                    {i.aktif ? <IkonSembunyi /> : <IkonMata />}
+                  </TombolIkon>
                   {i.dipakai === 0 && (
-                    <button type="button" disabled={sibuk} className={`${tombolAksi} hover:!bg-pink`} onClick={() => void hapusIndikator(i)}>
-                      Hapus
-                    </button>
+                    <TombolIkon label="Hapus indikator" warna="bahaya" disabled={sibuk} onClick={() => void hapusIndikator(i)}>
+                      <IkonHapus />
+                    </TombolIkon>
                   )}
                 </div>
               </li>

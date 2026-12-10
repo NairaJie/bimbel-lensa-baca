@@ -2,7 +2,9 @@
 
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import ImporSiswa from "@/components/ImporSiswa";
-import TombolIkon, { IkonUnduh, IkonUnggah } from "@/components/TombolIkon";
+import HasilAkunMassal from "@/components/HasilAkunMassal";
+import TombolIkon, { IkonAkun, IkonBuka, IkonUnduh, IkonUnggah } from "@/components/TombolIkon";
+import type { HasilMassalOrtu } from "@/lib/akunStore";
 import KotakAkunOrtu, { type InfoAkunOrtu } from "@/components/KotakAkunOrtu";
 import ModalAdmin from "@/components/ModalAdmin";
 import { inputIsi, kartu, pesanGalat, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
@@ -62,6 +64,9 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
   const [sesiAktifkan, setSesiAktifkan] = useState("");
   const [kotak, setKotak] = useState<InfoAkunOrtu | null>(null);
   const [bukaImpor, setBukaImpor] = useState(false);
+  const [hanyaTanpaAkun, setHanyaTanpaAkun] = useState(false);
+  const [hasilMassal, setHasilMassal] = useState<HasilMassalOrtu[] | null>(null);
+  const [sibukMassal, setSibukMassal] = useState(false);
 
   const sesiPerId = useMemo(() => new Map(config.sesi.map((s) => [s.id, s] as const)), [config]);
   const labelSesi = (id: string) => {
@@ -102,6 +107,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
     const q = cari.trim().toLowerCase();
     return (items ?? []).filter((s) => {
       if (filterStatus && s.status !== filterStatus) return false;
+      if (hanyaTanpaAkun && (s.akun || (s.status !== "aktif" && s.status !== "nonaktif"))) return false;
       if (filterPengajar && sesiPerId.get(s.sesiId)?.pengajar !== filterPengajar) return false;
       if (!q) return true;
       return (
@@ -111,7 +117,33 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
         (s.akun?.username ?? "").includes(q)
       );
     });
-  }, [items, filterStatus, filterPengajar, cari, sesiPerId]);
+  }, [items, filterStatus, filterPengajar, cari, sesiPerId, hanyaTanpaAkun]);
+
+  // Anak aktif/nonaktif tanpa akun orang tua (data lama, impor, tambah manual).
+  const tanpaAkun = useMemo(() => (items ?? []).filter((s) => !s.akun && (s.status === "aktif" || s.status === "nonaktif")).length, [items]);
+
+  async function buatMassal() {
+    if (!window.confirm(`Buatkan akun orang tua untuk ${tanpaAkun} anak? Username dibuat dari nama + tanggal lahir anak, kata sandi sementara tampil sekali.`)) return;
+    setSibukMassal(true);
+    setGalat("");
+    try {
+      const res = await fetch("/api/admin/akun", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ aksi: "buat_ortu_massal" }),
+      });
+      if (res.status === 401) return onTidakSah();
+      const d = (await res.json().catch(() => ({}))) as { items?: HasilMassalOrtu[]; error?: string };
+      if (!res.ok || !d.items) throw new Error(d.error || "Gagal membuat akun.");
+      setHasilMassal(d.items);
+      setHanyaTanpaAkun(false);
+      void muat();
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : "Gagal membuat akun.");
+    } finally {
+      setSibukMassal(false);
+    }
+  }
 
   const hitung = useMemo(() => {
     const h = { aktif: 0, nonaktif: 0, lulus: 0, keluar: 0 } as Record<StatusSiswa, number>;
@@ -234,7 +266,10 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
   }
 
   async function buatAkun() {
-    if (!pilih) return;
+    if (pilih) await buatAkunUntuk(pilih);
+  }
+
+  async function buatAkunUntuk(pilih: SiswaLengkap) {
     const data = await panggil(`/api/admin/siswa/${pilih.id}`, "PATCH", { aksi: "buat_akun" });
     const a = data?.akunOrtu as
       | { status: InfoAkunOrtu["status"]; username: string; sandiSementara?: string; perluCekUsername?: boolean }
@@ -339,6 +374,29 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
         />
       )}
 
+      {hasilMassal && <HasilAkunMassal items={hasilMassal} onTutup={() => setHasilMassal(null)} />}
+
+      {tanpaAkun > 0 && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-panel bg-lemon/70 px-4 py-2.5 text-sm text-ink" role="note">
+          <span className="min-w-0 flex-1">
+            <b>{tanpaAkun} anak belum punya akun orang tua</b>
+            <span className="text-muted"> · orang tuanya belum bisa melihat rapot.</span>
+          </span>
+          <button
+            type="button"
+            className="cursor-pointer text-xs font-bold text-violet underline-offset-2 hover:underline"
+            onClick={() => setHanyaTanpaAkun((v) => !v)}
+          >
+            {hanyaTanpaAkun ? "Tampilkan semua" : "Lihat daftarnya"}
+          </button>
+          {admin && (
+            <button type="button" disabled={sibukMassal} className={tombolUtamaKecil} onClick={() => void buatMassal()}>
+              {sibukMassal ? "Membuat..." : "Buatkan semua akun"}
+            </button>
+          )}
+        </div>
+      )}
+
       {galat && <p className={pesanGalat} role="alert">{galat}</p>}
 
       <div className={`${kartu} overflow-x-auto`}>
@@ -378,11 +436,27 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
                       {s.akun ? (
                         <span className={`font-mono font-bold ${s.akun.aktif ? "text-ink" : "text-muted line-through"}`}>{s.akun.username}</span>
                       ) : (
-                        <span className="text-muted">Belum ada</span>
+                        <span className="rounded-full bg-lemon px-2 py-0.5 font-bold text-ink">Belum ada</span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 text-right">
-                      <span className="text-xs font-bold text-violet">Detail ›</span>
+                    <td className="px-3 py-2.5">
+                      <span className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+                        {admin && !s.akun && (s.status === "aktif" || s.status === "nonaktif") && (
+                          <TombolIkon
+                            label="Buat akun orang tua"
+                            warna="lembut"
+                            onClick={() => {
+                              bukaDetail(s);
+                              void buatAkunUntuk(s);
+                            }}
+                          >
+                            <IkonAkun />
+                          </TombolIkon>
+                        )}
+                        <TombolIkon label="Lihat detail" onClick={() => bukaDetail(s)}>
+                          <IkonBuka />
+                        </TombolIkon>
+                      </span>
                     </td>
                   </tr>
                 ))
@@ -526,8 +600,9 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
                 </div>
               ) : (
                 <div className="mt-1 text-sm text-muted">
-                  <p>Belum ada akun (misalnya anak yang ditambah manual).</p>
-                  {admin && pilih.status === "aktif" && (
+                  <p>Belum ada akun, jadi orang tua belum bisa melihat rapot. Username dibuat otomatis dari nama + tanggal lahir anak.</p>
+                  {!admin && <p className="mt-1 text-xs">Minta Master membuatkan akun.</p>}
+                  {admin && (pilih.status === "aktif" || pilih.status === "nonaktif") && (
                     <button type="button" disabled={sibuk} className={`${tombolUtamaKecil} mt-2`} onClick={() => void buatAkun()}>
                       Buat akun orang tua
                     </button>

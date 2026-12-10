@@ -1,5 +1,6 @@
 "use client";
 
+import TombolIkon, { IkonLuar, IkonMata, IkonSembunyi, IkonUbah } from "@/components/TombolIkon";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { tombolUtama } from "@/components/BrandMark";
@@ -812,33 +813,30 @@ export default function BeritaEditor({ konten, onChange, onTidakSah }: Props) {
                   <h3 className="mt-1 line-clamp-2 font-display text-base font-bold text-ink">{b.judul}</h3>
                   <p className="mb-4 mt-1.5 line-clamp-3 text-xs leading-relaxed text-muted">{b.ringkasan}</p>
 
-                  <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-lilac pt-3">
-                    <button
-                      type="button"
+                  <div className="mt-auto flex flex-wrap items-center gap-1 border-t border-lilac pt-3">
+                    <TombolIkon
+                      label="Ubah berita"
+                      warna="lembut"
                       onClick={() => {
                         setError("");
                         setOk("");
                         setModal({ jenis: "ubah", berita: b });
                       }}
-                      className="cursor-pointer rounded-full bg-violet px-3.5 py-1.5 text-xs font-bold text-white hover:bg-violet-dark"
                     >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      disabled={menyimpan}
-                      onClick={() => void toggleTerbit(b)}
-                      className="cursor-pointer rounded-full bg-lilac px-3 py-1.5 text-xs font-bold text-ink hover:bg-lemon disabled:opacity-50"
-                    >
-                      {b.terbit ? "Jadikan Draf" : "Tayangkan"}
-                    </button>
+                      <IkonUbah />
+                    </TombolIkon>
+                    <TombolIkon label={b.terbit ? "Jadikan draf (sembunyikan)" : "Tayangkan"} warna="lembut" disabled={menyimpan} onClick={() => void toggleTerbit(b)}>
+                      {b.terbit ? <IkonSembunyi /> : <IkonMata />}
+                    </TombolIkon>
                     {b.terbit && (
                       <Link
                         href={`/berita/${b.slug}`}
                         target="_blank"
-                        className="ml-auto text-xs font-bold text-violet hover:underline"
+                        aria-label="Lihat di website"
+                        title="Lihat di website"
+                        className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-violet hover:bg-lemon"
                       >
-                        Lihat →
+                        <IkonLuar />
                       </Link>
                     )}
                   </div>
