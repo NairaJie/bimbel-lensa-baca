@@ -311,45 +311,6 @@ export async function ubahDataTambahan(
   return dariBaris(r);
 }
 
-// Impor banyak anak sekaligus, semuanya atau tidak sama sekali. mode "ganti" menghapus semua daftar lama lebih dulu.
-export async function imporSiswa(
-  daftar: InputSiswa[],
-  mode: "tambah" | "ganti",
-  kapasitas: KapasitasSesi,
-): Promise<{ jumlah: number }> {
-  for (const d of daftar) pastikanSesi(kapasitas, d.sesiId);
-  try {
-    return await sql().begin(async (tx) => {
-      await kunciSesi(tx, [...kapasitas.keys()]);
-      // Anak yang masuk otomatis dari pendaftaran tetap dipertahankan; hanya daftar hasil impor/ketikan yang diganti.
-      // Siswa yang sudah punya akun orang tua/rapot, atau sudah lulus/keluar, juga tidak dihapus (RAPOT_SPEC 9.3).
-      if (mode === "ganti") {
-        const [t] = await tx<{ ada: boolean }[]>`select to_regclass('public.rapot') is not null as ada`;
-        await tx.unsafe(
-          `delete from siswa s where s.pendaftar_id is null and s.status = 'aktif'
-             and not exists (select 1 from akun a where a.siswa_id = s.id)
-             ${t.ada ? "and not exists (select 1 from rapot r where r.siswa_id = s.id)" : ""}`,
-        );
-      }
-      const perSesi = new Map<string, number>();
-      for (const d of daftar) perSesi.set(d.sesiId, (perSesi.get(d.sesiId) ?? 0) + 1);
-      for (const [sesiId, tambahan] of perSesi) {
-        const maks = pastikanSesi(kapasitas, sesiId);
-        const ada = await jumlahDiSesi(tx, sesiId);
-        if (ada + tambahan > maks) throw new SiswaError(`Sesi melebihi kapasitas (${ada + tambahan} dari ${maks} anak).`, 409);
-      }
-      for (const d of daftar) {
-        await tx`
-          insert into siswa (nama_anak, nama_ortu, no_hp, no_hp_norm, sesi_id, catatan)
-          values (${d.namaAnak}, ${d.namaOrtu || null}, ${d.noHp || null}, ${normalisasiHp(d.noHp)}, ${d.sesiId}, ${d.catatan || null})`;
-      }
-      return { jumlah: daftar.length };
-    });
-  } catch (e) {
-    return galatDuplikat(e);
-  }
-}
-
 // --- Sambungan dengan pendaftaran: status "Mulai belajar" memasukkan anak ke kelas, status lain mengeluarkannya. ---
 
 export type DataPendaftar = {
@@ -395,7 +356,7 @@ export async function masukkanDariPendaftar(p: DataPendaftar, kapasitas: Kapasit
       return dariBaris(r);
     } catch (e) {
       if ((e as { code?: string }).code === kodeGalatUnik) {
-        throw new SiswaError("Anak dengan nama dan nomor HP ini sudah tercatat aktif di Isi Kelas (mungkin dari impor). Tandai keluar atau hapus yang lama dulu.", 409);
+        throw new SiswaError("Anak dengan nama dan nomor HP ini sudah tercatat aktif di Data Siswa (mungkin ditambah manual). Tandai keluar atau hapus yang lama dulu.", 409);
       }
       throw e;
     }

@@ -15,7 +15,7 @@
 | Pengunjung | Calon orang tua, masyarakat | Tidak | Lihat company profile, daftar online, cek status pakai kode |
 | Orang tua | Orang tua/wali siswa yang **sudah mulai belajar** | Ya, **username + kata sandi** (username dibuat sistem) | Hanya melihat data anaknya sendiri. **Satu akun = satu anak** (kakak-adik punya akun masing-masing) |
 | Guru | 3 pengajar (termasuk Miss Rina) | Ya, username + kata sandi | Akses: pendaftaran, data siswa, penilaian, rapot, kelulusan. **Tidak** bisa ubah konten website, akun, indikator, periode |
-| Admin | Miss Rina (owner) | Ya, username + kata sandi | Semua akses guru + konten website, akun, indikator, periode, impor data |
+| Admin | Miss Rina (owner) | Ya, username + kata sandi | Semua akses guru + konten website, akun, indikator, periode |
 | Sistem | Proses otomatis | – | Membuat akun orang tua, menyalin nilai, membatasi akses alumni |
 
 Prinsip: pengecekan hak akses selalu di server, bukan hanya menyembunyikan menu.
@@ -41,7 +41,7 @@ flowchart LR
   A --- UA2[Kelola akun guru & orang tua]
   A --- UA3[Kelola indikator & periode]
   A --- UA4[Kelola konten website]
-  A --- UA5[Impor data siswa Excel]
+  A --- UA5[Kelola data master anak]
 ```
 
 ---
@@ -53,13 +53,13 @@ flowchart LR
 - **Alur:** anak masuk Isi Kelas (sudah ada) → sistem membuat **satu akun orang tua untuk anak itu**:
   - **Username otomatis = nama depan anak + 2 angka tanggal lahir** (hari), huruf kecil, contoh Raka lahir 7 Maret → `raka07`. [KEPUTUSAN 10 Des]
   - Bentrok (sudah ada `raka07`) → tambah 2 angka bulan lahir: `raka0703`; masih bentrok → tambah angka urut `raka0703-2`.
-  - Siswa tanpa tanggal lahir (misal hasil impor) → admin diminta mengisi tanggal lahir dulu, atau sistem memakai 2 angka acak dan memberi tanda.
+  - Siswa tanpa tanggal lahir (misal ditambah manual tanpa tanggal lahir) → admin diminta mengisi tanggal lahir dulu, atau sistem memakai 2 angka acak dan memberi tanda.
   - Kata sandi sementara 8 karakter (tanpa 0/O/1/I/L), wajib diganti saat login pertama. Karena username mudah ditebak, keamanan bergantung pada kata sandi + batas percobaan login.
 - **Hasil di layar admin:** kotak "Akun orang tua siap" berisi username, kata sandi sementara (tampil **sekali**), tombol **Kirim via WhatsApp** ke nomor orang tua (teks berisi alamat login, username, kata sandi sementara).
 - **Kasus khusus:**
   - Nomor WA di pendaftaran salah ketik → admin ubah nomor di data siswa sebelum kirim (UC-A06).
   - Status dikembalikan dari Mulai belajar ke status lain sebelum ada rapot → akun tetap ada tapi anak dilepas dari akun; akun tanpa anak aktif tidak bisa login. [DEFAULT]
-  - Siswa lama hasil impor (tanpa pendaftaran) → akun dibuat dengan tombol **Buat akun orang tua** per siswa atau **massal** (UC-S03).
+  - Siswa yang ditambah manual di Data Siswa (tanpa pendaftaran) → akun dibuat dengan tombol **Buat akun orang tua** per siswa.
 
 ### UC-A02 Kakak-adik dan dua orang tua — Must
 - **Kakak-adik = akun berbeda**, satu akun per anak. [KEPUTUSAN 10 Des] Orang tua dengan dua anak menerima dua username (misal `raka07` dan `alya15`).
@@ -90,11 +90,11 @@ flowchart LR
 
 ### UC-A07 Akses guru dibatasi — Must
 - Menu yang tampil untuk guru: Ringkasan, Pendaftaran, Isi Kelas, Data Siswa, Penilaian/Rapot, Kelulusan.
-- Disembunyikan **dan ditolak di server (403)**: Konten Website, Profil Guru, Berita, Testimoni, Galeri, QR, Jadwal & Slot, Akun, Indikator, Periode, Impor.
+- Disembunyikan **dan ditolak di server (403)**: Konten Website, Profil Guru, Berita, Testimoni, Galeri, QR, Jadwal & Slot, Akun, Indikator, Periode.
 - Di pendaftaran guru boleh: lihat, cari, ubah status, catatan, WhatsApp, input manual. Tidak boleh: hapus pendaftar dan ekspor CSV (data pribadi). [DEFAULT]
 
 ### UC-A08 Log aktivitas — Should
-- Dicatat: login staf, buat/reset akun, ubah nilai, terbit/tarik rapot, luluskan, sertifikat, ubah indikator, impor. Dilihat admin. Berguna untuk Bab IV (keamanan) dan menjawab "siapa yang ubah nilai ini?".
+- Dicatat: login staf, buat/reset akun, ubah nilai, terbit/tarik rapot, luluskan, sertifikat, ubah indikator. Dilihat admin. Berguna untuk Bab IV (keamanan) dan menjawab "siapa yang ubah nilai ini?".
 
 ---
 
@@ -110,7 +110,11 @@ flowchart LR
 - **Penting:** siswa yang sudah punya rapot **tidak boleh dihapus permanen** dari tombol biasa (sekarang mengubah status pendaftar menghapus baris `siswa`; ini harus diubah, lihat RAPOT_SPEC bagian 9).
 - Akses orang tua siswa keluar: sama dengan alumni, 2 tahun. [DEFAULT]
 
-### UC-S03 Impor data siswa lama (Excel) — Should
+### UC-S03 Impor data siswa lama (Excel) — DIHAPUS [KEPUTUSAN 10 Des]
+- Dihapus atas permintaan user. **Data Siswa menjadi data master anak**: anak ditambah dan diubah di Data Siswa (atau otomatis
+  dari pendaftaran). Menu **Isi Kelas** hanya menampilkan anak per pengajar dan sesi dari data master, bisa pindah sesi, dan
+  mengunduh **jadwal kelas PDF** (sesi + nama anak, tanpa nomor HP). Impor dan ekspor CSV Isi Kelas dihapus.
+- Catatan lama (tidak berlaku lagi):
 - Memperluas impor yang sudah ada (CSV dari Excel): kolom tambahan tanggal lahir, tanggal masuk, nomor WA orang tua.
 - Setelah impor: opsi **Buat akun orang tua untuk semua siswa yang belum punya** → daftar kata sandi sementara bisa diunduh (CSV) atau dikirim satu per satu lewat WA.
 - Kasus: baris duplikat, nomor WA kosong (siswa tetap masuk, akun tidak dibuat), tanggal format Indonesia (dd/mm/yyyy), sesi penuh.

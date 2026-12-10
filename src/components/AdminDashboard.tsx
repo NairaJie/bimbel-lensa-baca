@@ -138,6 +138,13 @@ export default function AdminDashboard({
     setMenuAktif(menu);
     scrollKeAtasInstan();
   };
+  // Anak yang dibuka di Data Siswa saat datang dari Isi Kelas ("baru" = form tambah anak).
+  const [fokusSiswa, setFokusSiswa] = useState<{ id: string; n: number } | null>(null);
+  const bukaDataSiswa = (id: string | null) => {
+    setFokusSiswa((f) => ({ id: id ?? "baru", n: (f?.n ?? 0) + 1 }));
+    setMenuAktif("siswa");
+    scrollKeAtasInstan();
+  };
   const [tabPendaftaran, setTabPendaftaran] = useState<TabPendaftaran>("semua");
   const [filterSesi, setFilterSesi] = useState("");
   const [filterSumber, setFilterSumber] = useState<"" | "form" | "manual">("");
@@ -624,13 +631,11 @@ export default function AdminDashboard({
     },
     kelas: {
       judul: "Isi Kelas",
-      subjudul: admin
-        ? "Lihat siapa saja di tiap sesi dan pengajar. Impor dari Excel (CSV) atau ekspor jadwal kelas."
-        : "Lihat siapa saja di tiap sesi dan pengajar.",
+      subjudul: "Lihat siapa saja di tiap sesi dan pengajar, pindahkan anak ke sesi lain, dan unduh jadwal kelas (PDF).",
     },
     siswa: {
       judul: "Data Siswa",
-      subjudul: "Semua siswa (aktif, lulus, keluar), akun orang tua, tandai keluar, dan reset kata sandi orang tua.",
+      subjudul: "Data master anak: tambah dan ubah data anak, sesi, akun orang tua, tandai keluar, dan aktifkan lagi.",
     },
     penilaian: {
       judul: "Penilaian",
@@ -1746,14 +1751,21 @@ export default function AdminDashboard({
               config={config}
               pengajarAwal={fokusPengajar?.nama}
               onAturSesi={admin ? (nama) => lompat("jadwal", nama) : undefined}
-              admin={admin}
+              onBukaSiswa={bukaDataSiswa}
               onBerubah={() => void syncData(true)}
               onTidakSah={() => router.refresh()}
             />
           )}
 
           {menuAktif === "siswa" && (
-            <SiswaEditor config={config} admin={admin} onBerubah={() => void syncData(true)} onTidakSah={() => router.refresh()} />
+            <SiswaEditor
+              key={`siswa-${fokusSiswa?.n ?? 0}`}
+              config={config}
+              admin={admin}
+              pilihAwal={fokusSiswa?.id}
+              onBerubah={() => void syncData(true)}
+              onTidakSah={() => router.refresh()}
+            />
           )}
 
           {menuAktif === "profil" && <ProfilEditor nama={sesi.nama} username={sesi.username} peran={sesi.peran} />}

@@ -17,6 +17,22 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | ⬜ |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 10 Desember 2026 (lanjutan) — Data Siswa jadi data master, jadwal kelas PDF
+
+Permintaan user setelah R2 (keputusan lewat pertanyaan pilihan):
+- **Data Siswa = data master anak**: tombol **+ Tambah anak** (nama, ortu, WA, tanggal lahir, tanggal masuk, sesi, catatan);
+  **Ubah data** sekarang termasuk nama anak, sesi, dan catatan; **Hapus data anak (salah input)** khusus Master (ditolak bila anak
+  sudah punya akun orang tua/rapot; anak dari pendaftaran → pendaftarannya jadi Dibatalkan).
+- **Isi Kelas** jadi tampilan per pengajar dan sesi dari data master: kartu per sesi, **Pindah** sesi, klik nama → buka di Data
+  Siswa, peringatan anak yang sesinya tidak ada lagi di jadwal.
+- **Impor dan ekspor CSV dihapus total** (UI, `api/admin/siswa/impor`, `api/admin/siswa/ekspor`, `lib/csv.ts`, `lib/imporSiswa.ts`,
+  `imporSiswa()`); UC-S03 dicoret. Ekspor CSV pendaftar tidak berubah.
+- **Unduh jadwal (PDF)**: A4 mendatar, kolom pengajar × baris jam, tiap sel berisi kelas, jam, usia, terisi/kapasitas dan nama anak
+  bernomor (tanpa nomor HP; hari belajar tidak dicetak karena belum terkonfirmasi). Dibuat di browser tanpa dependensi baru:
+  `lib/jadwalPdf.ts` + `lib/pdfGambar.ts` (pembuat PDF multi-halaman dari JPEG; `pdfA5` poster QR sekarang memakainya).
+- Diuji di DB lokal: PDF terbentuk dan isinya dicek, pindah sesi, tambah/ubah/hapus anak, endpoint impor/ekspor tidak ada lagi.
+  Lint, tsc, build lolos.
+
 ### Log 10 Desember 2026 (lanjutan) — Sprint R2 (indikator, periode, penilaian, rapot orang tua)
 
 - **Skema** (`supabase/schema.sql`): tabel `indikator`, `periode`, `rapot`, `nilai`, semua RLS tanpa kebijakan. Kolom tambahan

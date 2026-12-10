@@ -140,7 +140,7 @@ create table if not exists log_aktivitas (
 | Pendaftaran: lihat, ubah status, catatan, WA, input manual | – | ✓ | ✓ |
 | Pendaftaran: hapus, ekspor CSV | – | – | ✓ |
 | Isi Kelas, Data Siswa: lihat, ubah, pindah sesi, tandai keluar | – | ✓ | ✓ |
-| Impor siswa, hapus siswa permanen | – | – | ✓ |
+| Hapus siswa permanen (salah input) | – | – | ✓ |
 | Nilai, catatan, terbit, tarik, kirim WA, unduh PDF | – | ✓ | ✓ |
 | Luluskan, sertifikat | – | ✓ | ✓ |
 | Indikator, periode | – | – | ✓ |
@@ -271,7 +271,7 @@ Library: `src/lib/akunStore.ts`, `rapotStore.ts`, `indikatorStore.ts`, `periodeS
 
 1. `keluarkanDariPendaftar` (`siswaStore.ts`) menghapus baris `siswa` saat status pendaftar keluar dari Mulai belajar → ganti: bila siswa sudah punya rapot/akun tertaut, set `status='keluar'` (dengan konfirmasi di UI); hapus hanya bila belum punya rapot.
 2. `hapusSiswa` → tolak bila ada rapot; arahkan ke "Tandai keluar". Hapus permanen hanya admin, dengan konfirmasi ketik nama anak.
-3. `imporSiswa` mode `ganti` → jangan hapus siswa yang punya rapot, akun tertaut, atau status bukan aktif.
+3. ~~`imporSiswa` mode `ganti`~~ (impor dihapus 10 Des).
 4. `hitungSiswaPerSesi`, kapasitas per sesi, daftar Isi Kelas → hanya `status='aktif'`.
 5. `siswa_unik_idx` → jadi indeks unik parsial `where status='aktif'` (anak yang pernah lulus bisa terdaftar lagi).
 6. "Hapus & batalkan pendaftaran" di Isi Kelas → bila ada rapot, jadikan keluar, bukan hapus.
@@ -285,7 +285,7 @@ Library: `src/lib/akunStore.ts`, `rapotStore.ts`, `indikatorStore.ts`, `periodeS
 - Akun: aktivasi membuat akun dengan username nama anak + tanggal lahir; dua anak bernama sama dan tanggal sama → username berbeda; kakak-adik nomor WA sama → dua akun; username tidak peka huruf besar/kecil; wajib ganti sandi; reset menggugurkan sesi lama; 11× salah sandi diblokir; akun nonaktif ditolak.
 - Akses: guru membuka API konten → 403; ortu tanpa login → 401; **ortu A membuka rapot/anak milik ortu B → 404** (IDOR); ortu tidak bisa melihat draf; endpoint ortu tidak mengembalikan catatan admin, alamat, atau data anak lain.
 - Rapot: guru tanpa tanda tangan tidak bisa menerbitkan (422); PDF memuat tanda tangan; draf baru membawa Tercapai periode lalu; dua simpan bersamaan → satu 409; terbit membuat snapshot; ubah indikator tidak mengubah rapot terbit; ubah setelah terbit → label Diperbarui + log; tarik → hilang dari ortu; periode tumpang tindih ditolak; periode ditutup menolak guru.
-- Siswa: status pendaftar keluar dari Mulai belajar tidak menghapus siswa yang punya rapot; Isi Kelas tidak menghitung lulus/keluar; impor ganti tidak menghapus siswa berapot.
+- Siswa: status pendaftar keluar dari Mulai belajar tidak menghapus siswa yang punya rapot; Isi Kelas tidak menghitung lulus/keluar. (Impor dihapus 10 Des.)
 - Kelulusan: sertifikat nomor unik dan berurutan; akses alumni berakhir setelah `akses_sampai`; ortu dengan anak aktif lain tetap bisa login.
 - PDF/gambar: PDF terbuka di Chrome/Acrobat, teks panjang tidak terpotong; kartu WA tanpa data selain nama depan.
 - Lint dan build lolos.

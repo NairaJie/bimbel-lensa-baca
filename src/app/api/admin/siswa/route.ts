@@ -108,7 +108,7 @@ export async function DELETE(request: Request) {
       hasil = await keluarkanDariPendaftar(pendaftarId);
       if (!hasil) throw new SiswaError("Data anak tidak ditemukan.", 404);
     } else {
-      // Hapus permanen anak hasil impor/ketikan: admin saja.
+      // Hapus permanen anak yang ditambah manual (salah input): admin saja.
       if (sesi.peran !== "admin") throw new SiswaError("Hapus permanen hanya untuk Master. Pakai Tandai keluar di Data Siswa.", 403);
       await hapusSiswa(id);
       hasil = "dihapus";
@@ -121,7 +121,7 @@ export async function DELETE(request: Request) {
         await addNotifikasi({
           jenis: "status",
           judul: `Dibatalkan: ${p.namaAnak}`,
-          pesan: `Kode ${p.kode}. Anak dikeluarkan dari Isi Kelas sehingga pendaftarannya dibatalkan.`,
+          pesan: `Kode ${p.kode}. Data anak dihapus dari Data Siswa sehingga pendaftarannya dibatalkan.`,
           pendaftarId: p.id,
         });
       }

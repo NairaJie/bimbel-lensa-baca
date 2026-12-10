@@ -15,7 +15,7 @@
 ## 2. Yang sudah ada (tidak dikerjakan ulang)
 
 Company profile + konten editable, pendaftaran online tanpa akun + Turnstile + rate limit, cek status, dashboard admin
-(pendaftaran, daftar tunggu, tawaran kursi, pindah sesi, input manual, CSV), Jadwal & Slot, Isi Kelas (+ impor/ekspor CSV),
+(pendaftaran, daftar tunggu, tawaran kursi, pindah sesi, input manual, CSV), Jadwal & Slot, Isi Kelas (impor/ekspor CSV dihapus 10 Des, diganti unduh jadwal PDF),
 profil guru, berita, testimoni, galeri, QR poster PDF. Database Supabase, deploy manual ke Vercel.
 
 ## 3. Sprint
@@ -55,7 +55,7 @@ profil guru, berita, testimoni, galeri, QR poster PDF. Database Supabase, deploy
 **Selesai jika:** rapot dan sertifikat bisa diunduh PDF, pemberitahuan WA terkirim dengan gambar, alumni dibatasi.
 
 ### Sprint R4 — Impor, uji, rilis · 22–24 Des
-- [ ] Impor Excel diperluas + buat akun ortu massal + unduh daftar sandi sementara (UC-S03)
+- [x] ~~Impor Excel (UC-S03)~~ dihapus 10 Des: Data Siswa jadi data master, Isi Kelas tampilan + pindah sesi + jadwal PDF
 - [ ] Uji semua skenario RAPOT_SPEC bagian 10, terutama IDOR dan hak akses guru
 - [ ] Bersihkan data dummy; cadangkan database; `npm run db:setup` di produksi; deploy Vercel; uji di live (login ortu, guru, admin)
 - [ ] Siapkan skenario UAT: admin (Miss Rina), guru, ± 10 orang tua; kuesioner SUS

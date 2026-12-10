@@ -35,7 +35,7 @@ Produk: website dengan
 | Pengunjung | Company profile, daftar online, cek status pakai kode. Tanpa akun |
 | Orang tua | Login username (dibuat sistem). Hanya data anak sendiri: rapot terbit, grafik, catatan, PDF, sertifikat. Satu akun per anak (kakak-adik akun terpisah) |
 | Guru | Pendaftaran (tanpa hapus/ekspor), data siswa, penilaian, rapot, kelulusan. Tidak bisa konten website, akun, indikator, periode |
-| Admin (Miss Rina) | Semua akses guru + konten website, akun, indikator, periode, impor, log |
+| Admin (Miss Rina) | Semua akses guru + konten website, akun, indikator, periode, log |
 
 ## 4. Ruang lingkup
 
@@ -80,7 +80,7 @@ Prioritas: **M** wajib, **S** sebaiknya, **C** bila waktu cukup. Status: ✅ sud
 |---|---|---|---|
 | DS-01 | Data siswa: identitas, orang tua, sesi, tanggal masuk, status aktif/lulus/keluar | M | S01 |
 | DS-02 | Tandai keluar tanpa menghapus data dan rapot; aktifkan lagi | M | S02, S05 |
-| DS-03 | Impor siswa dari Excel (CSV) + buat akun orang tua massal | S | S03 |
+| DS-03 | ~~Impor siswa dari Excel (CSV)~~ dihapus 10 Des; Data Siswa = data master anak, Isi Kelas unduh jadwal PDF | – | S03 |
 
 ### 5.5 Rapot digital (RP)
 | ID | Kebutuhan | P | UC |

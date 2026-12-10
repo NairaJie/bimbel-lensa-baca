@@ -7,7 +7,8 @@ import { inputIsi, kartu, pesanGalat, tombolKecil, tombolUtamaKecil } from "@/co
 import type { SiswaLengkap, StatusSiswa } from "@/lib/siswaStore";
 import type { JadwalConfig } from "@/lib/slotHelper";
 
-type Props = { config: JadwalConfig; admin: boolean; onBerubah: () => void; onTidakSah: () => void };
+// pilihAwal: id anak yang langsung dibuka, atau "baru" untuk langsung membuka form tambah anak (dari menu Isi Kelas).
+type Props = { config: JadwalConfig; admin: boolean; pilihAwal?: string | null; onBerubah: () => void; onTidakSah: () => void };
 
 const LABEL_STATUS: Record<StatusSiswa, string> = { aktif: "Aktif", lulus: "Lulus", keluar: "Keluar" };
 const WARNA_STATUS: Record<StatusSiswa, string> = {
@@ -22,17 +23,36 @@ function tgl(iso: string | null): string {
   return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
-type FormData = { namaOrtu: string; noHp: string; tanggalLahir: string; tanggalMasuk: string; aksesSampai: string };
+type FormData = {
+  namaAnak: string;
+  namaOrtu: string;
+  noHp: string;
+  sesiId: string;
+  catatan: string;
+  tanggalLahir: string;
+  tanggalMasuk: string;
+  aksesSampai: string;
+};
 
-// Data Siswa (UC-S01, S02, S05, A06): semua siswa termasuk lulus/keluar, akun orang tua tertaut, tandai keluar, aktifkan lagi.
-export default function SiswaEditor({ config, admin, onBerubah, onTidakSah }: Props) {
+function formKosong(sesiId: string, hariIni: string): FormData {
+  return { namaAnak: "", namaOrtu: "", noHp: "", sesiId, catatan: "", tanggalLahir: "", tanggalMasuk: hariIni, aksesSampai: "" };
+}
+
+function hariIniWibKlien(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+}
+
+// Data Siswa = data master anak (UC-S01, S02, S05, A06): tambah dan ubah data anak, sesi, akun orang tua, tandai keluar,
+// aktifkan lagi. Menu Isi Kelas dan Penilaian membaca data dari sini.
+export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTidakSah }: Props) {
   const [items, setItems] = useState<SiswaLengkap[] | null>(null);
   const [galat, setGalat] = useState("");
   const [sibuk, setSibuk] = useState(false);
   const [filterStatus, setFilterStatus] = useState<StatusSiswa | "">("aktif");
   const [filterPengajar, setFilterPengajar] = useState("");
   const [cari, setCari] = useState("");
-  const [pilihId, setPilihId] = useState<string | null>(null);
+  const [pilihId, setPilihId] = useState<string | null>(pilihAwal && pilihAwal !== "baru" ? pilihAwal : null);
+  const [baru, setBaru] = useState<FormData | null>(pilihAwal === "baru" ? formKosong("", hariIniWibKlien()) : null);
   const [form, setForm] = useState<FormData | null>(null);
   const [alasanKeluar, setAlasanKeluar] = useState<string | null>(null);
   const [sesiAktifkan, setSesiAktifkan] = useState("");
@@ -43,6 +63,18 @@ export default function SiswaEditor({ config, admin, onBerubah, onTidakSah }: Pr
     const s = sesiPerId.get(id);
     return s ? `${s.pengajar} · ${s.kelas} (${s.mulai}–${s.selesai})` : "Sesi tidak ada lagi di jadwal";
   };
+
+  const opsiSesi = (sekarang: string) =>
+    config.sesi.map((s) => {
+      const n = config.anakPerSesi?.[s.id] ?? 0;
+      const penuh = n >= s.kapasitas && s.id !== sekarang;
+      return (
+        <option key={s.id} value={s.id} disabled={penuh}>
+          {labelSesi(s.id)} · {n}/{s.kapasitas}
+          {penuh ? " penuh" : ""}
+        </option>
+      );
+    });
 
   const muat = useCallback(async () => {
     try {
@@ -93,7 +125,7 @@ export default function SiswaEditor({ config, admin, onBerubah, onTidakSah }: Pr
     setGalat("");
   }
 
-  async function panggil(url: string, metode: "PATCH" | "POST", badan: object): Promise<Record<string, unknown> | null> {
+  async function panggil(url: string, metode: "PATCH" | "POST" | "DELETE", badan: object): Promise<Record<string, unknown> | null> {
     setSibuk(true);
     setGalat("");
     try {
@@ -120,15 +152,20 @@ export default function SiswaEditor({ config, admin, onBerubah, onTidakSah }: Pr
   async function simpanData(e: FormEvent) {
     e.preventDefault();
     if (!pilih || !form) return;
-    // Nama orang tua dan nomor WA lewat endpoint Isi Kelas (sekaligus menjaga data lain tetap sama).
-    if (form.namaOrtu !== pilih.namaOrtu || form.noHp !== pilih.noHp) {
+    const dasarBerubah =
+      form.namaAnak !== pilih.namaAnak ||
+      form.namaOrtu !== pilih.namaOrtu ||
+      form.noHp !== pilih.noHp ||
+      form.sesiId !== pilih.sesiId ||
+      form.catatan !== pilih.catatan;
+    if (dasarBerubah) {
       const ok = await panggil("/api/admin/siswa", "PATCH", {
         id: pilih.id,
-        namaAnak: pilih.namaAnak,
+        namaAnak: form.namaAnak,
         namaOrtu: form.namaOrtu,
         noHp: form.noHp,
-        sesiId: pilih.sesiId,
-        catatan: pilih.catatan,
+        sesiId: form.sesiId,
+        catatan: form.catatan,
       });
       if (!ok) return;
     }
@@ -137,6 +174,41 @@ export default function SiswaEditor({ config, admin, onBerubah, onTidakSah }: Pr
     if (admin && pilih.status !== "aktif") tambahan.aksesSampai = form.aksesSampai || null;
     if (await panggil(`/api/admin/siswa/${pilih.id}`, "PATCH", tambahan)) {
       setForm(null);
+      onBerubah();
+    }
+  }
+
+  async function simpanBaru(e: FormEvent) {
+    e.preventDefault();
+    if (!baru) return;
+    const data = await panggil("/api/admin/siswa", "POST", {
+      namaAnak: baru.namaAnak,
+      namaOrtu: baru.namaOrtu,
+      noHp: baru.noHp,
+      sesiId: baru.sesiId,
+      catatan: baru.catatan,
+    });
+    const id = (data?.item as { id?: string } | undefined)?.id;
+    if (!id) return;
+    if (baru.tanggalLahir || baru.tanggalMasuk) {
+      const tambahan: Record<string, unknown> = { aksi: "ubah", tanggalLahir: baru.tanggalLahir || null };
+      if (baru.tanggalMasuk) tambahan.tanggalMasuk = baru.tanggalMasuk;
+      await panggil(`/api/admin/siswa/${id}`, "PATCH", tambahan);
+    }
+    setBaru(null);
+    setFilterStatus("aktif");
+    setPilihId(id);
+    onBerubah();
+  }
+
+  async function hapusData() {
+    if (!pilih) return;
+    const pesan = pilih.pendaftarId
+      ? `Hapus data ${pilih.namaAnak}? Anak ini berasal dari pendaftaran, jadi status pendaftarannya ikut menjadi Dibatalkan. Pakai ini hanya untuk data yang salah input; anak yang berhenti belajar cukup ditandai keluar.`
+      : `Hapus data ${pilih.namaAnak} secara permanen? Pakai ini hanya untuk data yang salah input; anak yang berhenti belajar cukup ditandai keluar.`;
+    if (!window.confirm(pesan)) return;
+    if (await panggil("/api/admin/siswa", "DELETE", { id: pilih.id, batalkanPendaftar: Boolean(pilih.pendaftarId) })) {
+      setPilihId(null);
       onBerubah();
     }
   }
@@ -221,6 +293,16 @@ export default function SiswaEditor({ config, admin, onBerubah, onTidakSah }: Pr
             {config.pengajar.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
         </div>
+        <button
+          type="button"
+          className={`${tombolUtamaKecil} shrink-0`}
+          onClick={() => {
+            setGalat("");
+            setBaru(formKosong("", hariIniWibKlien()));
+          }}
+        >
+          + Tambah anak
+        </button>
       </div>
 
       {galat && <p className={pesanGalat} role="alert">{galat}</p>}
@@ -290,6 +372,10 @@ export default function SiswaEditor({ config, admin, onBerubah, onTidakSah }: Pr
             {form ? (
               <form onSubmit={simpanData} className="space-y-2">
                 <label className="block text-xs font-bold text-ink">
+                  Nama anak
+                  <input className={inputIsi} required maxLength={100} value={form.namaAnak} onChange={(e) => setForm({ ...form, namaAnak: e.target.value })} />
+                </label>
+                <label className="block text-xs font-bold text-ink">
                   Nama orang tua/wali
                   <input className={inputIsi} value={form.namaOrtu} onChange={(e) => setForm({ ...form, namaOrtu: e.target.value })} />
                 </label>
@@ -311,7 +397,19 @@ export default function SiswaEditor({ config, admin, onBerubah, onTidakSah }: Pr
                     <input type="date" className={inputIsi} value={form.aksesSampai} onChange={(e) => setForm({ ...form, aksesSampai: e.target.value })} />
                   </label>
                 )}
-                <p className="text-xs text-muted">Nama anak dan sesi diubah dari menu Isi Kelas.</p>
+                {pilih.status === "aktif" && (
+                  <label className="block text-xs font-bold text-ink">
+                    Sesi
+                    <select className={inputIsi} value={form.sesiId} onChange={(e) => setForm({ ...form, sesiId: e.target.value })}>
+                      {!sesiPerId.has(form.sesiId) && <option value={form.sesiId}>Sesi tidak ada lagi di jadwal</option>}
+                      {opsiSesi(pilih.sesiId)}
+                    </select>
+                  </label>
+                )}
+                <label className="block text-xs font-bold text-ink">
+                  Catatan (opsional)
+                  <input className={inputIsi} maxLength={200} value={form.catatan} onChange={(e) => setForm({ ...form, catatan: e.target.value })} />
+                </label>
                 <div className="flex gap-2">
                   <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>Simpan</button>
                   <button type="button" onClick={() => setForm(null)} className={`${tombolKecil} !bg-lilac-soft`}>Batal</button>
@@ -328,6 +426,12 @@ export default function SiswaEditor({ config, admin, onBerubah, onTidakSah }: Pr
                   <dd className="font-medium text-ink">{tgl(pilih.tanggalLahir)}</dd>
                   <dt className="text-muted">Sesi</dt>
                   <dd className="font-medium text-ink">{labelSesi(pilih.sesiId)}</dd>
+                  {pilih.catatan && (
+                    <>
+                      <dt className="text-muted">Catatan</dt>
+                      <dd className="font-medium text-ink">{pilih.catatan}</dd>
+                    </>
+                  )}
                   <dt className="text-muted">Masuk</dt>
                   <dd className="font-medium text-ink">{tgl(pilih.tanggalMasuk)}</dd>
                   {pilih.status !== "aktif" && (
@@ -350,6 +454,9 @@ export default function SiswaEditor({ config, admin, onBerubah, onTidakSah }: Pr
                   className={`${tombolKecil} mt-3 !bg-lilac-soft`}
                   onClick={() =>
                     setForm({
+                      namaAnak: pilih.namaAnak,
+                      sesiId: pilih.sesiId,
+                      catatan: pilih.catatan,
                       namaOrtu: pilih.namaOrtu,
                       noHp: pilih.noHp,
                       tanggalLahir: pilih.tanggalLahir ?? "",
@@ -385,7 +492,7 @@ export default function SiswaEditor({ config, admin, onBerubah, onTidakSah }: Pr
                 </div>
               ) : (
                 <div className="mt-1 text-sm text-muted">
-                  <p>Belum ada akun (misalnya siswa hasil impor).</p>
+                  <p>Belum ada akun (misalnya anak yang ditambah manual).</p>
                   {admin && pilih.status === "aktif" && (
                     <button type="button" disabled={sibuk} className={`${tombolUtamaKecil} mt-2`} onClick={() => void buatAkun()}>
                       Buat akun orang tua
@@ -397,7 +504,7 @@ export default function SiswaEditor({ config, admin, onBerubah, onTidakSah }: Pr
 
             <div className="border-t border-lilac pt-3">
               <p className="font-display text-base font-bold text-ink">Rapot</p>
-              <p className="mt-1 text-xs text-muted">Belum ada rapot.</p>
+              <p className="mt-1 text-xs text-muted">Nilai dan rapot diisi di menu Penilaian.</p>
             </div>
 
             <div className="border-t border-lilac pt-3">
@@ -453,7 +560,64 @@ export default function SiswaEditor({ config, admin, onBerubah, onTidakSah }: Pr
                 <p className="text-xs text-muted">Hanya Master yang bisa mengaktifkan lagi siswa ini.</p>
               )}
             </div>
+
+            {admin && (
+              <div className="border-t border-lilac pt-3">
+                <button type="button" disabled={sibuk} className="cursor-pointer text-xs font-bold text-[#b4235a] underline disabled:opacity-50" onClick={() => void hapusData()}>
+                  Hapus data anak (salah input)
+                </button>
+                <p className="mt-0.5 text-[11px] text-muted">Anak yang sudah punya akun orang tua atau rapot tidak bisa dihapus.</p>
+              </div>
+            )}
           </div>
+        </ModalAdmin>
+      )}
+
+      {baru && (
+        <ModalAdmin judul="Tambah anak" subjudul="Anak langsung masuk ke sesi yang dipilih (Isi Kelas)." onTutup={() => setBaru(null)}>
+          <form onSubmit={simpanBaru} className="space-y-2.5">
+            <label className="block text-xs font-bold text-ink">
+              Nama anak
+              <input className={inputIsi} required autoFocus maxLength={100} value={baru.namaAnak} onChange={(e) => setBaru({ ...baru, namaAnak: e.target.value })} />
+            </label>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <label className="block text-xs font-bold text-ink">
+                Nama orang tua/wali
+                <input className={inputIsi} maxLength={100} value={baru.namaOrtu} onChange={(e) => setBaru({ ...baru, namaOrtu: e.target.value })} />
+              </label>
+              <label className="block text-xs font-bold text-ink">
+                Nomor WhatsApp orang tua
+                <input className={inputIsi} inputMode="tel" maxLength={30} value={baru.noHp} onChange={(e) => setBaru({ ...baru, noHp: e.target.value })} />
+              </label>
+              <label className="block text-xs font-bold text-ink">
+                Tanggal lahir
+                <input type="date" className={inputIsi} value={baru.tanggalLahir} onChange={(e) => setBaru({ ...baru, tanggalLahir: e.target.value })} />
+              </label>
+              <label className="block text-xs font-bold text-ink">
+                Tanggal masuk
+                <input type="date" className={inputIsi} value={baru.tanggalMasuk} onChange={(e) => setBaru({ ...baru, tanggalMasuk: e.target.value })} />
+              </label>
+            </div>
+            <label className="block text-xs font-bold text-ink">
+              Sesi
+              <select className={inputIsi} required value={baru.sesiId} onChange={(e) => setBaru({ ...baru, sesiId: e.target.value })}>
+                <option value="">Pilih sesi</option>
+                {opsiSesi("")}
+              </select>
+            </label>
+            <label className="block text-xs font-bold text-ink">
+              Catatan (opsional)
+              <input className={inputIsi} maxLength={200} value={baru.catatan} onChange={(e) => setBaru({ ...baru, catatan: e.target.value })} />
+            </label>
+            <p className="text-[11px] text-muted">
+              Tanggal lahir dipakai untuk username akun orang tua. Akun orang tua dibuat Master dari detail anak setelah disimpan.
+            </p>
+            {galat && <p className={pesanGalat} role="alert">{galat}</p>}
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setBaru(null)} className={`${tombolKecil} !bg-lilac-soft`}>Batal</button>
+              <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>{sibuk ? "Menyimpan..." : "Simpan"}</button>
+            </div>
+          </form>
         </ModalAdmin>
       )}
     </div>

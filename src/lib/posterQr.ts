@@ -1,3 +1,4 @@
+import { KERTAS, pdfDariJpeg } from "@/lib/pdfGambar";
 // Menggambar poster pendaftaran ukuran A5 di <canvas> (hanya di browser), lalu bisa diunduh sebagai PNG atau PDF.
 // Satu gambar yang sama dipakai untuk pratinjau, cetak, dan unduhan.
 import { biaya, kontak, lembaga, manfaat } from "@/content/lembaga";
@@ -508,42 +509,7 @@ export function gambarPoster(kanvas: HTMLCanvasElement, f: FontPoster, d: IsiPos
   else posterLengkap(c, f, d);
 }
 
-// PDF satu halaman berukuran A5 berisi gambar JPEG, tanpa pustaka tambahan.
+// PDF satu halaman berukuran A5 berisi gambar poster.
 export function pdfA5(jpegDataUrl: string): Blob {
-  const jpeg = Uint8Array.from(atob(jpegDataUrl.split(",")[1]), (h) => h.charCodeAt(0));
-  const lebar = 419.53; // 148 mm dalam point
-  const tinggi = 595.28; // 210 mm
-  const isiHalaman = `q ${lebar} 0 0 ${tinggi} 0 0 cm /G Do Q`;
-  const enc = new TextEncoder();
-  const bagian: Uint8Array[] = [];
-  const posisi: number[] = [];
-  let panjang = 0;
-  const tambah = (x: string | Uint8Array) => {
-    const b = typeof x === "string" ? enc.encode(x) : x;
-    bagian.push(b);
-    panjang += b.length;
-  };
-  const objek = (...isi: (string | Uint8Array)[]) => {
-    posisi.push(panjang);
-    tambah(`${posisi.length} 0 obj\n`);
-    isi.forEach(tambah);
-    tambah("\nendobj\n");
-  };
-
-  tambah("%PDF-1.4\n");
-  objek("<< /Type /Catalog /Pages 2 0 R >>");
-  objek("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
-  objek(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${lebar} ${tinggi}] /Resources << /XObject << /G 4 0 R >> >> /Contents 5 0 R >>`);
-  objek(
-    `<< /Type /XObject /Subtype /Image /Width ${LEBAR_POSTER} /Height ${TINGGI_POSTER} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`,
-    jpeg,
-    "\nendstream",
-  );
-  objek(`<< /Length ${isiHalaman.length} >>\nstream\n${isiHalaman}\nendstream`);
-
-  const awalXref = panjang;
-  tambah(`xref\n0 ${posisi.length + 1}\n0000000000 65535 f \n`);
-  posisi.forEach((p) => tambah(`${String(p).padStart(10, "0")} 00000 n \n`));
-  tambah(`trailer\n<< /Size ${posisi.length + 1} /Root 1 0 R >>\nstartxref\n${awalXref}\n%%EOF`);
-  return new Blob(bagian as BlobPart[], { type: "application/pdf" });
+  return pdfDariJpeg([{ jpegDataUrl, lebarPx: LEBAR_POSTER, tinggiPx: TINGGI_POSTER }], KERTAS.a5);
 }
