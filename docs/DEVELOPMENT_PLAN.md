@@ -35,13 +35,13 @@ profil guru, berita, testimoni, galeri, QR poster PDF. Database Supabase, deploy
 **Selesai jika:** guru login dan tidak bisa membuka konten website; status Mulai belajar membuat akun ortu; ortu bisa login dan melihat daftar anaknya (masih kosong rapot).
 
 ### Sprint R2 — Indikator, periode, penilaian · 14–17 Des
-- [ ] Skema `indikator`, `periode`, `rapot`, `nilai` + seed 12 indikator dengan kelompok (`npm run db:seed-indikator`)
-- [ ] Indikator & Periode editor (UC-I01, UC-I02), buat periode berikutnya, tutup periode
-- [ ] Penilaian per siswa: draf otomatis, bawa Tercapai periode lalu, 3 status, catatan, simpan dengan versi (UC-R01, R03, R04, R05)
-- [ ] Terbitkan per siswa dan massal, snapshot, peringatan rapot kosong (UC-R06)
-- [ ] Ubah setelah terbit (label Diperbarui + log), tarik kembali, lewati (UC-R07, R08)
-- [ ] Progres penilaian per periode/pengajar (UC-R09)
-- [ ] Ortu: beranda, riwayat rapot, halaman rapot, tanda Baru + `dilihat_ortu_pada` (UC-M01, M02, N02)
+- [x] Skema `indikator`, `periode`, `rapot`, `nilai` + seed 12 indikator dengan kelompok (`npm run db:seed-indikator`)
+- [x] Indikator & Periode editor (UC-I01, UC-I02), buat periode berikutnya, tutup periode
+- [x] Penilaian per siswa: draf otomatis, bawa Tercapai periode lalu, 3 status, catatan, simpan dengan versi (UC-R01, R03, R04, R05)
+- [x] Terbitkan per siswa dan massal, snapshot, peringatan rapot kosong (UC-R06)
+- [x] Ubah setelah terbit (label Diperbarui + log), tarik kembali, lewati (UC-R07, R08)
+- [x] Progres penilaian per periode/pengajar (UC-R09)
+- [x] Ortu: beranda, riwayat rapot, halaman rapot, tanda Baru + `dilihat_ortu_pada` (UC-M01, M02, N02)
 - [ ] (Should) Grid penilaian satu sesi (UC-R02)
 **Selesai jika:** guru mengisi dan menerbitkan rapot, ortu melihatnya; ortu lain tidak bisa membukanya.
 

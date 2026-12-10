@@ -13,9 +13,33 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | Sprint | Status |
 |---|---|
 | R1 — Akun dan peran | 🟨 kode selesai; skema sudah di Supabase produksi (10 Des); deploy Vercel belum |
-| R2 — Indikator, periode, penilaian | ⬜ |
+| R2 — Indikator, periode, penilaian | 🟨 kode selesai dan diuji lokal; skema produksi menunggu cadangan |
 | R3 — PDF, WA, grafik, kelulusan | ⬜ |
 | R4 — Impor, uji, rilis | ⬜ |
+
+### Log 10 Desember 2026 (lanjutan) — Sprint R2 (indikator, periode, penilaian, rapot orang tua)
+
+- **Skema** (`supabase/schema.sql`): tabel `indikator`, `periode`, `rapot`, `nilai`, semua RLS tanpa kebijakan. Kolom tambahan
+  `rapot.ttd_terbit` (disetujui user): salinan tanda tangan penerbit saat terbit, supaya rapot lama tidak berubah bila guru mengganti
+  tanda tangan. Seed `npm run db:seed-indikator` (12 indikator + kelompok Membaca/Menulis/Berhitung/Persiapan SD).
+- **Store**: `indikatorStore.ts`, `periodeStore.ts` (usulan periode 3 bulan berikutnya, cek tanggal bertabrakan), `rapotStore.ts`
+  (draf otomatis + bawa Tercapai dari rapot terbit terakhir, simpan dengan nomor versi → 409 bila bentrok, terbit dengan snapshot +
+  tanda tangan → 422 bila belum punya tanda tangan, terbit massal melewati draf kosong, ubah setelah terbit → label Diperbarui + log
+  selisih, tarik kembali dengan alasan, lewati/batal lewati, periode ditutup hanya bisa dikoreksi Master).
+- **API**: `/api/admin/indikator`, `/api/admin/periode`, `/api/admin/rapot`, `/api/admin/rapot/[id]` (+ `/ttd`),
+  `/api/ortu/rapot/[id]` (+ `/ttd`). Endpoint orang tua tidak menerima id siswa dari klien; rapot dicari dengan id + siswa sesi.
+- **UI**: grup sidebar baru **Rapot**: menu **Penilaian** (guru dan Master: filter periode/pengajar/sesi, progres, 3 tombol status,
+  catatan, Simpan, Siswa berikutnya, konfirmasi saat menurunkan Tercapai, peringatan terbit kosong, pratinjau seperti orang tua,
+  status dilihat orang tua) dan **Indikator & Periode** (Master). Halaman orang tua: rapot terbaru + riwayat + label Baru di
+  `/ortu`, rapot lengkap dengan tanda tangan di `/ortu/rapot/[id]` (`RapotView.tsx`, dipakai juga untuk pratinjau staf).
+- **Uji lokal (DB tiruan)**: periode bertabrakan 409; guru ke API indikator/buat periode 403; simpan versi lama 409 dengan nama
+  pengubah; guru tanpa tanda tangan 422; Tercapai terbawa ke periode berikutnya; ortu lain buka rapot/tanda tangan → 404 (IDOR);
+  draf dan id ngawur → 404; tanpa login 401; cookie ortu ke API staf 401; ubah judul indikator tidak mengubah rapot terbit; hapus
+  indikator/periode yang terpakai 409; tarik → hilang dari ortu; periode ditutup: guru 403, Master bisa; terbit massal melewati draf
+  kosong. Klik di browser: isi nilai, catatan, terbit, pratinjau, beranda dan rapot ortu (desktop dan 375 px).
+- Bug yang ditemukan saat uji klik dan sudah diperbaiki: panel penilaian ter-reset (isian hilang) tiap dashboard sinkron data,
+  karena fungsi `onTidakSah` dari dashboard berganti identitas tiap render. Sekarang disimpan di ref.
+- Belum: grid penilaian satu sesi (Should, UC-R02). Lint, tsc, build lolos.
 
 ### Log 10 Desember 2026 (lanjutan) — revisi tampilan dashboard sebelum R2
 

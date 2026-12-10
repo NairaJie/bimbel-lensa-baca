@@ -197,3 +197,78 @@ begin
     revoke all on sequence log_aktivitas_id_seq from authenticated;
   end if;
 end $$;
+
+-- ============================================================================================================
+-- Sprint R2: indikator, periode, rapot, nilai (RAPOT_SPEC bagian 2 dan 5)
+-- ============================================================================================================
+
+create table if not exists indikator (
+  id uuid primary key default gen_random_uuid(),
+  urutan int not null,
+  judul text not null check (char_length(judul) between 3 and 200),
+  rincian text check (char_length(rincian) <= 500),
+  kelompok text check (char_length(kelompok) <= 40),
+  aktif boolean not null default true,
+  dibuat_pada timestamptz not null default now(),
+  diubah_pada timestamptz
+);
+create index if not exists indikator_urutan_idx on indikator (urutan);
+
+-- Larangan tumpang tindih periode dicek aplikasi di dalam transaksi (advisory lock).
+create table if not exists periode (
+  id uuid primary key default gen_random_uuid(),
+  nama text not null check (char_length(nama) between 3 and 60),
+  mulai date not null,
+  selesai date not null,
+  ditutup boolean not null default false,
+  dibuat_pada timestamptz not null default now(),
+  check (selesai > mulai)
+);
+create index if not exists periode_mulai_idx on periode (mulai);
+
+-- Satu rapot per siswa per periode. Orang tua hanya membaca snapshot rapot berstatus terbit.
+-- ttd_terbit: salinan tanda tangan guru penerbit saat terbit, supaya mengganti tanda tangan tidak mengubah rapot lama.
+create table if not exists rapot (
+  id uuid primary key default gen_random_uuid(),
+  siswa_id uuid not null references siswa(id),
+  periode_id uuid not null references periode(id),
+  status text not null default 'draf' check (status in ('draf', 'terbit', 'dilewati')),
+  catatan_guru text check (char_length(catatan_guru) <= 1000),
+  versi int not null default 1,
+  snapshot jsonb,
+  ttd_terbit bytea,
+  diterbitkan_pada timestamptz,
+  diterbitkan_oleh uuid references akun(id),
+  diperbarui_setelah_terbit timestamptz,
+  wa_dikirim_pada timestamptz,
+  dilihat_ortu_pada timestamptz,
+  diubah_oleh uuid references akun(id),
+  dibuat_pada timestamptz not null default now(),
+  diubah_pada timestamptz,
+  unique (siswa_id, periode_id)
+);
+create index if not exists rapot_periode_status_idx on rapot (periode_id, status);
+
+create table if not exists nilai (
+  rapot_id uuid not null references rapot(id) on delete cascade,
+  indikator_id uuid not null references indikator(id),
+  status text not null default 'belum_dinilai' check (status in ('tercapai', 'belum_tercapai', 'belum_dinilai')),
+  diubah_oleh uuid references akun(id),
+  diubah_pada timestamptz not null default now(),
+  primary key (rapot_id, indikator_id)
+);
+create index if not exists nilai_indikator_idx on nilai (indikator_id);
+
+alter table indikator enable row level security;
+alter table periode enable row level security;
+alter table rapot enable row level security;
+alter table nilai enable row level security;
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke all on indikator, periode, rapot, nilai from anon;
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    revoke all on indikator, periode, rapot, nilai from authenticated;
+  end if;
+end $$;

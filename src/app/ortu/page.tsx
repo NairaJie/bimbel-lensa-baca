@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -9,7 +10,7 @@ import { ambilSesiOrtu } from "@/lib/auth";
 import { ambilBerandaOrtu } from "@/lib/ortuStore";
 import { linkWaLembaga } from "@/lib/pesanWa";
 
-// Beranda orang tua (UC-M01). Rapot, grafik, dan sertifikat menyusul di Sprint R2–R3.
+// Beranda orang tua (UC-M01, M02, N02): rapot terbaru, riwayat, label Baru. Grafik dan sertifikat menyusul di R3.
 export const metadata: Metadata = {
   title: "Rapot Digital — Bimbel Lensa Baca",
   robots: { index: false, follow: false },
@@ -27,6 +28,7 @@ async function Beranda() {
   if (sesi.wajibGantiSandi) redirect("/masuk/ganti-sandi");
   const data = await ambilBerandaOrtu(sesi.siswaId);
   if (!data) redirect("/masuk");
+  const terbaru = data.rapot[0] ?? null;
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-5">
@@ -74,12 +76,71 @@ async function Beranda() {
         </dl>
       </section>
 
+      {terbaru && (
+        <section className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-muted">Rapot terbaru</p>
+              <h2 className="font-display text-2xl font-bold text-ink">{terbaru.periode}</h2>
+            </div>
+            {terbaru.baru && <span className="rounded-full bg-pink px-3 py-1 text-xs font-bold text-[#b4235a]">Baru</span>}
+          </div>
+          <div className="mt-4 flex items-center gap-4">
+            <div className="rounded-2xl bg-mint px-4 py-3 text-center">
+              <p className="font-display text-3xl font-bold text-ok">
+                {terbaru.ringkas.tercapai}
+                <span className="text-lg text-ok/70">/{terbaru.ringkas.total}</span>
+              </p>
+              <p className="text-[11px] font-bold text-ok">tercapai</p>
+            </div>
+            <p className="text-sm leading-relaxed text-ink">
+              {data.namaPanggilan} sudah menguasai <b>{terbaru.ringkas.tercapai}</b> dari {terbaru.ringkas.total} kemampuan yang
+              dinilai di periode ini.
+            </p>
+          </div>
+          {terbaru.catatanGuru && (
+            <blockquote className="mt-4 rounded-2xl bg-lilac-soft p-4 text-sm leading-relaxed text-ink">
+              <p className="whitespace-pre-line">&ldquo;{terbaru.catatanGuru}&rdquo;</p>
+              <footer className="mt-1 text-xs font-bold text-muted">— {terbaru.guru}</footer>
+            </blockquote>
+          )}
+          <Link
+            href={`/ortu/rapot/${terbaru.id}`}
+            className="chunky mt-5 inline-flex rounded-full bg-violet px-5 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark"
+          >
+            Lihat rapot lengkap
+          </Link>
+        </section>
+      )}
+
       <section className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
-        <h2 className="font-display text-2xl font-bold text-ink">Rapot</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
-          Belum ada rapot. Rapot {data.namaPanggilan} akan muncul di sini setelah guru menerbitkannya di akhir periode belajar
-          (setiap 3 bulan).
-        </p>
+        <h2 className="font-display text-2xl font-bold text-ink">{data.rapot.length ? "Riwayat rapot" : "Rapot"}</h2>
+        {data.rapot.length === 0 ? (
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Belum ada rapot. Rapot {data.namaPanggilan} akan muncul di sini setelah guru menerbitkannya di akhir periode belajar
+            (setiap 3 bulan).
+          </p>
+        ) : (
+          <ul className="mt-3 divide-y divide-lilac/70">
+            {data.rapot.map((r) => (
+              <li key={r.id}>
+                <Link href={`/ortu/rapot/${r.id}`} className="flex items-center justify-between gap-3 py-3 hover:text-violet">
+                  <span>
+                    <span className="block font-bold text-ink">
+                      {r.periode}
+                      {r.baru && <span className="ml-2 rounded-full bg-pink px-2 py-0.5 text-[10px] font-bold text-[#b4235a]">Baru</span>}
+                    </span>
+                    <span className="text-xs text-muted">
+                      {r.ringkas.tercapai} dari {r.ringkas.total} tercapai
+                      {r.diperbaruiPada && " · diperbarui"}
+                    </span>
+                  </span>
+                  <span className="text-sm font-bold text-violet">Lihat ›</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );

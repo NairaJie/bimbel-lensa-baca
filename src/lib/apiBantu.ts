@@ -33,3 +33,17 @@ export function responsGalat(e: unknown, konteks: string): NextResponse {
 }
 
 export const TANPA_CACHE = { "Cache-Control": "no-store" };
+
+// ID dari URL/badan permintaan harus UUID; selain itu dianggap tidak ditemukan (mencegah galat 500 dari Postgres).
+export function wajibUuid(id: unknown, pesan = "Data tidak ditemukan."): string {
+  if (typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    throw new GalatPermintaan(pesan, 404);
+  }
+  return id;
+}
+
+export function kirimPng(png: Buffer): NextResponse {
+  return new NextResponse(new Uint8Array(png), {
+    headers: { "Content-Type": "image/png", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" },
+  });
+}

@@ -48,6 +48,19 @@ Sprint R1 menambah tabel `akun` dan `log_aktivitas` serta kolom status di `siswa
 
 Cookie sesi berganti nama, jadi admin perlu masuk ulang setelah deploy.
 
+### Memperbarui database untuk Sprint R2 (rapot)
+
+Sprint R2 menambah tabel `indikator`, `periode`, `rapot` (termasuk `snapshot` dan `ttd_terbit`, salinan tanda tangan saat terbit)
+dan `nilai`. Cadangkan dulu, lalu:
+
+```bash
+npm run db:setup
+npm run db:seed-indikator
+```
+
+`db:seed-indikator` mengisi 12 indikator dari lembaga (RAPOT_SPEC bagian 4) beserta kelompoknya, hanya bila tabel `indikator`
+masih kosong. Setelah itu indikator diatur Master di menu **Indikator & Periode**, termasuk membuat periode pertama.
+
 ## 4. (Opsional) Pindahkan data lama dari file JSON
 
 Jika sebelumnya Anda sudah memakai aplikasi ini dan ada folder `data/` berisi `pendaftar.json`, `jadwal.json`,

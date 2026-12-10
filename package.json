@@ -11,7 +11,8 @@
     "admin:set": "node scripts/set-admin.mjs",
     "db:setup": "node scripts/db-setup.mjs",
     "db:import-json": "node scripts/import-json.mjs",
-    "db:dummy-kelas": "node scripts/dummy-kelas.mjs"
+    "db:dummy-kelas": "node scripts/dummy-kelas.mjs",
+    "db:seed-indikator": "node scripts/seed-indikator.mjs"
   },
   "dependencies": {
     "lenis": "^1.3.29",

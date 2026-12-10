@@ -12,7 +12,9 @@ import type { Konten } from "@/lib/konten";
 import AkunEditor from "@/components/AkunEditor";
 import KelasEditor from "@/components/KelasEditor";
 import KotakAkunOrtu, { type InfoAkunOrtu } from "@/components/KotakAkunOrtu";
+import IndikatorPeriodeEditor from "@/components/IndikatorPeriodeEditor";
 import LogView from "@/components/LogView";
+import PenilaianEditor from "@/components/PenilaianEditor";
 import ProfilEditor from "@/components/ProfilEditor";
 import SiswaEditor from "@/components/SiswaEditor";
 import type { HasilAkunOrtu } from "@/lib/akunStore";
@@ -48,10 +50,12 @@ type MenuAdmin =
   | "qr"
   | "profil"
   | "akun"
-  | "log";
+  | "log"
+  | "penilaian"
+  | "indikator";
 
 // Menu yang boleh dibuka guru (UC-A07). Menu lain disembunyikan dan juga ditolak di server (403).
-const MENU_GURU: MenuAdmin[] = ["ringkasan", "pendaftaran", "kelas", "siswa", "profil"];
+const MENU_GURU: MenuAdmin[] = ["ringkasan", "pendaftaran", "kelas", "siswa", "penilaian", "profil"];
 
 export type SesiDashboard = { akunId: string; nama: string; username: string; peran: "admin" | "guru" };
 type TabPendaftaran = "semua" | StatusPendaftar;
@@ -534,6 +538,28 @@ export default function AdminDashboard({
       ),
     },
     {
+      id: "penilaian",
+      label: "Penilaian",
+      ikon: (
+        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+          <rect x="4" y="2.8" width="12" height="14.8" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M7 7.5l1.4 1.4L11 6.3M7 12.5l1.4 1.4 2.6-2.6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M12.8 8h1.2M12.8 13h1.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      ),
+    },
+    {
+      id: "indikator",
+      label: "Indikator & Periode",
+      ikon: (
+        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+          <rect x="3" y="4" width="14" height="13" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M3 8h14M7 2.5v3M13 2.5v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M6.5 11.5h3M6.5 14h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      ),
+    },
+    {
       id: "profil",
       label: "Profil Saya",
       ikon: (
@@ -572,6 +598,7 @@ export default function AdminDashboard({
     { id: "utama", judul: null, menu: navMenu.filter((m) => m.id === "ringkasan") },
     { id: "pendaftaran", judul: "Pendaftaran", menu: navMenu.filter((m) => ["pendaftaran", "jadwal", "qr"].includes(m.id)) },
     { id: "siswa", judul: "Siswa & Kelas", menu: navMenu.filter((m) => ["kelas", "siswa"].includes(m.id)) },
+    { id: "rapot", judul: "Rapot", menu: navMenu.filter((m) => ["penilaian", "indikator"].includes(m.id)) },
     { id: "konten", judul: "Konten Website", menu: navMenu.filter((m) => ["konten", "guru", "berita", "testimoni"].includes(m.id)) },
     { id: "pengaturan", judul: "Pengaturan", menu: navMenu.filter((m) => ["profil", "akun", "log"].includes(m.id)) },
   ]
@@ -604,6 +631,14 @@ export default function AdminDashboard({
     siswa: {
       judul: "Data Siswa",
       subjudul: "Semua siswa (aktif, lulus, keluar), akun orang tua, tandai keluar, dan reset kata sandi orang tua.",
+    },
+    penilaian: {
+      judul: "Penilaian",
+      subjudul: "Isi nilai tiap anak per periode, tulis catatan, lalu terbitkan supaya terlihat orang tua.",
+    },
+    indikator: {
+      judul: "Indikator & Periode",
+      subjudul: "Atur kemampuan yang dinilai di rapot dan tanggal tiap periode (sekitar 3 bulan).",
     },
     profil: {
       judul: "Profil Saya",
@@ -1728,6 +1763,12 @@ export default function AdminDashboard({
           )}
 
           {admin && menuAktif === "log" && <LogView />}
+
+          {menuAktif === "penilaian" && (
+            <PenilaianEditor config={config} admin={admin} onTidakSah={() => router.refresh()} onBukaProfil={() => pilihMenu("profil")} />
+          )}
+
+          {admin && menuAktif === "indikator" && <IndikatorPeriodeEditor onTidakSah={() => router.refresh()} />}
 
           {/* VIEW 5: QR PENDAFTARAN */}
           {admin && menuAktif === "qr" && <QrPendaftaran konten={konten} />}
