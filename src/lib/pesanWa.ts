@@ -149,3 +149,27 @@ export const pesanKeAdmin = {
 };
 
 export const linkWaLembaga = (teks: string = pesanKeAdmin.tanya) => linkWa(kontak.whatsapp, teks);
+
+// Rapot terbit (UC-N01). Hanya nama depan anak dan jumlah tercapai; detail dibaca di akun orang tua (harus masuk).
+export function pesanRapotTerbit(d: { namaOrtu: string; namaAnak: string; periode: string; tercapai: number; total: number; url: string }): string {
+  const depan = namaDepan(d.namaOrtu);
+  const sapa = depan ? `Bapak/Ibu ${depan}` : "Bapak/Ibu";
+  const anak = d.namaAnak.trim().split(/\s+/)[0] ?? d.namaAnak;
+  return [
+    `Halo ${sapa}! 👋`,
+    `Rapot *${anak}* untuk periode *${d.periode}* sudah terbit 🎉 ${anak} sudah menguasai *${d.tercapai} dari ${d.total}* kemampuan yang dinilai.`,
+    `Rapot lengkap dan catatan guru bisa dilihat di akun rapot digital:\n🔗 ${d.url}`,
+    `Terima kasih sudah mendampingi ${anak} belajar 🙏`,
+  ].join("\n\n");
+}
+
+// Pengingat akses alumni hampir habis (UC-N04).
+export function pesanPengingatAlumni(d: { namaOrtu: string; namaAnak: string; aksesSampai: string; url: string }): string {
+  const depan = namaDepan(d.namaOrtu);
+  const sapa = depan ? `Bapak/Ibu ${depan}` : "Bapak/Ibu";
+  return [
+    `Halo ${sapa}! 👋`,
+    `Akses akun rapot digital *${d.namaAnak}* di Lensa Baca berakhir pada *${d.aksesSampai}*. Bila perlu, silakan unduh rapot dan sertifikat sebelum tanggal itu:\n🔗 ${d.url}`,
+    `Terima kasih sudah belajar bersama Lensa Baca 🙏`,
+  ].join("\n\n");
+}

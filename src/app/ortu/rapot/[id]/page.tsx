@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import PastelBackdrop from "@/components/PastelBackdrop";
 import RapotView from "@/components/RapotView";
+import { TombolUnduhRapot } from "@/components/TombolRapot";
 import { ambilSesiOrtu } from "@/lib/auth";
 import { bacaRapotOrtu } from "@/lib/rapotStore";
 
@@ -25,9 +26,16 @@ async function Isi({ params }: { params: Promise<{ id: string }> }) {
   if (!snapshot) notFound();
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4">
-      <Link href="/ortu" className="inline-flex items-center gap-1 text-sm font-bold text-violet hover:underline">
-        ‹ Kembali ke beranda
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href="/ortu" className="inline-flex items-center gap-1 text-sm font-bold text-violet hover:underline">
+          ‹ Kembali ke beranda
+        </Link>
+        <TombolUnduhRapot
+          snapshot={snapshot}
+          ttdUrl={`/api/ortu/rapot/${id}/ttd`}
+          className="chunky inline-flex cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:opacity-60"
+        />
+      </div>
       <div className="lapis rounded-card [--edge:#bba8f2]">
         <RapotView snapshot={snapshot} ttdUrl={`/api/ortu/rapot/${id}/ttd`} />
       </div>

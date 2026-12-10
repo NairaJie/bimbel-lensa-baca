@@ -1,5 +1,7 @@
 import { sql } from "@/lib/db";
-import { listRapotOrtu, type RingkasRapotOrtu } from "@/lib/rapotStore";
+import type { ItemLinimasa, TitikGrafik } from "@/lib/perkembangan";
+import { listRapotOrtu, perkembanganSiswa, type RingkasRapotOrtu } from "@/lib/rapotStore";
+import { sertifikatOrtu, type RingkasSertifikat } from "@/lib/sertifikatStore";
 import { bangunJadwal, cariSesiDiJadwal } from "@/lib/slotHelper";
 import { getJadwalConfig } from "@/lib/slotStore";
 
@@ -17,6 +19,9 @@ export type BerandaOrtu = {
   aksesSampai: string | null;
   sisaHariAkses: number | null;
   rapot: RingkasRapotOrtu[]; // rapot terbit saja, terbaru dulu
+  grafik: TitikGrafik[];
+  linimasa: ItemLinimasa[];
+  sertifikat: RingkasSertifikat | null;
 };
 
 export async function ambilBerandaOrtu(siswaId: string): Promise<BerandaOrtu | null> {
@@ -49,5 +54,7 @@ export async function ambilBerandaOrtu(siswaId: string): Promise<BerandaOrtu | n
     aksesSampai: s.akses_sampai,
     sisaHariAkses: s.sisa,
     rapot: await listRapotOrtu(siswaId),
+    ...(await perkembanganSiswa(siswaId)),
+    sertifikat: await sertifikatOrtu(siswaId),
   };
 }

@@ -13,6 +13,7 @@ import AkunEditor from "@/components/AkunEditor";
 import KelasEditor from "@/components/KelasEditor";
 import KotakAkunOrtu, { type InfoAkunOrtu } from "@/components/KotakAkunOrtu";
 import IndikatorPeriodeEditor from "@/components/IndikatorPeriodeEditor";
+import KelulusanEditor from "@/components/KelulusanEditor";
 import LogView from "@/components/LogView";
 import PenilaianEditor from "@/components/PenilaianEditor";
 import ProfilEditor from "@/components/ProfilEditor";
@@ -52,10 +53,11 @@ type MenuAdmin =
   | "akun"
   | "log"
   | "penilaian"
-  | "indikator";
+  | "indikator"
+  | "kelulusan";
 
 // Menu yang boleh dibuka guru (UC-A07). Menu lain disembunyikan dan juga ditolak di server (403).
-const MENU_GURU: MenuAdmin[] = ["ringkasan", "pendaftaran", "kelas", "siswa", "penilaian", "profil"];
+const MENU_GURU: MenuAdmin[] = ["ringkasan", "pendaftaran", "kelas", "siswa", "kelulusan", "penilaian", "profil"];
 
 export type SesiDashboard = { akunId: string; nama: string; username: string; peran: "admin" | "guru" };
 type TabPendaftaran = "semua" | StatusPendaftar;
@@ -567,6 +569,16 @@ export default function AdminDashboard({
       ),
     },
     {
+      id: "kelulusan",
+      label: "Kelulusan",
+      ikon: (
+        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+          <path d="M10 3.5L2 7.5l8 4 8-4z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M5.5 9.3v3.9c1.2 1.4 2.7 2.1 4.5 2.1s3.3-.7 4.5-2.1V9.3M17 7.8v4.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ),
+    },
+    {
       id: "profil",
       label: "Profil Saya",
       ikon: (
@@ -604,7 +616,7 @@ export default function AdminDashboard({
   const kelompokMenu: { id: string; judul: string | null; menu: typeof navMenu }[] = [
     { id: "utama", judul: null, menu: navMenu.filter((m) => m.id === "ringkasan") },
     { id: "pendaftaran", judul: "Pendaftaran", menu: navMenu.filter((m) => ["pendaftaran", "jadwal", "qr"].includes(m.id)) },
-    { id: "siswa", judul: "Siswa & Kelas", menu: navMenu.filter((m) => ["kelas", "siswa"].includes(m.id)) },
+    { id: "siswa", judul: "Siswa & Kelas", menu: navMenu.filter((m) => ["kelas", "siswa", "kelulusan"].includes(m.id)) },
     { id: "rapot", judul: "Rapot", menu: navMenu.filter((m) => ["penilaian", "indikator"].includes(m.id)) },
     { id: "konten", judul: "Konten Website", menu: navMenu.filter((m) => ["konten", "guru", "berita", "testimoni"].includes(m.id)) },
     { id: "pengaturan", judul: "Pengaturan", menu: navMenu.filter((m) => ["profil", "akun", "log"].includes(m.id)) },
@@ -640,6 +652,10 @@ export default function AdminDashboard({
     penilaian: {
       judul: "Penilaian",
       subjudul: "Isi nilai tiap anak per periode, tulis catatan, lalu terbitkan supaya terlihat orang tua.",
+    },
+    kelulusan: {
+      judul: "Kelulusan",
+      subjudul: "Luluskan anak, terbitkan sertifikat digital, dan pantau akses orang tua alumni (2 tahun setelah lulus).",
     },
     indikator: {
       judul: "Indikator & Periode",
@@ -1781,6 +1797,16 @@ export default function AdminDashboard({
           )}
 
           {admin && menuAktif === "indikator" && <IndikatorPeriodeEditor onTidakSah={() => router.refresh()} />}
+
+          {menuAktif === "kelulusan" && (
+            <KelulusanEditor
+              config={config}
+              admin={admin}
+              onTidakSah={() => router.refresh()}
+              onBukaProfil={() => pilihMenu("profil")}
+              onBerubah={() => void syncData(true)}
+            />
+          )}
 
           {/* VIEW 5: QR PENDAFTARAN */}
           {admin && menuAktif === "qr" && <QrPendaftaran konten={konten} />}

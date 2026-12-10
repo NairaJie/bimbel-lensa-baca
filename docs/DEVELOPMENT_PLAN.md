@@ -45,13 +45,14 @@ profil guru, berita, testimoni, galeri, QR poster PDF. Database Supabase, deploy
 - [ ] (Should) Grid penilaian satu sesi (UC-R02)
 **Selesai jika:** guru mengisi dan menerbitkan rapot, ortu melihatnya; ortu lain tidak bisa membukanya.
 
-### Sprint R3 — Dokumen, notifikasi, kelulusan · 18–21 Des
-- [ ] `rapotGambar.ts`: generalisasi PDF dari `posterQr.ts`; rapot PDF A4 untuk guru dan ortu (UC-R10, UC-M04)
-- [ ] Kartu WA (PNG) + Web Share / fallback unduh + `wa.me`, catat `wa_dikirim_pada` (UC-N01)
-- [ ] Grafik progres SVG + linimasa kemampuan (UC-M03)
-- [ ] Luluskan siswa + peringatan, ringkasan belajar, sertifikat digital PDF + nomor + tanda tangan guru, teks kelulusan di pengaturan (UC-L01, L02, L03)
-- [ ] Akses alumni 2 tahun + banner 30 hari (UC-L04, N04)
-- [ ] Tombol "Masuk Orang Tua" di header/footer, bagian "Rapot digital" di beranda, cek status menyebut akun ortu
+### Sprint R3 — Dokumen, notifikasi, kelulusan · 18–21 Des (kode selesai 10 Des)
+- [x] `rapotGambar.ts`: rapot PDF A4 untuk guru dan ortu (UC-R10, UC-M04), memakai `pdfGambar.ts`
+- [x] Kartu WA (PNG) + Web Share / fallback unduh + `wa.me`, catat `wa_dikirim_pada` (UC-N01)
+- [x] Grafik progres SVG + linimasa kemampuan (UC-M03)
+- [x] Luluskan siswa + peringatan, ringkasan belajar, sertifikat digital PDF + nomor + tanda tangan guru, teks kelulusan diatur Master (UC-L01, L02, L03)
+- [x] Akses alumni 2 tahun + banner 30 hari + pengingat WA dari daftar alumni (UC-L04, N04)
+- [x] Tombol "Masuk orang tua" di header/footer, bagian "Rapot digital" di beranda, cek status menyebut akun ortu, gambar pratinjau tautan umum
+- [ ] Could (belum): verifikasi sertifikat lewat QR, cetak massal rapot satu sesi
 **Selesai jika:** rapot dan sertifikat bisa diunduh PDF, pemberitahuan WA terkirim dengan gambar, alumni dibatasi.
 
 ### Sprint R4 — Impor, uji, rilis · 22–24 Des

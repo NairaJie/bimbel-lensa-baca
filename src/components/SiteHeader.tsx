@@ -47,6 +47,12 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/masuk"
+            className="hidden min-h-11 items-center whitespace-nowrap rounded-full bg-paper px-4 py-2 text-sm font-bold text-violet hover:bg-lemon hover:text-ink lg:inline-flex"
+          >
+            Masuk orang tua
+          </Link>
           <Link href="/#slot" className={`${tombolUtama} min-h-11 whitespace-nowrap px-4 py-2 text-sm sm:px-5`}>
             Cek slot
           </Link>
@@ -76,6 +82,9 @@ export default function SiteHeader() {
                   </Link>
                 );
               })}
+              <Link href="/masuk" onClick={tutupMenu} className="mt-1 block rounded-full bg-lilac-soft px-4 py-3 font-bold text-violet hover:bg-lemon">
+                Masuk orang tua
+              </Link>
             </nav>
           </details>
         </div>

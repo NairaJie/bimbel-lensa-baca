@@ -1,4 +1,5 @@
 import { type SesiStaf } from "@/lib/auth";
+import { linimasa, titikGrafik, type ItemLinimasa, type TitikGrafik } from "@/lib/perkembangan";
 import { sql } from "@/lib/db";
 import { catatLog } from "@/lib/logStore";
 import { bangunJadwal, cariSesiDiJadwal } from "@/lib/slotHelper";
@@ -64,7 +65,7 @@ export type NilaiRapot = {
 
 export type DetailRapot = {
   id: string;
-  siswa: { id: string; nama: string; sesiId: string; status: "aktif" | "lulus" | "keluar" };
+  siswa: { id: string; nama: string; sesiId: string; status: "aktif" | "lulus" | "keluar"; namaOrtu: string; noHp: string };
   periode: { id: string; nama: string; mulai: string; selesai: string; ditutup: boolean };
   status: StatusRapot;
   catatanGuru: string;
@@ -224,11 +225,13 @@ async function bacaDetail(tx: Tx, rapotId: string, oleh: SesiStaf): Promise<Deta
       nama_anak: string;
       sesi_id: string;
       status_siswa: DetailRapot["siswa"]["status"];
+      nama_ortu: string | null;
+      no_hp: string | null;
     }[]
   >`
     select r.id, r.siswa_id, r.periode_id, r.status, r.catatan_guru, r.versi, r.diterbitkan_pada,
       ap.nama as penerbit, r.diperbarui_setelah_terbit, r.dilihat_ortu_pada, r.wa_dikirim_pada,
-      au.nama as pengubah, r.diubah_pada, s.nama_anak, s.sesi_id, s.status as status_siswa
+      au.nama as pengubah, r.diubah_pada, s.nama_anak, s.sesi_id, s.status as status_siswa, s.nama_ortu, s.no_hp
     from rapot r
       join siswa s on s.id = r.siswa_id
       left join akun ap on ap.id = r.diterbitkan_oleh
@@ -247,7 +250,7 @@ async function bacaDetail(tx: Tx, rapotId: string, oleh: SesiStaf): Promise<Deta
   const alasan = kunci(r.status, periode, oleh);
   return {
     id: r.id,
-    siswa: { id: r.siswa_id, nama: r.nama_anak, sesiId: r.sesi_id, status: r.status_siswa },
+    siswa: { id: r.siswa_id, nama: r.nama_anak, sesiId: r.sesi_id, status: r.status_siswa, namaOrtu: r.nama_ortu ?? "", noHp: r.no_hp ?? "" },
     periode,
     status: r.status,
     catatanGuru: r.catatan_guru ?? "",
@@ -530,6 +533,19 @@ export async function lewatiRapot(rapotId: string, lewati: boolean, oleh: SesiSt
   });
 }
 
+// Catat bahwa pemberitahuan WA sudah dikirim (UC-N01). Hanya untuk rapot terbit.
+export async function catatWaRapot(rapotId: string, oleh: SesiStaf): Promise<DetailRapot> {
+  return sql().begin(async (tx) => {
+    const [r] = await tx<{ siswa_id: string; periode: string }[]>`
+      update rapot r set wa_dikirim_pada = now() from periode p
+      where r.id = ${rapotId} and r.status = 'terbit' and p.id = r.periode_id
+      returning r.siswa_id, p.nama as periode`;
+    if (!r) throw new RapotError("Rapot belum terbit.", 409);
+    await catatLog(oleh.akunId, "rapot.wa", { objek: "siswa", objekId: r.siswa_id, detail: { periode: r.periode } }, tx);
+    return bacaDetail(tx, rapotId, oleh);
+  });
+}
+
 // Tanda tangan yang tersimpan saat rapot terbit (untuk tampilan staf). Null bila belum terbit.
 export async function ttdRapot(rapotId: string): Promise<Buffer | null> {
   const [r] = await sql()<{ ttd_terbit: Buffer | null }[]>`select ttd_terbit from rapot where id = ${rapotId} and status = 'terbit'`;
@@ -574,6 +590,16 @@ export async function listRapotOrtu(siswaId: string): Promise<RingkasRapotOrtu[]
     diperbaruiPada: r.snapshot.diperbarui_pada ?? null,
     baru: r.dilihat_ortu_pada === null,
   }));
+}
+
+// Grafik dan linimasa (UC-M03) dari snapshot rapot terbit, urut dari periode paling awal.
+export async function perkembanganSiswa(siswaId: string): Promise<{ grafik: TitikGrafik[]; linimasa: ItemLinimasa[] }> {
+  const rows = await sql()<{ snapshot: Snapshot }[]>`
+    select r.snapshot from rapot r join periode p on p.id = r.periode_id
+    where r.siswa_id = ${siswaId} and r.status = 'terbit' and r.snapshot is not null
+    order by p.mulai`;
+  const daftar = rows.map((r) => r.snapshot);
+  return { grafik: titikGrafik(daftar), linimasa: linimasa(daftar) };
 }
 
 export async function bacaRapotOrtu(rapotId: string, siswaId: string): Promise<Snapshot | null> {

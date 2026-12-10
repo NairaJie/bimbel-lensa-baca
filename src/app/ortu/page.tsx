@@ -4,13 +4,15 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Logo } from "@/components/BrandMark";
+import GrafikProgres from "@/components/GrafikProgres";
 import PastelBackdrop from "@/components/PastelBackdrop";
 import TombolKeluarOrtu from "@/components/TombolKeluarOrtu";
+import { TombolUnduhSertifikat } from "@/components/TombolRapot";
 import { ambilSesiOrtu } from "@/lib/auth";
 import { ambilBerandaOrtu } from "@/lib/ortuStore";
 import { linkWaLembaga } from "@/lib/pesanWa";
 
-// Beranda orang tua (UC-M01, M02, N02): rapot terbaru, riwayat, label Baru. Grafik dan sertifikat menyusul di R3.
+// Beranda orang tua (UC-M01..M04, N02, N04, L02..L04): sertifikat, rapot terbaru, grafik, linimasa, riwayat, label Baru.
 export const metadata: Metadata = {
   title: "Rapot Digital — Bimbel Lensa Baca",
   robots: { index: false, follow: false },
@@ -76,6 +78,24 @@ async function Beranda() {
         </dl>
       </section>
 
+      {data.sertifikat && (
+        <section className="lapis rounded-card bg-lemon p-6 [--edge:#e0b400] sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-wide text-ink/70">Selamat! 🎓</p>
+          <h2 className="font-display text-2xl font-bold text-ink">{data.namaPanggilan} sudah lulus</h2>
+          <p className="mt-1 text-sm text-ink">
+            Lulus pada {tgl(data.sertifikat.tanggalLulus)} · Sertifikat nomor <b>{data.sertifikat.nomor}</b>. Sertifikat dan ringkasan
+            belajar bisa diunduh dalam bentuk PDF.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <TombolUnduhSertifikat
+              dataUrl="/api/ortu/sertifikat"
+              ttdUrl="/api/ortu/sertifikat/ttd"
+              className="chunky inline-flex cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:opacity-60"
+            />
+          </div>
+        </section>
+      )}
+
       {terbaru && (
         <section className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -110,6 +130,41 @@ async function Beranda() {
           >
             Lihat rapot lengkap
           </Link>
+        </section>
+      )}
+
+      {data.grafik.length > 0 && (
+        <section className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
+          <h2 className="font-display text-2xl font-bold text-ink">Perkembangan {data.namaPanggilan}</h2>
+          <p className="mt-1 text-sm text-muted">Jumlah kemampuan yang tercapai di setiap periode rapot.</p>
+          <div className="mt-4">
+            <GrafikProgres titik={[...data.grafik]} />
+          </div>
+          {data.linimasa.length > 0 && (
+            <>
+              <h3 className="mt-6 font-display text-lg font-bold text-ink">Kemampuan yang sudah dikuasai</h3>
+              <ul className="mt-2 space-y-1.5">
+                {[...data.linimasa]
+                  .sort((a, b) => Number(!a.sejak) - Number(!b.sejak))
+                  .map((n) => (
+                    <li key={n.id} className="flex items-start gap-2 text-sm">
+                      <span
+                        className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold ${
+                          n.sejak ? "bg-mint text-ok" : "bg-lilac-soft text-muted"
+                        }`}
+                        aria-hidden
+                      >
+                        {n.sejak ? "✓" : "•"}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className={n.sejak ? "font-bold text-ink" : "text-muted"}>{n.judul}</span>
+                        <span className="block text-xs text-muted">{n.sejak ? `Tercapai sejak ${n.sejak}` : "Masih berlatih"}</span>
+                      </span>
+                    </li>
+                  ))}
+              </ul>
+            </>
+          )}
         </section>
       )}
 

@@ -3,6 +3,7 @@
 import { useRef, useCallback, useEffect, useMemo, useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
 import RapotView, { LABEL_NILAI } from "@/components/RapotView";
+import { TombolKirimWa, TombolUnduhRapot } from "@/components/TombolRapot";
 import { inputIsi, kartu, pesanGalat, pesanOk, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
 import type { Periode } from "@/lib/periodeStore";
 import type { BarisPenilaian, DetailRapot, Snapshot, StatusNilai } from "@/lib/rapotStore";
@@ -312,6 +313,12 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
                       ) : (
                         <span className="text-muted">-</span>
                       )}
+                      {b.status === "terbit" &&
+                        (b.waDikirimPada ? (
+                          <span className="block text-[11px] text-muted">WA {waktu(b.waDikirimPada)}</span>
+                        ) : (
+                          <span className="block text-[11px] font-bold text-[#b4235a]">Belum dikabari</span>
+                        ))}
                     </td>
                     <td className="px-3 py-2.5 text-right">
                       <span className="text-xs font-bold text-violet">{st === "terbit" ? "Lihat ›" : "Nilai ›"}</span>
@@ -596,6 +603,26 @@ function PanelRapot({
                 <button type="button" className="ml-2 font-bold text-violet underline" onClick={() => setPratinjau(true)}>
                   Lihat seperti orang tua
                 </button>
+              )}
+              {snapshot && (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <TombolKirimWa
+                    rapotId={rapot.id}
+                    snapshot={snapshot}
+                    namaOrtu={rapot.siswa.namaOrtu}
+                    noHp={rapot.siswa.noHp}
+                    baruTercapai={rapot.nilai.filter((n) => n.status === "tercapai" && n.statusLalu !== "tercapai").map((n) => n.judul)}
+                    className={`${tombolUtamaKecil} !bg-[#1f9d55]`}
+                    onTerkirim={() => {
+                      setRapot((r) => (r ? { ...r, waDikirimPada: new Date().toISOString() } : r));
+                      onBerubah();
+                    }}
+                  />
+                  <TombolUnduhRapot snapshot={snapshot} ttdUrl={`/api/admin/rapot/${rapot.id}/ttd`} className={tombolKecil} />
+                  <span className="text-[11px] text-muted">
+                    {rapot.waDikirimPada ? `WA dikirim ${waktu(rapot.waDikirimPada)}` : "Orang tua belum dikabari lewat WA"}
+                  </span>
+                </div>
               )}
             </div>
           )}

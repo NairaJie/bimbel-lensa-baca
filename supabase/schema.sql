@@ -272,3 +272,34 @@ begin
     revoke all on indikator, periode, rapot, nilai from authenticated;
   end if;
 end $$;
+
+-- =====================================================================================================================
+-- Sprint R3: sertifikat kelulusan (UC-L02, L03). Satu sertifikat per siswa. Nomor LB/<tahun lulus>/<urut 3 digit>.
+-- ringkasan: ringkasan belajar yang dihitung saat lulus (tidak berubah walau rapot dikoreksi kemudian).
+-- ttd_terbit: salinan tanda tangan guru penerbit (sama seperti rapot.ttd_terbit).
+-- Teks kelulusan disimpan di app_settings key 'sertifikat'.
+-- =====================================================================================================================
+create table if not exists sertifikat (
+  id uuid primary key default gen_random_uuid(),
+  siswa_id uuid not null unique references siswa(id),
+  nomor text not null unique,
+  tanggal_lulus date not null,
+  ringkasan jsonb not null,
+  teks_kelulusan text not null check (char_length(teks_kelulusan) between 10 and 300),
+  catatan_penutup text check (char_length(catatan_penutup) <= 1000),
+  kode_verifikasi text not null unique,
+  ttd_terbit bytea not null,
+  diterbitkan_oleh uuid references akun(id),
+  dibuat_pada timestamptz not null default now()
+);
+
+alter table sertifikat enable row level security;
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke all on sertifikat from anon;
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    revoke all on sertifikat from authenticated;
+  end if;
+end $$;

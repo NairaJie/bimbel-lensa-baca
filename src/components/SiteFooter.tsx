@@ -23,7 +23,7 @@ export default function SiteFooter() {
         <nav aria-label="Jelajahi">
           <p className="font-display text-lg font-bold text-white">Jelajahi</p>
           <ul className="mt-4 space-y-3">
-            {[...navItems, { href: "/#tanya", label: "Tanya jawab" }].map((n) => (
+            {[...navItems, { href: "/#tanya", label: "Tanya jawab" }, { href: "/masuk", label: "Masuk orang tua" }].map((n) => (
               <li key={n.href}>
                 <Link href={n.href} className="transition-colors duration-150 hover:text-lemon">
                   {n.label}

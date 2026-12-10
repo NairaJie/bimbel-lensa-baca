@@ -66,7 +66,7 @@ function susunTigaAlur(status: StatusPendaftar): TahapAlur[] {
           : status === "dibatalkan"
             ? "Pengajuan pendaftaran ini dibatalkan. Anda dapat mengajukan kembali kapan saja."
             : status === "mulai_belajar"
-              ? "Murid aktif mengikuti sesi belajar di Lensa Baca."
+              ? "Murid aktif mengikuti sesi belajar di Lensa Baca. Akun rapot digital untuk orang tua dikirim admin lewat WhatsApp."
               : "Hasil konfirmasi test class dan jadwal belajar akan tampil di sini setelah dikonfirmasi admin.",
       kondisi: mulaiBelajar ? "selesai" : ditolakAtauBatal ? "tolak" : "tunggu",
     },
@@ -279,6 +279,11 @@ export default function CekStatusForm() {
               >
                 Tanya admin via WhatsApp
               </a>
+              {hasil.status === "mulai_belajar" && (
+                <Link href="/masuk" className={`${tombolSekunder} px-6 py-3 text-sm`}>
+                  Masuk akun orang tua
+                </Link>
+              )}
               {(hasil.status === "ditolak" || hasil.status === "dibatalkan") && (
                 <Link href="/daftar" className={`${tombolSekunder} px-6 py-3 text-sm`}>
                   Daftar ulang / pilih sesi lain

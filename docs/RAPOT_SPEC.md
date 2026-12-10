@@ -113,6 +113,8 @@ create table if not exists sertifikat (
   ringkasan jsonb not null,               -- lihat bagian 7
   catatan_penutup text check (char_length(catatan_penutup) <= 1000),
   kode_verifikasi text not null unique,   -- acak 10 karakter, untuk QR (Could)
+  teks_kelulusan text not null,           -- salinan teks saat terbit
+  ttd_terbit bytea not null,              -- salinan tanda tangan penerbit
   diterbitkan_oleh uuid references akun(id),
   dibuat_pada timestamptz not null default now()
 );
@@ -250,7 +252,7 @@ Library: `src/lib/akunStore.ts`, `rapotStore.ts`, `indikatorStore.ts`, `periodeS
 - **Rapot PDF (A4 portrait):** kop (logo `public/logo`, nama lembaga, alamat dari konten), judul "Rapot Perkembangan Calistung", identitas (nama, sesi, pengajar, periode), tabel No | Kemampuan | Keterangan, legenda, catatan guru, tempat tanggal + nama guru, catatan "Diperbarui …" bila ada. Teks status: **Tercapai**, **Belum Tercapai**, **–**. Teks panjang dibungkus otomatis; lebih dari satu halaman bila perlu.
 - **Kartu WA (PNG 1080×1350):** logo, "Rapot periode Jan–Mar 2027 untuk Ananda {nama panggilan} sudah terbit", lingkaran progres "5 dari 12 kemampuan tercapai", 3 kemampuan yang baru tercapai periode ini, tautan pendek. Hanya nama depan anak.
 - **Teks WA** di `src/lib/pesanWa.ts`: sapaan sesuai hubungan (pola yang sudah ada), tautan `/ortu/rapot/<id>`.
-- **Sertifikat digital (A4 landscape)**: teks kelulusan dari pengaturan (`app_settings` key `sertifikat`), nama dan **tanda tangan digital** guru penerbit (dari `akun.tanda_tangan`). **Rapot PDF wajib memuat tanda tangan digital guru penerbit**; endpoint terbit menolak (422) bila penerbit belum punya `tanda_tangan`. Saat terbit, PNG tanda tangan penerbit **disalin** ke tabel `tanda_tangan_arsip` (id, akun_id, png, dibuat_pada; dedup per hash) dan snapshot menyimpan id arsipnya, sehingga mengganti/menghapus tanda tangan (oleh guru atau admin) tidak mengubah rapot/sertifikat yang sudah terbit. PNG diambil lewat endpoint yang hanya bisa diakses staf atau ortu pemilik rapot.
+- **Sertifikat digital (A4 landscape)**: teks kelulusan dari pengaturan (`app_settings` key `sertifikat`), nama dan **tanda tangan digital** guru penerbit (dari `akun.tanda_tangan`). **Rapot PDF wajib memuat tanda tangan digital guru penerbit**; endpoint terbit menolak (422) bila penerbit belum punya `tanda_tangan`. Saat terbit, PNG tanda tangan penerbit **disalin** ke kolom `ttd_terbit` di baris `rapot`/`sertifikat` [KEPUTUSAN 10 Des, menggantikan rencana tabel `tanda_tangan_arsip`], sehingga mengganti/menghapus tanda tangan (oleh guru atau admin) tidak mengubah rapot/sertifikat yang sudah terbit. PNG diambil lewat endpoint yang hanya bisa diakses staf atau ortu pemilik rapot.
   Halaman 2 ringkasan belajar: tanggal masuk–lulus, lama belajar (bulan), jumlah periode, linimasa indikator (periode pertama tercapai), catatan penutup.
   `ringkasan` dihitung saat lulus dan disimpan (tidak berubah walau rapot dikoreksi kemudian, kecuali sertifikat diterbitkan ulang oleh admin).
 - **Grafik:** SVG garis "tercapai per periode" (sumbu y 0..total), titik bisa disentuh menampilkan angka; versi tabel untuk pembaca layar.

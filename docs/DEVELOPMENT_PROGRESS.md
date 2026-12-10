@@ -14,8 +14,34 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 |---|---|
 | R1 — Akun dan peran | 🟨 kode selesai; skema sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R2 — Indikator, periode, penilaian | 🟨 kode selesai dan diuji lokal; skema produksi menunggu cadangan |
-| R3 — PDF, WA, grafik, kelulusan | ⬜ |
+| R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
+
+### Log 10 Desember 2026 (lanjutan) — Sprint R3 (PDF, WA, grafik, kelulusan)
+
+- **Skema**: tabel `sertifikat` (nomor unik `LB/<tahun>/<urut>`, tanggal lulus, `ringkasan` jsonb dibekukan saat terbit,
+  `teks_kelulusan`, catatan penutup, kode verifikasi, `ttd_terbit` salinan tanda tangan, penerbit). Disetujui user: memakai kolom
+  `ttd_terbit` (sama seperti rapot), bukan tabel `tanda_tangan_arsip` di spesifikasi. Teks kelulusan di `app_settings` key `sertifikat`.
+- **Rapot PDF A4** (`lib/rapotGambar.ts`): kop, identitas, tabel kemampuan + status, legenda, catatan guru dan tanda tangan
+  berdampingan, kaki halaman "Diterbitkan/Diperbarui" + nomor halaman; otomatis lebih dari satu halaman. Tombol di panel Penilaian
+  dan halaman rapot orang tua. Teks di PDF berupa gambar (tanpa pustaka baru).
+- **Kirim WA** (`TombolRapot.tsx`): kartu PNG 1080×1350 (nama depan, lingkaran progres, maks. 3 kemampuan baru tercapai), HP →
+  Web Share (gambar + teks), laptop → gambar terunduh + `wa.me` dengan teks dan tautan. `POST /api/admin/rapot/[id]` aksi `wa`
+  mencatat `wa_dikirim_pada` (+ log `rapot.wa`); daftar Penilaian menampilkan "WA 10 Des" / "Belum dikabari".
+- **Beranda orang tua**: kartu sertifikat (bila lulus), grafik garis SVG tercapai per periode (titik bisa disentuh, tabel untuk
+  pembaca layar), linimasa "Tercapai sejak …" (`lib/perkembangan.ts`).
+- **Menu Kelulusan** (guru dan Master, grup Siswa & Kelas): tab Anak aktif / Alumni, **Luluskan** (peringatan bila ada Belum
+  Tercapai, tidak memblokir; opsi langsung terbitkan sertifikat; satu transaksi sehingga gagal tanda tangan → status lulus ikut
+  batal), **Terbitkan sertifikat** untuk alumni yang belum punya, unduh sertifikat PDF (A4 mendatar + halaman ringkasan belajar),
+  batas akses alumni + tombol **Kirim pengingat WA** bila ≤ 30 hari, Master bisa mengubah kalimat kelulusan.
+  API: `/api/admin/kelulusan`, `/api/admin/sertifikat/[siswaId]` (+ `/ttd`), `/api/ortu/sertifikat` (+ `/ttd`, siswa dari sesi).
+- **Website publik**: "Masuk orang tua" di header (desktop dan menu seluler) dan footer, bagian "Rapot digital" di beranda,
+  cek status Mulai belajar menyebut akun orang tua, gambar pratinjau tautan umum untuk `/masuk` dan `/ortu/*` tanpa data anak.
+- **Uji lokal (DB tiruan)**: WA dicatat untuk rapot terbit, rapot dilewati 409, cookie ortu ke API staf 401; guru ubah kalimat
+  kelulusan 403; guru tanpa tanda tangan → 422 dan status anak tetap aktif (rollback); tanggal lulus sebelum tanggal masuk 400;
+  luluskan dua kali 409, terbitkan dua kali 409; nomor berurutan LB/2026/001, 002; akses alumni = lulus + 2 tahun; ortu hanya bisa
+  membaca sertifikat anaknya (tanpa sertifikat → 404, tanpa login 401). PDF rapot (1 halaman, 12 indikator), sertifikat (2 halaman),
+  kartu WA, dan gambar pratinjau dicek visual. Tampilan 375 px tanpa geser samping. Lint, tsc, build lolos.
 
 ### Log 10 Desember 2026 (lanjutan) — Data Siswa jadi data master, jadwal kelas PDF
 

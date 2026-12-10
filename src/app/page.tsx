@@ -594,6 +594,34 @@ export default async function Home() {
           </div>
         </section>
 
+        {/* Rapot digital untuk orang tua (fitur sistem, bukan data lembaga) */}
+        <section id="rapot-digital" className="scroll-mt-24 px-3 pb-6 sm:px-6 md:pb-16">
+          <div className="lapis mx-auto grid max-w-6xl gap-5 rounded-card bg-violet p-6 text-white [--edge:#3b2594] md:grid-cols-[1.2fr_1fr] md:items-center md:p-12">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-lemon">Untuk orang tua siswa</p>
+              <h2 className="mt-1 font-display text-2xl font-bold leading-tight sm:text-4xl">Pantau perkembangan anak lewat rapot digital</h2>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85 md:text-base">
+                Setiap periode belajar, guru menilai kemampuan calistung anak. Ayah dan Bunda bisa membuka rapotnya dari HP, melihat
+                grafik perkembangan, membaca catatan guru, dan mengunduh rapot atau sertifikat kelulusan dalam bentuk PDF.
+              </p>
+              <Link
+                href="/masuk"
+                className="chunky mt-5 inline-flex min-h-11 items-center rounded-full bg-lemon px-5 py-2.5 text-sm font-bold text-ink [--edge:#c9a800] hover:bg-white"
+              >
+                Masuk akun orang tua
+              </Link>
+              <p className="mt-2 text-xs text-white/70">Akun dibuat oleh admin dan dikirim lewat WhatsApp saat anak mulai belajar.</p>
+            </div>
+            <ul className="grid grid-cols-2 gap-2 text-sm font-bold text-ink sm:gap-3">
+              {["Rapot tiap periode", "Grafik perkembangan", "Catatan guru", "Unduh PDF & sertifikat"].map((t, i) => (
+                <li key={t} className={`flex items-center justify-center rounded-2xl px-3 py-4 text-center ${["bg-mint", "bg-lemon", "bg-pink", "bg-white"][i]}`}>
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         {/* Galeri */}
         <section id="galeri" className="relative scroll-mt-24 overflow-hidden bg-lilac-soft">
           <div className="pointer-events-none absolute inset-0" aria-hidden>
