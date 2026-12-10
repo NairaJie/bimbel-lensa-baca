@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { PERAN_ADMIN, wajibStaf } from "@/lib/auth";
 import { formatTanggalIndo } from "@/lib/formatPendaftar";
 import { listPendaftar } from "@/lib/pendaftarStore";
 import { labelHubungan, labelStatus, statusValid } from "@/lib/statusPendaftar";
@@ -12,9 +12,8 @@ function sel(nilai: string | undefined): string {
 }
 
 export async function GET(request: Request) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
-  }
+  const cek = await wajibStaf(PERAN_ADMIN);
+  if (!cek.ok) return cek.res;
 
   const url = new URL(request.url);
   const status = url.searchParams.get("status");

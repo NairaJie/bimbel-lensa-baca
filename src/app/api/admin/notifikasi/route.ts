@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { PERAN_STAF, wajibStaf } from "@/lib/auth";
 import { listNotifikasi, markAllNotifikasiRead, markNotifikasiRead } from "@/lib/notifStore";
 
 export async function GET() {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
-  }
+  const cek = await wajibStaf(PERAN_STAF);
+  if (!cek.ok) return cek.res;
 
   const items = await listNotifikasi();
   const unreadCount = items.filter((n) => !n.dibaca).length;
@@ -13,9 +12,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
-  }
+  const cek = await wajibStaf(PERAN_STAF);
+  if (!cek.ok) return cek.res;
 
   let body: unknown = {};
   try {

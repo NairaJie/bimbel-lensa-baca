@@ -12,7 +12,14 @@ const ortu = ["Ibu Sari", "Bapak Andi", "Ibu Dewi", "Bapak Rudi", "Ibu Nia", "Ba
 const sql = bukaDb();
 try {
   if (hapus) {
-    const r = await sql`delete from siswa where catatan = ${"DUMMY"} and pendaftar_id is null returning id`;
+    // Ikut hapus akun orang tua (bila sempat dibuat dari Data Siswa) dan rapot/nilai anak dummy (RAPOT_SPEC 9.7).
+    const r = await sql.begin(async (tx) => {
+      const dummy = tx`select id from siswa where catatan = ${"DUMMY"} and pendaftar_id is null`;
+      const [t] = await tx`select to_regclass('public.rapot') is not null as ada`;
+      if (t.ada) await tx`delete from rapot where siswa_id in (${dummy})`; // nilai ikut terhapus (on delete cascade)
+      await tx`delete from akun where siswa_id in (${dummy})`;
+      return tx`delete from siswa where catatan = ${"DUMMY"} and pendaftar_id is null returning id`;
+    });
     const [sisa] = await sql`select count(*)::int n from siswa`;
     console.log(`${r.length} anak dummy dihapus. Sisa anak: ${sisa.n}.`);
   } else {

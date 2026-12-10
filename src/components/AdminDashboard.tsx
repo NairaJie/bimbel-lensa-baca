@@ -9,12 +9,19 @@ import JadwalEditor from "@/components/JadwalEditor";
 import KontenEditor from "@/components/KontenEditor";
 import GuruEditor from "@/components/GuruEditor";
 import type { Konten } from "@/lib/konten";
+import AkunEditor from "@/components/AkunEditor";
 import KelasEditor from "@/components/KelasEditor";
+import KotakAkunOrtu, { type InfoAkunOrtu } from "@/components/KotakAkunOrtu";
+import LogView from "@/components/LogView";
+import ProfilEditor from "@/components/ProfilEditor";
+import SiswaEditor from "@/components/SiswaEditor";
+import type { HasilAkunOrtu } from "@/lib/akunStore";
 import TestimoniEditor from "@/components/TestimoniEditor";
 import { linkWa, pesanPendaftar, pesanTawaranKursi } from "@/lib/pesanWa";
 import PendaftarManualForm from "@/components/PendaftarManualForm";
 import QrPendaftaran from "@/components/QrPendaftaran";
 import { scrollKeAtasInstan } from "@/components/SmoothScroll";
+import { labelPeran } from "@/components/gayaAdmin";
 import { formatTanggalIndo, formatWaktuIndo, hitungUsiaRingkas, keNomorWa } from "@/lib/formatPendaftar";
 import type { NotifikasiAdmin } from "@/lib/notifStore";
 import type { Pendaftar } from "@/lib/pendaftarStore";
@@ -28,7 +35,25 @@ import {
   warnaStatus,
 } from "@/lib/statusPendaftar";
 
-type MenuAdmin = "ringkasan" | "pendaftaran" | "jadwal" | "kelas" | "konten" | "guru" | "berita" | "testimoni" | "qr";
+type MenuAdmin =
+  | "ringkasan"
+  | "pendaftaran"
+  | "jadwal"
+  | "kelas"
+  | "siswa"
+  | "konten"
+  | "guru"
+  | "berita"
+  | "testimoni"
+  | "qr"
+  | "profil"
+  | "akun"
+  | "log";
+
+// Menu yang boleh dibuka guru (UC-A07). Menu lain disembunyikan dan juga ditolak di server (403).
+const MENU_GURU: MenuAdmin[] = ["ringkasan", "pendaftaran", "kelas", "siswa", "profil"];
+
+export type SesiDashboard = { akunId: string; nama: string; username: string; peran: "admin" | "guru" };
 type TabPendaftaran = "semua" | StatusPendaftar;
 
 const avatarWarna = ["bg-pink text-violet", "bg-mint text-ok", "bg-lemon text-ink", "bg-lilac text-violet"];
@@ -72,15 +97,30 @@ export default function AdminDashboard({
   initialNotifs,
   initialConfig,
   initialKonten,
-  username,
+  sesi,
 }: {
   initialItems: Pendaftar[];
   initialNotifs: NotifikasiAdmin[];
   initialConfig: JadwalConfig;
   initialKonten: Konten;
-  username: string;
+  sesi: SesiDashboard;
 }) {
   const router = useRouter();
+  const admin = sesi.peran === "admin";
+  const [kotakAkun, setKotakAkun] = useState<InfoAkunOrtu | null>(null);
+  const tampilkanAkunOrtu = (p: Pendaftar, a: HasilAkunOrtu | null | undefined) => {
+    if (!a) return;
+    setKotakAkun({
+      namaAnak: p.namaAnak,
+      namaOrtu: p.namaOrtu,
+      hubungan: p.hubungan,
+      noHp: p.noHp,
+      username: a.username,
+      sandiSementara: a.status === "dibuat" ? a.sandiSementara : undefined,
+      status: a.status,
+      perluCekUsername: a.status === "dibuat" ? a.perluCekUsername : false,
+    });
+  };
   const [items, setItems] = useState<Pendaftar[]>(initialItems);
   const [notifs, setNotifs] = useState<NotifikasiAdmin[]>(initialNotifs);
   const [config, setConfig] = useState<JadwalConfig>(initialConfig);
@@ -100,6 +140,20 @@ export default function AdminDashboard({
   const [formManualTerbuka, setFormManualTerbuka] = useState(false);
   const [sidebarDesktop, setSidebarDesktop] = useState(true);
   const [sidebarMobile, setSidebarMobile] = useState(false);
+  // Grup menu yang dibuka/dilipat; tersimpan di browser. Grup tanpa pilihan tersimpan terbuka bila berisi menu aktif.
+  const [grupTerbuka, setGrupTerbuka] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    try {
+      const simpan = JSON.parse(localStorage.getItem("lb-admin-grup") ?? "{}") as Record<string, boolean>;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (simpan && typeof simpan === "object") setGrupTerbuka(simpan);
+    } catch {
+      /* abaikan data rusak */
+    }
+  }, []);
+  useEffect(() => {
+    if (Object.keys(grupTerbuka).length > 0) localStorage.setItem("lb-admin-grup", JSON.stringify(grupTerbuka));
+  }, [grupTerbuka]);
   const [notifDropdown, setNotifDropdown] = useState(false);
 
   const [cari, setCari] = useState("");
@@ -303,12 +357,19 @@ export default function AdminDashboard({
         router.refresh();
         return null;
       }
-      const data = (await res.json().catch(() => ({}))) as { error?: string; item?: Pendaftar };
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        item?: Pendaftar;
+        akunOrtu?: HasilAkunOrtu | null;
+        akunGagal?: boolean;
+      };
       if (!res.ok || !data.item) {
         setPesanError(data.error || "Gagal memperbarui data pendaftar.");
         return null;
       }
       setItems((prev) => prev.map((it) => (it.id === id ? data.item! : it)));
+      tampilkanAkunOrtu(data.item, data.akunOrtu);
+      if (data.akunGagal) setPesanError("Status tersimpan, tapi akun orang tua gagal dibuat. Buat dari menu Data Siswa.");
       void syncData(true);
       return data.item;
     } catch {
@@ -402,6 +463,17 @@ export default function AdminDashboard({
       ),
     },
     {
+      id: "siswa",
+      label: "Data Siswa",
+      ikon: (
+        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+          <rect x="3" y="3" width="14" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth="1.9" />
+          <circle cx="8" cy="8.5" r="2" fill="currentColor" />
+          <path d="M5.5 14c.4-1.6 1.4-2.4 2.5-2.4s2.1.8 2.5 2.4M12 8h3M12 11h3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      ),
+    },
+    {
       id: "konten",
       label: "Konten Website",
       ikon: (
@@ -461,20 +533,50 @@ export default function AdminDashboard({
         </svg>
       ),
     },
+    {
+      id: "profil",
+      label: "Profil Saya",
+      ikon: (
+        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+          <circle cx="10" cy="7" r="3.2" fill="currentColor" />
+          <path d="M4 17c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5" fill="currentColor" opacity="0.55" />
+        </svg>
+      ),
+    },
+    {
+      id: "akun",
+      label: "Akun Pengguna",
+      ikon: (
+        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+          <rect x="4" y="9" width="12" height="8.5" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.9" />
+          <path d="M7 9V6.5a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" strokeWidth="1.9" />
+          <circle cx="10" cy="13" r="1.3" fill="currentColor" />
+        </svg>
+      ),
+    },
+    {
+      id: "log",
+      label: "Log Aktivitas",
+      ikon: (
+        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+          <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" strokeWidth="1.9" />
+          <path d="M10 6v4l2.6 1.8" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+        </svg>
+      ),
+    },
   ];
 
-  // Menu dikelompokkan: operasional harian (pendaftaran, jadwal, kelas) dan pengelolaan isi website.
-  const kelompokMenu: { judul: string | null; menu: typeof navMenu }[] = [
-    { judul: null, menu: navMenu.filter((m) => m.id === "ringkasan") },
-    {
-      judul: "Pendaftaran & Operasional",
-      menu: navMenu.filter((m) => ["pendaftaran", "jadwal", "kelas", "qr"].includes(m.id)),
-    },
-    {
-      judul: "Konten Website",
-      menu: navMenu.filter((m) => ["konten", "guru", "berita", "testimoni"].includes(m.id)),
-    },
-  ];
+  // Menu dikelompokkan dan tiap grup bisa dilipat (dropdown) supaya sidebar tidak ramai. Guru hanya melihat MENU_GURU.
+  const bolehMenu = (id: MenuAdmin) => admin || MENU_GURU.includes(id);
+  const kelompokMenu: { id: string; judul: string | null; menu: typeof navMenu }[] = [
+    { id: "utama", judul: null, menu: navMenu.filter((m) => m.id === "ringkasan") },
+    { id: "pendaftaran", judul: "Pendaftaran", menu: navMenu.filter((m) => ["pendaftaran", "jadwal", "qr"].includes(m.id)) },
+    { id: "siswa", judul: "Siswa & Kelas", menu: navMenu.filter((m) => ["kelas", "siswa"].includes(m.id)) },
+    { id: "konten", judul: "Konten Website", menu: navMenu.filter((m) => ["konten", "guru", "berita", "testimoni"].includes(m.id)) },
+    { id: "pengaturan", judul: "Pengaturan", menu: navMenu.filter((m) => ["profil", "akun", "log"].includes(m.id)) },
+  ]
+    .map((k) => ({ ...k, menu: k.menu.filter((m) => bolehMenu(m.id)) }))
+    .filter((k) => k.menu.length > 0);
 
   const judulHalaman: Record<MenuAdmin, { judul: string; subjudul: string }> = {
     ringkasan: {
@@ -495,7 +597,25 @@ export default function AdminDashboard({
     },
     kelas: {
       judul: "Isi Kelas",
-      subjudul: "Lihat siapa saja di tiap sesi dan pengajar. Impor dari Excel (CSV) atau ekspor jadwal kelas.",
+      subjudul: admin
+        ? "Lihat siapa saja di tiap sesi dan pengajar. Impor dari Excel (CSV) atau ekspor jadwal kelas."
+        : "Lihat siapa saja di tiap sesi dan pengajar.",
+    },
+    siswa: {
+      judul: "Data Siswa",
+      subjudul: "Semua siswa (aktif, lulus, keluar), akun orang tua, tandai keluar, dan reset kata sandi orang tua.",
+    },
+    profil: {
+      judul: "Profil Saya",
+      subjudul: "Ganti kata sandi dan atur tanda tangan digital untuk rapot dan sertifikat.",
+    },
+    akun: {
+      judul: "Akun Pengguna",
+      subjudul: "Atur akun Master dan guru (tambah, kata sandi, nonaktifkan, tanda tangan) serta akun orang tua.",
+    },
+    log: {
+      judul: "Log Aktivitas",
+      subjudul: "Siapa melakukan apa dan kapan: masuk, akun, tanda tangan, siswa, dan status pendaftaran.",
     },
     guru: {
       judul: "Profil Guru",
@@ -550,6 +670,7 @@ export default function AdminDashboard({
   }
 
   function pilihMenu(menu: MenuAdmin, subTab?: TabPendaftaran) {
+    if (!bolehMenu(menu)) return;
     setMenuAktif(menu);
     if (subTab) setTabPendaftaran(subTab);
     setSidebarMobile(false);
@@ -563,132 +684,148 @@ export default function AdminDashboard({
   }
 
   function renderSidebarContent() {
+    const itemKelas = (aktif: boolean) =>
+      `flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] font-bold transition-colors [&_svg]:h-4 [&_svg]:w-4 ${
+        aktif ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]" : "text-muted hover:bg-lilac-soft hover:text-ink"
+      }`;
     return (
-      <div className="flex h-full flex-col justify-between overflow-y-auto p-5">
-        <div>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet text-white shadow-[0_4px_0_0_#3b2594]">
-                <Logo className="h-6 w-6" />
-              </span>
-              <p className="font-display text-xl font-bold leading-none text-ink">Lensa Baca</p>
-            </div>
-            <button
-              type="button"
-              onClick={tutupSidebar}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-lilac-soft text-ink transition-colors hover:bg-lemon"
-              aria-label="Tutup sidebar"
-              title="Tutup sidebar"
-            >
-              <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-                <path
-                  d="M12.5 5l-5 5 5 5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <nav className="mt-7 space-y-5" aria-label="Navigasi Admin">
-            {kelompokMenu.map((k) => (
-              <div key={k.judul ?? "utama"}>
-                {k.judul && (
-                  <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-muted">{k.judul}</p>
-                )}
-                <div className={`${k.judul ? "mt-2" : ""} space-y-1.5`}>
-                  {k.menu.map((nav) => {
-                  const aktif = menuAktif === nav.id;
-                  return (
-                    <button
-                      key={nav.id}
-                      type="button"
-                      onClick={() => pilihMenu(nav.id)}
-                      className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-panel px-3.5 py-2.5 text-left text-sm font-bold transition-colors ${
-                        aktif
-                          ? "bg-violet text-white shadow-[0_4px_0_0_#3b2594]"
-                          : "text-muted hover:bg-lilac-soft hover:text-ink"
-                      }`}
-                    >
-                      <span className="flex items-center gap-3">
-                        {nav.ikon}
-                        <span>{nav.label}</span>
-                      </span>
-                      {typeof nav.jumlah === "number" && (
-                        <span
-                          className={`min-w-6 rounded-full px-2 py-0.5 text-center text-xs font-bold ${
-                            aktif ? "bg-white/20 text-white" : nav.badgeTone
-                          }`}
-                        >
-                          {nav.jumlah}
-                        </span>
-                      )}
-                    </button>
-                  );
-                  })}
-                </div>
-              </div>
-            ))}
-          </nav>
-
-          <p className="mt-7 px-3 text-[11px] font-bold uppercase tracking-wider text-muted">Tautan Cepat</p>
-          <div className="mt-2 space-y-1">
-            <Link
-              href="/daftar"
-              target="_blank"
-              className="flex items-center gap-3 rounded-panel px-3.5 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-lilac-soft hover:text-ink"
-            >
-              <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
-                <path
-                  d="M4 4h7v2H6v8h8V9h2v7H4V4zm9 0h3v3h-2V5.4l-4.3 4.3-1.4-1.4L12.6 4H13z"
-                  fill="currentColor"
-                />
-              </svg>
-              Form Pendaftaran
-            </Link>
-            <Link
-              href="/"
-              target="_blank"
-              className="flex items-center gap-3 rounded-panel px-3.5 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-lilac-soft hover:text-ink"
-            >
-              <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
-                <path
-                  d="M3 9.5L10 4l7 5.5V17h-5v-4.5H8V17H3V9.5z"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              Website Utama
-            </Link>
-          </div>
-        </div>
-
-        <div className="mt-6 rounded-panel bg-lilac-soft p-3.5">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-violet font-display text-sm font-bold text-white">
-              {inisialNama(username)}
+      <div className="flex h-full flex-col overflow-y-auto overscroll-contain px-3 py-4" data-lenis-prevent>
+        <div className="flex items-center justify-between gap-2 px-1">
+          <div className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet text-white shadow-[0_3px_0_0_#3b2594]">
+              <Logo className="h-5 w-5" />
             </span>
-            <p className="min-w-0 flex-1 truncate text-sm font-bold text-ink">{username}</p>
+            <p className="font-display text-lg font-bold leading-none text-ink">Lensa Baca</p>
           </div>
           <button
             type="button"
-            onClick={logout}
-            className="mt-3 w-full cursor-pointer rounded-full bg-pink px-4 py-2 text-xs font-bold text-ink transition-colors hover:bg-lemon"
+            onClick={tutupSidebar}
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-lilac-soft text-ink transition-colors hover:bg-lemon"
+            aria-label="Tutup sidebar"
+            title="Tutup sidebar"
           >
-            Keluar dari Akun
+            <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
+              <path d="M12.5 5l-5 5 5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </button>
+        </div>
+
+        <nav className="mt-5 space-y-1" aria-label="Navigasi Admin">
+          {kelompokMenu.map((k) => {
+            if (!k.judul) {
+              return k.menu.map((nav) => (
+                <button key={nav.id} type="button" onClick={() => pilihMenu(nav.id)} className={itemKelas(menuAktif === nav.id)}>
+                  <span className="flex items-center gap-2.5">
+                    {nav.ikon}
+                    <span>{nav.label}</span>
+                  </span>
+                </button>
+              ));
+            }
+            const adaAktif = k.menu.some((m) => m.id === menuAktif);
+            const terbuka = grupTerbuka[k.id] ?? (adaAktif || k.id === "pendaftaran");
+            return (
+              <div key={k.id} className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => setGrupTerbuka((g) => ({ ...g, [k.id]: !terbuka }))}
+                  aria-expanded={terbuka}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-[11px] font-bold uppercase tracking-wider transition-colors hover:bg-lilac-soft ${
+                    adaAktif && !terbuka ? "text-violet" : "text-muted"
+                  }`}
+                >
+                  <span>{k.judul}</span>
+                  <svg viewBox="0 0 20 20" className={`h-3.5 w-3.5 transition-transform ${terbuka ? "rotate-180" : ""}`} aria-hidden>
+                    <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+                {terbuka && (
+                  <div className="mt-0.5 space-y-0.5">
+                    {k.menu.map((nav) => {
+                      const aktif = menuAktif === nav.id;
+                      return (
+                        <button key={nav.id} type="button" onClick={() => pilihMenu(nav.id)} className={itemKelas(aktif)}>
+                          <span className="flex items-center gap-2.5">
+                            {nav.ikon}
+                            <span>{nav.label}</span>
+                          </span>
+                          {typeof nav.jumlah === "number" && (
+                            <span
+                              className={`min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-bold ${
+                                aktif ? "bg-white/20 text-white" : nav.badgeTone
+                              }`}
+                            >
+                              {nav.jumlah}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={() => setGrupTerbuka((g) => ({ ...g, tautan: !g.tautan }))}
+              aria-expanded={Boolean(grupTerbuka.tautan)}
+              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-[11px] font-bold uppercase tracking-wider text-muted transition-colors hover:bg-lilac-soft"
+            >
+              <span>Tautan cepat</span>
+              <svg viewBox="0 0 20 20" className={`h-3.5 w-3.5 transition-transform ${grupTerbuka.tautan ? "rotate-180" : ""}`} aria-hidden>
+                <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            {grupTerbuka.tautan && (
+              <div className="mt-0.5 space-y-0.5">
+                <Link href="/daftar" target="_blank" className={`${itemKelas(false)} !justify-start gap-2.5 font-medium`}>
+                  <svg viewBox="0 0 20 20" aria-hidden>
+                    <path d="M4 4h7v2H6v8h8V9h2v7H4V4zm9 0h3v3h-2V5.4l-4.3 4.3-1.4-1.4L12.6 4H13z" fill="currentColor" />
+                  </svg>
+                  Form Pendaftaran
+                </Link>
+                <Link href="/" target="_blank" className={`${itemKelas(false)} !justify-start gap-2.5 font-medium`}>
+                  <svg viewBox="0 0 20 20" aria-hidden>
+                    <path d="M3 9.5L10 4l7 5.5V17h-5v-4.5H8V17H3V9.5z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                  </svg>
+                  Website Utama
+                </Link>
+              </div>
+            )}
+          </div>
+        </nav>
+
+        <div className="mt-auto pt-4">
+          <div className="flex items-center gap-2.5 rounded-xl bg-lilac-soft p-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet font-display text-xs font-bold text-white">
+              {inisialNama(sesi.nama)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-bold text-ink">{sesi.nama}</p>
+              <p className="truncate text-[11px] text-muted">{labelPeran(sesi.peran)} · {sesi.username}</p>
+            </div>
+            <button
+              type="button"
+              onClick={logout}
+              title="Keluar dari akun"
+              aria-label="Keluar dari akun"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-pink text-ink transition-colors hover:bg-lemon"
+            >
+              <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
+                <path d="M8 4H4v12h4M12 6l4 4-4 4M16 10H8" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={`min-h-screen print:block ${sidebarDesktop ? "lg:grid lg:grid-cols-[17rem_1fr]" : ""}`}>
+    <div data-lenis-prevent className={`min-h-screen print:block ${sidebarDesktop ? "lg:grid lg:grid-cols-[15rem_1fr]" : ""}`}>
       {sidebarMobile && (
         <button
           type="button"
@@ -700,7 +837,7 @@ export default function AdminDashboard({
 
       {/* Sidebar Mobile Drawer & Desktop Sidebar (bisa ditutup/buka) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-72 bg-white shadow-card transition-transform duration-200 print:hidden ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-white shadow-card transition-transform duration-200 print:hidden ${
           sidebarMobile ? "translate-x-0" : "-translate-x-full"
         } ${
           sidebarDesktop
@@ -857,6 +994,15 @@ export default function AdminDashboard({
             <p className="rounded-panel bg-pink px-4 py-3 text-sm font-bold text-[#b4235a]" role="alert">
               {pesanError}
             </p>
+          )}
+
+          {/* Selalu di lapisan paling atas: kata sandi sementara hanya tampil sekali, jangan sampai tertutup panel detail. */}
+          {kotakAkun && (
+            <div className="fixed inset-0 z-[70] flex items-end justify-center bg-ink/45 p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Akun orang tua">
+              <div className="w-full max-w-lg">
+                <KotakAkunOrtu info={kotakAkun} onTutup={() => setKotakAkun(null)} />
+              </div>
+            </div>
           )}
 
           {/* VIEW 1: RINGKASAN */}
@@ -1117,13 +1263,15 @@ export default function AdminDashboard({
                   >
                     + Tambah manual
                   </button>
-                  <a
-                    href={urlCsv}
-                    download
-                    className="chunky inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-lemon px-5 py-2 text-sm font-bold text-ink [--edge:#cfa91c] hover:bg-paper"
-                  >
-                    Ekspor CSV
-                  </a>
+                  {admin && (
+                    <a
+                      href={urlCsv}
+                      download
+                      className="chunky inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-lemon px-5 py-2 text-sm font-bold text-ink [--edge:#cfa91c] hover:bg-paper"
+                    >
+                      Ekspor CSV
+                    </a>
+                  )}
                 </div>
 
                 {filteredItems.length === 0 ? (
@@ -1465,7 +1613,7 @@ export default function AdminDashboard({
                         {labelWa(selectedItem.status)}
                       </a>
 
-                      {confirmDeleteId === selectedItem.id ? (
+                      {!admin ? null : confirmDeleteId === selectedItem.id ? (
                         <div className="flex gap-2 pt-1">
                           <button
                             type="button"
@@ -1504,8 +1652,9 @@ export default function AdminDashboard({
               jadwal={jadwalLive}
               onTutup={() => setFormManualTerbuka(false)}
               onTidakSah={() => router.refresh()}
-              onSukses={(item) => {
+              onSukses={(item, akunOrtu) => {
                 setItems((prev) => [item, ...prev]);
+                tampilkanAkunOrtu(item, akunOrtu);
                 setFormManualTerbuka(false);
                 setTabPendaftaran("semua");
                 setFilterSesi("");
@@ -1517,22 +1666,22 @@ export default function AdminDashboard({
           )}
 
           {/* VIEW 4: KONTEN WEBSITE */}
-          {menuAktif === "konten" && (
+          {admin && menuAktif === "konten" && (
             <KontenEditor konten={konten} onChange={(k) => setKonten(k)} onTidakSah={() => router.refresh()} />
           )}
 
           {/* VIEW 5: PROFIL GURU */}
-          {menuAktif === "guru" && (
+          {admin && menuAktif === "guru" && (
             <GuruEditor konten={konten} onChange={(k) => setKonten(k)} onTidakSah={() => router.refresh()} />
           )}
 
           {/* VIEW 6: BERITA & UPDATE */}
-          {menuAktif === "berita" && (
+          {admin && menuAktif === "berita" && (
             <BeritaEditor konten={konten} onChange={(k) => setKonten(k)} onTidakSah={() => router.refresh()} />
           )}
 
           {/* VIEW 3: JADWAL & SLOT */}
-          {menuAktif === "jadwal" && (
+          {admin && menuAktif === "jadwal" && (
             <JadwalEditor
               key={`jadwal-${fokusPengajar?.n ?? 0}`}
               config={config}
@@ -1551,7 +1700,7 @@ export default function AdminDashboard({
             />
           )}
 
-          {menuAktif === "testimoni" && (
+          {admin && menuAktif === "testimoni" && (
             <TestimoniEditor konten={konten} onChange={(k) => setKonten(k)} onTidakSah={() => router.refresh()} />
           )}
 
@@ -1561,14 +1710,27 @@ export default function AdminDashboard({
               key={`kelas-${fokusPengajar?.n ?? 0}`}
               config={config}
               pengajarAwal={fokusPengajar?.nama}
-              onAturSesi={(nama) => lompat("jadwal", nama)}
+              onAturSesi={admin ? (nama) => lompat("jadwal", nama) : undefined}
+              admin={admin}
               onBerubah={() => void syncData(true)}
               onTidakSah={() => router.refresh()}
             />
           )}
 
+          {menuAktif === "siswa" && (
+            <SiswaEditor config={config} admin={admin} onBerubah={() => void syncData(true)} onTidakSah={() => router.refresh()} />
+          )}
+
+          {menuAktif === "profil" && <ProfilEditor nama={sesi.nama} username={sesi.username} peran={sesi.peran} />}
+
+          {admin && menuAktif === "akun" && (
+            <AkunEditor akunSaya={sesi.akunId} daftarPengajar={config.pengajar} onTidakSah={() => router.refresh()} />
+          )}
+
+          {admin && menuAktif === "log" && <LogView />}
+
           {/* VIEW 5: QR PENDAFTARAN */}
-          {menuAktif === "qr" && <QrPendaftaran konten={konten} />}
+          {admin && menuAktif === "qr" && <QrPendaftaran konten={konten} />}
         </div>
       </div>
     </div>

@@ -1,20 +1,18 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { PERAN_ADMIN, wajibStaf } from "@/lib/auth";
 import { getKontenConfig, simpanBiaya, simpanDaftar } from "@/lib/kontenStore";
 
 export async function GET() {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
-  }
+  const cek = await wajibStaf(PERAN_ADMIN);
+  if (!cek.ok) return cek.res;
   return NextResponse.json({ konten: await getKontenConfig() });
 }
 
 // Simpan satu bagian isi website: { bagian: "biaya" | "fasilitas" | "bonus", ... }
 export async function PUT(request: Request) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
-  }
+  const cek = await wajibStaf(PERAN_ADMIN);
+  if (!cek.ok) return cek.res;
 
   let body: unknown;
   try {

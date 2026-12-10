@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { PERAN_ADMIN, wajibStaf } from "@/lib/auth";
 import { periksaCsv } from "@/lib/imporSiswa";
 import { hitungSiswaPerSesi, imporSiswa, SiswaError } from "@/lib/siswaStore";
 import { getJadwalConfig } from "@/lib/slotStore";
@@ -8,9 +8,8 @@ const BATAS_BODY = 600_000; // sekitar 500 baris
 
 // Satu pintu untuk impor: simpan=false hanya memeriksa file (pratinjau), simpan=true menyimpan bila semuanya benar.
 export async function POST(request: Request) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
-  }
+  const cek = await wajibStaf(PERAN_ADMIN);
+  if (!cek.ok) return cek.res;
   try {
     const teks = await request.text().catch(() => "");
     if (!teks || teks.length > BATAS_BODY) throw new SiswaError("File terlalu besar atau kosong.");

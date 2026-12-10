@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { KAPASITAS_MAKS } from "@/lib/hari";
 import { hitungSiswaPerSesi } from "@/lib/siswaStore";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { PERAN_ADMIN, PERAN_STAF, wajibStaf } from "@/lib/auth";
 import { addNotifikasi } from "@/lib/notifStore";
 import {
   getJadwalConfig,
@@ -56,18 +56,16 @@ function cekSesi(r: Record<string, unknown>, pengajarAda: string[]): Cek {
 }
 
 export async function GET() {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
-  }
+  const cek = await wajibStaf(PERAN_STAF);
+  if (!cek.ok) return cek.res;
   return NextResponse.json({ config: await getJadwalConfig() });
 }
 
 // Satu pintu untuk semua perubahan jadwal:
 // { aksi: "tambah_pengajar" | "hapus_pengajar" | "tambah_sesi" | "ubah_sesi" | "hapus_sesi", ... }
 export async function POST(request: Request) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
-  }
+  const cek = await wajibStaf(PERAN_ADMIN);
+  if (!cek.ok) return cek.res;
 
   let body: unknown;
   try {

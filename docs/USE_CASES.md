@@ -1,0 +1,271 @@
+# Use Case — Sistem Pendaftaran dan Rapot Digital Lensa Baca
+
+> Dibuat 10 Desember 2026, setelah revisi dosen (judul baru: **Pengembangan Sistem Pendaftaran dan Rapot Digital**).
+> Dokumen ini daftar semua use case, termasuk kasus khusus yang perlu ditangani sebelum development.
+> Pasangan dokumen: `PRD.md` (kebutuhan), `RAPOT_SPEC.md` (spesifikasi teknis), `DEVELOPMENT_PLAN.md` (sprint).
+> Penanda: **[KEPUTUSAN]** sudah diputuskan user. **[DEFAULT]** usulan default, dipakai kalau user tidak mengubah.
+> **[TANYA]** perlu jawaban user/Miss Rina sebelum fitur itu dikerjakan.
+
+---
+
+## 1. Aktor
+
+| Aktor | Siapa | Login | Catatan |
+|---|---|---|---|
+| Pengunjung | Calon orang tua, masyarakat | Tidak | Lihat company profile, daftar online, cek status pakai kode |
+| Orang tua | Orang tua/wali siswa yang **sudah mulai belajar** | Ya, **username + kata sandi** (username dibuat sistem) | Hanya melihat data anaknya sendiri. **Satu akun = satu anak** (kakak-adik punya akun masing-masing) |
+| Guru | 3 pengajar (termasuk Miss Rina) | Ya, username + kata sandi | Akses: pendaftaran, data siswa, penilaian, rapot, kelulusan. **Tidak** bisa ubah konten website, akun, indikator, periode |
+| Admin | Miss Rina (owner) | Ya, username + kata sandi | Semua akses guru + konten website, akun, indikator, periode, impor data |
+| Sistem | Proses otomatis | – | Membuat akun orang tua, menyalin nilai, membatasi akses alumni |
+
+Prinsip: pengecekan hak akses selalu di server, bukan hanya menyembunyikan menu.
+
+---
+
+## 2. Peta use case
+
+```mermaid
+flowchart LR
+  P([Pengunjung]) --- UP1[Lihat company profile]
+  P --- UP2[Daftar online tanpa akun]
+  P --- UP3[Cek status pendaftaran]
+  O([Orang tua]) --- UO1[Login & ganti sandi]
+  O --- UO2[Lihat rapot & riwayat]
+  O --- UO3[Lihat grafik & catatan guru]
+  O --- UO4[Unduh PDF rapot & sertifikat]
+  G([Guru]) --- UG1[Kelola pendaftaran]
+  G --- UG2[Isi nilai & catatan]
+  G --- UG3[Terbitkan rapot & kirim WA]
+  G --- UG4[Luluskan siswa & sertifikat]
+  A([Admin]) --- UA1[Semua fitur guru]
+  A --- UA2[Kelola akun guru & orang tua]
+  A --- UA3[Kelola indikator & periode]
+  A --- UA4[Kelola konten website]
+  A --- UA5[Impor data siswa Excel]
+```
+
+---
+
+## 3. Akun dan akses (UC-A)
+
+### UC-A01 Akun orang tua dibuat otomatis saat anak mulai belajar — Must
+- **Pemicu:** guru/admin mengubah status pendaftar menjadi **Mulai belajar** (status yang sudah ada = "siswa aktif"). [KEPUTUSAN]
+- **Alur:** anak masuk Isi Kelas (sudah ada) → sistem membuat **satu akun orang tua untuk anak itu**:
+  - **Username otomatis = nama depan anak + 2 angka tanggal lahir** (hari), huruf kecil, contoh Raka lahir 7 Maret → `raka07`. [KEPUTUSAN 10 Des]
+  - Bentrok (sudah ada `raka07`) → tambah 2 angka bulan lahir: `raka0703`; masih bentrok → tambah angka urut `raka0703-2`.
+  - Siswa tanpa tanggal lahir (misal hasil impor) → admin diminta mengisi tanggal lahir dulu, atau sistem memakai 2 angka acak dan memberi tanda.
+  - Kata sandi sementara 8 karakter (tanpa 0/O/1/I/L), wajib diganti saat login pertama. Karena username mudah ditebak, keamanan bergantung pada kata sandi + batas percobaan login.
+- **Hasil di layar admin:** kotak "Akun orang tua siap" berisi username, kata sandi sementara (tampil **sekali**), tombol **Kirim via WhatsApp** ke nomor orang tua (teks berisi alamat login, username, kata sandi sementara).
+- **Kasus khusus:**
+  - Nomor WA di pendaftaran salah ketik → admin ubah nomor di data siswa sebelum kirim (UC-A06).
+  - Status dikembalikan dari Mulai belajar ke status lain sebelum ada rapot → akun tetap ada tapi anak dilepas dari akun; akun tanpa anak aktif tidak bisa login. [DEFAULT]
+  - Siswa lama hasil impor (tanpa pendaftaran) → akun dibuat dengan tombol **Buat akun orang tua** per siswa atau **massal** (UC-S03).
+
+### UC-A02 Kakak-adik dan dua orang tua — Must
+- **Kakak-adik = akun berbeda**, satu akun per anak. [KEPUTUSAN 10 Des] Orang tua dengan dua anak menerima dua username (misal `raka07` dan `alya15`).
+- Ayah dan ibu melihat anak yang sama dengan **akun yang sama** (username dan sandi dibagi di keluarga).
+- Tidak ada pencocokan nomor WA dan tidak ada fitur menautkan anak. Nomor WA hanya dipakai untuk mengirim pesan.
+- Status pendaftar dikembalikan dari Mulai belajar sebelum ada rapot → akun anak itu dinonaktifkan. [DEFAULT]
+
+### UC-A03 Login orang tua — Must
+- Masuk di `/masuk` dengan **username** + kata sandi (username tidak peka huruf besar/kecil).
+- Login pertama atau setelah reset → wajib ganti kata sandi (min. 8 karakter, tidak sama dengan sementara).
+- Gagal login dibatasi (maks. 10 per 10 menit per IP dan per username), pesan galat tidak membocorkan apakah username terdaftar.
+- Lupa username → sama dengan lupa kata sandi (UC-A04); admin bisa melihat username di data akun.
+- Akun nonaktif / alumni kedaluwarsa → pesan ramah + tombol WhatsApp admin.
+
+### UC-A04 Lupa kata sandi — Must
+- Tidak ada OTP/SMS (butuh biaya). Halaman login punya tautan **Lupa kata sandi?** → tombol WhatsApp ke admin dengan teks siap kirim. [DEFAULT]
+- Admin/guru membuka akun → **Reset kata sandi** → kata sandi sementara baru tampil sekali + tombol kirim WA. Sesi lama orang tua otomatis tidak berlaku.
+
+### UC-A05 Kelola akun guru — Must (admin saja)
+- Tambah guru (nama, username, kata sandi sementara), nonaktifkan, reset sandi. Opsional ditautkan ke nama pengajar di jadwal (untuk saringan "Siswa saya").
+- Guru yang nonaktif: tidak bisa login, tapi namanya tetap tercatat di nilai dan rapot lama.
+- Miss Rina = admin; peran admin mencakup semua kemampuan guru.
+- Admin tidak bisa menonaktifkan dirinya sendiri dan harus selalu ada minimal 1 admin aktif.
+
+### UC-A06 Ubah nomor WA orang tua — Must
+- Orang tua ganti nomor → staf ubah nomor WA di data siswa. Login tidak terpengaruh (pakai username).
+- Admin bisa mengubah username (tetap harus unik), misalnya bila nama panggilan anak berbeda dari nama di data.
+
+### UC-A07 Akses guru dibatasi — Must
+- Menu yang tampil untuk guru: Ringkasan, Pendaftaran, Isi Kelas, Data Siswa, Penilaian/Rapot, Kelulusan.
+- Disembunyikan **dan ditolak di server (403)**: Konten Website, Profil Guru, Berita, Testimoni, Galeri, QR, Jadwal & Slot, Akun, Indikator, Periode, Impor.
+- Di pendaftaran guru boleh: lihat, cari, ubah status, catatan, WhatsApp, input manual. Tidak boleh: hapus pendaftar dan ekspor CSV (data pribadi). [DEFAULT]
+
+### UC-A08 Log aktivitas — Should
+- Dicatat: login staf, buat/reset akun, ubah nilai, terbit/tarik rapot, luluskan, sertifikat, ubah indikator, impor. Dilihat admin. Berguna untuk Bab IV (keamanan) dan menjawab "siapa yang ubah nilai ini?".
+
+---
+
+## 4. Data siswa (UC-S)
+
+### UC-S01 Data siswa lengkap — Must
+- Tabel `siswa` (Isi Kelas) diperluas: tanggal lahir, tanggal masuk, status (**aktif / lulus / keluar**), tanggal selesai.
+- Data dari pendaftaran ikut terbawa (nama, tanggal lahir, orang tua, nomor WA, sesi).
+- Halaman **Data Siswa**: cari, saring (status, sesi, pengajar), buka profil siswa → ringkasan rapot, akun orang tua tertaut, riwayat.
+
+### UC-S02 Siswa keluar (bukan lulus) — Must
+- Guru/admin klik **Tandai keluar** + alasan singkat. Siswa keluar dari Isi Kelas (kursi terbuka seperti sekarang), data dan rapot tetap disimpan.
+- **Penting:** siswa yang sudah punya rapot **tidak boleh dihapus permanen** dari tombol biasa (sekarang mengubah status pendaftar menghapus baris `siswa`; ini harus diubah, lihat RAPOT_SPEC bagian 9).
+- Akses orang tua siswa keluar: sama dengan alumni, 2 tahun. [DEFAULT]
+
+### UC-S03 Impor data siswa lama (Excel) — Should
+- Memperluas impor yang sudah ada (CSV dari Excel): kolom tambahan tanggal lahir, tanggal masuk, nomor WA orang tua.
+- Setelah impor: opsi **Buat akun orang tua untuk semua siswa yang belum punya** → daftar kata sandi sementara bisa diunduh (CSV) atau dikirim satu per satu lewat WA.
+- Kasus: baris duplikat, nomor WA kosong (siswa tetap masuk, akun tidak dibuat), tanggal format Indonesia (dd/mm/yyyy), sesi penuh.
+- Mode "ganti semua" tidak boleh menghapus siswa yang sudah punya rapot atau akun.
+- Nilai rapot periode lalu tidak diimpor (mulai dari periode pertama di sistem). [DEFAULT]
+
+### UC-S04 Pindah sesi / pengajar — Must (sudah ada)
+- Tidak memengaruhi rapot. Rapot milik siswa, bukan kelas.
+
+### UC-S05 Siswa kembali belajar setelah keluar — Could
+- Admin klik **Aktifkan lagi** → status aktif, rapot lama tetap tersambung, akun orang tua aktif lagi.
+
+---
+
+## 5. Indikator dan periode (UC-I)
+
+### UC-I01 Kelola indikator — Must (admin)
+- Tambah, ubah teks, ubah urutan, **nonaktifkan** (tidak dihapus bila sudah pernah dinilai).
+- Data awal = 12 indikator dari Miss Rina (lihat RAPOT_SPEC bagian 4). Teks akan disempurnakan, jadi harus mudah diedit.
+- Rapot yang **sudah terbit** menyimpan salinan (snapshot) indikator, sehingga perubahan tidak mengubah rapot lama.
+- Rapot **draf** selalu memakai daftar indikator aktif terbaru.
+- Kelompok indikator (Membaca, Menulis, Berhitung, Persiapan SD) untuk grafik per aspek. [KEPUTUSAN 10 Des] Pembagian awal di RAPOT_SPEC bagian 4, bisa diubah admin.
+
+### UC-I02 Kelola periode — Must (admin)
+- Periode tetap per 3 bulan, tapi tanggal diatur admin (nama, tanggal mulai, tanggal selesai). [KEPUTUSAN]
+- Tombol **Buat periode berikutnya** mengisi otomatis 3 bulan setelah periode terakhir (bisa diubah).
+- Aturan: periode tidak boleh tumpang tindih; satu siswa satu rapot per periode.
+- Periode bisa **ditutup**: setelah ditutup, draf tidak bisa diisi lagi, rapot terbit masih bisa dikoreksi oleh admin. [DEFAULT]
+- Titik mulai periode belum diketahui, jadi dibuat fleksibel. [KEPUTUSAN 10 Des] Usulan bawaan saat admin membuat periode pertama: kuartal kalender (Jan–Mar, Apr–Jun, Jul–Sep, Okt–Des), tetapi nama dan tanggal bebas diubah.
+
+---
+
+## 6. Penilaian dan rapot (UC-R)
+
+### UC-R01 Isi nilai per siswa — Must
+- Guru pilih periode → pilih siswa → tiap indikator pilih **Tercapai / Belum Tercapai / –** (Belum dinilai) → tulis catatan guru → **Simpan draf**.
+- Tampilan: satu layar per siswa, tombol tiga pilihan besar, tersimpan tanpa pindah halaman, tombol **Siswa berikutnya**.
+
+### UC-R02 Isi nilai cepat satu kelas (grid) — Should
+- Untuk 90 siswa × 12 indikator, isi satu-satu lambat. Tampilan tabel: baris siswa (satu sesi/pengajar), kolom indikator, klik sel untuk berganti status (– → Tercapai → Belum → –).
+- Tombol **Tandai semua siswa sesi ini Tercapai** untuk satu indikator (dengan konfirmasi).
+
+### UC-R03 Nilai periode lalu dibawa ke periode baru — Must
+- Saat draf periode baru dibuat, indikator yang sudah **Tercapai** di rapot terbit terakhir otomatis terisi Tercapai (kemampuan yang sudah tercapai tidak hilang). Sisanya mulai dari "–". [DEFAULT]
+- Guru tetap bisa mengubahnya. Jika guru menurunkan Tercapai → Belum Tercapai, sistem meminta konfirmasi.
+
+### UC-R04 Siswa masuk di tengah periode — Must
+- Tetap mendapat rapot di periode itu; indikator yang belum diukur bertanda "–". Guru bisa memilih **Lewati periode ini** untuk siswa yang baru masuk beberapa hari. [DEFAULT]
+
+### UC-R05 Dua guru mengubah rapot yang sama bersamaan — Must
+- Pakai nomor versi. Simpan kedua ditolak dengan pesan "Rapot ini baru diubah oleh Miss X. Muat ulang untuk melihat perubahan." Tidak ada perubahan yang hilang diam-diam.
+
+### UC-R06 Terbitkan rapot — Must
+- Tombol **Terbitkan** per siswa dan **Terbitkan semua yang siap** per sesi/periode. [KEPUTUSAN]
+- Sebelum terbit, sistem memperingatkan bila semua indikator masih "–" atau catatan guru kosong (tidak memblokir).
+- **Rapot wajib bertanda tangan** [KEPUTUSAN 10 Des]: guru/admin yang belum menyimpan tanda tangan digital tidak bisa menerbitkan, diarahkan ke **Profil Saya**. Rapot memakai tanda tangan guru yang menerbitkan.
+- Setelah terbit: snapshot dibuat, rapot terlihat orang tua, muncul tombol kirim WA (UC-N01).
+
+### UC-R07 Ubah nilai setelah terbit — Must
+- Guru/admin boleh mengubah (keputusan D23). Rapot menampilkan "Diperbarui 12 Jan 2027". Tidak ada notifikasi ulang otomatis. [KEPUTUSAN]
+- Semua perubahan tercatat di log (siapa, kapan, dari apa ke apa).
+
+### UC-R08 Tarik kembali rapot — Should
+- Untuk kesalahan berat (misal rapot salah siswa). Rapot kembali jadi draf dan hilang dari akun orang tua. Wajib isi alasan, dicatat di log. Guru dan admin. [DEFAULT]
+
+### UC-R09 Pantau progres penilaian — Should
+- Di halaman Penilaian: "Periode Jan–Mar 2027: 54 terbit, 20 draf, 16 belum dimulai" + saringan per pengajar/sesi. Membantu Miss Rina tahu siapa yang belum dinilai.
+
+### UC-R10 Unduh rapot PDF (guru) — Must
+- Dari halaman rapot, guru/admin bisa unduh PDF A4 (logo, identitas siswa, periode, tabel indikator + status, catatan guru, legenda status, tempat dan tanggal terbit, **nama dan tanda tangan digital guru**). Rapot di akun orang tua juga menampilkan tanda tangan.
+- **Cetak massal:** unduh rapot satu sesi sekaligus (satu PDF banyak halaman). Could.
+
+---
+
+## 7. Notifikasi (UC-N)
+
+### UC-N01 Kirim pemberitahuan rapot lewat WhatsApp — Must
+- Setelah terbit, tombol **Kirim ke orang tua via WhatsApp**.
+- **Di HP:** sistem membuat **gambar kartu rapot** (PNG) lalu memakai fitur bagikan HP (Web Share) sehingga gambar + teks + tautan langsung terkirim ke WA. [KEPUTUSAN: notif ada gambar dan tautan]
+- **Di laptop:** gambar diunduh otomatis lalu WhatsApp terbuka dengan teks + tautan; admin tinggal menempel gambar.
+- Tautan mengarah ke halaman rapot di akun orang tua (harus login). Pratinjau tautan di WA memakai gambar umum Lensa Baca **tanpa data anak**.
+- Dicatat waktu dikirim, jadi admin tahu siapa yang belum dikabari.
+
+### UC-N02 Pemberitahuan di dalam akun orang tua — Must
+- Label **Baru** pada rapot yang belum dibuka. Sistem mencatat **kapan orang tua pertama kali membuka** rapot; guru melihat "Dilihat orang tua 12 Jan" atau "Belum dilihat".
+
+### UC-N03 Notifikasi email — TIDAK DIBUAT
+- [KEPUTUSAN 10 Des] Notifikasi cukup lewat WhatsApp. Email masuk Saran Bab VI.
+
+### UC-N04 Pengingat akses alumni hampir habis — Should
+- 30 hari sebelum akses habis, akun orang tua menampilkan banner "Akses berakhir 1 Mar 2029, unduh rapot dan sertifikat sekarang". Admin bisa kirim WA pengingat dari daftar alumni.
+
+---
+
+## 8. Monitoring orang tua (UC-M)
+
+### UC-M01 Beranda orang tua — Must
+- Kartu ringkas anak: rapot terbaru (periode, jumlah tercapai dari total), tombol Lihat rapot, grafik singkat, catatan guru terbaru.
+
+### UC-M02 Lihat rapot dan riwayat — Must
+- Daftar rapot per periode (yang terbit saja). Rapot menampilkan semua indikator dengan status dan legenda: Tercapai, Belum Tercapai, – (belum diukur/dinilai).
+
+### UC-M03 Grafik perkembangan — Should
+- Garis/batang "jumlah indikator tercapai per periode". Plus **linimasa kemampuan**: "Mengenal huruf kecil a–z, tercapai sejak Apr–Jun 2027". Mudah dibaca orang tua awam.
+
+### UC-M04 Unduh PDF — Must
+- Orang tua unduh rapot PDF tiap periode dan sertifikat (bila lulus).
+
+### UC-M05 Privasi — Must
+- Orang tua hanya bisa membuka data anak pemilik akunnya. Mengganti ID di URL ke anak lain harus ditolak (404). Wajib ada skenario uji.
+
+---
+
+## 9. Kelulusan dan alumni (UC-L)
+
+### UC-L01 Luluskan siswa — Must
+- Guru/admin klik **Luluskan** pada siswa (keputusan manual, bukan otomatis dari nilai). [KEPUTUSAN]
+- Bila masih ada indikator Belum Tercapai, tampil peringatan (tidak memblokir).
+- Siswa keluar dari Isi Kelas (kursi terbuka), status lulus, tanggal lulus tercatat.
+
+### UC-L02 Sertifikat kelulusan — Should
+- Diterbitkan oleh guru atau admin. [KEPUTUSAN] Sertifikat **digital** (PDF), tidak dicetak khusus.
+- Isi: nama anak, nomor sertifikat (misal `LB/2027/001`), tanggal lulus, kalimat kelulusan, nama guru penerbit + **tanda tangan digital guru**.
+- **Tanda tangan:** tiap guru/admin menyimpan tanda tangannya sekali di menu Profil Saya, dengan **menggambar di layar** (kanvas) atau **unggah gambar** (PNG/JPG, latar putih dibuat transparan). Dipakai otomatis di sertifikat dan rapot PDF.
+- **Admin juga bisa mengatur tanda tangan semua guru** dari menu Akun: lihat, gambar/unggah, ganti, atau hapus tanda tangan guru mana pun (misal guru kesulitan mengunggah sendiri, atau guru sudah tidak aktif). Setiap perubahan dicatat di log. [KEPUTUSAN 10 Des]
+- Mengganti tanda tangan tidak mengubah rapot/sertifikat yang sudah terbit: snapshot menyimpan salinan tanda tangan saat terbit. [DEFAULT] Guru yang belum punya tanda tangan tidak bisa menerbitkan sertifikat maupun rapot. [KEPUTUSAN 10 Des]
+- Teks kelulusan: bawaan "telah menyelesaikan program Calistung di Bimbingan Belajar Lensa Baca", bisa diubah admin di pengaturan. [DEFAULT]
+- PDF A4 landscape, dapat diunduh guru dan orang tua.
+- Opsional: kode QR verifikasi yang membuka halaman publik "Sertifikat sah: R*** A***, lulus 12 Juni 2027" (nama disamarkan). Could.
+
+### UC-L03 Ringkasan belajar — Should
+- Dibuat otomatis saat lulus: tanggal masuk–lulus, lama belajar, jumlah periode, linimasa kapan tiap indikator tercapai, catatan penutup guru (diisi guru). Ikut di PDF sertifikat (halaman 2) dan di akun orang tua.
+
+### UC-L04 Akses alumni 2 tahun — Should
+- Orang tua alumni masih bisa login dan melihat rapot lama sampai **2 tahun setelah tanggal lulus/keluar**, lalu akun otomatis tidak bisa dipakai (dicek saat login, tanpa jadwal otomatis). [KEPUTUSAN 2 tahun, DEFAULT dihitung dari tanggal lulus]
+- Data tidak dihapus otomatis. Admin bisa menghapus permanen data alumni (Could, dengan konfirmasi berlapis).
+
+---
+
+## 10. Modul lama yang terdampak
+
+| Modul | Perubahan |
+|---|---|
+| Pendaftaran online | Tetap tanpa akun. Status Mulai belajar sekarang juga memicu akun orang tua (UC-A01) |
+| Cek status | Tetap pakai kode. Bila status Mulai belajar, tampil ajakan "Akun orang tua sudah disiapkan, hubungi admin bila belum menerima" |
+| Isi Kelas | Hanya menghitung siswa **aktif**; lulus/keluar tidak dihapus tapi diganti status |
+| Login admin | Jadi login staf (admin + guru) dengan menu sesuai peran |
+| Konten website | Admin saja |
+| Beranda publik | Tambah tombol **Masuk Orang Tua** di header/footer dan bagian singkat "Rapot digital" |
+
+---
+
+## 11. Pertanyaan terbuka
+
+Semua [TANYA] sudah dijawab user (10 Des 2026): kelompok indikator dipakai; periode fleksibel dengan bawaan kuartal kalender;
+notifikasi cukup WA (tanpa email); login orang tua pakai username; sertifikat digital dengan tanda tangan digital guru.
+Yang masih bisa dikonfirmasi ke Miss Rina tanpa menahan development: teks kelulusan resmi, tanggal periode pertama.
+Semua [DEFAULT] dipakai bila tidak ada keberatan.

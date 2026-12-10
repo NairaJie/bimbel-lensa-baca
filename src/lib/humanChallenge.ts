@@ -1,5 +1,5 @@
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
-import { rahasiaServer } from "@/lib/adminAuth";
+import { rahasiaServer } from "@/lib/auth";
 
 const MIN_FILL_MS = 2000; // Manusia butuh minimal 2 detik mengisi formulir
 const CHALLENGE_TTL_MS = 30 * 60 * 1000; // 30 menit

@@ -1,112 +1,83 @@
-# Development Plan — Website Bimbel Lensa Baca
+# Development Plan — Sistem Pendaftaran dan Rapot Digital Lensa Baca
 
-> Metode: Agile (Scrum sederhana), sprint ± 1–2 minggu. Urutan sprint mengikuti master-tracker 5.1.
-> Tanggal sprint masih [isi] karena tenggat baru belum ditetapkan (Q-K).
-> Terakhir diperbarui: 20 November 2026.
-
-> **REVISI 21 November 2026 (keputusan user, berdasarkan wawancara lanjutan Miss Rina):** pre-test **dihapus total** dari website
-> (semua FR/NFR/KB/sprint/tabel terkait pre-test di dokumen ini tidak berlaku lagi); tidak ada kelas privat; pendaftaran online
-> menjadi jalur tambahan (konfirmasi admin lewat WhatsApp, tanpa akun orang tua); papan slot hanya info perkiraan yang diubah admin
-> (menggantikan FR-26..29 yang otomatis). Isi dokumen ini belum ditulis ulang; rujuk `DEVELOPMENT_PROGRESS.md` dan spesifikasi revisi.
+> Ditulis ulang 10 Desember 2026 setelah revisi dosen (judul baru, sistem lebih kompleks). Versi lama (pre-test) ada di riwayat git.
+> Tenggat revisi: ± 2 minggu (sekitar 24 Desember 2026). Fokus sistem dulu, laporan menyusul.
+> Acuan: `USE_CASES.md` (UC-xx), `RAPOT_SPEC.md` (skema, API, aturan), `PRD.md` (FR-xx).
 
 ## 1. Prinsip
 
-- Kerjakan **Must** dulu sampai jalan end-to-end, baru Should dan Could.
-- Data lembaga yang belum ada (program, jam, harga, soal) pakai **placeholder bertanda `[ISI-Wn]`**, jangan dikarang.
-- Setiap fitur selesai = jalan di HP, lolos lint/build, dan punya skenario uji black box.
-- Selesai satu sesi kerja → update `DEVELOPMENT_PROGRESS.md`.
+- Kerjakan per sprint berurutan; tiap sprint harus jalan end-to-end sebelum lanjut.
+- Must dulu, Should bila Must selesai, Could hanya bila waktu sisa.
+- Tidak ada dependensi baru tanpa persetujuan user. Perubahan skema: tambah ke `supabase/schema.sql` (idempoten), cadangkan database sebelum `npm run db:setup` ke produksi.
+- Jangan mengarang data lembaga. Indikator awal sudah dari Miss Rina (RAPOT_SPEC bagian 4).
+- Selesai satu sesi kerja → catat di `DEVELOPMENT_PROGRESS.md`.
 
-## 2. Ketergantungan dari luar kode
+## 2. Yang sudah ada (tidak dikerjakan ulang)
 
-| Kebutuhan | Dibutuhkan untuk | Status |
-|---|---|---|
-| Catatan wawancara 10 Nov (W1–W42) | Konten company profile, kolom formulir, status | Belum di Project (Q-I) |
-| Keputusan tech stack (Bab III) | Sprint 0 | Belum |
-| Soal & kunci pre-test dari lembaga (Q-G) | Sprint 3 | Belum |
-| Foto + izin (W30) | Galeri (FR-05) | Belum |
-| Jam sesi, kapasitas, kelas per sesi (W3, W4, W6) | Slot sesi (FR-26..29) | Belum, sekarang dummy. Kapasitas 6 murid per sesi sudah terkonfirmasi (spanduk) |
-| Arti "test class" dan alurnya (W27, PRD T6) | Langkah 4 pendaftaran | Belum |
-| Aturan slot: satu anak lebih dari satu sesi? daftar tunggu? (PRD T4, T5) | Sprint 1–2 | Belum |
-| Keputusan T1, T2, FR-11, FR-25 | Sprint 1–3 | Belum |
+Company profile + konten editable, pendaftaran online tanpa akun + Turnstile + rate limit, cek status, dashboard admin
+(pendaftaran, daftar tunggu, tawaran kursi, pindah sesi, input manual, CSV), Jadwal & Slot, Isi Kelas (+ impor/ekspor CSV),
+profil guru, berita, testimoni, galeri, QR poster PDF. Database Supabase, deploy manual ke Vercel.
 
 ## 3. Sprint
 
-### Sprint 0 — Fondasi  · [isi tanggal]
-- [ ] Putuskan database, ORM, auth, hosting (SYSTEM_ARCHITECTURE.md bagian 8)
-- [ ] Repositori GitHub + aturan branch (`main` stabil, branch per fitur)
-- [ ] Setup database, ORM, environment variable, skema awal
-- [ ] Layout dasar: header, footer, warna/brand, font, `lang="id"`
-- [x] Deploy pertama ke hosting: prototipe statis live di https://bimbel-lensa-baca.vercel.app (20 Nov 2026, deploy manual). Tersambung ke database dan ke Git: belum
-**Selesai jika:** URL publik bisa dibuka dan terhubung ke database.
+### Sprint R1 — Akun dan peran · 10–13 Des
+- [x] Skema: `akun` (ortu punya `siswa_id`), `log_aktivitas`, perluasan `siswa` (status, tanggal, akses_sampai), migrasi `admin_users` → `akun`, ubah `admin:set`
+- [x] `src/lib/auth.ts`: sesi staf dan ortu, `wajibStaf`, `wajibOrtu` (siswa diambil dari sesi, RAPOT_SPEC 3)
+- [x] Pasang cek peran di **semua** `/api/admin/*` lama sesuai tabel hak akses; menu admin per peran (UC-A07)
+- [x] Kelola akun guru (UC-A05), reset sandi ortu/guru (UC-A04), ubah nomor WA (UC-A06)
+- [x] Aktivasi otomatis akun ortu per anak saat Mulai belajar, `buatUsername` (nama anak + tanggal lahir) + kotak sandi sementara + teks WA (UC-A01, UC-A02)
+- [x] Profil Saya: ganti sandi + tanda tangan digital (gambar di kanvas atau unggah), karena dibutuhkan untuk terbit rapot di R2
+- [x] Menu Akun (admin): atur tanda tangan guru mana pun (lihat, gambar/unggah, ganti, hapus) + log
+- [x] `/masuk`, ganti sandi wajib, logout, rate limit login (UC-A03)
+- [x] Perbaiki perilaku lama yang menghapus siswa (RAPOT_SPEC bagian 9, poin 1–6); Isi Kelas hanya siswa aktif
+- [x] Data Siswa: daftar, profil, tandai keluar, aktifkan lagi (UC-S01, UC-S02, UC-S05)
+- [x] Log aktivitas dasar (UC-A08)
+**Selesai jika:** guru login dan tidak bisa membuka konten website; status Mulai belajar membuat akun ortu; ortu bisa login dan melihat daftar anaknya (masih kosong rapot).
 
-### Sprint 1 — Company profile + formulir pendaftaran  · [isi tanggal]
-- [ ] Beranda & profil lembaga (FR-01)
-- [x] (Prototipe, data dummy) Papan slot per hari dan sesi (FR-26)
-- [ ] Papan slot membaca data dari database (FR-26)
-- [ ] Halaman program (FR-02)
-- [ ] Info pendaftaran (FR-03)
-- [ ] Kontak + tombol WhatsApp/peta (FR-04)
-- [ ] Formulir pendaftaran (FR-06) + validasi (FR-07)
-- [ ] Persetujuan data, dicek di server (FR-08)
-- [ ] Simpan + kode pendaftaran (FR-09)
-- [ ] Halaman konfirmasi (FR-10)
-**Selesai jika:** orang tua bisa daftar dari HP dan data masuk database.
+### Sprint R2 — Indikator, periode, penilaian · 14–17 Des
+- [ ] Skema `indikator`, `periode`, `rapot`, `nilai` + seed 12 indikator dengan kelompok (`npm run db:seed-indikator`)
+- [ ] Indikator & Periode editor (UC-I01, UC-I02), buat periode berikutnya, tutup periode
+- [ ] Penilaian per siswa: draf otomatis, bawa Tercapai periode lalu, 3 status, catatan, simpan dengan versi (UC-R01, R03, R04, R05)
+- [ ] Terbitkan per siswa dan massal, snapshot, peringatan rapot kosong (UC-R06)
+- [ ] Ubah setelah terbit (label Diperbarui + log), tarik kembali, lewati (UC-R07, R08)
+- [ ] Progres penilaian per periode/pengajar (UC-R09)
+- [ ] Ortu: beranda, riwayat rapot, halaman rapot, tanda Baru + `dilihat_ortu_pada` (UC-M01, M02, N02)
+- [ ] (Should) Grid penilaian satu sesi (UC-R02)
+**Selesai jika:** guru mengisi dan menerbitkan rapot, ortu melihatnya; ortu lain tidak bisa membukanya.
 
-### Sprint 2 — Dashboard admin  · [isi tanggal]
-- [ ] Login/logout admin (FR-19), proteksi `/admin/*`
-- [ ] Daftar pendaftar + cari + saring (FR-20)
-- [ ] Detail pendaftar (FR-21)
-- [ ] Ubah status + riwayat (FR-22)
-- [ ] Tandai lulus/keluar yang melepas slot sesi (FR-28)
-- [ ] (Should) Kelola jadwal dan kapasitas sesi (FR-29)
-- [ ] (Could) Ekspor CSV (FR-24)
-**Selesai jika:** admin bisa menemukan pendaftar dan mengubah statusnya.
+### Sprint R3 — Dokumen, notifikasi, kelulusan · 18–21 Des
+- [ ] `rapotGambar.ts`: generalisasi PDF dari `posterQr.ts`; rapot PDF A4 untuk guru dan ortu (UC-R10, UC-M04)
+- [ ] Kartu WA (PNG) + Web Share / fallback unduh + `wa.me`, catat `wa_dikirim_pada` (UC-N01)
+- [ ] Grafik progres SVG + linimasa kemampuan (UC-M03)
+- [ ] Luluskan siswa + peringatan, ringkasan belajar, sertifikat digital PDF + nomor + tanda tangan guru, teks kelulusan di pengaturan (UC-L01, L02, L03)
+- [ ] Akses alumni 2 tahun + banner 30 hari (UC-L04, N04)
+- [ ] Tombol "Masuk Orang Tua" di header/footer, bagian "Rapot digital" di beranda, cek status menyebut akun ortu
+**Selesai jika:** rapot dan sertifikat bisa diunduh PDF, pemberitahuan WA terkirim dengan gambar, alumni dibatasi.
 
-### Sprint 3 — Pre-test  · [isi tanggal]
-- [ ] Data butir & kunci dari lembaga dimasukkan (seed)
-- [ ] Pilih jalur (FR-12)
-- [ ] Tampilan butir ramah anak per aspek (FR-13), rekam jawaban (FR-14)
-- [ ] `lib/scoring.ts` + unit test (FR-15, KB-03)
-- [ ] Ringkasan hasil + keterangan D9 (FR-16)
-- [ ] Kaitkan ke pendaftar, tampil di detail admin (FR-17, FR-21)
-- [ ] Opsi lewati / kerjakan nanti (FR-18, kalau T1 = opsional)
-- [ ] (Should) Kelola butir oleh admin (FR-23)
-**Selesai jika:** pre-test kedua jalur jalan dan skornya benar di semua kasus uji.
-
-### Sprint 4 — Pengujian, perbaikan, UAT  · [isi tanggal]
-- [ ] Black box testing semua FR Must (KB-02)
-- [ ] Uji slot: sesi penuh ditolak di server, slot terbuka setelah lulus/keluar, dua pendaftaran serentak untuk slot terakhir (KB-10, NFR-11)
-- [ ] Uji keamanan dasar: akses admin tanpa login, input berbahaya (NFR-04)
-- [ ] Uji responsif & browser (NFR-03), kecepatan (NFR-07)
-- [ ] UAT dengan admin (Miss Rina) dan orang tua (KB-04, KB-05, KB-07, KB-08)
-- [ ] Perbaikan hasil uji
-- [ ] (Could) FR-05, FR-11, FR-25 jika waktu cukup
-**Selesai jika:** kriteria KB-01 s.d. KB-08 tercapai dan hasil uji terdokumentasi untuk Bab V.
+### Sprint R4 — Impor, uji, rilis · 22–24 Des
+- [ ] Impor Excel diperluas + buat akun ortu massal + unduh daftar sandi sementara (UC-S03)
+- [ ] Uji semua skenario RAPOT_SPEC bagian 10, terutama IDOR dan hak akses guru
+- [ ] Bersihkan data dummy; cadangkan database; `npm run db:setup` di produksi; deploy Vercel; uji di live (login ortu, guru, admin)
+- [ ] Siapkan skenario UAT: admin (Miss Rina), guru, ± 10 orang tua; kuesioner SUS
+- [ ] Tangkapan layar tiap halaman untuk laporan (versi desktop)
+- [ ] (Could) Verifikasi QR sertifikat, cetak rapot massal
+**Selesai jika:** semua Must lolos uji, sudah live, siap UAT.
 
 ## 4. Definition of Done (per fitur)
 
-1. Sesuai FR di PRD dan dicek di layar HP.
-2. `npm run lint` dan `npm run build` lolos.
-3. Validasi dan aturan akses dicek di server.
-4. Skenario black box ditulis (untuk Bab V).
-5. Sudah di-merge ke `main` dan ter-deploy.
+1. Sesuai UC/FR dan aturan di RAPOT_SPEC.
+2. Cek peran dan kepemilikan data di server.
+3. `npm run lint` dan `npm run build` lolos.
+4. Skenario uji black box ditulis (bahan Bab V).
+5. Dicek di browser desktop (laporan pakai versi desktop) dan sekilas di HP.
 6. `DEVELOPMENT_PROGRESS.md` diperbarui.
 
-## 5. Pembagian peran (isi bersama tim, untuk Bab III 3.2)
+## 5. Risiko
 
-| Anggota | Peran | Fokus |
-|---|---|---|
-| [isi] | Product owner / penghubung lembaga | Data lembaga, UAT |
-| [isi] | Frontend | Company profile, UI pre-test |
-| [isi] | Backend / database | Skema, form, admin |
-| [isi] | QA / dokumentasi | Skenario uji, laporan Bab V |
-| [isi] | UI/UX | Wireframe, mockup |
-
-## 6. Risiko
-
-| Risiko | Dampak | Mitigasi |
-|---|---|---|
-| Data wawancara terlambat | Konten & kolom form belum pasti | Bangun dengan placeholder, kolom mudah diubah |
-| Soal pre-test belum ada | Sprint 3 tertahan | Bangun mesin pre-test dengan butir contoh bertanda "contoh", ganti saat data datang |
-| Tech stack lambat diputuskan | Sprint 0 tertunda | Putuskan paling lambat sebelum Sprint 0 dimulai |
-| Fitur melebar | Tidak selesai | Pegang MoSCoW, Could hanya kalau Must sudah selesai |
+| Risiko | Mitigasi |
+|---|---|
+| Fitur terlalu banyak untuk 2 minggu | Pegang urutan sprint; Should/Could boleh digeser ke Saran Bab VI |
+| Migrasi akun merusak login admin produksi | Cadangkan DB; migrasi menyalin, tidak menghapus `admin_users`; uji di lokal dulu |
+| Kebocoran data anak antar orang tua | Endpoint ortu hanya memakai `siswaId` dari sesi + uji IDOR wajib |
+| Perilaku lama menghapus siswa berapot | Kerjakan RAPOT_SPEC bagian 9 di Sprint R1, sebelum ada rapot sungguhan |
+| Indikator dan teks sertifikat belum final | Semua bisa diedit admin; sertifikat dikerjakan paling akhir di R3 |

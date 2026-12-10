@@ -1,0 +1,164 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { kartu, labelPeran, pesanGalat, tombolKecil } from "@/components/gayaAdmin";
+import { labelStatus, type StatusPendaftar } from "@/lib/statusPendaftar";
+import type { EntriLog } from "@/lib/logStore";
+
+const LABEL_AKSI: Record<string, string> = {
+  "akun.login": "Masuk",
+  "akun.buat": "Buat akun",
+  "akun.reset": "Reset kata sandi",
+  "akun.ubah": "Ubah akun",
+  "akun.aktifkan": "Aktifkan akun",
+  "akun.ganti_sandi": "Ganti kata sandi sendiri",
+  "akun.atur_sandi": "Atur kata sandi",
+  "ttd.ubah": "Ubah tanda tangan",
+  "ttd.hapus": "Hapus tanda tangan",
+  "siswa.keluar": "Tandai keluar",
+  "siswa.aktifkan": "Aktifkan siswa lagi",
+  "siswa.ubah": "Ubah data siswa",
+  "siswa.hapus": "Hapus siswa",
+  "pendaftar.status": "Ubah status pendaftar",
+  "pendaftar.hapus": "Hapus pendaftar",
+};
+
+const FILTER = [
+  { v: "", l: "Semua" },
+  { v: "akun", l: "Akun" },
+  { v: "ttd", l: "Tanda tangan" },
+  { v: "siswa", l: "Siswa" },
+  { v: "pendaftar", l: "Pendaftaran" },
+];
+
+function waktu(iso: string) {
+  return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" }).format(new Date(iso));
+}
+
+const LABEL_KUNCI: Record<string, string> = {
+  alasan: "Alasan",
+  peran: "Peran",
+  username: "Username",
+  nama: "Nama",
+  aktif: "Status akun",
+  namaPengajar: "Pengajar",
+  aksesSampai: "Akses orang tua sampai",
+  tanggalLahir: "Tanggal lahir",
+  tanggalMasuk: "Tanggal masuk",
+  kode: "Kode",
+  wajibGanti: "Wajib ganti saat masuk",
+};
+
+function nilai(k: string, v: unknown): string {
+  if (v === null || v === undefined || v === "") return "-";
+  if (k === "peran") return labelPeran(String(v));
+  if (k === "aktif") return v ? "aktif" : "nonaktif";
+  if (typeof v === "boolean") return v ? "ya" : "tidak";
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    const [y, m, d] = v.split("-").map(Number);
+    return new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
+  }
+  return String(v);
+}
+
+// Rincian dibuat mudah dibaca: status pendaftar "Menunggu → Mulai belajar", nama kolom diterjemahkan.
+function ringkasDetail(aksi: string, d: Record<string, unknown> | null): string {
+  if (!d) return "";
+  if (aksi === "pendaftar.status" && typeof d.dari === "string" && typeof d.ke === "string") {
+    return `${labelStatus[d.dari as StatusPendaftar] ?? d.dari} → ${labelStatus[d.ke as StatusPendaftar] ?? d.ke}`;
+  }
+  if (aksi.startsWith("ttd.")) return "";
+  return Object.entries(d)
+    .filter(([k]) => !(aksi === "pendaftar.hapus" && k === "nama") && k !== "sendiri")
+    .map(([k, v]) => {
+      const label = LABEL_KUNCI[k] ?? k;
+      return Array.isArray(v) ? `${label}: ${nilai(k, v[0])} → ${nilai(k, v[1])}` : `${label}: ${nilai(k, v)}`;
+    })
+    .join(" · ");
+}
+
+// Log aktivitas (UC-A08), admin saja.
+export default function LogView() {
+  const [items, setItems] = useState<EntriLog[] | null>(null);
+  const [aksi, setAksi] = useState("");
+  const [habis, setHabis] = useState(false);
+  const [galat, setGalat] = useState("");
+
+  const muat = useCallback(async (sebelum?: number) => {
+    setGalat("");
+    try {
+      const q = new URLSearchParams();
+      if (aksi) q.set("aksi", aksi);
+      if (sebelum) q.set("sebelum", String(sebelum));
+      const res = await fetch(`/api/admin/log?${q}`, { cache: "no-store" });
+      const data = (await res.json().catch(() => ({}))) as { items?: EntriLog[]; error?: string };
+      if (!res.ok || !data.items) throw new Error(data.error || "Gagal memuat log.");
+      setItems((lama) => (sebelum && lama ? [...lama, ...data.items!] : data.items!));
+      setHabis(data.items.length < 100);
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : "Gagal memuat log.");
+    }
+  }, [aksi]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void muat();
+  }, [muat]);
+
+  return (
+    <div className={kartu}>
+      <div className="flex flex-wrap gap-2">
+        {FILTER.map((f) => (
+          <button
+            key={f.v}
+            type="button"
+            onClick={() => setAksi(f.v)}
+            className={`${tombolKecil} ${aksi === f.v ? "!bg-violet !text-white" : "bg-lilac-soft"}`}
+          >
+            {f.l}
+          </button>
+        ))}
+      </div>
+      {galat && <p className={`mt-3 ${pesanGalat}`}>{galat}</p>}
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[640px] text-left text-sm">
+          <thead className="text-[11px] uppercase tracking-wide text-muted">
+            <tr>
+              <th className="px-3 py-2">Waktu</th>
+              <th className="px-3 py-2">Oleh</th>
+              <th className="px-3 py-2">Aksi</th>
+              <th className="px-3 py-2">Untuk</th>
+              <th className="px-3 py-2">Rincian</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items === null ? (
+              <tr><td colSpan={5} className="px-3 py-6 text-center text-muted">Memuat...</td></tr>
+            ) : items.length === 0 ? (
+              <tr><td colSpan={5} className="px-3 py-6 text-center text-muted">Belum ada catatan.</td></tr>
+            ) : (
+              items.map((l) => (
+                <tr key={l.id} className="border-t border-lilac/60 align-top">
+                  <td className="whitespace-nowrap px-3 py-2 text-xs text-muted">{waktu(l.dibuatPada)}</td>
+                  <td className="px-3 py-2 font-bold text-ink">{l.namaAkun ?? <span className="text-muted">Sistem</span>}</td>
+                  <td className="px-3 py-2 text-ink">{LABEL_AKSI[l.aksi] ?? l.aksi}</td>
+                  <td className="px-3 py-2 text-ink">
+                    {l.namaObjek ?? (typeof l.detail?.nama === "string" && l.aksi === "pendaftar.hapus" ? l.detail.nama : null) ?? (
+                      <span className="text-muted">{l.aksi === "akun.login" ? "-" : "(data sudah dihapus)"}</span>
+                    )}
+                  </td>
+                  <td className="px-3 py-2 text-xs text-muted">{ringkasDetail(l.aksi, l.detail)}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+      {items && items.length > 0 && !habis && (
+        <button type="button" className={`${tombolKecil} mt-3 !bg-lilac-soft`} onClick={() => void muat(items[items.length - 1].id)}>
+          Muat lebih banyak
+        </button>
+      )}
+    </div>
+  );
+}

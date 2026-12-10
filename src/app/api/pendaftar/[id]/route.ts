@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { PERAN_ADMIN, PERAN_STAF, wajibStaf } from "@/lib/auth";
+import { type HasilAkunOrtu, siapkanAkunOrtu } from "@/lib/akunStore";
+import { catatLog } from "@/lib/logStore";
 import { addNotifikasi } from "@/lib/notifStore";
 import { keluarkanDariPendaftar, masukkanDariPendaftar, SiswaError } from "@/lib/siswaStore";
 import { deletePendaftar, getPendaftarById, updatePendaftar } from "@/lib/pendaftarStore";
@@ -8,9 +10,8 @@ import { getJadwalConfig } from "@/lib/slotStore";
 import { labelStatus, statusValid } from "@/lib/statusPendaftar";
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
-  }
+  const cek = await wajibStaf(PERAN_STAF);
+  if (!cek.ok) return cek.res;
 
   const { id } = await context.params;
   let body: unknown;
@@ -58,6 +59,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
 
   const tawarkan = rec.tawarkan === true && current.status === "daftar_tunggu";
+  let siswaId: string | null = null;
 
   // Status "Mulai belajar" memasukkan anak ke daftar kelas (menu Isi Kelas) pada sesinya; status lain mengeluarkannya.
   // Dilakukan sebelum status disimpan: bila sesi penuh, perubahan status dibatalkan dan admin diberi tahu.
@@ -65,10 +67,19 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     // Hanya saat baru menjadi Mulai belajar atau saat sesinya berubah. Menyimpan catatan saja tidak boleh memasukkan ulang
     // anak yang sengaja sudah dikeluarkan dari kelas.
     if (status === "mulai_belajar" && (current.status !== "mulai_belajar" || sesiId !== current.sesiId)) {
-      await masukkanDariPendaftar(
-        { id: current.id, kode: current.kode, namaAnak: current.namaAnak, namaOrtu: current.namaOrtu, noHp: current.noHp, sesiId },
+      const siswa = await masukkanDariPendaftar(
+        {
+          id: current.id,
+          kode: current.kode,
+          namaAnak: current.namaAnak,
+          namaOrtu: current.namaOrtu,
+          noHp: current.noHp,
+          sesiId,
+          tanggalLahir: current.tanggalLahir,
+        },
         new Map(config.sesi.map((s) => [s.id, s.kapasitas] as const)),
       );
+      siswaId = siswa.id;
     } else if (current.status === "mulai_belajar") {
       await keluarkanDariPendaftar(current.id);
     }
@@ -81,6 +92,24 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   if (!updated) {
     await keluarkanDariPendaftar(current.id);
     return NextResponse.json({ error: "Data pendaftar tidak ditemukan." }, { status: 404 });
+  }
+
+  // Akun orang tua dibuat (atau diaktifkan lagi) setelah status tersimpan (UC-A01). Kata sandi sementara hanya dikirim
+  // sekali di respons ini supaya staf bisa mengirimkannya lewat WhatsApp.
+  let akunOrtu: HasilAkunOrtu | null = null;
+  if (siswaId && updated.status === "mulai_belajar") {
+    try {
+      akunOrtu = await siapkanAkunOrtu(siswaId, cek.sesi.akunId);
+    } catch (e) {
+      console.error("Gagal menyiapkan akun orang tua:", e instanceof Error ? e.message : e);
+    }
+  }
+  if (current.status !== updated.status) {
+    await catatLog(cek.sesi.akunId, "pendaftar.status", {
+      objek: "pendaftar",
+      objekId: updated.id,
+      detail: { dari: current.status, ke: updated.status },
+    });
   }
 
   if (tawarkan) {
@@ -106,16 +135,19 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     });
   }
 
-  return NextResponse.json({ item: updated });
+  return NextResponse.json(
+    { item: updated, akunOrtu, akunGagal: Boolean(siswaId && updated.status === "mulai_belajar" && !akunOrtu) },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
-  }
+  const cek = await wajibStaf(PERAN_ADMIN);
+  if (!cek.ok) return cek.res;
 
   const { id } = await context.params;
   const deleted = await deletePendaftar(id);
+  if (deleted) await catatLog(cek.sesi.akunId, "pendaftar.hapus", { objek: "pendaftar", objekId: deleted.id, detail: { kode: deleted.kode, nama: deleted.namaAnak } });
   if (deleted) await keluarkanDariPendaftar(deleted.id);
   if (!deleted) {
     return NextResponse.json({ error: "Data pendaftar tidak ditemukan." }, { status: 404 });

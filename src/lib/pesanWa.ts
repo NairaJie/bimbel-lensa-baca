@@ -106,6 +106,32 @@ export function pesanTawaranKursi(p: DataPesan): string {
   ].join("\n\n");
 }
 
+// Akun orang tua (UC-A01, UC-A04). Kata sandi sementara wajib diganti saat masuk pertama kali.
+// `baru` = akun baru dibuat; false = kata sandi direset.
+export function pesanAkunOrtu(d: {
+  namaOrtu: string;
+  hubungan?: Hubungan;
+  namaAnak: string;
+  username: string;
+  sandiSementara: string;
+  urlMasuk: string;
+  baru: boolean;
+}): string {
+  const depan = namaDepan(d.namaOrtu);
+  const panggil = panggilan(d.hubungan);
+  const sapa = depan ? `${panggil} ${depan}` : panggil;
+  return [
+    `Halo ${sapa}! 👋`,
+    d.baru
+      ? `Sekarang perkembangan belajar *${d.namaAnak}* di Lensa Baca bisa dipantau lewat rapot digital. Ini akun untuk masuk:`
+      : `Kata sandi akun rapot digital *${d.namaAnak}* sudah kami atur ulang. Ini data masuknya:`,
+    `🔗 ${d.urlMasuk}
+👤 Username: *${d.username}*
+🔑 Kata sandi sementara: *${d.sandiSementara}*`,
+    `Saat pertama masuk, ${panggil} akan diminta membuat kata sandi baru. Mohon akun ini tidak dibagikan ke orang lain ya 🙏`,
+  ].join("\n\n");
+}
+
 export function linkWa(nomor: string, teks: string): string {
   return `https://wa.me/${nomor}?text=${encodeURIComponent(teks)}`;
 }
@@ -115,6 +141,9 @@ export const pesanKeAdmin = {
   tanya: "Halo Lensa Baca 👋 Saya ingin bertanya tentang bimbel calistung untuk anak saya. Boleh dibantu ya?",
   kodeBaru: (kode: string) =>
     `Halo Admin Lensa Baca 👋 Saya baru mengisi pendaftaran online untuk anak saya. Kode pendaftarannya: ${kode}. Mohon dicek ya, terima kasih!`,
+  lupaSandi:
+    "Halo Admin Lensa Baca 👋 Saya lupa username atau kata sandi akun rapot digital anak saya. Nama anak saya: ",
+  aksesBerakhir: "Halo Admin Lensa Baca 👋 Akses akun rapot digital anak saya sudah berakhir. Boleh dibantu ya? Nama anak saya: ",
   cekStatus: (kode: string) =>
     `Halo Admin Lensa Baca 👋 Saya mau menanyakan kabar pendaftaran dengan kode ${kode}. Terima kasih ya!`,
 };

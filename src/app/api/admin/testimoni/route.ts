@@ -1,10 +1,11 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { PERAN_ADMIN, wajibStaf } from "@/lib/auth";
 import { hapusTestimoni, tambahTestimoni, ubahTestimoni } from "@/lib/kontenStore";
 
 async function butuhAdmin() {
-  return (await isAdminAuthenticated()) ? null : NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
+  const cek = await wajibStaf(PERAN_ADMIN);
+  return cek.ok ? null : cek.res;
 }
 
 async function bacaJson(request: Request): Promise<Record<string, unknown>> {

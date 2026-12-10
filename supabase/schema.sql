@@ -103,3 +103,97 @@ begin
     revoke all on app_settings, admin_users, pendaftar, notifikasi, galeri_foto, siswa from authenticated;
   end if;
 end $$;
+
+-- =====================================================================================================================
+-- Sprint R1 (10 Des 2026): akun dan peran, log aktivitas, perluasan data siswa. Lihat docs/RAPOT_SPEC.md bagian 2.
+-- =====================================================================================================================
+
+-- Perluasan siswa: status (aktif/lulus/keluar), tanggal, dan batas akses orang tua alumni.
+alter table siswa add column if not exists tanggal_lahir date;
+alter table siswa add column if not exists tanggal_masuk date not null default current_date;
+alter table siswa add column if not exists status text not null default 'aktif';
+alter table siswa add column if not exists tanggal_selesai date;
+alter table siswa add column if not exists alasan_keluar text;
+alter table siswa add column if not exists akses_sampai date;
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'siswa_status_check') then
+    alter table siswa add constraint siswa_status_check check (status in ('aktif', 'lulus', 'keluar'));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'siswa_alasan_keluar_check') then
+    alter table siswa add constraint siswa_alasan_keluar_check check (char_length(alasan_keluar) <= 200);
+  end if;
+end $$;
+-- Isi data lama: tanggal lahir dari pendaftaran, tanggal masuk dari waktu baris dibuat (hanya baris yang belum diisi).
+update siswa s set tanggal_lahir = p.tanggal_lahir
+  from pendaftar p where s.pendaftar_id = p.id and s.tanggal_lahir is null;
+update siswa set tanggal_masuk = (dibuat_pada at time zone 'Asia/Jakarta')::date
+  where tanggal_masuk = current_date and dibuat_pada < current_date;
+create index if not exists siswa_status_idx on siswa (status);
+-- Anak yang pernah lulus/keluar boleh terdaftar lagi: unik hanya di antara siswa aktif.
+drop index if exists siswa_unik_idx;
+create unique index if not exists siswa_unik_aktif_idx on siswa (lower(nama_anak), no_hp_norm) where status = 'aktif';
+
+-- Satu tabel akun untuk admin, guru, dan orang tua. Orang tua: satu akun per anak (siswa_id).
+-- siswa_id tanpa cascade: siswa yang sudah punya akun tidak bisa terhapus tanpa sengaja.
+create table if not exists akun (
+  id uuid primary key default gen_random_uuid(),
+  peran text not null check (peran in ('admin', 'guru', 'ortu')),
+  nama text not null check (char_length(nama) between 2 and 100),
+  username text not null unique check (username ~ '^[a-z0-9._-]{4,30}$'),
+  siswa_id uuid unique references siswa(id),
+  password_hash text not null,
+  wajib_ganti_sandi boolean not null default true,
+  versi_sandi int not null default 1,
+  aktif boolean not null default true,
+  nama_pengajar text check (char_length(nama_pengajar) <= 100),
+  tanda_tangan bytea,
+  tanda_tangan_tipe text,
+  login_terakhir timestamptz,
+  dibuat_pada timestamptz not null default now(),
+  diubah_pada timestamptz,
+  check ((peran = 'ortu') = (siswa_id is not null))
+);
+create index if not exists akun_peran_idx on akun (peran);
+
+-- Migrasi admin_users -> akun (sekali, aman diulang). admin_users dibiarkan, tidak dipakai kode lagi.
+do $$
+declare
+  r record;
+begin
+  for r in select username, password_hash from admin_users loop
+    if lower(r.username) !~ '^[a-z0-9._-]{4,30}$' then
+      raise notice 'Admin "%" tidak dipindah: username harus 4-30 karakter a-z 0-9 . _ -. Buat ulang dengan npm run admin:set.', r.username;
+    else
+      insert into akun (peran, nama, username, password_hash, wajib_ganti_sandi)
+      values ('admin', lower(r.username), lower(r.username), r.password_hash, false)
+      on conflict (username) do nothing;
+    end if;
+  end loop;
+end $$;
+
+-- Log aktivitas staf (UC-A08).
+create table if not exists log_aktivitas (
+  id bigserial primary key,
+  akun_id uuid references akun(id),
+  aksi text not null,
+  objek text,
+  objek_id text,
+  detail jsonb,
+  dibuat_pada timestamptz not null default now()
+);
+create index if not exists log_aktivitas_dibuat_idx on log_aktivitas (dibuat_pada desc);
+
+alter table akun enable row level security;
+alter table log_aktivitas enable row level security;
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke all on akun, log_aktivitas from anon;
+    revoke all on sequence log_aktivitas_id_seq from anon;
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    revoke all on akun, log_aktivitas from authenticated;
+    revoke all on sequence log_aktivitas_id_seq from authenticated;
+  end if;
+end $$;

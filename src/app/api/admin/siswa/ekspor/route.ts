@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { PERAN_ADMIN, wajibStaf } from "@/lib/auth";
 import { tulisCsv } from "@/lib/csv";
 import { KOLOM_TEMPLAT } from "@/lib/imporSiswa";
 import { listSiswa } from "@/lib/siswaStore";
@@ -17,9 +17,8 @@ function unduh(nama: string, isi: string) {
 
 // ?format=daftar (satu baris per anak, bisa diimpor lagi) | jadwal (tabel sesi x pengajar) | templat (judul kolom saja)
 export async function GET(request: Request) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
-  }
+  const cek = await wajibStaf(PERAN_ADMIN);
+  if (!cek.ok) return cek.res;
   const format = new URL(request.url).searchParams.get("format");
   const tanggal = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(new Date());
 

@@ -10,6 +10,10 @@
 > menjadi jalur tambahan (konfirmasi admin lewat WhatsApp, tanpa akun orang tua); papan slot hanya info perkiraan yang diubah admin
 > (menggantikan FR-26..29 yang otomatis). Isi dokumen ini belum ditulis ulang; rujuk `DEVELOPMENT_PROGRESS.md` dan spesifikasi revisi.
 
+> **REVISI 10 Desember 2026 (revisi dosen):** judul jadi *Pengembangan Sistem Pendaftaran dan Rapot Digital*. Ada peran guru dan
+> orang tua (login username), rapot digital, sertifikat. Stack final: Next.js 16 + PostgreSQL Supabase (driver `postgres`, tanpa ORM)
+> + Vercel. Model data, autentikasi, hak akses, dan API terbaru ada di **`RAPOT_SPEC.md`** dan menggantikan bagian yang bertentangan di bawah.
+
 ## 1. Gambaran umum
 
 Aplikasi web full-stack tunggal: Next.js menangani tampilan publik, halaman admin, dan logika server

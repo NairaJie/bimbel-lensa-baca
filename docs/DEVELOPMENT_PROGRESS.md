@@ -2,10 +2,73 @@
 
 > Log kemajuan pengerjaan kode. Isi setiap selesai sesi kerja (paling baru di atas).
 > Status fitur: ⬜ belum · 🟨 dikerjakan · ✅ selesai · ⏸️ tertahan (menunggu data/keputusan)
-> Terakhir diperbarui: 20 November 2026.
+> Terakhir diperbarui: 10 Desember 2026.
 > Catatan: entri log lama di bawah (gaya visual, palet, "semua border dihapus") sudah digantikan. Kondisi terkini ada di entri paling atas, 20 November 2026 (versi final sesi ini).
 
-## Ringkasan status
+## REVISI 10 Desember 2026 — fase baru: rapot digital
+
+Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital**. Sprint lama (0–4) diganti sprint R1–R4 di
+`DEVELOPMENT_PLAN.md`. Tabel status di bawah ini adalah fase lama (sebagian besar sudah selesai); status fase baru:
+
+| Sprint | Status |
+|---|---|
+| R1 — Akun dan peran | 🟨 kode selesai; skema sudah di Supabase produksi (10 Des); deploy Vercel belum |
+| R2 — Indikator, periode, penilaian | ⬜ |
+| R3 — PDF, WA, grafik, kelulusan | ⬜ |
+| R4 — Impor, uji, rilis | ⬜ |
+
+### Log 10 Desember 2026 (lanjutan) — revisi tampilan dashboard sebelum R2
+
+Permintaan user setelah mencoba R1:
+- Peran admin **ditampilkan sebagai "Master"** di semua UI (nilai di database tetap `admin`, jadi skema dan RAPOT_SPEC tidak berubah).
+- Akun guru tetap dibuat Master dari menu **Akun Pengguna** (tidak ditanam di kode). Pengajar di Jadwal & Slot yang belum punya akun
+  muncul sebagai pintasan "+ Nama" yang mengisi form otomatis.
+- Master bisa **mengatur kata sandi** akun lain secara langsung (pilihan "Tentukan sendiri", opsional wajib ganti saat masuk) selain
+  "Buat sandi sementara". API `PATCH /api/admin/akun` aksi `atur_sandi`, khusus Master, dicatat di log (`akun.atur_sandi`).
+- Sidebar: grup menu bisa dilipat (tersimpan di browser), lebih ramping (15rem), dan **scroll mouse/trackpad berfungsi**: dashboard
+  diberi `data-lenis-prevent` karena smooth-scroll Lenis website membajak roda mouse.
+- Data Siswa: tabel lebar penuh, detail anak jadi panel samping. Akun Pengguna: form tambah/ubah/kata sandi/tanda tangan dalam jendela
+  pop-up. Log Aktivitas: kolom "Untuk" (nama anak/akun) dan rincian yang bisa dibaca ("Menunggu konfirmasi test → Mulai belajar").
+- Kotak isian di kartu putih kini terlihat (gaya `inputIsi`).
+
+### Log 10 Desember 2026 — Sprint R1 (akun dan peran)
+
+**Keputusan baru**
+- Status pendaftar dikembalikan dari Mulai belajar (setelah akun ortu dibuat) → siswa **ditandai keluar** dan **akun ortu
+  dinonaktifkan** (opsi 1, disetujui user). Bila dikembalikan lagi ke Mulai belajar, siswa dan akun aktif lagi. Siswa tanpa
+  akun/rapot tetap dihapus seperti dulu.
+- Migrasi `admin_users` → `akun` ditaruh di `schema.sql` (bukan `db-setup.mjs`) supaya sama hasilnya bila dijalankan dari SQL Editor.
+- Login admin lewat variabel `ADMIN_USERNAME`/`ADMIN_PASSWORD*` dihapus (semua akun di tabel `akun`); `ADMIN_SESSION_SECRET` tetap cadangan rahasia sesi.
+- Ekspor CSV Isi Kelas ikut admin saja (data pribadi, sama dengan ekspor pendaftaran). Guru boleh "Keluarkan & batalkan
+  pendaftaran" di Isi Kelas (setara mengubah status), tapi hapus permanen anak hasil impor hanya admin.
+
+**Yang dibuat**
+- Skema: tabel `akun`, `log_aktivitas`; kolom `siswa.tanggal_lahir/tanggal_masuk/status/tanggal_selesai/alasan_keluar/akses_sampai`;
+  indeks unik siswa jadi parsial (aktif saja). `npm run admin:set` menulis ke `akun`.
+- `src/lib/auth.ts` (sesi staf 12 jam dan ortu 30 hari, `versi_sandi`, `wajibStaf`/`wajibOrtu`, cek akses alumni), `akunStore`,
+  `logStore`, `ortuStore`, `loginBersama` (rate limit 10 gagal/10 menit per IP dan per username).
+- Semua `/api/admin/*` dan `/api/pendaftar*` memakai daftar peran sesuai RAPOT_SPEC bagian 3; menu dashboard per peran.
+- Akun ortu otomatis saat Mulai belajar (manual atau ubah status) + kotak "Akun orang tua siap" + pesan WA (sapaan Bunda/Ayah).
+- Menu baru: **Data Siswa** (filter, profil, ubah WA/tanggal, tandai keluar, aktifkan lagi, reset sandi ortu, buat akun ortu),
+  **Profil Saya** (ganti sandi, tanda tangan: gambar di kanvas atau unggah, latar putih dibuang otomatis), **Akun** (tambah guru,
+  ubah, nonaktif, reset, tanda tangan guru mana pun), **Log Aktivitas**.
+- Halaman `/masuk`, `/masuk/ganti-sandi`, `/ortu` (beranda sederhana, rapot menyusul R2), API `/api/masuk*`, `/api/ortu/beranda`.
+- RAPOT_SPEC bagian 9 poin 1–7: siswa berakun/berapot tidak terhapus (status pendaftar, Isi Kelas, impor "ganti", hapus), Isi Kelas
+  dan kapasitas hanya siswa aktif, `dummy-kelas --hapus` ikut menghapus akun/rapot dummy.
+
+**Diuji (Postgres 17 lokal, skema lama → baru dua kali)**: migrasi admin; username `raka07` → `raka0703` → `raka0703-2`; kakak-adik
+nomor sama dapat dua akun; tanpa tanggal lahir → angka acak + tanda; username tidak peka huruf besar; wajib ganti sandi (staf dan
+ortu); reset menggugurkan sesi lama; 11× salah → 429; guru ke API konten/akun/log/ekspor → 403; tanpa login → 401; cookie ortu
+tidak berlaku di API staf dan sebaliknya; status dikembalikan → keluar + akun nonaktif → login ditolak; alumni lewat `akses_sampai`
+ditolak; impor "ganti" tidak menghapus siswa berakun. Lint, `tsc`, dan build lolos.
+
+**Produksi**: setelah user membuat cadangan, `npm run db:setup` dijalankan ke Supabase (10 Des): 1 admin pindah ke `akun`, 86 siswa
+berstatus aktif (85 tanpa akun ortu: hasil impor/dummy, akun dibuat dari Data Siswa atau impor R4), RLS aktif di tabel baru.
+
+**Belum**: deploy Vercel (situs live masih kode lama; tetap jalan karena `admin_users` tidak dihapus). Pratinjau impor mode "ganti" masih
+menganggap semua anak non-pendaftaran terhapus (penyimpanan sudah benar).
+
+## Ringkasan status (fase lama)
 
 | Sprint | Status | Catatan |
 |---|---|---|
@@ -33,6 +96,7 @@
 | FR-27 (usulan) | Daftar hanya untuk sesi yang punya slot | 🟨 tombol hanya aktif di sesi kosong (ke WhatsApp); cek di server menunggu formulir + DB |
 | FR-28 (usulan) | Admin tandai lulus/keluar, slot terbuka | ⬜ |
 | FR-29 (usulan) | Admin kelola sesi dan kapasitas | ⬜ |
+| FR-30–35 (usulan) | Daftar tunggu, nomor antrean, tawaran kursi, masuk Isi Kelas, pindah sesi | ✅ diimplementasikan; belum di Bab II |
 
 ## Hal yang perlu dibereskan
 
@@ -56,6 +120,25 @@
 - Perlu dikonfirmasi ke lembaga: jam sesi, kapasitas tiap sesi, kelas per sesi, apakah satu anak mengambil lebih dari satu sesi per minggu.
 
 ## Log sesi
+
+### 10 Desember 2026 (dokumen fase rapot digital)
+- Revisi dosen: judul baru dan sistem lebih kompleks (rapot digital, akun orang tua, peran guru). Fokus sistem dulu, laporan menyusul.
+- Dokumen baru: `docs/USE_CASES.md` (use case + kasus khusus + default), `docs/RAPOT_SPEC.md` (skema, hak akses, API, aturan, uji).
+- Ditulis ulang: `docs/PRD.md`, `docs/DEVELOPMENT_PLAN.md` (sprint R1–R4), bagian ruang lingkup `CLAUDE.md`. `SYSTEM_ARCHITECTURE.md` diberi catatan revisi.
+- Keputusan user hari ini: akun ortu dibuat otomatis saat Mulai belajar, login nomor WA (diganti username, lihat di bawah), satu akun banyak anak (dikenali dari nomor WA),
+  periode tetap tapi fleksibel, rapot lewat tombol Terbitkan, semua guru boleh isi/ubah nilai, grafik + catatan guru (tanpa kehadiran),
+  status "Belum Tercapai", indikator bisa diedit, PDF untuk guru dan ortu, notifikasi WA dengan gambar + tautan, sertifikat + ringkasan
+  oleh guru atau admin, lulus diputuskan manual, ubah setelah terbit cukup label Diperbarui, akses alumni 2 tahun, impor Excel.
+- Jawaban lanjutan user (10 Des): kelompok indikator dipakai; periode fleksibel (bawaan kuartal kalender); tanpa email, cukup WA;
+  **login orang tua pakai username** (bukan nomor WA); sertifikat digital dengan tanda tangan digital yang diinput guru.
+- Revisi berikutnya (10 Des): **satu akun per anak** (kakak-adik akun terpisah, tanpa pencocokan nomor), username = nama depan anak + 2 angka
+  tanggal lahir, **rapot juga wajib bertanda tangan** digital guru.
+- Belum ada perubahan kode. Langkah pertama: Sprint R1 (lihat RAPOT_SPEC bagian 9 untuk perilaku lama yang harus diubah dulu).
+
+### 7 Desember 2026 (FR baru daftar tunggu dan tawaran kursi)
+- `PRD.md` ditambah bagian 5.6: FR-30 s.d. FR-34 (daftar ke sesi penuh → daftar tunggu, nomor antrean, kursi yang bisa ditawarkan, tawarkan kursi + `ditawari_pada`, Mulai belajar → Isi Kelas), KB-11, dan T5 diperbarui menjadi "ada daftar tunggu". Ditulis mengikuti fitur yang sudah ada di kode (commit `4b8d3c4`).
+- Ditambah FR-35 (admin memindahkan pendaftar ke sesi lain). Prinsip dari user: daftar ke sesi penuh tidak masalah, admin yang berkoordinasi dengan orang tua (tunggu kursi, tawarkan sesi lain, atau solusi lain).
+- Masih usulan: perlu disetujui tim dan dimasukkan ke Bab II. KB-10 ("sesi penuh tidak bisa didaftar") perlu disesuaikan dengan FR-30.
 
 ### 3 Desember 2026 (deploy Isi Kelas, daftar tunggu, WhatsApp, testimoni)
 - Commit `0c44867` dan `4b8d3c4` di-push ke `main` lalu di-deploy ke produksi Vercel (https://bimbel-lensa-baca.vercel.app). Database yang sama dengan lokal (tabel `siswa`, kolom `pendaftar_id`, `pesan_ortu`, `ditawari_pada` sudah ada).

@@ -2,28 +2,29 @@
 
 # Bimbel Lensa Baca — Capstone Project
 
-Website company profile + pendaftaran online (dengan pre-test) untuk Bimbingan Belajar Lensa Baca
-(bimbel calistung milik Miss Rina). Proyek kelompok capstone, dosen Ibu Fara. Pengerjaan kode di folder ini;
-laporan dan keputusan ada di Project claude.ai "Capstone Project".
+**Pengembangan Sistem Pendaftaran dan Rapot Digital** untuk Bimbingan Belajar Lensa Baca (bimbel calistung milik Miss Rina).
+Proyek kelompok capstone (6 orang), dosen Ibu Fara. Judul dan scope direvisi dosen 10 Desember 2026.
+Pengerjaan kode di folder ini; laporan dan keputusan ada di Project claude.ai "Capstone Project".
 
 ## Sumber kebenaran (baca dulu di awal sesi)
-- Keputusan, status, dan pertanyaan terbuka: dokumen `claude/master-tracker.md` di Project "Capstone Project".
-- Kebutuhan sistem (FR-xx, NFR-xx): `claude/bab2-analisis-masalah-kebutuhan-draf.md` di Project yang sama.
-- Dokumen teknis di folder `docs/`: `PRD.md` (kebutuhan), `SYSTEM_ARCHITECTURE.md` (arsitektur, banyak masih usulan),
-  `DEVELOPMENT_PLAN.md` (sprint), `DEVELOPMENT_PROGRESS.md` (status & log, update setiap selesai sesi).
+- `docs/USE_CASES.md`: semua use case (UC-xx), keputusan [KEPUTUSAN], default [DEFAULT], pertanyaan [TANYA].
+- `docs/RAPOT_SPEC.md`: skema, hak akses, API, logika rapot, perilaku lama yang wajib diubah, skenario uji. **Panduan eksekusi utama.**
+- `docs/DEVELOPMENT_PLAN.md`: sprint R1–R4 (tenggat sekitar 24 Des 2026). `docs/PRD.md`: kebutuhan (CP, PD, AK, DS, RP, MN, KL).
+- `docs/DEVELOPMENT_PROGRESS.md`: status dan log, update setiap selesai sesi.
+- Di Project claude.ai: `claude/requirement-rapot-digital-draf-v1.md` (draf awal; jawaban Q-R1..R7 dan detail terbaru ada di `docs/USE_CASES.md`) dan `claude/master-tracker.md`.
 - Kalau ada konflik antara kode dan dokumen, tanyakan dulu ke user. Jangan putuskan sendiri.
-- Setelah selesai mengerjakan sesuatu yang penting, catat di `docs/DEVELOPMENT_PROGRESS.md`.
 
-## Ruang lingkup (dari keputusan tim)
-- Company profile lembaga (belum punya website; promosi masih lewat brosur).
-- Pendaftaran online (saat ini datang langsung + isi formulir). Skala: sekitar 90 siswa, 3 guru.
-- Pre-test = fitur pendukung versi minimal (keputusan D9):
-  - dua jalur: anak didampingi wali, atau diisi wali berdasarkan pengamatan;
-  - output ringkasan capaian per aspek (huruf, suku kata, berhitung), dihitung otomatis, tampil ke wali dan admin;
-  - TANPA penetapan level, bukan penentu penerimaan/penempatan.
-- Pendaftaran berbasis slot sesi (usulan user, 20 Nov 2026, belum di Bab II): tiap hari ada beberapa sesi, tiap sesi maks. 6 murid (spanduk). Pendaftaran hanya dibuka untuk sesi dengan slot kosong; slot terbuka saat siswa lulus/keluar. Lihat PRD FR-26..29.
-- Rencana sprint: (1) company profile + form pendaftaran, (2) dashboard admin, (3) pre-test.
-- Data anak adalah data sensitif: perhatikan privasi dan hak akses.
+## Ruang lingkup
+- Company profile (konten diedit admin), pendaftaran online tanpa akun (jalur tambahan), slot sesi, daftar tunggu: **sudah ada**.
+- Peran: pengunjung, **orang tua** (login username yang dibuat sistem, satu akun per anak, username = nama anak + 2 angka tanggal lahir), **guru** (pendaftaran,
+  siswa, penilaian, rapot, kelulusan; tidak bisa konten/akun/indikator/periode), **admin** (Miss Rina, semua akses).
+- Akun orang tua dibuat otomatis per anak saat status pendaftar Mulai belajar (kakak-adik akun terpisah). Notifikasi cukup WA (tanpa email).
+- Rapot dan sertifikat wajib memakai tanda tangan digital guru penerbit.
+- Rapot per periode 3 bulan (tanggal diatur admin), indikator bisa diedit admin, status Tercapai / Belum Tercapai / – (belum dinilai),
+  catatan guru, terbit dulu baru terlihat orang tua, unduh PDF, kirim kartu rapot via WhatsApp, grafik perkembangan.
+- Kelulusan: sertifikat digital (tanda tangan digital guru) + ringkasan belajar; akses orang tua alumni 2 tahun.
+- **Pre-test online sudah dihapus** (tidak dikerjakan lagi). Kehadiran tidak dibuat.
+- Data anak adalah data sensitif: cek hak akses dan kepemilikan data di server, uji IDOR.
 
 ## Teknis
 - Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. Sumber kode di `src/app/`.
@@ -36,5 +37,5 @@ laporan dan keputusan ada di Project claude.ai "Capstone Project".
 ## Aturan kerja
 - Komunikasi dengan user pakai bahasa Indonesia santai. Teks di UI pakai bahasa Indonesia yang ramah untuk orang tua.
 - Jangan mengarang data lembaga (jam, harga, program, soal pre-test). Pakai placeholder yang jelas dan catat sebagai pertanyaan terbuka. Pengecualian prototipe: data contoh boleh dipakai bila diberi tanda `DUMMY` di `lembaga.ts` dan footer website menyebut "Prototipe".
-- Soal dan kunci pre-test berasal dari lembaga (Q-G). Jangan buat sendiri sebagai data final.
+- Indikator rapot, teks sertifikat, dan kalender periode berasal dari lembaga. Jangan mengarang; pakai yang ada di RAPOT_SPEC bagian 4 atau tanya user.
 - Perubahan besar (struktur, dependensi baru, skema data): jelaskan dulu, tunggu persetujuan.

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { tombolUtama } from "@/components/BrandMark";
 import { hariBelajarTeks, type JadwalPengajar } from "@/content/lembaga";
 import { formatNomorHp, validasiNomorHp } from "@/lib/formatPendaftar";
+import type { HasilAkunOrtu } from "@/lib/akunStore";
 import type { Pendaftar } from "@/lib/pendaftarStore";
 import {
   HUBUNGAN,
@@ -16,7 +17,7 @@ import {
 
 type Props = {
   jadwal: JadwalPengajar[];
-  onSukses: (item: Pendaftar) => void;
+  onSukses: (item: Pendaftar, akunOrtu: HasilAkunOrtu | null) => void;
   onTutup: () => void;
   onTidakSah: () => void;
 };
@@ -72,12 +73,12 @@ export default function PendaftarManualForm({ jadwal, onSukses, onTutup, onTidak
         onTidakSah();
         return;
       }
-      const data = (await res.json().catch(() => ({}))) as { error?: string; item?: Pendaftar };
+      const data = (await res.json().catch(() => ({}))) as { error?: string; item?: Pendaftar; akunOrtu?: HasilAkunOrtu | null };
       if (!res.ok || !data.item) {
         setError(data.error || "Gagal menyimpan data pendaftar.");
         return;
       }
-      onSukses(data.item);
+      onSukses(data.item, data.akunOrtu ?? null);
     } catch {
       setError("Gagal terhubung ke server.");
     } finally {

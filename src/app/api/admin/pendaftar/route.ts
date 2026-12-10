@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { PERAN_STAF, wajibStaf } from "@/lib/auth";
+import { type HasilAkunOrtu, siapkanAkunOrtu } from "@/lib/akunStore";
 import { addNotifikasi } from "@/lib/notifStore";
 import { addPendaftar, deletePendaftar, findDuplicatePendaftar } from "@/lib/pendaftarStore";
 import { masukkanDariPendaftar, SiswaError } from "@/lib/siswaStore";
@@ -11,9 +12,8 @@ import { bersihkan, validasiPendaftar } from "@/lib/validasiPendaftar";
 // Input manual oleh admin (mis. orang tua datang langsung ke lokasi). Datanya sama dengan formulir online,
 // hanya ditandai sumber "manual". Tidak perlu Turnstile/rate limit karena hanya admin yang sudah login.
 export async function POST(request: Request) {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
-  }
+  const akses = await wajibStaf(PERAN_STAF);
+  if (!akses.ok) return akses.res;
 
   let body: unknown;
   try {
@@ -63,12 +63,25 @@ export async function POST(request: Request) {
   });
 
   // Input manual langsung berstatus Mulai belajar: anak ikut masuk ke daftar kelas, atau dibatalkan bila sesinya penuh.
+  let akunOrtu: HasilAkunOrtu | null = null;
   if (item.status === "mulai_belajar") {
     try {
-      await masukkanDariPendaftar(
-        { id: item.id, kode: item.kode, namaAnak: item.namaAnak, namaOrtu: item.namaOrtu, noHp: item.noHp, sesiId: item.sesiId },
+      const siswa = await masukkanDariPendaftar(
+        {
+          id: item.id,
+          kode: item.kode,
+          namaAnak: item.namaAnak,
+          namaOrtu: item.namaOrtu,
+          noHp: item.noHp,
+          sesiId: item.sesiId,
+          tanggalLahir: item.tanggalLahir,
+        },
         new Map(config.sesi.map((s) => [s.id, s.kapasitas] as const)),
       );
+      akunOrtu = await siapkanAkunOrtu(siswa.id, akses.sesi.akunId).catch((e) => {
+        console.error("Gagal menyiapkan akun orang tua:", e instanceof Error ? e.message : e);
+        return null;
+      });
     } catch (e) {
       await deletePendaftar(item.id);
       if (e instanceof SiswaError) return NextResponse.json({ error: e.message }, { status: e.status });
@@ -83,5 +96,5 @@ export async function POST(request: Request) {
     pendaftarId: item.id,
   });
 
-  return NextResponse.json({ item }, { status: 201 });
+  return NextResponse.json({ item, akunOrtu }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }

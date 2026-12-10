@@ -3,7 +3,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import AdminDashboard from "@/components/AdminDashboard";
 import AdminLoginForm from "@/components/AdminLoginForm";
-import { getAdminSession } from "@/lib/adminAuth";
+import GantiSandiForm from "@/components/GantiSandiForm";
+import { ambilSesiStaf } from "@/lib/auth";
 import { listNotifikasi } from "@/lib/notifStore";
 import { listPendaftar } from "@/lib/pendaftarStore";
 import { getKontenConfig } from "@/lib/kontenStore";
@@ -11,17 +12,25 @@ import { getJadwalConfig } from "@/lib/slotStore";
 
 export const metadata: Metadata = {
   title: "Admin — Bimbel Lensa Baca",
-  description: "Dashboard admin terpisah untuk mengelola pendaftaran dan slot sesi Bimbel Lensa Baca.",
+  description: "Dashboard admin dan guru Bimbel Lensa Baca.",
   robots: { index: false, follow: false },
 };
 
 async function AdminArea() {
   await connection();
-  const session = await getAdminSession();
-  if (!session) {
+  const sesi = await ambilSesiStaf();
+  if (!sesi) {
     return (
       <div className="px-4 py-10 sm:px-6">
         <AdminLoginForm />
+      </div>
+    );
+  }
+  // Login pertama atau setelah reset: wajib ganti kata sandi sebelum membuka dashboard.
+  if (sesi.wajibGantiSandi) {
+    return (
+      <div className="px-4 py-10 sm:px-6">
+        <GantiSandiForm untuk="staf" wajib />
       </div>
     );
   }
@@ -38,7 +47,7 @@ async function AdminArea() {
       initialNotifs={notifs}
       initialConfig={config}
       initialKonten={konten}
-      username={session.username}
+      sesi={{ akunId: sesi.akunId, nama: sesi.nama, username: sesi.username, peran: sesi.peran }}
     />
   );
 }

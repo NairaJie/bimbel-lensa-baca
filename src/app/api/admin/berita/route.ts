@@ -1,11 +1,12 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { PERAN_ADMIN, wajibStaf } from "@/lib/auth";
 import { hapusBerita, tambahBerita, ubahBerita } from "@/lib/kontenStore";
 import { type EkstensiGambar, validasiBufferGambar } from "@/lib/uploadGambar";
 
 async function butuhAdmin() {
-  return (await isAdminAuthenticated()) ? null : NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
+  const cek = await wajibStaf(PERAN_ADMIN);
+  return cek.ok ? null : cek.res;
 }
 
 function galat(e: unknown) {

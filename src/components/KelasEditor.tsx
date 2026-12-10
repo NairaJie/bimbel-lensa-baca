@@ -7,7 +7,8 @@ import type { Siswa } from "@/lib/siswaStore";
 type Props = {
   config: JadwalConfig;
   pengajarAwal?: string;
-  onAturSesi: (pengajar: string) => void; // buka menu Jadwal & Slot untuk mengubah jam, nama, kapasitas, atau menghapus sesi
+  onAturSesi?: (pengajar: string) => void; // buka menu Jadwal & Slot (admin saja) untuk mengubah jam, nama, kapasitas, atau menghapus sesi
+  admin: boolean; // impor/ekspor dan hapus permanen hanya untuk admin
   onBerubah: () => void; // minta dashboard memuat ulang jadwal (angka terisi ikut berubah)
   onTidakSah: () => void;
 };
@@ -125,7 +126,7 @@ function FormAnak({
   );
 }
 
-export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBerubah, onTidakSah }: Props) {
+export default function KelasEditor({ config, pengajarAwal, onAturSesi, admin, onBerubah, onTidakSah }: Props) {
   const [daftar, setDaftar] = useState<Siswa[] | null>(null);
   const [pengajar, setPengajar] = useState(pengajarAwal && config.pengajar.includes(pengajarAwal) ? pengajarAwal : (config.pengajar[0] ?? ""));
   const [form, setForm] = useState<Form | null>(null);
@@ -307,17 +308,21 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBeruba
               {Math.max(...config.sesi.map((s) => s.kapasitas), 0)} anak.
             </p>
           </div>
+          {admin && (
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => setBukaImpor((b) => !b)} className={tombolUtamaKecil}>
               {bukaImpor ? "Tutup impor" : "Impor dari Excel (CSV)"}
             </button>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- unduhan CSV dari API, bukan halaman */}
             <a href="/api/admin/siswa/ekspor?format=daftar" className={tombolKecil + " bg-lilac"}>
               Ekspor daftar
             </a>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- unduhan CSV dari API, bukan halaman */}
             <a href="/api/admin/siswa/ekspor?format=jadwal" className={tombolKecil + " bg-lilac"}>
               Ekspor jadwal
             </a>
           </div>
+          )}
         </div>
         <p className="mt-3 rounded-panel bg-lilac-soft px-3 py-2.5 text-xs text-ink">
           <strong>Daftar ini tidak mengubah angka slot di website.</strong> Kursi yang kosong di kelas belum tentu langsung dibuka
@@ -326,11 +331,17 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBeruba
         </p>
         <p className="mt-2 text-xs text-muted">
           Pendaftar yang statusnya diubah menjadi <strong>Mulai belajar</strong> otomatis masuk ke sesinya di sini (dan keluar lagi
-          bila statusnya diubah ke yang lain). Mengubah jam, nama, kapasitas, atau menghapus sesi dilakukan di menu{" "}
-          <button type="button" onClick={() => onAturSesi(pengajar)} className="cursor-pointer font-bold text-violet underline">
-            Jadwal &amp; Slot
-          </button>
-          .
+          bila statusnya diubah ke yang lain; anak yang sudah punya akun orang tua ditandai <strong>keluar</strong>, datanya tetap
+          ada di Data Siswa). Anak yang lulus atau keluar tidak dihitung di sini.
+          {onAturSesi && (
+            <>
+              {" "}Mengubah jam, nama, kapasitas, atau menghapus sesi dilakukan di menu{" "}
+              <button type="button" onClick={() => onAturSesi(pengajar)} className="cursor-pointer font-bold text-violet underline">
+                Jadwal &amp; Slot
+              </button>
+              .
+            </>
+          )}
         </p>
         {galatUmum && (
           <p className="mt-3 rounded-panel bg-pink px-3 py-2 text-xs font-bold text-[#b4235a]" role="alert">
@@ -339,12 +350,13 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBeruba
         )}
       </div>
 
-      {bukaImpor && (
+      {admin && bukaImpor && (
         <div className="lapis rounded-2xl bg-white p-4 [--edge:#bba8f2] md:rounded-card md:p-5">
           <p className="font-display text-lg font-bold text-ink">Impor daftar anak</p>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-muted md:text-sm">
             <li>
               Unduh templat, isi di Excel, lalu simpan sebagai <strong>CSV</strong> (File &gt; Save As &gt; CSV).{" "}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- unduhan CSV dari API, bukan halaman */}
               <a href="/api/admin/siswa/ekspor?format=templat" className="font-bold text-violet underline">
                 Unduh templat
               </a>
@@ -510,13 +522,15 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBeruba
               >
                 <p className="font-display text-base font-bold text-ink">{s.kelas}</p>
                 <p className="text-xs font-medium text-muted">{jam(s)}</p>
-                <button
-                  type="button"
-                  onClick={() => onAturSesi(pengajar)}
-                  className="mt-1.5 cursor-pointer text-xs font-bold text-violet underline"
-                >
-                  Atur sesi
-                </button>
+                {onAturSesi && (
+                  <button
+                    type="button"
+                    onClick={() => onAturSesi(pengajar)}
+                    className="mt-1.5 cursor-pointer text-xs font-bold text-violet underline"
+                  >
+                    Atur sesi
+                  </button>
+                )}
                 <span
                   className={`mt-2 inline-block rounded-full bg-white px-3 py-1 text-xs font-bold ${penuh ? "text-muted" : "text-ok"}`}
                 >
@@ -569,7 +583,7 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBeruba
                                 onClick={() => void hapus(x.id, Boolean(x.pendaftarId))}
                                 className="cursor-pointer rounded-full bg-pink px-3 py-1.5 text-xs font-bold text-[#b4235a]"
                               >
-                                {x.pendaftarId ? "Hapus & batalkan pendaftaran?" : "Hapus?"}
+                                {x.pendaftarId ? "Keluarkan & batalkan pendaftaran?" : "Hapus permanen?"}
                               </button>
                               <button type="button" onClick={() => setHapusId(null)} className={`${tombolKecil} !bg-lilac !py-1.5`}>
                                 Batal
@@ -594,9 +608,11 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBeruba
                               >
                                 Ubah
                               </button>
-                              <button type="button" onClick={() => setHapusId(x.id)} className={`${tombolKecil} !bg-lilac !py-1.5`}>
-                                Hapus
-                              </button>
+                              {(admin || x.pendaftarId) && (
+                                <button type="button" onClick={() => setHapusId(x.id)} className={`${tombolKecil} !bg-lilac !py-1.5`}>
+                                  {x.pendaftarId ? "Keluarkan" : "Hapus"}
+                                </button>
+                              )}
                             </>
                           )}
                         </div>

@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { PERAN_STAF, wajibStaf } from "@/lib/auth";
 import { verifyHumanChallenge } from "@/lib/humanChallenge";
 import { addNotifikasi } from "@/lib/notifStore";
 import { addPendaftar, findDuplicatePendaftar, listPendaftar } from "@/lib/pendaftarStore";
@@ -14,9 +14,8 @@ const BATAS_UKURAN_BODY = 10_000; // byte
 const MAKS_PENGAJUAN_PER_JAM = 5;
 
 export async function GET() {
-  if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Butuh login admin." }, { status: 401 });
-  }
+  const cek = await wajibStaf(PERAN_STAF);
+  if (!cek.ok) return cek.res;
 
   const items = await listPendaftar();
   return NextResponse.json({ items });

@@ -25,12 +25,28 @@ DATABASE_URL=postgresql://postgres.xxxx:PASSWORD@aws-0-ap-southeast-1.pooler.sup
 
 ```bash
 npm run db:setup
-npm run admin:set -- admin "kata-sandi-karangan-anda"
+npm run admin:set -- missrina "kata-sandi-karangan-anda" "Miss Rina"
 ```
 
 - `db:setup` membuat semua tabel dari `supabase/schema.sql` (aman dijalankan berulang kali). Semua tabel memakai
   Row Level Security tanpa kebijakan, jadi tidak bisa dibaca lewat kunci publik Supabase.
-- `admin:set` menyimpan akun admin. Yang tersimpan hanya hash kata sandi. Jalankan lagi dengan kata sandi baru untuk menggantinya.
+- `admin:set` menyimpan akun admin di tabel `akun` (peran admin). Username 4–30 karakter huruf kecil, angka, `.`, `_`, `-`.
+  Yang tersimpan hanya hash kata sandi. Jalankan lagi dengan kata sandi baru untuk menggantinya (sesi lama akun itu ikut gugur).
+  Nama tampilan (argumen ketiga) opsional.
+- Akun guru dibuat admin dari menu **Akun** di dashboard; akun orang tua dibuat otomatis saat status pendaftar menjadi
+  **Mulai belajar** (lihat `docs/RAPOT_SPEC.md`).
+
+### Memperbarui database yang sudah berjalan (Sprint R1, Desember 2026)
+
+Sprint R1 menambah tabel `akun` dan `log_aktivitas` serta kolom status di `siswa`. **Cadangkan database dulu**
+(Supabase > Database > Backups, atau `pg_dump`), lalu jalankan `npm run db:setup`. Skema otomatis:
+
+- menyalin akun di `admin_users` ke `akun` (username dijadikan huruf kecil; login tetap tidak peka huruf besar/kecil).
+  Username yang tidak memenuhi aturan dilewati dengan pesan; buat ulang dengan `npm run admin:set`. `admin_users` tidak dihapus.
+- mengisi `siswa.tanggal_lahir` dari pendaftaran dan `tanggal_masuk` dari waktu data dibuat.
+- mengganti indeks unik nama+HP siswa menjadi khusus siswa aktif.
+
+Cookie sesi berganti nama, jadi admin perlu masuk ulang setelah deploy.
 
 ## 4. (Opsional) Pindahkan data lama dari file JSON
 
@@ -61,7 +77,8 @@ Tambahkan di Vercel > Project > Settings > Environment Variables:
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Kunci Cloudflare Turnstile asli |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Pembatas laju yang tahan di server (disarankan) |
 
-Akun admin ada di database, jadi tidak perlu `ADMIN_*` di Vercel.
+Akun admin ada di database, jadi tidak perlu `ADMIN_*` di Vercel. (`ADMIN_SESSION_SECRET` hanya cadangan rahasia sesi bila
+`session_secret` belum ada di database; login lewat `ADMIN_USERNAME`/`ADMIN_PASSWORD*` tidak dipakai lagi sejak Sprint R1.)
 
 ## Hal yang perlu diperhatikan
 
@@ -79,4 +96,4 @@ Akun admin ada di database, jadi tidak perlu `ADMIN_*` di Vercel.
 - *"DATABASE_URL belum diisi"*: isi `.env.local`, lalu restart `npm run dev`.
 - *Gagal terhubung / timeout*: pastikan memakai connection string **pooler** dan passwordnya benar. Pada jaringan yang hanya
   mendukung IPv4, connection string "Direct connection" tidak akan bisa tersambung.
-- *Login admin 503*: akun belum dibuat. Jalankan `npm run admin:set`.
+- *Login admin 503*: database belum terhubung atau rahasia sesi belum ada. Jalankan `npm run admin:set`.
