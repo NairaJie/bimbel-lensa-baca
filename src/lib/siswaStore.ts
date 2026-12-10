@@ -30,7 +30,7 @@ export type Siswa = {
   aksesSampai: string | null;
 };
 
-export type StatusSiswa = "aktif" | "lulus" | "keluar";
+export type StatusSiswa = "aktif" | "nonaktif" | "lulus" | "keluar";
 
 export type InputSiswa = {
   namaAnak: string;
@@ -132,7 +132,7 @@ export async function listDataSiswa(): Promise<SiswaLengkap[]> {
   const rows = await sql().unsafe<(Baris & { akun_id: string | null; username: string | null; akun_aktif: boolean | null; login_terakhir: Date | null })[]>(
     `select ${KOLOM.replace(/(^|,\s*)(\w+)/g, "$1s.$2")}, a.id as akun_id, a.username, a.aktif as akun_aktif, a.login_terakhir
      from siswa s left join akun a on a.siswa_id = s.id
-     order by case s.status when 'aktif' then 0 when 'keluar' then 1 else 2 end, lower(s.nama_anak)`,
+     order by case s.status when 'aktif' then 0 when 'nonaktif' then 1 when 'keluar' then 2 else 3 end, lower(s.nama_anak)`,
   );
   return rows.map((r) => ({
     ...dariBaris(r),
@@ -255,13 +255,27 @@ export async function tandaiKeluar(
       update siswa set status = 'keluar', tanggal_selesai = (now() at time zone 'Asia/Jakarta')::date,
         akses_sampai = ((now() at time zone 'Asia/Jakarta')::date + interval '2 years')::date,
         alasan_keluar = ${alasanBersih || null}, diubah_pada = now()
-      where id = ${id} and status = 'aktif'
+      where id = ${id} and status in ('aktif', 'nonaktif')
       returning ${tx.unsafe(KOLOM)}`;
-    if (!r) throw new SiswaError("Anak ini tidak sedang aktif.", 409);
+    if (!r) throw new SiswaError("Anak ini sudah lulus atau keluar.", 409);
     if (opsi.nonaktifkanAkun) await tx`update akun set aktif = false, diubah_pada = now() where siswa_id = ${id}`;
     return dariBaris(r);
   };
   return opsi.tx ? jalankan(opsi.tx) : sql().begin(jalankan);
+}
+
+// Nonaktifkan sementara (cuti/berhenti sebentar): keluar dari Isi Kelas (kursi terbuka), data dan rapot tetap,
+// akun orang tua TETAP aktif tanpa batas akses. Bisa diaktifkan lagi kapan saja.
+export async function nonaktifkan(id: string, alasan: string): Promise<Siswa> {
+  if (!POLA_UUID.test(id)) throw new SiswaError("Data anak tidak ditemukan.", 404);
+  const alasanBersih = alasan.replace(/\s+/g, " ").trim().slice(0, 200);
+  const [r] = await sql()<Baris[]>`
+    update siswa set status = 'nonaktif', tanggal_selesai = (now() at time zone 'Asia/Jakarta')::date, akses_sampai = null,
+      alasan_keluar = ${alasanBersih || null}, diubah_pada = now()
+    where id = ${id} and status = 'aktif'
+    returning ${sql().unsafe(KOLOM)}`;
+  if (!r) throw new SiswaError("Anak ini tidak sedang aktif.", 409);
+  return dariBaris(r);
 }
 
 // Aktifkan lagi (UC-S05): kembali ke Isi Kelas (cek kapasitas), akun orang tua aktif lagi.
@@ -388,4 +402,41 @@ export async function pendaftarDariSiswa(id: string): Promise<string | null> {
   if (!POLA_UUID.test(id)) return null;
   const [r] = await sql()<{ pendaftar_id: string | null }[]>`select pendaftar_id from siswa where id = ${id}`;
   return r?.pendaftar_id ?? null;
+}
+
+// --- Impor data siswa (menu Data Siswa, Master) ---
+
+// Kunci nama|HP anak yang sudah tercatat (status apa pun), untuk melewati baris yang sudah ada saat impor.
+export async function kunciSiswaAda(): Promise<Set<string>> {
+  const rows = await sql()<{ k: string }[]>`select lower(nama_anak) || '|' || no_hp_norm as k from siswa`;
+  return new Set(rows.map((r) => r.k));
+}
+
+// Simpan banyak anak sekaligus: semuanya atau tidak sama sekali. Kapasitas sesi dicek di dalam transaksi.
+export async function imporSiswa(
+  daftar: (InputSiswa & { tanggalLahir: string | null; tanggalMasuk: string | null })[],
+  kapasitas: KapasitasSesi,
+): Promise<number> {
+  for (const d of daftar) pastikanSesi(kapasitas, d.sesiId);
+  try {
+    return await sql().begin(async (tx) => {
+      const perSesi = new Map<string, number>();
+      for (const d of daftar) perSesi.set(d.sesiId, (perSesi.get(d.sesiId) ?? 0) + 1);
+      await kunciSesi(tx, [...perSesi.keys()]);
+      for (const [sesiId, tambahan] of perSesi) {
+        const maks = pastikanSesi(kapasitas, sesiId);
+        const ada = await jumlahDiSesi(tx, sesiId);
+        if (ada + tambahan > maks) throw new SiswaError(`Sesi melebihi kapasitas (${ada + tambahan} dari ${maks} anak).`, 409);
+      }
+      for (const d of daftar) {
+        await tx`
+          insert into siswa (nama_anak, nama_ortu, no_hp, no_hp_norm, sesi_id, catatan, tanggal_lahir, tanggal_masuk)
+          values (${d.namaAnak}, ${d.namaOrtu || null}, ${d.noHp || null}, ${normalisasiHp(d.noHp)}, ${d.sesiId}, ${d.catatan || null},
+            ${d.tanggalLahir}, coalesce(${d.tanggalMasuk}::date, (now() at time zone 'Asia/Jakarta')::date))`;
+      }
+      return daftar.length;
+    });
+  } catch (e) {
+    return galatDuplikat(e);
+  }
 }

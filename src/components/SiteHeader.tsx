@@ -28,7 +28,7 @@ export default function SiteHeader() {
           <span className="whitespace-nowrap font-display text-[22px] font-bold leading-none">{lembaga.nama}</span>
         </Link>
 
-        <nav className="hidden items-center gap-1 text-sm font-medium text-muted md:flex" aria-label="Utama">
+        <nav className="hidden items-center gap-1 text-sm font-medium text-muted lg:flex" aria-label="Utama">
           {navItems.map((n) => {
             const aktif = !n.href.startsWith("/#") && (pathname === n.href || pathname.startsWith(`${n.href}/`));
             return (
@@ -49,14 +49,16 @@ export default function SiteHeader() {
         <div className="flex items-center gap-2">
           <Link
             href="/masuk"
-            className="hidden min-h-11 items-center whitespace-nowrap rounded-full bg-paper px-4 py-2 text-sm font-bold text-violet hover:bg-lemon hover:text-ink lg:inline-flex"
+            title="Khusus orang tua siswa yang sudah punya akun"
+            aria-current={pathname.startsWith("/masuk") ? "page" : undefined}
+            className="hidden min-h-11 items-center whitespace-nowrap rounded-full bg-paper px-4 py-2 text-sm font-bold text-violet hover:bg-lemon hover:text-ink sm:inline-flex"
           >
-            Masuk orang tua
+            Masuk
           </Link>
-          <Link href="/#slot" className={`${tombolUtama} min-h-11 whitespace-nowrap px-4 py-2 text-sm sm:px-5`}>
-            Cek slot
+          <Link href="/daftar" className={`${tombolUtama} min-h-11 whitespace-nowrap px-4 py-2 text-sm sm:px-5`}>
+            Daftar
           </Link>
-          <details ref={menuRef} className="group relative md:hidden">
+          <details ref={menuRef} className="group relative lg:hidden">
             <summary
               className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full bg-paper"
               aria-label="Buka menu"
@@ -84,6 +86,7 @@ export default function SiteHeader() {
               })}
               <Link href="/masuk" onClick={tutupMenu} className="mt-1 block rounded-full bg-lilac-soft px-4 py-3 font-bold text-violet hover:bg-lemon">
                 Masuk orang tua
+                <span className="block text-[11px] font-medium text-muted">Khusus yang sudah punya akun</span>
               </Link>
             </nav>
           </details>

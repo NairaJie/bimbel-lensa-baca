@@ -1,5 +1,6 @@
 "use client";
 
+import TombolIkon, { IkonHapus } from "@/components/TombolIkon";
 import { useState } from "react";
 import { HARI_BELAJAR_TEKS, KAPASITAS_MAKS } from "@/lib/hari";
 import type { JadwalConfig, SlotConfigShape } from "@/lib/slotHelper";
@@ -64,10 +65,22 @@ function BarisSesi({
 }) {
   const [draft, setDraft] = useState<SlotConfigShape>(sesi);
   const [konfirmasiHapus, setKonfirmasiHapus] = useState(false);
+  const [konfirmasiBuka, setKonfirmasiBuka] = useState(false);
 
   const berubah = JSON.stringify(draft) !== JSON.stringify(sesi);
   const kosong = Math.max(0, draft.kapasitas - draft.terisi);
   const penuh = kosong === 0;
+  // Slot di website diatur manual dari sini; Isi Kelas hanya pembanding. Bila admin membuka slot (kosong bertambah)
+  // padahal kursi nyata di Isi Kelas lebih sedikit, minta konfirmasi dulu supaya tidak menerima pendaftar melebihi kelas.
+  const kosongLama = Math.max(0, sesi.kapasitas - sesi.terisi);
+  const kosongNyata = anakKelas === undefined ? null : Math.max(0, draft.kapasitas - anakKelas);
+  const perluKonfirmasi = kosong > kosongLama && kosongNyata !== null && kosong > kosongNyata;
+
+  function simpan() {
+    if (perluKonfirmasi && !konfirmasiBuka) return setKonfirmasiBuka(true);
+    setKonfirmasiBuka(false);
+    onSimpan(draft);
+  }
 
   function ubah<K extends keyof SlotConfigShape>(k: K, v: SlotConfigShape[K]) {
     setDraft((d) => {
@@ -203,14 +216,17 @@ function BarisSesi({
               <button
                 type="button"
                 disabled={menyimpan}
-                onClick={() => onSimpan(draft)}
+                onClick={simpan}
                 className="chunky cursor-pointer rounded-full bg-violet px-4 py-2 text-xs font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:opacity-60"
               >
                 {menyimpan ? "Menyimpan..." : "Simpan"}
               </button>
               <button
                 type="button"
-                onClick={() => setDraft(sesi)}
+                onClick={() => {
+                  setDraft(sesi);
+                  setKonfirmasiBuka(false);
+                }}
                 className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon"
               >
                 Batal
@@ -236,16 +252,44 @@ function BarisSesi({
               </button>
             </>
           ) : (
-            <button
-              type="button"
-              onClick={() => setKonfirmasiHapus(true)}
-              className="cursor-pointer rounded-full px-3.5 py-2 text-xs font-bold text-muted hover:bg-pink/60 hover:text-[#b4235a]"
-            >
-              Hapus sesi
-            </button>
+            <TombolIkon label="Hapus sesi" warna="bahaya" onClick={() => setKonfirmasiHapus(true)}>
+              <IkonHapus />
+            </TombolIkon>
           )}
         </div>
       </div>
+
+      {konfirmasiBuka && perluKonfirmasi && kosongNyata !== null && (
+        <div role="alertdialog" aria-label="Konfirmasi buka slot" className="mt-3 rounded-panel border-2 border-[#e3a900] bg-white p-3.5">
+          <p className="text-sm font-bold text-ink">
+            {kosongNyata === 0 ? "Isi Kelas sesi ini masih penuh." : `Isi Kelas sesi ini hanya punya ${kosongNyata} kursi kosong.`} Tetap buka slot?
+          </p>
+          <p className="mt-1 text-xs leading-snug text-muted">
+            Website akan menampilkan <b className="text-ink">{kosong} slot kosong</b>, padahal di Isi Kelas tercatat {anakKelas} dari {draft.kapasitas} anak.
+            Pastikan ada anak yang akan keluar atau anak daftar tunggu sudah diperhitungkan.
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={menyimpan}
+              onClick={simpan}
+              className="cursor-pointer rounded-full bg-violet px-4 py-2 text-xs font-bold text-white hover:bg-violet-dark disabled:opacity-60"
+            >
+              Ya, tetap buka slot
+            </button>
+            <button type="button" onClick={onLihatKelas} className="cursor-pointer rounded-full bg-lilac-soft px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon">
+              Cek Isi Kelas
+            </button>
+            <button
+              type="button"
+              onClick={() => setKonfirmasiBuka(false)}
+              className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-bold text-muted hover:bg-lemon"
+            >
+              Batal
+            </button>
+          </div>
+        </div>
+      )}
 
       {konfirmasiHapus && aktif > 0 && (
         <p className="mt-2 text-xs font-bold text-[#b4235a]">

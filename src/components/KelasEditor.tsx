@@ -1,5 +1,6 @@
 "use client";
 
+import TombolIkon, { IkonNonaktif, IkonPindah } from "@/components/TombolIkon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { kartu, pesanGalat, pesanOk, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
 import { buatPdfJadwal } from "@/lib/jadwalPdf";
@@ -8,7 +9,8 @@ import type { JadwalConfig, SlotConfigShape } from "@/lib/slotHelper";
 import type { Siswa } from "@/lib/siswaStore";
 
 // Isi Kelas: tampilan jadwal per pengajar dan sesi, diambil dari Data Siswa (data master anak).
-// Di sini hanya bisa pindah sesi dan mengunduh jadwal PDF. Tambah, ubah, dan keluarkan anak lewat Data Siswa.
+// Di sini bisa pindah sesi, menonaktifkan anak (bukan hapus: data dan rapot tetap), dan mengunduh jadwal PDF.
+// Tambah dan ubah data anak lewat Data Siswa.
 type Props = {
   config: JadwalConfig;
   pengajarAwal?: string;
@@ -33,6 +35,8 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBukaSi
   const [pengajar, setPengajar] = useState(pengajarAwal && config.pengajar.includes(pengajarAwal) ? pengajarAwal : (config.pengajar[0] ?? ""));
   const [pindahId, setPindahId] = useState<string | null>(null);
   const [sesiTujuan, setSesiTujuan] = useState("");
+  const [nonaktifId, setNonaktifId] = useState<string | null>(null);
+  const [alasan, setAlasan] = useState("");
   const [sibuk, setSibuk] = useState(false);
   const [galat, setGalat] = useState("");
   const [info, setInfo] = useState("");
@@ -86,6 +90,31 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBukaSi
       const tujuan = config.sesi.find((s) => s.id === sesiTujuan);
       setInfo(`${x.namaAnak} dipindah ke ${tujuan ? `${tujuan.pengajar} · ${tujuan.kelas} (${jam(tujuan)})` : "sesi baru"}.`);
       setPindahId(null);
+      await muat();
+      onBerubah();
+    } catch {
+      setGalat("Gagal terhubung ke server.");
+    } finally {
+      setSibuk(false);
+    }
+  }
+
+  async function nonaktifkan(x: Siswa) {
+    if (!alasan.trim()) return setGalat("Isi alasan singkat dulu.");
+    setSibuk(true);
+    setGalat("");
+    setInfo("");
+    try {
+      const res = await fetch(`/api/admin/siswa/${x.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ aksi: "nonaktif", alasan }),
+      });
+      if (res.status === 401) return onTidakSah();
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) return setGalat(data.error || "Gagal menonaktifkan anak.");
+      setInfo(`${x.namaAnak} dinonaktifkan dan keluar dari kelas. Aktifkan lagi lewat Data Siswa (saringan Nonaktif).`);
+      setNonaktifId(null);
       await muat();
       onBerubah();
     } catch {
@@ -218,21 +247,60 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBukaSi
                         {x.namaAnak}
                         {x.namaOrtu && <span className="ml-1.5 text-xs font-medium text-muted">· {x.namaOrtu}</span>}
                       </button>
-                      {pindahId !== x.id && (
-                        <button
-                          type="button"
-                          className={`${tombolKecil} !bg-white !px-2.5 !py-1`}
-                          onClick={() => {
-                            setPindahId(x.id);
-                            setSesiTujuan(x.sesiId);
-                            setGalat("");
-                            setInfo("");
-                          }}
-                        >
-                          Pindah
-                        </button>
+                      {pindahId !== x.id && nonaktifId !== x.id && (
+                        <span className="flex shrink-0 gap-1">
+                          <TombolIkon
+                            label="Pindah sesi"
+                            onClick={() => {
+                              setPindahId(x.id);
+                              setNonaktifId(null);
+                              setSesiTujuan(x.sesiId);
+                              setGalat("");
+                              setInfo("");
+                            }}
+                          >
+                            <IkonPindah />
+                          </TombolIkon>
+                          <TombolIkon
+                            label="Nonaktifkan"
+                            warna="bahaya"
+                            onClick={() => {
+                              setNonaktifId(x.id);
+                              setPindahId(null);
+                              setAlasan("");
+                              setGalat("");
+                              setInfo("");
+                            }}
+                          >
+                            <IkonNonaktif />
+                          </TombolIkon>
+                        </span>
                       )}
                     </div>
+                    {nonaktifId === x.id && (
+                      <div className="mt-2 space-y-1.5 rounded-xl border-2 border-pink bg-white p-2.5 pl-3" role="alertdialog" aria-label={`Nonaktifkan ${x.namaAnak}`}>
+                        <p className="text-xs font-bold text-ink">Nonaktifkan {x.namaAnak}?</p>
+                        <p className="text-[11px] leading-snug text-muted">
+                          Anak keluar dari kelas ini dan kursinya terbuka. Data, rapot, dan akun orang tua tetap tersimpan; bisa diaktifkan lagi di Data Siswa.
+                        </p>
+                        <input
+                          value={alasan}
+                          maxLength={200}
+                          onChange={(e) => setAlasan(e.target.value)}
+                          placeholder="Alasan singkat (wajib), mis. cuti sakit"
+                          className="w-full rounded-panel border border-lilac bg-white px-2 py-1.5 text-xs font-medium text-ink"
+                          aria-label="Alasan nonaktif"
+                        />
+                        <div className="flex flex-wrap gap-1.5">
+                          <button type="button" disabled={sibuk || !alasan.trim()} className={`${tombolKecil} !bg-pink !py-1.5 disabled:opacity-50`} onClick={() => void nonaktifkan(x)}>
+                            Ya, nonaktifkan
+                          </button>
+                          <button type="button" className={`${tombolKecil} !bg-lilac-soft !py-1.5`} onClick={() => setNonaktifId(null)}>
+                            Batal
+                          </button>
+                        </div>
+                      </div>
+                    )}
                     {pindahId === x.id && (
                       <div className="mt-2 flex flex-wrap items-center gap-1.5 pl-7">
                         <select

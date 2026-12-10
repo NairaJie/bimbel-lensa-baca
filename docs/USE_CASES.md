@@ -110,7 +110,13 @@ flowchart LR
 - **Penting:** siswa yang sudah punya rapot **tidak boleh dihapus permanen** dari tombol biasa (sekarang mengubah status pendaftar menghapus baris `siswa`; ini harus diubah, lihat RAPOT_SPEC bagian 9).
 - Akses orang tua siswa keluar: sama dengan alumni, 2 tahun. [DEFAULT]
 
-### UC-S03 Impor data siswa lama (Excel) — DIHAPUS [KEPUTUSAN 10 Des]
+### UC-S03 Impor/ekspor data siswa — DIPINDAH ke Data Siswa [KEPUTUSAN 11 Des]
+- Impor dan ekspor CSV kembali, tapi **di menu Data Siswa** (bukan Isi Kelas), hanya Master. Ekspor mengikuti saringan status.
+  Impor: unduh templat → pilih file → pratinjau (akan ditambah / sudah ada dan dilewati / perlu diperbaiki) → simpan semua atau
+  tidak sama sekali. Anak dengan nama + nomor HP yang sudah tercatat dilewati. Kapasitas sesi dicek. Akun orang tua tidak dibuat
+  otomatis untuk anak hasil impor (buat per anak di detail).
+
+### UC-S03 (lama) Impor data siswa lama (Excel) — DIHAPUS [KEPUTUSAN 10 Des]
 - Dihapus atas permintaan user. **Data Siswa menjadi data master anak**: anak ditambah dan diubah di Data Siswa (atau otomatis
   dari pendaftaran). Menu **Isi Kelas** hanya menampilkan anak per pengajar dan sesi dari data master, bisa pindah sesi, dan
   mengunduh **jadwal kelas PDF** (sesi + nama anak, tanpa nomor HP). Impor dan ekspor CSV Isi Kelas dihapus.
@@ -120,6 +126,12 @@ flowchart LR
 - Kasus: baris duplikat, nomor WA kosong (siswa tetap masuk, akun tidak dibuat), tanggal format Indonesia (dd/mm/yyyy), sesi penuh.
 - Mode "ganti semua" tidak boleh menghapus siswa yang sudah punya rapot atau akun.
 - Nilai rapot periode lalu tidak diimpor (mulai dari periode pertama di sistem). [DEFAULT]
+
+### UC-S06 Siswa nonaktif sementara [KEPUTUSAN 11 Des]
+- Status baru **nonaktif** (terpisah dari keluar): untuk cuti/berhenti sebentar. Bisa dari Data Siswa atau tombol ikon di Isi Kelas,
+  wajib alasan singkat + konfirmasi. Anak keluar dari Isi Kelas (kursi terbuka), data dan rapot tetap, **akun orang tua tetap aktif
+  tanpa batas akses**. Tidak muncul di Kelulusan; tidak bisa dibuatkan rapot baru. Bisa diaktifkan lagi (guru/Master) atau ditandai keluar.
+- Isi Kelas tidak punya tombol hapus; "hapus" dari kelas = nonaktifkan.
 
 ### UC-S04 Pindah sesi / pengajar — Must (sudah ada)
 - Tidak memengaruhi rapot. Rapot milik siswa, bukan kelas.

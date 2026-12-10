@@ -42,7 +42,7 @@ export type BarisPenilaian = {
   namaAnak: string;
   namaOrtu: string;
   sesiId: string;
-  statusSiswa: "aktif" | "lulus" | "keluar";
+  statusSiswa: "aktif" | "nonaktif" | "lulus" | "keluar";
   rapotId: string | null;
   status: StatusRapot | null; // null = belum dimulai
   ringkas: Ringkas | null;
@@ -65,7 +65,7 @@ export type NilaiRapot = {
 
 export type DetailRapot = {
   id: string;
-  siswa: { id: string; nama: string; sesiId: string; status: "aktif" | "lulus" | "keluar"; namaOrtu: string; noHp: string };
+  siswa: { id: string; nama: string; sesiId: string; status: "aktif" | "nonaktif" | "lulus" | "keluar"; namaOrtu: string; noHp: string };
   periode: { id: string; nama: string; mulai: string; selesai: string; ditutup: boolean };
   status: StatusRapot;
   catatanGuru: string;

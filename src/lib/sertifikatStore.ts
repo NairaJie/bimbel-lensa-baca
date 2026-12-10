@@ -108,6 +108,7 @@ export async function daftarKelulusan(): Promise<BarisKelulusan[]> {
     from siswa s
     left join sertifikat c on c.siswa_id = s.id
     left join akun au on au.id = c.diterbitkan_oleh
+    where s.status <> 'nonaktif'
     order by s.status = 'aktif' desc, s.tanggal_selesai desc nulls last, lower(s.nama_anak)`;
   return rows.map((r) => ({
     siswaId: r.id,

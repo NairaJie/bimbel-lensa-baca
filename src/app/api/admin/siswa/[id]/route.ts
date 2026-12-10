@@ -3,13 +3,13 @@ import { PERAN_STAF, wajibStaf } from "@/lib/auth";
 import { siapkanAkunOrtu } from "@/lib/akunStore";
 import { bacaJson, responsGalat, TANPA_CACHE } from "@/lib/apiBantu";
 import { catatLog } from "@/lib/logStore";
-import { aktifkanLagi, getSiswa, SiswaError, tandaiKeluar, ubahDataTambahan } from "@/lib/siswaStore";
+import { aktifkanLagi, getSiswa, nonaktifkan, SiswaError, tandaiKeluar, ubahDataTambahan } from "@/lib/siswaStore";
 import { getJadwalConfig } from "@/lib/slotStore";
 
 // Data Siswa per anak (UC-S01, S02, S05). Staf; perpanjang akses alumni dan buat akun orang tua: admin.
 type Ctx = { params: Promise<{ id: string }> };
 
-// { aksi: "keluar", alasan } | { aksi: "aktifkan", sesiId? } | { aksi: "ubah", tanggalLahir?, tanggalMasuk?, aksesSampai? }
+// { aksi: "keluar", alasan } | { aksi: "nonaktif", alasan } | { aksi: "aktifkan", sesiId? } | { aksi: "ubah", tanggalLahir?, tanggalMasuk?, aksesSampai? }
 // | { aksi: "buat_akun" }
 export async function PATCH(request: Request, ctx: Ctx) {
   const cek = await wajibStaf(PERAN_STAF);
@@ -25,6 +25,14 @@ export async function PATCH(request: Request, ctx: Ctx) {
       if (!alasan.trim()) throw new SiswaError("Isi alasan singkat anak keluar.");
       const item = await tandaiKeluar(id, alasan);
       await catatLog(cek.sesi.akunId, "siswa.keluar", { objek: "siswa", objekId: id, detail: { alasan: item.alasanKeluar } });
+      return NextResponse.json({ item });
+    }
+
+    if (body.aksi === "nonaktif") {
+      const alasan = typeof body.alasan === "string" ? body.alasan : "";
+      if (!alasan.trim()) throw new SiswaError("Isi alasan singkat anak dinonaktifkan.");
+      const item = await nonaktifkan(id, alasan);
+      await catatLog(cek.sesi.akunId, "siswa.nonaktif", { objek: "siswa", objekId: id, detail: { alasan: item.alasanKeluar } });
       return NextResponse.json({ item });
     }
 

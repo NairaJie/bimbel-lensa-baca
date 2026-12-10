@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Logo, tombolUtama } from "@/components/BrandMark";
@@ -67,6 +68,23 @@ export default function AdminLoginForm({ untuk = "staf" }: { untuk?: "staf" | "o
             ? "Pantau perkembangan belajar Ananda. Username dan kata sandi dikirim admin lewat WhatsApp."
             : "Area khusus admin dan guru Lensa Baca."}
         </p>
+
+        {ortu && (
+          <div role="note" className="mt-4 rounded-panel bg-lemon/60 p-3.5 text-sm leading-relaxed text-ink">
+            <p className="font-bold">Khusus orang tua siswa Lensa Baca</p>
+            <p className="mt-0.5 text-xs text-ink/80">
+              Akun dibuat oleh admin saat Ananda mulai belajar, jadi tidak bisa daftar akun sendiri di sini. Belum jadi siswa?{" "}
+              <Link href="/daftar" className="font-bold text-violet underline">
+                Daftar dulu
+              </Link>{" "}
+              atau{" "}
+              <Link href="/cek-status" className="font-bold text-violet underline">
+                cek status pendaftaran
+              </Link>
+              .
+            </p>
+          </div>
+        )}
 
         <div className="mt-6 space-y-4">
           <div>

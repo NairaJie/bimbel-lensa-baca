@@ -17,6 +17,8 @@ import KelulusanEditor from "@/components/KelulusanEditor";
 import LogView from "@/components/LogView";
 import PenilaianEditor from "@/components/PenilaianEditor";
 import ProfilEditor from "@/components/ProfilEditor";
+import RingkasanRapotPanel, { KartuAngka } from "@/components/RingkasanRapot";
+import type { RingkasanRapot } from "@/lib/ringkasanStore";
 import SiswaEditor from "@/components/SiswaEditor";
 import type { HasilAkunOrtu } from "@/lib/akunStore";
 import TestimoniEditor from "@/components/TestimoniEditor";
@@ -128,6 +130,7 @@ export default function AdminDashboard({
     });
   };
   const [items, setItems] = useState<Pendaftar[]>(initialItems);
+  const [ringkasanR, setRingkasanR] = useState<RingkasanRapot | null>(null);
   const [notifs, setNotifs] = useState<NotifikasiAdmin[]>(initialNotifs);
   const [config, setConfig] = useState<JadwalConfig>(initialConfig);
   const [konten, setKonten] = useState<Konten>(initialKonten);
@@ -173,6 +176,8 @@ export default function AdminDashboard({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  // Konfirmasi dua langkah untuk status yang berdampak besar (Mulai belajar, Ditolak, Dibatalkan, atau keluar dari Mulai belajar).
+  const [konfirmStatus, setKonfirmStatus] = useState<{ id: string; status: StatusPendaftar; yakin: boolean } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [pesanError, setPesanError] = useState("");
   const [catatanDraft, setCatatanDraft] = useState<{ id: string | null; teks: string }>({ id: null, teks: "" });
@@ -302,10 +307,11 @@ export default function AdminDashboard({
         setPesanError("");
       }
       try {
-        const [resP, resN, resS] = await Promise.all([
+        const [resP, resN, resS, resR] = await Promise.all([
           fetch("/api/pendaftar", { cache: "no-store" }),
           fetch("/api/admin/notifikasi", { cache: "no-store" }),
           fetch("/api/admin/slots", { cache: "no-store" }),
+          fetch("/api/admin/ringkasan", { cache: "no-store" }),
         ]);
         if (resP.status === 401 || resN.status === 401 || resS.status === 401) {
           router.refresh();
@@ -314,6 +320,7 @@ export default function AdminDashboard({
         if (resP.ok) setItems(((await resP.json()) as { items: Pendaftar[] }).items);
         if (resN.ok) setNotifs(((await resN.json()) as { items: NotifikasiAdmin[] }).items);
         if (resS.ok) setConfig(((await resS.json()) as { config: JadwalConfig }).config);
+        if (resR.ok) setRingkasanR(((await resR.json()) as { ringkasan: RingkasanRapot }).ringkasan);
       } catch {
         if (!silent) setPesanError("Gagal memuat ulang data dari server.");
       } finally {
@@ -322,6 +329,20 @@ export default function AdminDashboard({
     },
     [router],
   );
+
+  // Angka ringkasan rapot dimuat saat dasbor dibuka (sisanya ikut sinkron berkala).
+  useEffect(() => {
+    let batal = false;
+    fetch("/api/admin/ringkasan", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { ringkasan: RingkasanRapot } | null) => {
+        if (!batal && d) setRingkasanR(d.ringkasan);
+      })
+      .catch(() => {});
+    return () => {
+      batal = true;
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -627,7 +648,7 @@ export default function AdminDashboard({
   const judulHalaman: Record<MenuAdmin, { judul: string; subjudul: string }> = {
     ringkasan: {
       judul: "Ringkasan",
-      subjudul: "Pantau pengajuan baru dan antrean yang perlu dihubungi lewat WhatsApp.",
+      subjudul: "Gambaran cepat siswa, progres rapot, kelulusan, dan pendaftaran yang perlu ditindaklanjuti.",
     },
     pendaftaran: {
       judul: "Pendaftaran",
@@ -643,11 +664,11 @@ export default function AdminDashboard({
     },
     kelas: {
       judul: "Isi Kelas",
-      subjudul: "Lihat siapa saja di tiap sesi dan pengajar, pindahkan anak ke sesi lain, dan unduh jadwal kelas (PDF).",
+      subjudul: "Lihat siapa saja di tiap sesi dan pengajar, pindahkan atau nonaktifkan anak, dan unduh jadwal kelas (PDF).",
     },
     siswa: {
       judul: "Data Siswa",
-      subjudul: "Data master anak: tambah dan ubah data anak, sesi, akun orang tua, tandai keluar, dan aktifkan lagi.",
+      subjudul: "Data master anak: tambah, impor, dan ekspor data anak; atur sesi, akun orang tua, nonaktif, keluar, dan aktifkan lagi.",
     },
     penilaian: {
       judul: "Penilaian",
@@ -1064,23 +1085,41 @@ export default function AdminDashboard({
           {/* VIEW 1: RINGKASAN */}
           {menuAktif === "ringkasan" && (
             <>
-              <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
-                {[
-                  { l: "Total pengajuan", v: items.length, tone: "bg-white [--edge:#bba8f2]", teks: "text-violet" },
-                  { l: "Menunggu konfirmasi test", v: hitungStatus.menunggu, tone: "bg-lemon [--edge:#cfa91c]", teks: "text-ink" },
-                  { l: "Daftar tunggu", v: hitungStatus.daftar_tunggu, tone: "bg-lilac [--edge:#bba8f2]", teks: "text-violet" },
-                  { l: "Mulai belajar", v: hitungStatus.mulai_belajar, tone: "bg-violet text-white [--edge:#3b2594]", teks: "text-white" },
-                  { l: "Sisa slot", v: ringkas.kosong, tone: "bg-pink [--edge:#e08db3]", teks: "text-violet" },
-                ].map((k) => (
-                  <div key={k.l} className={`lapis rounded-card p-4 sm:p-5 ${k.tone}`}>
-                    <dt className="text-xs font-bold opacity-80 sm:text-sm">{k.l}</dt>
-                    <dd className={`mt-1.5 font-display text-3xl font-bold sm:text-4xl ${k.teks}`}>{k.v}</dd>
-                  </div>
-                ))}
-              </dl>
+              <h2 className="font-display text-lg font-bold text-ink sm:text-xl">Pendaftaran</h2>
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                <KartuAngka
+                  label="Menunggu konfirmasi test"
+                  nilai={hitungStatus.menunggu}
+                  titik="bg-[#e3a900]"
+                  sorot={hitungStatus.menunggu > 0}
+                  ket={hitungStatus.menunggu > 0 ? "Jadwalkan test lewat WhatsApp." : "Tidak ada pengajuan baru."}
+                  onClick={() => pilihMenu("pendaftaran", "menunggu")}
+                />
+                <KartuAngka
+                  label="Daftar tunggu"
+                  nilai={hitungStatus.daftar_tunggu}
+                  titik="bg-violet"
+                  ket="Tawarkan kursi saat ada yang kosong."
+                  onClick={() => pilihMenu("pendaftaran", "daftar_tunggu")}
+                />
+                <KartuAngka
+                  label="Sisa slot"
+                  nilai={ringkas.kosong}
+                  titik="bg-ok"
+                  ket="Kursi kosong di semua sesi."
+                  onClick={() => pilihMenu(admin ? "jadwal" : "kelas")}
+                />
+                <KartuAngka
+                  label="Total pengajuan"
+                  nilai={items.length}
+                  titik="bg-[#e08db3]"
+                  ket={`${hitungStatus.mulai_belajar} sudah mulai belajar.`}
+                  onClick={() => pilihMenu("pendaftaran", "semua")}
+                />
+              </div>
 
-              <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-                <section className="lapis rounded-card bg-white p-5 [--edge:#bba8f2] sm:p-6">
+              <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+                <section className="lapis min-w-0 rounded-card bg-white p-5 [--edge:#bba8f2] sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">Perlu ditindaklanjuti</h2>
@@ -1105,36 +1144,41 @@ export default function AdminDashboard({
                       {menungguItems.slice(0, 6).map((item, idx) => (
                         <li
                           key={item.id}
-                          className="flex flex-col justify-between gap-3 rounded-panel bg-lilac-soft/80 p-4 sm:flex-row sm:items-center"
+                          className="flex flex-col gap-3 rounded-panel bg-lilac-soft/80 p-4 sm:flex-row sm:items-center"
                         >
-                          <div className="flex items-start gap-3">
+                          <div className="flex min-w-0 flex-1 items-start gap-3">
                             <span
                               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold ${avatarWarna[idx % avatarWarna.length]}`}
                             >
                               {inisialNama(item.namaAnak)}
                             </span>
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <p className="truncate font-bold text-ink">{item.namaAnak}</p>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <p className="min-w-0 truncate font-bold text-ink">{item.namaAnak}</p>
                                 <Lencana status={item.status} />
                               </div>
                               <p className="truncate text-xs text-muted">
                                 {item.namaOrtu}
                                 {item.hubungan ? ` (${labelHubungan[item.hubungan]})` : ""} · {item.noHp}
                               </p>
-                              <p className="mt-1 text-xs font-medium text-violet">
+                              <p className="mt-1 truncate text-xs font-medium text-violet">
                                 {item.sesiLabel || "Belum pilih sesi"} · kode {item.kode}
                               </p>
                             </div>
                           </div>
-                          <div className="flex flex-wrap gap-2">
+                          <div className="flex shrink-0 gap-2 pl-13 sm:pl-0">
                             <a
                               href={waUrl(item)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="rounded-full bg-mint px-3.5 py-1.5 text-xs font-bold text-ok hover:bg-lemon hover:text-ink"
+                              title={labelWa(item.status)}
+                              aria-label={`${labelWa(item.status)}: ${item.namaAnak}`}
+                              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-mint px-3.5 py-1.5 text-xs font-bold text-ok hover:bg-lemon hover:text-ink"
                             >
-                              {labelWa(item.status)}
+                              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" aria-hidden fill="currentColor">
+                                <path d="M10 2a8 8 0 0 0-6.9 12l-1 3.8 3.9-1A8 8 0 1 0 10 2Zm0 14.5a6.5 6.5 0 0 1-3.3-.9l-.3-.2-2.3.6.6-2.2-.2-.3A6.5 6.5 0 1 1 10 16.5Zm3.6-4.9c-.2-.1-1.2-.6-1.4-.6-.2-.1-.3-.1-.4.1l-.6.8c-.1.1-.2.1-.4 0a5.3 5.3 0 0 1-2.6-2.3c-.2-.3.2-.3.6-1 .1-.1 0-.2 0-.3l-.6-1.5c-.2-.4-.3-.3-.4-.3h-.4a.7.7 0 0 0-.5.2 2.2 2.2 0 0 0-.7 1.6 3.8 3.8 0 0 0 .8 2 8.7 8.7 0 0 0 3.3 2.9c1.2.5 1.7.6 2.3.5.4-.1 1.2-.5 1.4-1 .2-.4.2-.8.1-.9l-.5-.2Z" />
+                              </svg>
+                              {item.status === "menunggu" ? "Jadwalkan test" : "Kabari"}
                             </a>
                             <button
                               type="button"
@@ -1142,7 +1186,7 @@ export default function AdminDashboard({
                                 pilihMenu("pendaftaran", "semua");
                                 setSelectedId(item.id);
                               }}
-                              className="cursor-pointer rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-ink hover:bg-lemon"
+                              className="cursor-pointer whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-ink hover:bg-lemon"
                             >
                               Detail
                             </button>
@@ -1153,7 +1197,7 @@ export default function AdminDashboard({
                   )}
                 </section>
 
-                <section className="lapis rounded-card bg-white p-5 [--edge:#7fcfae] sm:p-6">
+                <section className="lapis min-w-0 rounded-card bg-white p-5 [--edge:#7fcfae] sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">Mulai belajar</h2>
@@ -1174,7 +1218,7 @@ export default function AdminDashboard({
                     </div>
                   ) : (
                     <ul className="mt-4 space-y-3">
-                      {mulaiBelajarItems.slice(0, 5).map((item) => (
+                      {mulaiBelajarItems.slice(0, 4).map((item) => (
                         <li key={item.id} className="rounded-panel bg-mint/45 p-3.5">
                           <div className="flex items-center justify-between gap-2">
                             <p className="font-bold text-ink">{item.namaAnak}</p>
@@ -1189,6 +1233,9 @@ export default function AdminDashboard({
                   )}
                 </section>
               </div>
+
+              <h2 className="mt-2 font-display text-lg font-bold text-ink sm:text-xl">Siswa &amp; rapot</h2>
+              <RingkasanRapotPanel data={ringkasanR} onBuka={(m) => pilihMenu(m)} />
             </>
           )}
 
@@ -1518,7 +1565,12 @@ export default function AdminDashboard({
                         id="detail-status"
                         value={selectedItem.status}
                         disabled={busyId === selectedItem.id}
-                        onChange={(e) => void updatePendaftarApi(selectedItem.id, { status: e.target.value as StatusPendaftar })}
+                        onChange={(e) => {
+                          const baru = e.target.value as StatusPendaftar;
+                          const berat = baru === "mulai_belajar" || baru === "ditolak" || baru === "dibatalkan" || selectedItem.status === "mulai_belajar";
+                          if (berat) setKonfirmStatus({ id: selectedItem.id, status: baru, yakin: false });
+                          else void updatePendaftarApi(selectedItem.id, { status: baru });
+                        }}
                         className="mt-1.5 w-full rounded-panel bg-white px-3 py-2.5 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet"
                       >
                         {STATUS_PENDAFTAR.map((s) => (
@@ -1527,6 +1579,59 @@ export default function AdminDashboard({
                           </option>
                         ))}
                       </select>
+                      {konfirmStatus?.id === selectedItem.id && (
+                        <div role="alertdialog" aria-labelledby="konfirm-status-judul" className="mt-2.5 rounded-panel border-2 border-violet bg-white p-3.5">
+                          <p id="konfirm-status-judul" className="text-sm font-bold text-ink">
+                            Ubah status {selectedItem.namaAnak} menjadi &ldquo;{labelStatus[konfirmStatus.status]}&rdquo;?
+                          </p>
+                          <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-snug text-muted">
+                            {konfirmStatus.status === "mulai_belajar" && (
+                              <>
+                                <li>
+                                  Anak masuk Data Siswa dan Isi Kelas di sesi <b className="text-ink">{selectedItem.sesiLabel || "yang dipilih"}</b>.
+                                </li>
+                                <li>Akun orang tua dibuat otomatis; username dan sandi awal hanya tampil sekali.</li>
+                                <li>Pastikan anak sudah ikut test dan sesinya sudah benar.</li>
+                              </>
+                            )}
+                            {konfirmStatus.status === "ditolak" && <li>Orang tua akan melihat status Ditolak saat cek status pendaftaran.</li>}
+                            {konfirmStatus.status === "dibatalkan" && <li>Pengajuan ditandai batal dan keluar dari antrean.</li>}
+                            {selectedItem.status === "mulai_belajar" && konfirmStatus.status !== "mulai_belajar" && (
+                              <li className="font-bold text-[#b4235a]">Anak dikeluarkan dari Isi Kelas dan akun orang tuanya dinonaktifkan.</li>
+                            )}
+                          </ul>
+                          <label className="mt-2.5 flex cursor-pointer items-start gap-2 text-xs font-bold text-ink">
+                            <input
+                              type="checkbox"
+                              checked={konfirmStatus.yakin}
+                              onChange={(e) => setKonfirmStatus({ ...konfirmStatus, yakin: e.target.checked })}
+                              className="mt-0.5 h-4 w-4 accent-violet"
+                            />
+                            Saya sudah memeriksa nama anak dan statusnya benar.
+                          </label>
+                          <div className="mt-2.5 flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              disabled={!konfirmStatus.yakin || busyId === selectedItem.id}
+                              onClick={() => {
+                                const st = konfirmStatus.status;
+                                setKonfirmStatus(null);
+                                void updatePendaftarApi(selectedItem.id, { status: st });
+                              }}
+                              className="cursor-pointer rounded-full bg-violet px-4 py-2 text-xs font-bold text-white hover:bg-violet-dark disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              Ya, ubah status
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setKonfirmStatus(null)}
+                              className="cursor-pointer rounded-full bg-lilac-soft px-4 py-2 text-xs font-bold text-ink hover:bg-lemon"
+                            >
+                              Batal
+                            </button>
+                          </div>
+                        </div>
+                      )}
                       <p className="mt-1.5 text-[11px] leading-snug text-muted">
                         Alur: Menunggu konfirmasi test, lalu Daftar tunggu atau Mulai belajar. Mengubah status tidak
                         mengubah angka slot; atur angka di menu Jadwal &amp; Slot.

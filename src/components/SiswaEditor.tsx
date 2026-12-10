@@ -1,6 +1,8 @@
 "use client";
 
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import ImporSiswa from "@/components/ImporSiswa";
+import TombolIkon, { IkonUnduh, IkonUnggah } from "@/components/TombolIkon";
 import KotakAkunOrtu, { type InfoAkunOrtu } from "@/components/KotakAkunOrtu";
 import ModalAdmin from "@/components/ModalAdmin";
 import { inputIsi, kartu, pesanGalat, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
@@ -10,9 +12,10 @@ import type { JadwalConfig } from "@/lib/slotHelper";
 // pilihAwal: id anak yang langsung dibuka, atau "baru" untuk langsung membuka form tambah anak (dari menu Isi Kelas).
 type Props = { config: JadwalConfig; admin: boolean; pilihAwal?: string | null; onBerubah: () => void; onTidakSah: () => void };
 
-const LABEL_STATUS: Record<StatusSiswa, string> = { aktif: "Aktif", lulus: "Lulus", keluar: "Keluar" };
+const LABEL_STATUS: Record<StatusSiswa, string> = { aktif: "Aktif", nonaktif: "Nonaktif", lulus: "Lulus", keluar: "Keluar" };
 const WARNA_STATUS: Record<StatusSiswa, string> = {
   aktif: "bg-mint text-ok",
+  nonaktif: "bg-pink text-[#b4235a]",
   lulus: "bg-lemon text-ink",
   keluar: "bg-lilac text-muted",
 };
@@ -55,8 +58,10 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
   const [baru, setBaru] = useState<FormData | null>(pilihAwal === "baru" ? formKosong("", hariIniWibKlien()) : null);
   const [form, setForm] = useState<FormData | null>(null);
   const [alasanKeluar, setAlasanKeluar] = useState<string | null>(null);
+  const [jenisUbah, setJenisUbah] = useState<"keluar" | "nonaktif">("keluar");
   const [sesiAktifkan, setSesiAktifkan] = useState("");
   const [kotak, setKotak] = useState<InfoAkunOrtu | null>(null);
+  const [bukaImpor, setBukaImpor] = useState(false);
 
   const sesiPerId = useMemo(() => new Map(config.sesi.map((s) => [s.id, s] as const)), [config]);
   const labelSesi = (id: string) => {
@@ -109,7 +114,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
   }, [items, filterStatus, filterPengajar, cari, sesiPerId]);
 
   const hitung = useMemo(() => {
-    const h = { aktif: 0, lulus: 0, keluar: 0 } as Record<StatusSiswa, number>;
+    const h = { aktif: 0, nonaktif: 0, lulus: 0, keluar: 0 } as Record<StatusSiswa, number>;
     for (const s of items ?? []) h[s.status] += 1;
     return h;
   }, [items]);
@@ -171,7 +176,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
     }
     const tambahan: Record<string, unknown> = { aksi: "ubah", tanggalLahir: form.tanggalLahir || null };
     if (form.tanggalMasuk) tambahan.tanggalMasuk = form.tanggalMasuk;
-    if (admin && pilih.status !== "aktif") tambahan.aksesSampai = form.aksesSampai || null;
+    if (admin && (pilih.status === "lulus" || pilih.status === "keluar")) tambahan.aksesSampai = form.aksesSampai || null;
     if (await panggil(`/api/admin/siswa/${pilih.id}`, "PATCH", tambahan)) {
       setForm(null);
       onBerubah();
@@ -215,8 +220,8 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
 
   async function keluar() {
     if (!pilih || alasanKeluar === null) return;
-    if (!alasanKeluar.trim()) return setGalat("Isi alasan singkat anak keluar.");
-    if (await panggil(`/api/admin/siswa/${pilih.id}`, "PATCH", { aksi: "keluar", alasan: alasanKeluar })) {
+    if (!alasanKeluar.trim()) return setGalat(jenisUbah === "nonaktif" ? "Isi alasan singkat anak dinonaktifkan." : "Isi alasan singkat anak keluar.");
+    if (await panggil(`/api/admin/siswa/${pilih.id}`, "PATCH", { aksi: jenisUbah, alasan: alasanKeluar })) {
       setAlasanKeluar(null);
       onBerubah();
     }
@@ -224,7 +229,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
 
   async function aktifkan() {
     if (!pilih) return;
-    if (!window.confirm(`Aktifkan lagi ${pilih.namaAnak}? Anak masuk lagi ke Isi Kelas dan akun orang tuanya aktif.`)) return;
+    if (!window.confirm(`Aktifkan lagi ${pilih.namaAnak}? Anak masuk lagi ke Isi Kelas di sesi yang dipilih dan akun orang tuanya aktif.`)) return;
     if (await panggil(`/api/admin/siswa/${pilih.id}`, "PATCH", { aksi: "aktifkan", sesiId: sesiAktifkan })) onBerubah();
   }
 
@@ -265,22 +270,51 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
 
   return (
     <div className="space-y-4">
-      <div className={`${kartu} flex flex-col gap-3 lg:flex-row lg:items-center`}>
-        <div className="flex shrink-0 flex-wrap gap-1 rounded-full bg-lilac-soft p-1">
-          {(["aktif", "keluar", "lulus", ""] as const).map((s) => (
+      <div className={`${kartu} space-y-3`}>
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex shrink-0 flex-wrap gap-1 rounded-full bg-lilac-soft p-1">
+            {(["aktif", "nonaktif", "keluar", "lulus", ""] as const).map((s) => (
+              <button
+                key={s || "semua"}
+                type="button"
+                onClick={() => setFilterStatus(s)}
+                className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+                  filterStatus === s ? "bg-violet text-white" : "text-muted hover:text-ink"
+                }`}
+              >
+                {s ? LABEL_STATUS[s] : "Semua"} <span className="opacity-70">{s ? hitung[s] : (items?.length ?? 0)}</span>
+              </button>
+            ))}
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {admin && (
+              <>
+                <TombolIkon label="Impor dari CSV" warna="lembut" onClick={() => setBukaImpor(true)}>
+                  <IkonUnggah />
+                </TombolIkon>
+                <TombolIkon
+                  label={`Ekspor CSV (${filterStatus ? LABEL_STATUS[filterStatus] : "semua"})`}
+                  warna="lembut"
+                  href={`/api/admin/siswa/ekspor${filterStatus ? `?status=${filterStatus}` : ""}`}
+                  unduh
+                >
+                  <IkonUnduh />
+                </TombolIkon>
+              </>
+            )}
             <button
-              key={s || "semua"}
               type="button"
-              onClick={() => setFilterStatus(s)}
-              className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-                filterStatus === s ? "bg-violet text-white" : "text-muted hover:text-ink"
-              }`}
+              className={tombolUtamaKecil}
+              onClick={() => {
+                setGalat("");
+                setBaru(formKosong("", hariIniWibKlien()));
+              }}
             >
-              {s ? LABEL_STATUS[s] : "Semua"} <span className="opacity-70">{s ? hitung[s] : (items?.length ?? 0)}</span>
+              + Tambah anak
             </button>
-          ))}
+          </div>
         </div>
-        <div className="grid flex-1 gap-2 sm:grid-cols-[minmax(0,1fr)_14rem]">
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_14rem]">
           <input
             type="search"
             placeholder="Cari nama anak, orang tua, nomor WA, atau username"
@@ -293,17 +327,17 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
             {config.pengajar.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
         </div>
-        <button
-          type="button"
-          className={`${tombolUtamaKecil} shrink-0`}
-          onClick={() => {
-            setGalat("");
-            setBaru(formKosong("", hariIniWibKlien()));
-          }}
-        >
-          + Tambah anak
-        </button>
       </div>
+      {bukaImpor && (
+        <ImporSiswa
+          onTutup={() => setBukaImpor(false)}
+          onTidakSah={onTidakSah}
+          onTersimpan={() => {
+            void muat();
+            onBerubah();
+          }}
+        />
+      )}
 
       {galat && <p className={pesanGalat} role="alert">{galat}</p>}
 
@@ -391,7 +425,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
                   Tanggal masuk
                   <input type="date" className={inputIsi} value={form.tanggalMasuk} onChange={(e) => setForm({ ...form, tanggalMasuk: e.target.value })} required />
                 </label>
-                {admin && pilih.status !== "aktif" && (
+                {admin && (pilih.status === "lulus" || pilih.status === "keluar") && (
                   <label className="block text-xs font-bold text-ink">
                     Akses orang tua sampai
                     <input type="date" className={inputIsi} value={form.aksesSampai} onChange={(e) => setForm({ ...form, aksesSampai: e.target.value })} />
@@ -508,39 +542,49 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
             </div>
 
             <div className="border-t border-lilac pt-3">
-              {pilih.status === "aktif" ? (
-                alasanKeluar === null ? (
-                  <button type="button" className={`${tombolKecil} !bg-pink`} onClick={() => setAlasanKeluar("")}>
+              {alasanKeluar !== null ? (
+                <div className="space-y-2">
+                  <p className="text-sm font-bold text-ink">{jenisUbah === "nonaktif" ? `Nonaktifkan ${pilih.namaAnak}?` : `Tandai ${pilih.namaAnak} keluar?`}</p>
+                  <label className="block text-xs font-bold text-ink">
+                    Alasan (singkat)
+                    <input
+                      className={inputIsi}
+                      maxLength={200}
+                      value={alasanKeluar}
+                      onChange={(e) => setAlasanKeluar(e.target.value)}
+                      placeholder={jenisUbah === "nonaktif" ? "Contoh: cuti sakit, libur panjang" : "Contoh: pindah rumah"}
+                    />
+                  </label>
+                  <p className="text-xs text-muted">
+                    {jenisUbah === "nonaktif"
+                      ? "Anak keluar dari Isi Kelas untuk sementara (kursinya terbuka). Data, rapot, dan akun orang tua tetap aktif. Bisa diaktifkan lagi kapan saja."
+                      : "Anak berhenti belajar dan keluar dari Isi Kelas (kursinya terbuka). Data dan rapot tetap tersimpan, orang tua masih bisa masuk selama 2 tahun."}
+                  </p>
+                  <div className="flex gap-2">
+                    <button type="button" disabled={sibuk} className={`${tombolKecil} !bg-pink`} onClick={() => void keluar()}>
+                      {jenisUbah === "nonaktif" ? "Ya, nonaktifkan" : "Ya, tandai keluar"}
+                    </button>
+                    <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={() => setAlasanKeluar(null)}>
+                      Batal
+                    </button>
+                  </div>
+                </div>
+              ) : pilih.status === "aktif" ? (
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className={`${tombolKecil} !bg-lemon`} onClick={() => { setJenisUbah("nonaktif"); setAlasanKeluar(""); }}>
+                    Nonaktifkan sementara
+                  </button>
+                  <button type="button" className={`${tombolKecil} !bg-pink`} onClick={() => { setJenisUbah("keluar"); setAlasanKeluar(""); }}>
                     Tandai keluar
                   </button>
-                ) : (
-                  <div className="space-y-2">
-                    <label className="block text-xs font-bold text-ink">
-                      Alasan keluar (singkat)
-                      <input
-                        className={inputIsi}
-                        maxLength={200}
-                        value={alasanKeluar}
-                        onChange={(e) => setAlasanKeluar(e.target.value)}
-                        placeholder="Contoh: pindah rumah"
-                      />
-                    </label>
-                    <p className="text-xs text-muted">
-                      Anak keluar dari Isi Kelas (kursinya terbuka). Data dan rapot tetap tersimpan, orang tua masih bisa masuk selama 2
-                      tahun.
-                    </p>
-                    <div className="flex gap-2">
-                      <button type="button" disabled={sibuk} className={`${tombolKecil} !bg-pink`} onClick={() => void keluar()}>
-                        Ya, tandai keluar
-                      </button>
-                      <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={() => setAlasanKeluar(null)}>
-                        Batal
-                      </button>
-                    </div>
-                  </div>
-                )
-              ) : admin ? (
+                </div>
+              ) : admin || pilih.status === "nonaktif" ? (
                 <div className="space-y-2">
+                  {pilih.status === "nonaktif" && (
+                    <p className="text-xs text-muted">
+                      Nonaktif sejak {tgl(pilih.tanggalSelesai)}{pilih.alasanKeluar ? ` · ${pilih.alasanKeluar}` : ""}.
+                    </p>
+                  )}
                   <label className="block text-xs font-bold text-ink">
                     Masuk lagi ke sesi
                     <select className={inputIsi} value={sesiAktifkan} onChange={(e) => setSesiAktifkan(e.target.value)}>
@@ -552,9 +596,16 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
                       ))}
                     </select>
                   </label>
-                  <button type="button" disabled={sibuk || !sesiAktifkan} className={tombolUtamaKecil} onClick={() => void aktifkan()}>
-                    Aktifkan lagi
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={sibuk || !sesiAktifkan} className={tombolUtamaKecil} onClick={() => void aktifkan()}>
+                      Aktifkan lagi
+                    </button>
+                    {pilih.status === "nonaktif" && (
+                      <button type="button" className={`${tombolKecil} !bg-pink`} onClick={() => { setJenisUbah("keluar"); setAlasanKeluar(""); }}>
+                        Tandai keluar
+                      </button>
+                    )}
+                  </div>
                 </div>
               ) : (
                 <p className="text-xs text-muted">Hanya Master yang bisa mengaktifkan lagi siswa ini.</p>

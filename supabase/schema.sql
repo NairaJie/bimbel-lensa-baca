@@ -117,8 +117,13 @@ alter table siswa add column if not exists alasan_keluar text;
 alter table siswa add column if not exists akses_sampai date;
 do $$
 begin
+  -- Status 'nonaktif' (11 Des): berhenti sementara/cuti, akun orang tua tetap aktif, kursi terbuka. Ganti constraint lama.
+  if exists (select 1 from pg_constraint where conname = 'siswa_status_check'
+             and pg_get_constraintdef(oid) not like '%nonaktif%') then
+    alter table siswa drop constraint siswa_status_check;
+  end if;
   if not exists (select 1 from pg_constraint where conname = 'siswa_status_check') then
-    alter table siswa add constraint siswa_status_check check (status in ('aktif', 'lulus', 'keluar'));
+    alter table siswa add constraint siswa_status_check check (status in ('aktif', 'nonaktif', 'lulus', 'keluar'));
   end if;
   if not exists (select 1 from pg_constraint where conname = 'siswa_alasan_keluar_check') then
     alter table siswa add constraint siswa_alasan_keluar_check check (char_length(alasan_keluar) <= 200);

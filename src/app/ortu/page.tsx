@@ -59,7 +59,7 @@ async function Beranda() {
           <div className="rounded-panel bg-lilac-soft px-3 py-2">
             <dt className="text-xs font-bold text-muted">Status</dt>
             <dd className="font-bold text-ink">
-              {data.status === "aktif" ? "Sedang belajar" : data.status === "lulus" ? "Sudah lulus" : "Tidak aktif"}
+              {data.status === "aktif" ? "Sedang belajar" : data.status === "lulus" ? "Sudah lulus" : data.status === "nonaktif" ? "Sedang berhenti sementara" : "Tidak aktif"}
             </dd>
           </div>
           {data.kelas && (

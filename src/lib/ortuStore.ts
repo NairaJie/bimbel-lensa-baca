@@ -11,7 +11,7 @@ import { getJadwalConfig } from "@/lib/slotStore";
 export type BerandaOrtu = {
   namaAnak: string;
   namaPanggilan: string;
-  status: "aktif" | "lulus" | "keluar";
+  status: "aktif" | "nonaktif" | "lulus" | "keluar";
   kelas: string | null;
   pengajar: string | null;
   jam: string | null;

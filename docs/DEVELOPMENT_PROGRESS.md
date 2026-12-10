@@ -17,6 +17,25 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 11 Desember 2026 — Revisi minor batch 1 (dasbor, status, navbar, siswa, slot, ikon)
+
+- **Ringkasan**: urutan Pendaftaran (4 kartu angka seragam + Perlu ditindaklanjuti + Mulai belajar) lalu **Siswa & rapot**
+  (progres rapot periode berjalan, siswa aktif/nonaktif/alumni/keluar, rapot terbit belum dikabari WA, alumni tanpa sertifikat,
+  akun orang tua belum pernah masuk). API `GET /api/admin/ringkasan` (staf). Baris antrean diperbaiki (tombol tidak turun baris).
+- **Konfirmasi dua langkah** ubah status pendaftar ke Mulai belajar / Ditolak / Dibatalkan atau keluar dari Mulai belajar:
+  kotak akibat + centang "sudah memeriksa" + tombol Ya.
+- **Navbar**: CTA jadi **Masuk** + **Daftar** (menggantikan Cek slot); menu penuh mulai 1024 px; /masuk punya peringatan
+  "khusus orang tua siswa" + tautan Daftar / Cek status.
+- **Data Siswa**: impor CSV (pratinjau, lewati yang sudah ada) dan ekspor CSV per status, Master saja; status baru **nonaktif**
+  (skema: constraint `siswa_status_check` ditambah 'nonaktif' — **perlu db:setup di produksi setelah backup**).
+- **Isi Kelas**: tombol ikon Pindah dan Nonaktifkan (alasan wajib + konfirmasi), tanpa hapus.
+- **Jadwal & Slot**: membuka slot melebihi kursi nyata di Isi Kelas minta konfirmasi; angka slot tetap manual (Isi Kelas tidak
+  mengubah slot otomatis).
+- **Tombol ikon** (`TombolIkon` + tooltip) untuk aksi sekunder: Isi Kelas, impor/ekspor Data Siswa, hapus sesi.
+- Uji lokal: ringkasan 401 untuk ortu/anonim; nonaktif tanpa alasan 400, dua kali 409, tidak muncul di Isi Kelas/Kelulusan/grid,
+  aktifkan lagi, nonaktif → keluar (akses 2 tahun); impor galat tanggal/pengajar ditolak, simpan saat galat ditolak, impor ulang
+  dilewati, guru 403; ekspor guru 403; konfirmasi slot muncul. Lint, tsc, build lolos.
+
 ### Log 10 Desember 2026 (lanjutan) — Fitur Could: verifikasi sertifikat QR, cetak massal rapot
 
 - **Verifikasi sertifikat**: PDF sertifikat memuat kode QR + alamat `/sertifikat/cek/<kode>` (kode acak 10 karakter yang sudah
