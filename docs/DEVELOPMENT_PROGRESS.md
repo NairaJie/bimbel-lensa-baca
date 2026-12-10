@@ -17,6 +17,16 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 10 Desember 2026 (lanjutan) — Fitur Could: verifikasi sertifikat QR, cetak massal rapot
+
+- **Verifikasi sertifikat**: PDF sertifikat memuat kode QR + alamat `/sertifikat/cek/<kode>` (kode acak 10 karakter yang sudah
+  dibuat saat terbit). Halaman publik menampilkan "Sertifikat sah", nomor, nama disamarkan (`D*** S***`), dan tanggal lulus;
+  kode salah → "Sertifikat tidak ditemukan"; `noindex`. Nama lengkap tidak pernah dikirim ke halaman ini.
+- **Cetak massal**: di Penilaian, saat satu sesi dipilih dan ada rapot terbit, tombol **Unduh rapot terbit sesi ini (PDF)** →
+  satu PDF, tiap anak mulai di halaman baru, tanda tangan dari salinan masing-masing rapot. API `GET /api/admin/rapot/cetak`.
+- Uji lokal: QR di PDF dipindai `BarcodeDetector` → alamat verifikasi yang benar; halaman sah/tidak ditemukan; cetak tanpa sesi
+  400, cookie ortu 401; PDF massal 2 halaman (2 anak) dicek visual. Lint, tsc, build lolos.
+
 ### Log 10 Desember 2026 (lanjutan) — Grid penilaian satu sesi (UC-R02)
 
 - Menu Penilaian punya dua tampilan: **Per anak** (seperti sebelumnya) dan **Grid satu sesi** (pilih sesi dulu). Baris anak aktif

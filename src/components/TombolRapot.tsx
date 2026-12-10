@@ -4,7 +4,7 @@ import { useState } from "react";
 import { keNomorWa } from "@/lib/formatPendaftar";
 import { unduhBlob } from "@/lib/pdfGambar";
 import { linkWa, pesanRapotTerbit } from "@/lib/pesanWa";
-import { kartuWa, muatGambar, pdfRapot, pdfSertifikat, siapkanFont, type DataSertifikat, type SnapshotRapot } from "@/lib/rapotGambar";
+import { kartuWa, muatGambar, pdfRapot, pdfRapotMassal, pdfSertifikat, siapkanFont, type DataSertifikat, type SnapshotRapot } from "@/lib/rapotGambar";
 
 // Tombol Unduh PDF rapot (staf dan orang tua) dan Kirim WA (staf). Semua dibuat di browser.
 
@@ -135,7 +135,7 @@ export function TombolUnduhSertifikat({ dataUrl, ttdUrl, className, label = "Und
       const [font, ttd] = await Promise.all([siapkanFont(), muatGambar(ttdUrl)]);
       const s = data.sertifikat;
       const bersih = s.nama.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      unduhBlob(pdfSertifikat(s, ttd, font), `sertifikat-${bersih}.pdf`);
+      unduhBlob(pdfSertifikat(s, ttd, font, `${window.location.origin}/sertifikat/cek/${s.kodeVerifikasi}`), `sertifikat-${bersih}.pdf`);
     } catch (e) {
       setGalat(e instanceof Error ? e.message : "Gagal membuat PDF.");
     } finally {
@@ -146,6 +146,41 @@ export function TombolUnduhSertifikat({ dataUrl, ttdUrl, className, label = "Und
     <>
       <button type="button" disabled={sibuk} className={className} onClick={() => void unduh()}>
         {sibuk ? "Menyiapkan PDF..." : label}
+      </button>
+      {galat && <span className="text-xs font-bold text-[#b4235a]">{galat}</span>}
+    </>
+  );
+}
+
+// Unduh semua rapot terbit satu sesi dalam satu PDF (cetak massal).
+export function TombolCetakSesi({ periodeId, sesiId, namaBerkas, className }: { periodeId: string; sesiId: string; namaBerkas: string; className: string }) {
+  const [sibuk, setSibuk] = useState("");
+  const [galat, setGalat] = useState("");
+  async function unduh() {
+    setGalat("");
+    setSibuk("Menyiapkan...");
+    try {
+      const res = await fetch(`/api/admin/rapot/cetak?periode=${periodeId}&sesi=${encodeURIComponent(sesiId)}`, { cache: "no-store" });
+      const data = (await res.json().catch(() => ({}))) as { items?: { id: string; snapshot: SnapshotRapot }[]; error?: string };
+      if (!res.ok || !data.items) throw new Error(data.error || "Gagal memuat rapot.");
+      if (data.items.length === 0) throw new Error("Belum ada rapot terbit di sesi ini.");
+      const font = await siapkanFont();
+      const daftar: { snapshot: SnapshotRapot; ttd: HTMLImageElement | null }[] = [];
+      for (const [i, r] of data.items.entries()) {
+        setSibuk(`Menyiapkan ${i + 1}/${data.items.length}...`);
+        daftar.push({ snapshot: r.snapshot, ttd: await muatGambar(`/api/admin/rapot/${r.id}/ttd`) });
+      }
+      unduhBlob(pdfRapotMassal(daftar, font), namaBerkas);
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : "Gagal membuat PDF.");
+    } finally {
+      setSibuk("");
+    }
+  }
+  return (
+    <>
+      <button type="button" disabled={Boolean(sibuk)} className={className} onClick={() => void unduh()}>
+        {sibuk || "Unduh rapot terbit sesi ini (PDF)"}
       </button>
       {galat && <span className="text-xs font-bold text-[#b4235a]">{galat}</span>}
     </>

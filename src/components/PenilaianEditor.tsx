@@ -4,7 +4,7 @@ import { useRef, useCallback, useEffect, useMemo, useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
 import PenilaianGrid from "@/components/PenilaianGrid";
 import RapotView, { LABEL_NILAI } from "@/components/RapotView";
-import { TombolKirimWa, TombolUnduhRapot } from "@/components/TombolRapot";
+import { TombolCetakSesi, TombolKirimWa, TombolUnduhRapot } from "@/components/TombolRapot";
 import { inputIsi, kartu, pesanGalat, pesanOk, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
 import type { Periode } from "@/lib/periodeStore";
 import type { BarisPenilaian, DetailRapot, Snapshot, StatusNilai } from "@/lib/rapotStore";
@@ -240,9 +240,19 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
                 </button>
               ))}
             </div>
-            <button type="button" disabled={sibuk || siapTerbit === 0} onClick={() => void terbitMassal()} className={tombolUtamaKecil}>
-              {sibuk ? "Menerbitkan..." : `Terbitkan semua yang siap (${siapTerbit})`}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {filterSesi && periode && hitung.terbit > 0 && (
+                <TombolCetakSesi
+                  periodeId={periodeId}
+                  sesiId={filterSesi}
+                  namaBerkas={`rapot-${filterSesi}-${periode.nama.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.pdf`}
+                  className={`${tombolKecil} !bg-lilac-soft`}
+                />
+              )}
+              <button type="button" disabled={sibuk || siapTerbit === 0} onClick={() => void terbitMassal()} className={tombolUtamaKecil}>
+                {sibuk ? "Menerbitkan..." : `Terbitkan semua yang siap (${siapTerbit})`}
+              </button>
+            </div>
           </div>
         </div>
       </div>

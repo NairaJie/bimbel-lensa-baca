@@ -52,7 +52,7 @@ profil guru, berita, testimoni, galeri, QR poster PDF. Database Supabase, deploy
 - [x] Luluskan siswa + peringatan, ringkasan belajar, sertifikat digital PDF + nomor + tanda tangan guru, teks kelulusan diatur Master (UC-L01, L02, L03)
 - [x] Akses alumni 2 tahun + banner 30 hari + pengingat WA dari daftar alumni (UC-L04, N04)
 - [x] Tombol "Masuk orang tua" di header/footer, bagian "Rapot digital" di beranda, cek status menyebut akun ortu, gambar pratinjau tautan umum
-- [ ] Could (belum): verifikasi sertifikat lewat QR, cetak massal rapot satu sesi
+- [x] Could: verifikasi sertifikat lewat QR, cetak massal rapot satu sesi (selesai 10 Des)
 **Selesai jika:** rapot dan sertifikat bisa diunduh PDF, pemberitahuan WA terkirim dengan gambar, alumni dibatasi.
 
 ### Sprint R4 — Impor, uji, rilis · 22–24 Des
@@ -62,7 +62,7 @@ profil guru, berita, testimoni, galeri, QR poster PDF. Database Supabase, deploy
 - [ ] Bersihkan data dummy; cadangkan database; `npm run db:setup` di produksi; deploy Vercel; uji di live (login ortu, guru, admin)
 - [ ] Siapkan skenario UAT: admin (Miss Rina), guru, ± 10 orang tua; kuesioner SUS
 - [ ] Tangkapan layar tiap halaman untuk laporan (versi desktop)
-- [ ] (Could) Verifikasi QR sertifikat, cetak rapot massal
+- [x] (Could) Verifikasi QR sertifikat, cetak rapot massal (10 Des)
 **Selesai jika:** semua Must lolos uji, sudah live, siap UAT.
 
 ## 4. Definition of Done (per fitur)

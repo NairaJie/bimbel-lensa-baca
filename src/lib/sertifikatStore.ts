@@ -59,6 +59,7 @@ export type DataSertifikat = {
   guru: string;
   catatanPenutup: string;
   ringkasan: RingkasanBelajar;
+  kodeVerifikasi: string;
 };
 
 // Daftar untuk menu Kelulusan: anak aktif (calon lulus) dan alumni (lulus/keluar).
@@ -242,6 +243,7 @@ type BarisSertifikat = {
   catatan_penutup: string | null;
   ringkasan: RingkasanBelajar;
   guru: string | null;
+  kode_verifikasi: string;
 };
 
 function keData(r: BarisSertifikat): DataSertifikat {
@@ -253,13 +255,14 @@ function keData(r: BarisSertifikat): DataSertifikat {
     guru: r.guru ?? "",
     catatanPenutup: r.catatan_penutup ?? "",
     ringkasan: r.ringkasan,
+    kodeVerifikasi: r.kode_verifikasi,
   };
 }
 
 // Staf dan orang tua memanggil dengan siswaId; orang tua selalu dari sesi (bukan dari URL), jadi tidak bisa membuka anak lain.
 export async function dataSertifikat(siswaId: string): Promise<DataSertifikat | null> {
   const [r] = await sql()<BarisSertifikat[]>`
-    select s.nama_anak, c.nomor, c.tanggal_lulus::text as tanggal_lulus, c.teks_kelulusan, c.catatan_penutup, c.ringkasan, a.nama as guru
+    select s.nama_anak, c.nomor, c.tanggal_lulus::text as tanggal_lulus, c.teks_kelulusan, c.catatan_penutup, c.ringkasan, a.nama as guru, c.kode_verifikasi
     from sertifikat c join siswa s on s.id = c.siswa_id left join akun a on a.id = c.diterbitkan_oleh
     where c.siswa_id = ${siswaId}`;
   return r ? keData(r) : null;
@@ -274,4 +277,24 @@ export async function sertifikatOrtu(siswaId: string): Promise<RingkasSertifikat
   const [r] = await sql()<{ nomor: string; tanggal_lulus: string }[]>`
     select nomor, tanggal_lulus::text as tanggal_lulus from sertifikat where siswa_id = ${siswaId}`;
   return r ? { nomor: r.nomor, tanggalLulus: r.tanggal_lulus } : null;
+}
+
+// Verifikasi publik lewat kode QR (UC-L02, Could). Hanya data minimal; nama disamarkan ("Raka Adi" → "R*** A***").
+export type HasilVerifikasi = { nomor: string; namaSamar: string; tanggalLulus: string };
+
+export function samarkanNama(nama: string): string {
+  return nama
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((k) => `${k[0].toUpperCase()}***`)
+    .join(" ");
+}
+
+export async function verifikasiSertifikat(kode: string): Promise<HasilVerifikasi | null> {
+  if (!/^[A-Za-z0-9_-]{10}$/.test(kode)) return null;
+  const [r] = await sql()<{ nomor: string; nama_anak: string; tanggal_lulus: string }[]>`
+    select c.nomor, s.nama_anak, c.tanggal_lulus::text as tanggal_lulus
+    from sertifikat c join siswa s on s.id = c.siswa_id where c.kode_verifikasi = ${kode}`;
+  return r ? { nomor: r.nomor, namaSamar: samarkanNama(r.nama_anak), tanggalLulus: r.tanggal_lulus } : null;
 }

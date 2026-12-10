@@ -720,3 +720,11 @@ export async function simpanGrid(periodeId: string, sesiId: string, perubahan: u
   }
   return hasil;
 }
+
+// Snapshot semua rapot terbit satu sesi di satu periode, urut nama (cetak massal, UC-R10 Could).
+export async function snapshotSesi(periodeId: string, sesiId: string): Promise<{ id: string; snapshot: Snapshot }[]> {
+  return sql()<{ id: string; snapshot: Snapshot }[]>`
+    select r.id, r.snapshot from rapot r join siswa s on s.id = r.siswa_id
+    where r.periode_id = ${periodeId} and s.sesi_id = ${sesiId} and r.status = 'terbit' and r.snapshot is not null
+    order by lower(s.nama_anak)`;
+}

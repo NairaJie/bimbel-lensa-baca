@@ -3,6 +3,7 @@
 import { kontak, lembaga } from "@/content/lembaga";
 import { KERTAS, pdfDariJpeg, type HalamanJpeg } from "@/lib/pdfGambar";
 import type { ItemLinimasa } from "@/lib/perkembangan";
+import { buatMatriksQr } from "@/lib/qr";
 
 export type Font = { judul: string; isi: string };
 type Ctx = CanvasRenderingContext2D;
@@ -188,7 +189,7 @@ const keJpeg = (k: HTMLCanvasElement): HalamanJpeg => ({ jpegDataUrl: k.toDataUR
 
 const A4P = { w: 1240, h: 1754 };
 
-export function pdfRapot(s: SnapshotRapot, ttd: HTMLImageElement | null, f: Font): Blob {
+function halamanRapot(s: SnapshotRapot, ttd: HTMLImageElement | null, f: Font): HTMLCanvasElement[] {
   const tepi = 90;
   const lebarIsi = A4P.w - tepi * 2;
   const batasBawah = A4P.h - 110;
@@ -340,7 +341,19 @@ export function pdfRapot(s: SnapshotRapot, ttd: HTMLImageElement | null, f: Font
     cc.textAlign = "left";
   });
 
-  return pdfDariJpeg(halaman.map(keJpeg), KERTAS.a4);
+  return halaman;
+}
+
+export function pdfRapot(s: SnapshotRapot, ttd: HTMLImageElement | null, f: Font): Blob {
+  return pdfDariJpeg(halamanRapot(s, ttd, f).map(keJpeg), KERTAS.a4);
+}
+
+// Cetak massal (UC-R10, Could): banyak rapot dalam satu PDF, tiap rapot mulai di halaman baru.
+// Halaman diubah ke JPEG satu per satu supaya memori kanvas tidak menumpuk.
+export function pdfRapotMassal(daftar: { snapshot: SnapshotRapot; ttd: HTMLImageElement | null }[], f: Font): Blob {
+  const jpeg: HalamanJpeg[] = [];
+  for (const r of daftar) for (const h of halamanRapot(r.snapshot, r.ttd, f)) jpeg.push(keJpeg(h));
+  return pdfDariJpeg(jpeg, KERTAS.a4);
 }
 
 // ------------------------------------------------------------------------------------------------------------------
@@ -452,11 +465,12 @@ export type DataSertifikat = {
   guru: string;
   catatanPenutup: string;
   ringkasan: RingkasanBelajar;
+  kodeVerifikasi: string;
 };
 
 const A4L = { w: 1754, h: 1240 };
 
-export function pdfSertifikat(d: DataSertifikat, ttd: HTMLImageElement | null, f: Font): Blob {
+export function pdfSertifikat(d: DataSertifikat, ttd: HTMLImageElement | null, f: Font, urlVerifikasi: string): Blob {
   const halaman: HTMLCanvasElement[] = [];
 
   // Halaman 1: sertifikat
@@ -501,6 +515,22 @@ export function pdfSertifikat(d: DataSertifikat, ttd: HTMLImageElement | null, f
     c.textAlign = "left";
     const tempat = kota();
     tandaTangan(c, f, ttd, d.guru, A4L.w - 420, 850, "Guru,", `${tempat ? `${tempat}, ` : ""}${tglPanjang(d.tanggalLulus)}`);
+
+    // Kode QR verifikasi (kiri bawah): membuka halaman publik "Sertifikat sah" dengan nama disamarkan.
+    const m = buatMatriksQr(urlVerifikasi);
+    const sisi = 190;
+    const modul = sisi / m.length;
+    const qx = 140;
+    const qy = 880;
+    c.fillStyle = "#ffffff";
+    c.fillRect(qx - 24, qy - 24, sisi + 48, sisi + 48); // tepi kosong (quiet zone) supaya mudah dipindai
+    c.fillStyle = W.tinta;
+    m.forEach((baris, r) => baris.forEach((isi, k) => isi && c.fillRect(qx + k * modul, qy + r * modul, Math.ceil(modul), Math.ceil(modul))));
+    c.fillStyle = W.redup;
+    c.font = `500 17px ${f.isi}`;
+    c.fillText("Pindai untuk cek keaslian", qx + sisi + 22, qy + 70);
+    c.font = `400 15px ${f.isi}`;
+    c.fillText(urlVerifikasi.replace(/^https?:\/\//, ""), qx + sisi + 22, qy + 98);
   }
 
   // Halaman 2: ringkasan belajar
