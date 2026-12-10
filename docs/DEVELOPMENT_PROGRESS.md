@@ -17,6 +17,20 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 10 Desember 2026 (lanjutan) — Grid penilaian satu sesi (UC-R02)
+
+- Menu Penilaian punya dua tampilan: **Per anak** (seperti sebelumnya) dan **Grid satu sesi** (pilih sesi dulu). Baris anak aktif
+  di sesi, kolom kemampuan aktif; klik sel berganti – → Tercapai → Belum → –; klik judul kolom = tandai Tercapai untuk semua anak
+  (dengan konfirmasi); menurunkan Tercapai dari periode lalu minta konfirmasi; perubahan bergaris ungu sampai **Simpan**, ada
+  Batalkan dan peringatan saat meninggalkan halaman. Rapot terbit/dilewati dan periode ditutup (guru) terkunci di grid; catatan
+  guru dan terbit tetap lewat panel per anak (klik nama).
+- API `GET/POST /api/admin/rapot/grid` (`gridSesi`, `simpanGrid` di `rapotStore.ts`). Simpan per anak memakai `simpanRapot`
+  (cek versi), draf dibuat otomatis untuk anak yang belum dimulai (Tercapai periode lalu terbawa). Satu anak gagal tidak
+  menggagalkan anak lain; yang gagal dilaporkan dan perubahannya tetap di layar.
+- Uji lokal: tanpa sesi 400, tanpa login 401, simpan 2 anak baru → draf; versi lama → gagal dengan nama pengubah; anak dari sesi
+  lain ditolak; status tidak valid ditolak sebelum draf dibuat; klik sel, tandai satu kolom, dan simpan di browser.
+  Lint, tsc, build lolos.
+
 ### Log 10 Desember 2026 (lanjutan) — Sprint R3 (PDF, WA, grafik, kelulusan)
 
 - **Skema**: tabel `sertifikat` (nomor unik `LB/<tahun>/<urut>`, tanggal lulus, `ringkasan` jsonb dibekukan saat terbit,

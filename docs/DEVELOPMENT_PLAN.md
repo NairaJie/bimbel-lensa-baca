@@ -56,6 +56,7 @@ profil guru, berita, testimoni, galeri, QR poster PDF. Database Supabase, deploy
 **Selesai jika:** rapot dan sertifikat bisa diunduh PDF, pemberitahuan WA terkirim dengan gambar, alumni dibatasi.
 
 ### Sprint R4 — Impor, uji, rilis · 22–24 Des
+- [x] Grid penilaian satu sesi (UC-R02, Should; sisa dari R2), selesai 10 Des
 - [x] ~~Impor Excel (UC-S03)~~ dihapus 10 Des: Data Siswa jadi data master, Isi Kelas tampilan + pindah sesi + jadwal PDF
 - [ ] Uji semua skenario RAPOT_SPEC bagian 10, terutama IDOR dan hak akses guru
 - [ ] Bersihkan data dummy; cadangkan database; `npm run db:setup` di produksi; deploy Vercel; uji di live (login ortu, guru, admin)

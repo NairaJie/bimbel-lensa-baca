@@ -617,3 +617,106 @@ export async function ttdRapotOrtu(rapotId: string, siswaId: string): Promise<Bu
     select ttd_terbit from rapot where id = ${rapotId} and siswa_id = ${siswaId} and status = 'terbit'`;
   return r?.ttd_terbit ?? null;
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Grid satu sesi (UC-R02): baris anak aktif di sesi, kolom indikator aktif. Hanya draf (atau belum dimulai) yang
+// bisa diisi dari grid; rapot terbit/dilewati tampil terkunci dan diubah lewat panel per anak.
+// ---------------------------------------------------------------------------------------------------------------
+
+export type KolomGrid = { id: string; judul: string; kelompok: string | null };
+export type BarisGrid = {
+  siswaId: string;
+  namaAnak: string;
+  rapotId: string | null;
+  status: StatusRapot | null;
+  versi: number | null;
+  nilai: Record<string, StatusNilai>; // belum dimulai: berisi bawaan (Tercapai dari rapot terbit lalu)
+  tercapaiLalu: string[]; // indikator yang Tercapai di rapot terbit lalu (untuk konfirmasi menurunkan)
+  bolehUbah: boolean;
+  alasanTerkunci: string | null;
+};
+export type DataGrid = { periode: { id: string; nama: string; ditutup: boolean }; kolom: KolomGrid[]; baris: BarisGrid[] };
+
+export async function gridSesi(periodeId: string, sesiId: string, oleh: SesiStaf): Promise<DataGrid> {
+  return sql().begin(async (tx) => {
+    const periode = await ambilPeriode(tx, periodeId);
+    const kolom = await tx<KolomGrid[]>`
+      select id, judul, kelompok from indikator where aktif order by urutan, dibuat_pada`;
+    const siswa = await tx<{ id: string; nama_anak: string; rapot_id: string | null; status: StatusRapot | null; versi: number | null }[]>`
+      select s.id, s.nama_anak, r.id as rapot_id, r.status, r.versi
+      from siswa s left join rapot r on r.siswa_id = s.id and r.periode_id = ${periodeId}
+      where s.sesi_id = ${sesiId} and s.status = 'aktif'
+      order by lower(s.nama_anak)`;
+    const baris: BarisGrid[] = [];
+    for (const s of siswa) {
+      const lalu = await nilaiTerbitLalu(tx, s.id, periode.mulai);
+      const tercapaiLalu = [...lalu].filter(([, v]) => v === "tercapai").map(([k]) => k);
+      const nilai: Record<string, StatusNilai> = {};
+      if (s.rapot_id) {
+        const rows = await tx<{ indikator_id: string; status: StatusNilai }[]>`
+          select indikator_id, status from nilai where rapot_id = ${s.rapot_id}`;
+        for (const r of rows) nilai[r.indikator_id] = r.status;
+      }
+      for (const k of kolom) {
+        if (!nilai[k.id]) nilai[k.id] = lalu.get(k.id) === "tercapai" ? "tercapai" : "belum_dinilai";
+      }
+      const status = s.status ?? "draf";
+      let alasan = kunci(status, periode, oleh);
+      if (!alasan && s.status === "terbit") alasan = "Sudah terbit. Ubah lewat panel per anak.";
+      baris.push({
+        siswaId: s.id,
+        namaAnak: s.nama_anak,
+        rapotId: s.rapot_id,
+        status: s.status,
+        versi: s.versi,
+        nilai,
+        tercapaiLalu,
+        bolehUbah: alasan === null,
+        alasanTerkunci: alasan,
+      });
+    }
+    return { periode: { id: periode.id, nama: periode.nama, ditutup: periode.ditutup }, kolom, baris };
+  });
+}
+
+export type HasilSimpanGrid = { tersimpan: number; gagal: { siswaId: string; namaAnak: string; pesan: string }[] };
+
+// Simpan perubahan grid. Tiap anak disimpan sendiri-sendiri (draf dibuat bila belum ada); bila satu anak gagal
+// (mis. diubah guru lain → versi bentrok), anak lain tetap tersimpan dan yang gagal dilaporkan.
+export async function simpanGrid(periodeId: string, sesiId: string, perubahan: unknown, oleh: SesiStaf): Promise<HasilSimpanGrid> {
+  if (!Array.isArray(perubahan) || perubahan.length === 0 || perubahan.length > 60) throw new RapotError("Data grid tidak valid.");
+  const hasil: HasilSimpanGrid = { tersimpan: 0, gagal: [] };
+  for (const p of perubahan as { siswaId?: unknown; versi?: unknown; nilai?: unknown }[]) {
+    const siswaId = typeof p?.siswaId === "string" && /^[0-9a-f-]{36}$/i.test(p.siswaId) ? p.siswaId : null;
+    if (!siswaId) throw new RapotError("Data grid tidak valid.");
+    const n = p.nilai;
+    if (typeof n !== "object" || n === null || Array.isArray(n) || !Object.values(n).every((v) => STATUS_NILAI.includes(v as StatusNilai))) {
+      throw new RapotError("Status nilai tidak valid.");
+    }
+    const [s] = await sql()<{ nama_anak: string; sesi_id: string; status: string }[]>`
+      select nama_anak, sesi_id, status from siswa where id = ${siswaId}`;
+    if (!s || s.sesi_id !== sesiId || s.status !== "aktif") {
+      hasil.gagal.push({ siswaId, namaAnak: s?.nama_anak ?? "-", pesan: "Anak ini tidak lagi aktif di sesi ini." });
+      continue;
+    }
+    try {
+      let versi = p.versi;
+      if (versi === null || versi === undefined) {
+        // Belum dimulai di layar guru. Bila ternyata guru lain sudah membuat draf, anggap bentrok supaya tidak menimpa.
+        const [ada] = await sql()`select 1 from rapot where siswa_id = ${siswaId} and periode_id = ${periodeId}`;
+        if (ada) throw new RapotError("Rapot anak ini baru dibuat pengguna lain. Muat ulang grid.", 409);
+        versi = (await bukaRapot(siswaId, periodeId, oleh)).versi;
+      }
+      const [r] = await sql()<{ id: string; status: StatusRapot }[]>`
+        select id, status from rapot where siswa_id = ${siswaId} and periode_id = ${periodeId}`;
+      if (!r) throw new RapotError("Rapot tidak ditemukan.", 404);
+      if (r.status !== "draf") throw new RapotError("Rapot sudah terbit atau dilewati. Ubah lewat panel per anak.", 409);
+      await simpanRapot(r.id, { versi, nilai: p.nilai }, oleh);
+      hasil.tersimpan += 1;
+    } catch (e) {
+      if (e instanceof RapotError && e.status < 500) hasil.gagal.push({ siswaId, namaAnak: s.nama_anak, pesan: e.message });
+      else throw e;
+    }
+  }
+  return hasil;
+}

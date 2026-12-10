@@ -2,6 +2,7 @@
 
 import { useRef, useCallback, useEffect, useMemo, useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
+import PenilaianGrid from "@/components/PenilaianGrid";
 import RapotView, { LABEL_NILAI } from "@/components/RapotView";
 import { TombolKirimWa, TombolUnduhRapot } from "@/components/TombolRapot";
 import { inputIsi, kartu, pesanGalat, pesanOk, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
@@ -53,6 +54,8 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
   const [filterStatus, setFilterStatus] = useState<FilterStatus>("");
   const [cari, setCari] = useState("");
   const [bukaSiswa, setBukaSiswa] = useState<string | null>(null);
+  const [mode, setMode] = useState<"anak" | "grid">("anak");
+  const [versiGrid, setVersiGrid] = useState(0);
 
   const sesiPerId = useMemo(() => new Map(config.sesi.map((s) => [s.id, s] as const)), [config]);
   const labelSesi = useCallback(
@@ -256,6 +259,36 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
       )}
       {info && <p className={pesanOk} role="status">{info}</p>}
 
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex gap-1 rounded-full bg-white p-1 shadow-card" role="tablist" aria-label="Tampilan penilaian">
+          {(["anak", "grid"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="tab"
+              aria-selected={mode === m}
+              onClick={() => setMode(m)}
+              className={`cursor-pointer rounded-full px-4 py-2 text-xs font-bold ${mode === m ? "bg-violet text-white" : "text-muted hover:text-ink"}`}
+            >
+              {m === "anak" ? "Per anak" : "Grid satu sesi"}
+            </button>
+          ))}
+        </div>
+        {mode === "grid" && !filterSesi && <span className="text-xs font-bold text-muted">Pilih satu sesi di atas untuk membuka grid.</span>}
+      </div>
+
+      {mode === "grid" ? (
+        filterSesi && periodeId ? (
+          <PenilaianGrid
+            key={`${periodeId}-${filterSesi}-${versiGrid}`}
+            periodeId={periodeId}
+            sesiId={filterSesi}
+            onTidakSah={onTidakSah}
+            onTersimpan={() => void muatDaftar()}
+            onBukaAnak={(id) => setBukaSiswa(id)}
+          />
+        ) : null
+      ) : (
       <div className={`${kartu} overflow-x-auto`}>
         <div className="mb-2 flex justify-end">
           <input type="search" placeholder="Cari nama anak atau orang tua" value={cari} onChange={(e) => setCari(e.target.value)} className={`${inputIsi} !mt-0 sm:max-w-xs`} />
@@ -330,6 +363,7 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
           </tbody>
         </table>
       </div>
+      )}
 
       {bukaSiswa && periodeId && (
         <PanelRapot
@@ -342,6 +376,7 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
           onTutup={() => {
             setBukaSiswa(null);
             void muatDaftar();
+            setVersiGrid((v) => v + 1);
           }}
           onBerubah={() => void muatDaftar()}
           onTidakSah={onTidakSah}
