@@ -47,3 +47,23 @@ export function kirimPng(png: Buffer): NextResponse {
     headers: { "Content-Type": "image/png", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" },
   });
 }
+
+// Gambar pribadi (bukti bayar, QRIS): tidak boleh disimpan cache bersama.
+export function kirimGambar(g: { tipe: "jpg" | "png" | "webp"; isi: Buffer } | null): NextResponse {
+  if (!g) return NextResponse.json({ error: "Gambar tidak ditemukan." }, { status: 404, headers: TANPA_CACHE });
+  return new NextResponse(new Uint8Array(g.isi), {
+    headers: {
+      "Content-Type": g.tipe === "jpg" ? "image/jpeg" : `image/${g.tipe}`,
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
+// Isi mentah dengan batas ukuran. Ukuran diperiksa lagi setelah dibaca karena content-length bisa tidak ada atau salah.
+export async function bacaBiner(request: Request, batas: number, pesan: string): Promise<Buffer> {
+  if (Number(request.headers.get("content-length") ?? 0) > batas) throw new GalatPermintaan(pesan, 413);
+  const isi = Buffer.from(await request.arrayBuffer());
+  if (isi.length > batas) throw new GalatPermintaan(pesan, 413);
+  return isi;
+}

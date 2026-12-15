@@ -355,3 +355,47 @@ begin
     revoke all on konsultasi from authenticated;
   end if;
 end $$;
+
+-- =====================================================================================================================
+-- Pembayaran SPP (UC-B, 15 Des 2026). Hanya pencatatan status, tanpa payment gateway. Pengaturan (tanggal jatuh tempo, bulan
+-- mulai, rekening) ada di app_settings key 'spp', gambar QRIS di key 'spp_qris'.
+-- =====================================================================================================================
+-- SPP khusus per anak; null = ikut nominal di Konten Website, 0 = bebas SPP.
+alter table siswa add column if not exists spp_khusus int check (spp_khusus between 0 and 10000000);
+
+-- bulan: tanggal 1 bulan yang ditagih. nominal dan jatuh_tempo disalin saat tagihan dibuat, jadi tidak ikut berubah.
+-- Status telat tidak disimpan: status 'belum' dan jatuh_tempo sudah lewat. versi: mencegah dua perubahan saling menimpa.
+create table if not exists tagihan_spp (
+  id uuid primary key default gen_random_uuid(),
+  siswa_id uuid not null references siswa(id) on delete cascade, -- anak dengan riwayat pembayaran tidak bisa dihapus (siswaStore)
+  bulan date not null check (extract(day from bulan) = 1),
+  nominal int not null check (nominal between 0 and 10000000),
+  jatuh_tempo date not null,
+  status text not null default 'belum' check (status in ('belum', 'menunggu', 'lunas', 'bebas')),
+  metode text check (metode in ('cash', 'qris', 'transfer')),
+  dibayar_pada date,
+  bukti bytea,
+  bukti_tipe text check (bukti_tipe in ('jpg', 'png', 'webp')),
+  alasan text check (char_length(alasan) <= 200), -- alasan ditolak, dibebaskan, atau pelunasan dibatalkan; terlihat orang tua
+  diingatkan_pada timestamptz,
+  versi int not null default 1,
+  diubah_oleh uuid references akun(id),
+  dibuat_pada timestamptz not null default now(),
+  diubah_pada timestamptz not null default now(),
+  unique (siswa_id, bulan),
+  check (status not in ('menunggu', 'lunas') or (metode is not null and dibayar_pada is not null))
+);
+-- kelompok: beberapa bulan yang dibayar sekaligus dengan satu pembayaran (UC-B08). null = dibayar sendiri.
+alter table tagihan_spp add column if not exists kelompok uuid;
+create index if not exists tagihan_spp_bulan_idx on tagihan_spp (bulan, status);
+
+alter table tagihan_spp enable row level security;
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke all on tagihan_spp from anon;
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    revoke all on tagihan_spp from authenticated;
+  end if;
+end $$;

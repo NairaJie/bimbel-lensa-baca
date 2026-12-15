@@ -218,6 +218,9 @@ export async function ubahSiswa(id: string, input: InputSiswa, kapasitas: Kapasi
 async function punyaRiwayat(tx: Tx, id: string): Promise<boolean> {
   const [a] = await tx<{ n: number }[]>`select count(*)::int as n from akun where siswa_id = ${id}`;
   if (a.n > 0) return true;
+  // Pembayaran SPP yang sudah tercatat juga riwayat; tagihan yang belum dibayar ikut terhapus bersama anaknya.
+  const [b] = await tx<{ n: number }[]>`select count(*)::int as n from tagihan_spp where siswa_id = ${id} and status in ('menunggu', 'lunas')`;
+  if (b.n > 0) return true;
   const [t] = await tx<{ ada: boolean }[]>`select to_regclass('public.rapot') is not null as ada`;
   if (!t.ada) return false;
   const [r] = await tx.unsafe<{ n: number }[]>(`select count(*)::int as n from rapot where siswa_id = $1`, [id]);
@@ -229,7 +232,7 @@ export async function hapusSiswa(id: string): Promise<void> {
   if (!POLA_UUID.test(id)) throw new SiswaError("Data anak tidak ditemukan.", 404);
   await sql().begin(async (tx) => {
     if (await punyaRiwayat(tx, id)) {
-      throw new SiswaError("Anak ini sudah punya akun orang tua atau rapot, jadi tidak bisa dihapus. Pakai Tandai keluar.", 409);
+      throw new SiswaError("Anak ini sudah punya akun orang tua, rapot, atau riwayat pembayaran, jadi tidak bisa dihapus. Pakai Tandai keluar.", 409);
     }
     const rows = await tx`delete from siswa where id = ${id} returning id`;
     if (rows.length === 0) throw new SiswaError("Data anak tidak ditemukan.", 404);

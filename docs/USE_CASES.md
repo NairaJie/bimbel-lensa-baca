@@ -33,6 +33,7 @@ flowchart LR
   O --- UO2[Lihat rapot & riwayat]
   O --- UO3[Lihat grafik & catatan guru]
   O --- UO4[Unduh PDF rapot & sertifikat]
+  O --- UO5[Lihat tagihan SPP & kirim bukti bayar]
   G([Guru]) --- UG1[Kelola pendaftaran]
   G --- UG2[Isi nilai & catatan]
   G --- UG3[Terbitkan rapot & kirim WA]
@@ -42,6 +43,7 @@ flowchart LR
   A --- UA3[Kelola indikator & periode]
   A --- UA4[Kelola konten website]
   A --- UA5[Kelola data master anak]
+  A --- UA6[Kelola pembayaran SPP]
 ```
 
 ---
@@ -297,6 +299,59 @@ Tindak lanjut rapot. Pengajuannya online lewat akun, konsultasinya tatap muka di
 
 ---
 
+## 9b. Pembayaran SPP (UC-B) [KEPUTUSAN 15 Des]
+
+Hanya mencatat status. Uang tetap dibayar di luar sistem (cash, QRIS, atau transfer); tidak ada payment gateway.
+
+### UC-B01 Atur pembayaran SPP — Must (admin)
+- Satu tanggal jatuh tempo untuk semua anak (1–28), bulan pertama yang ditagih, rekening, dan gambar QRIS. Nominal memakai SPP di Konten Website.
+- Penagihan **belum berjalan sampai admin menyimpan pengaturan ini**, supaya data rekening tidak perlu dikarang dan anak lama tidak langsung Telat.
+- Bulan pertama hanya bisa dipilih yang jatuh temponya belum lewat, dan terkunci setelah tagihan pertama dibuat.
+
+### UC-B02 Tagihan bulanan otomatis — Must
+- Dibuat 7 hari sebelum jatuh tempo untuk semua anak aktif, saat halaman SPP dibuka (tanpa penjadwal). Bulan yang terlewat disusulkan.
+- Anak baru ditagih mulai bulan setelah bulan masuknya. Anak nonaktif, keluar, atau lulus tidak ditagih.
+- Nominal dan jatuh tempo disalin saat tagihan dibuat; perubahan pengaturan tidak mengubah tagihan lama.
+
+### UC-B03 Lihat tagihan — Must (orang tua)
+- Beranda menampilkan nominal, jatuh tempo, status (Belum dibayar, Telat, Sedang dicek, Lunas, Dibebaskan), cara bayar, dan riwayat. Hanya anak sendiri.
+
+### UC-B04 Bayar dan kirim bukti — Must (orang tua)
+- Transfer/QRIS: pilih cara bayar, unggah foto bukti (wajib), status jadi Sedang dicek, lalu ada tombol WA ke Miss Rina. Bukti bisa diganti sebelum dicek.
+- Cash: bayar di bimbel, admin yang mencatat lunas.
+
+### UC-B05 Pengingat dan peringatan — Must
+- Banner di beranda orang tua mulai H-7, berubah jadi peringatan setelah lewat jatuh tempo. Tidak ada denda dan rapot tetap bisa dibuka.
+- Admin bisa mengingatkan lewat WA (klik manual per anak); bulan sebelumnya yang belum dibayar ikut disebut.
+
+### UC-B06 Cek dan catat pembayaran — Must (admin saja, guru tidak punya akses)
+- Terima bukti → Lunas; tolak dengan alasan → orang tua bisa kirim ulang. Catat cash/transfer/QRIS langsung jadi Lunas.
+- Ubah nominal per anak atau bebaskan satu bulan (dengan alasan), bisa diberlakukan untuk bulan berikutnya. Lunas bisa dibatalkan dengan alasan.
+- Semua perubahan tercatat di log. Anak dengan riwayat pembayaran tidak bisa dihapus.
+
+### UC-B07 Pilih bulan dan catat manual — Must (admin) [KEPUTUSAN 15 Des]
+- Bulan dipilih lewat kalender bulan dan tahun (bukan dropdown), ke belakang maupun ke depan. Tiap bulan diberi tanda: perlu dicek, belum bayar, atau lunas.
+- Di bulan mana saja, anak aktif yang belum punya catatan bisa dicatat satu atau banyak sekaligus: sudah bayar (cara bayar, tanggal) atau belum bayar;
+  nominal boleh berbeda dari SPP sekarang. Daftar tidak disaring dari tanggal masuk.
+- Orang tua hanya melihat yang sudah dicatat. Yang belum dicatat tidak dianggap telat.
+- Salah catat di luar tagihan otomatis bisa dihapus, kecuali sudah ada bukti dari orang tua. Tagihan otomatis hanya bisa dibatalkan lunasnya.
+
+### UC-B08 Bayar beberapa bulan sekaligus — Must [KEPUTUSAN 15 Des]
+- Satu pembayaran untuk 1–12 bulan, termasuk bulan depan (bayar di muka). Admin mencatat bulan berurutan; bila salah satu bulan sudah dicatat, semuanya batal disimpan.
+- Orang tua memilih jumlah bulan, melihat totalnya, dan mengirim satu bukti. Bila tidak ada tagihan, ada tombol Bayar SPP lebih awal. Bulan lama yang belum
+  dicatat admin tidak ditawarkan.
+- Admin cukup sekali menerima atau menolak untuk semua bulan. Bila ditolak, bulan depan yang ikut terkirim dihapus lagi dan tagihan berjalan kembali Belum bayar.
+- Bulan yang sudah dibayar di muka tidak ditagih lagi saat tagihan otomatis dibuat.
+
+### UC-B09 Rekap SPP tahunan — Must (admin) [KEPUTUSAN 15 Des]
+- Tab Tahunan: satu baris per anak, satu kolom per bulan. Centang = sudah bayar, silang = belum bayar, jam = perlu dicek, garis = dibebaskan, kotak kosong = belum dicatat.
+- Jangka waktu satu tahun (Januari–Desember) atau rentang bulan pilihan, paling panjang 24 bulan.
+- Di ujung baris ada total yang sudah dibayar dan jumlah bulannya; di bawah ada total per bulan dan total semua. Hanya yang lunas dihitung.
+- Tanda silang dan kotak kosong bisa diklik untuk mencatat pembayaran; tanda lain membuka bulan itu di tab Bulanan.
+- Berisi semua anak aktif, ditambah anak tidak aktif yang punya catatan di rentang itu.
+
+---
+
 ## 10. Modul lama yang terdampak
 
 | Modul | Perubahan |
@@ -316,3 +371,6 @@ Semua [TANYA] sudah dijawab user (10 Des 2026): kelompok indikator dipakai; peri
 notifikasi cukup WA (tanpa email); login orang tua pakai username; sertifikat digital dengan tanda tangan digital guru.
 Yang masih bisa dikonfirmasi ke Miss Rina tanpa menahan development: teks kelulusan resmi, tanggal periode pertama.
 Semua [DEFAULT] dipakai bila tidak ada keberatan.
+
+[TANYA] Miss Rina untuk SPP (15 Des): tanggal jatuh tempo tiap bulan, nomor rekening dan atas nama, gambar QRIS, bulan pertama yang ditagih.
+[TANYA] Bu Fara: pencatatan pembayaran SPP adalah tambahan di luar scope revisi 10 Des.

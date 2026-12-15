@@ -16,6 +16,7 @@ import KelasEditor from "@/components/KelasEditor";
 import KotakAkunOrtu, { type InfoAkunOrtu } from "@/components/KotakAkunOrtu";
 import IndikatorPeriodeEditor from "@/components/IndikatorPeriodeEditor";
 import KonsultasiEditor from "@/components/KonsultasiEditor";
+import SppEditor from "@/components/SppEditor";
 import KelulusanEditor from "@/components/KelulusanEditor";
 import LogView from "@/components/LogView";
 import PenilaianEditor from "@/components/PenilaianEditor";
@@ -60,7 +61,8 @@ type MenuAdmin =
   | "penilaian"
   | "konsultasi"
   | "indikator"
-  | "kelulusan";
+  | "kelulusan"
+  | "spp";
 
 // Menu yang boleh dibuka guru (UC-A07). Menu lain disembunyikan dan juga ditolak di server (403).
 const MENU_GURU: MenuAdmin[] = ["ringkasan", "pendaftaran", "kelas", "siswa", "kelulusan", "penilaian", "konsultasi", "profil"];
@@ -136,6 +138,7 @@ export default function AdminDashboard({
   const [items, setItems] = useState<Pendaftar[]>(initialItems);
   const [ringkasanR, setRingkasanR] = useState<RingkasanRapot | null>(null);
   const [konsultasiMenunggu, setKonsultasiMenunggu] = useState(0);
+  const [sppMenunggu, setSppMenunggu] = useState(0);
   const [notifs, setNotifs] = useState<NotifikasiAdmin[]>(initialNotifs);
   const [config, setConfig] = useState<JadwalConfig>(initialConfig);
   const [konten, setKonten] = useState<Konten>(initialKonten);
@@ -326,9 +329,10 @@ export default function AdminDashboard({
         if (resN.ok) setNotifs(((await resN.json()) as { items: NotifikasiAdmin[] }).items);
         if (resS.ok) setConfig(((await resS.json()) as { config: JadwalConfig }).config);
         if (resR.ok) {
-          const d = (await resR.json()) as { ringkasan: RingkasanRapot; konsultasiMenunggu: number };
+          const d = (await resR.json()) as { ringkasan: RingkasanRapot; konsultasiMenunggu: number; sppMenunggu: number };
           setRingkasanR(d.ringkasan);
           setKonsultasiMenunggu(d.konsultasiMenunggu);
+          setSppMenunggu(d.sppMenunggu);
         }
       } catch {
         if (!silent) setPesanError("Gagal memuat ulang data dari server.");
@@ -344,10 +348,11 @@ export default function AdminDashboard({
     let batal = false;
     fetch("/api/admin/ringkasan", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { ringkasan: RingkasanRapot; konsultasiMenunggu: number } | null) => {
+      .then((d: { ringkasan: RingkasanRapot; konsultasiMenunggu: number; sppMenunggu: number } | null) => {
         if (batal || !d) return;
         setRingkasanR(d.ringkasan);
         setKonsultasiMenunggu(d.konsultasiMenunggu);
+        setSppMenunggu(d.sppMenunggu);
       })
       .catch(() => {});
     return () => {
@@ -602,6 +607,18 @@ export default function AdminDashboard({
       ),
     },
     {
+      id: "spp",
+      label: "Pembayaran SPP",
+      jumlah: sppMenunggu || undefined,
+      badgeTone: "bg-lemon text-ink",
+      ikon: (
+        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+          <rect x="2.5" y="5" width="15" height="11" rx="2.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M2.5 8.5h15M5.5 12.8h3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      ),
+    },
+    {
       id: "indikator",
       label: "Indikator & Periode",
       ikon: (
@@ -660,7 +677,7 @@ export default function AdminDashboard({
   const kelompokMenu: { id: string; judul: string | null; menu: typeof navMenu }[] = [
     { id: "utama", judul: null, menu: navMenu.filter((m) => m.id === "ringkasan") },
     { id: "pendaftaran", judul: "Pendaftaran", menu: navMenu.filter((m) => ["pendaftaran", "jadwal", "qr"].includes(m.id)) },
-    { id: "siswa", judul: "Siswa & Kelas", menu: navMenu.filter((m) => ["kelas", "siswa", "kelulusan"].includes(m.id)) },
+    { id: "siswa", judul: "Siswa & Kelas", menu: navMenu.filter((m) => ["kelas", "siswa", "spp", "kelulusan"].includes(m.id)) },
     { id: "rapot", judul: "Rapot", menu: navMenu.filter((m) => ["penilaian", "konsultasi", "indikator"].includes(m.id)) },
     { id: "konten", judul: "Konten Website", menu: navMenu.filter((m) => ["konten", "guru", "berita", "testimoni"].includes(m.id)) },
     { id: "pengaturan", judul: "Pengaturan", menu: navMenu.filter((m) => ["profil", "akun", "log"].includes(m.id)) },
@@ -700,6 +717,10 @@ export default function AdminDashboard({
     konsultasi: {
       judul: "Konsultasi",
       subjudul: "Jawab pengajuan orang tua setelah pembagian rapot, atau ajukan konsultasi ke orang tua kapan saja bila perlu.",
+    },
+    spp: {
+      judul: "Pembayaran SPP",
+      subjudul: "Cek bukti dari orang tua, catat pembayaran cash, dan ingatkan yang belum membayar.",
     },
     kelulusan: {
       judul: "Kelulusan",
@@ -1126,6 +1147,16 @@ export default function AdminDashboard({
                   className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-panel bg-lemon px-4 py-3 text-left text-sm font-bold text-ink hover:bg-lemon/70"
                 >
                   {konsultasiMenunggu} pengajuan konsultasi orang tua perlu dijawab
+                  <span className="shrink-0 text-violet">Buka ›</span>
+                </button>
+              )}
+              {sppMenunggu > 0 && (
+                <button
+                  type="button"
+                  onClick={() => pilihMenu("spp")}
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-panel bg-lemon px-4 py-3 text-left text-sm font-bold text-ink hover:bg-lemon/70"
+                >
+                  {sppMenunggu} bukti pembayaran SPP perlu dicek
                   <span className="shrink-0 text-violet">Buka ›</span>
                 </button>
               )}
@@ -1932,6 +1963,8 @@ export default function AdminDashboard({
               onAturPembagian={() => pilihMenu("indikator")}
             />
           )}
+
+          {admin && menuAktif === "spp" && <SppEditor onTidakSah={() => router.refresh()} onBerubah={() => void syncData(true)} />}
 
           {admin && menuAktif === "indikator" && <IndikatorPeriodeEditor onTidakSah={() => router.refresh()} />}
 

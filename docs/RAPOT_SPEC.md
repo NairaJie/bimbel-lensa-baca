@@ -147,6 +147,8 @@ create table if not exists log_aktivitas (
 | Luluskan, sertifikat | – | ✓ | ✓ |
 | Konsultasi: jawab, undang, selesaikan | – | ✓ (anak di jadwalnya) | ✓ |
 | Konsultasi anak sendiri: ajukan, jawab undangan, batalkan | ✓ | – | – |
+| Pembayaran SPP: pengaturan, cek bukti, catat, ubah nominal | – | – | ✓ |
+| SPP anak sendiri: lihat tagihan, kirim bukti | ✓ | – | – |
 | Indikator, periode | – | – | ✓ |
 | Tanda tangan digital milik sendiri | – | ✓ | ✓ |
 | Tanda tangan digital guru lain | – | – | ✓ |
@@ -241,6 +243,11 @@ Library: `src/lib/akunStore.ts`, `rapotStore.ts`, `indikatorStore.ts`, `periodeS
 | `GET /api/admin/log` | admin | Log aktivitas |
 | `GET/POST /api/admin/konsultasi`, `PATCH /api/admin/konsultasi/[id]` | staf (guru: anak di jadwalnya) | Daftar, undang; aksi `setuju`, `tolak`, `usul`, `batal`, `selesai` (dengan versi) |
 | `GET/POST /api/ortu/konsultasi`, `PATCH /api/ortu/konsultasi/[id]` | ortu | Data dan pengajuan; aksi `setuju`, `usul`, `batal`. Milik anak lain → 404 |
+| `GET /api/admin/spp?bulan=`, `PATCH /api/admin/spp/[id]`, `GET /api/admin/spp/[id]/bukti` | admin | Tagihan per bulan; aksi `terima`, `tolak`, `lunas`, `batal`, `bebas`, `nominal`, `ingatkan` (dengan versi) |
+| `GET /api/admin/spp/rekap?dari=&sampai=` | admin | Rekap per anak per bulan, maks. 24 bulan. Anak nonaktif hanya muncul bila punya catatan di rentang itu |
+| `POST /api/admin/spp` | admin | Catat pembayaran: `bulan`, `jumlah` (1–12 bulan berurutan), `siswaIds`, `status` lunas/belum, `metode`, `tanggal`, `nominal`. Salah satu sudah dicatat → 409, tidak ada yang tersimpan. Aksi PATCH `hapus` hanya di luar tagihan otomatis |
+| `PUT /api/admin/spp/pengaturan`, `GET/PUT/DELETE /api/admin/spp/qris` | admin | Jatuh tempo, bulan mulai, rekening, gambar QRIS |
+| `GET /api/ortu/spp`, `GET /api/ortu/spp/qris`, `GET/PUT /api/ortu/spp/[id]/bukti` | ortu | Tagihan anak sendiri, QRIS, kirim bukti (JPG/PNG/WebP maks. 2 MB) untuk satu atau beberapa bulan (`?bulan=`), id `baru` = bayar di muka. Milik anak lain → 404 |
 
 ### Perubahan pada alur pendaftaran yang sudah ada
 - Di `updatePendaftar` saat status baru = `mulai_belajar`: setelah `masukkanDariPendaftar`, panggil `siapkanAkunOrtu(siswa)`:
@@ -295,6 +302,7 @@ Library: `src/lib/akunStore.ts`, `rapotStore.ts`, `indikatorStore.ts`, `periodeS
 - Kelulusan: sertifikat nomor unik dan berurutan; akses alumni berakhir setelah `akses_sampai`; ortu dengan anak aktif lain tetap bisa login.
 - PDF/gambar: PDF terbuka di Chrome/Acrobat, teks panjang tidak terpotong; kartu WA tanpa data selain nama depan.
 - Konsultasi: ajukan sebelum/di hari ke-8 setelah pembagian → 403, hari ke-7 masih bisa; rapot belum terbit → 403; jam bentrok sesi, akhir pekan, jam lewat → 400; slot terisi atau dua permintaan bersamaan → satu 409; ortu lain dan guru lain → 404; versi lama → 409; data ortu tidak memuat nama anak lain.
+- SPP: guru → 403 di semua API SPP; bukti milik anak lain → 404; bukan gambar → 400, lebih dari 2 MB → 413; versi lama atau dua kali terima bersamaan → satu berhasil, satu 409; tagihan tidak dobel saat dibuka bersamaan; anak baru mulai bulan berikutnya; anak nonaktif tidak ditagih; SPP naik tidak mengubah tagihan lama.
 - Lint dan build lolos.
 
 ---

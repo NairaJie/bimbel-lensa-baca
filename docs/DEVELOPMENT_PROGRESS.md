@@ -17,6 +17,17 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 15 Desember 2026 — Pembayaran SPP (UC-B)
+- **Aturan**: status saja, tanpa payment gateway. Cash, QRIS, transfer; satu tanggal jatuh tempo; pengingat H-7 dan peringatan telat di akun orang tua; hanya Master yang mengonfirmasi.
+- **Penagihan belum berjalan** sampai Master menyimpan Pengaturan SPP (jatuh tempo, rekening, QRIS). Tidak memakai data rekening contoh.
+- **Skema**: tabel `tagihan_spp` dan kolom `siswa.spp_khusus`, sudah dijalankan di Supabase (hanya blok SPP); cadangan ada di `data/cadangan/`. Pengaturan dan QRIS di `app_settings`.
+- **Tampilan**: menu Pembayaran SPP (`SppEditor`, `PengaturanSpp`), angka bukti yang perlu dicek di menu dan Ringkasan, bagian SPP dan banner di `/ortu` (`SppOrtu`). Foto dikecilkan di browser sebelum diunggah (`kecilkanGambar`).
+- **Revisi user**: bulan sebelum penagihan otomatis bisa dibuka dan diisi manual, satu atau banyak anak sekaligus (UC-B07). Riwayat di akun orang tua langsung terbuka bila tidak ada tagihan berjalan.
+- **Revisi user 2**: dropdown bulan diganti kalender bulan dan tahun (`PilihBulan`), dan satu pembayaran bisa untuk beberapa bulan termasuk di muka (UC-B08, kolom `tagihan_spp.kelompok`, sudah di Supabase).
+- Catatan: bila dev server memuat ulang terus-menerus setelah `next build`, hapus `.next/dev` lalu jalankan lagi.
+- **Revisi user 3**: tab Tahunan (`RekapSpp`, UC-B09) dan kotak cari pindah ke kanan, sejajar tab status.
+- Uji lokal (Postgres sementara): 143 skenario API SPP dan 53 konsultasi lulus; alur dicoba di browser, desktop dan HP; lint, tsc, build lolos.
+
 ### Log 15 Desember 2026 — Maskot gajah di hero
 - Ilustrasi kaca pembesar di hero diganti maskot gajah (`public/maskot/gajah-belajar.webp`, gambar dari user), sekarang tampil juga di HP. Kartu slot terdekat dibuat mendatar dan menutup kaki meja.
 

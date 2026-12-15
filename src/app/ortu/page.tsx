@@ -7,12 +7,16 @@ import { Logo } from "@/components/BrandMark";
 import GrafikProgres from "@/components/GrafikProgres";
 import KonsultasiOrtu from "@/components/KonsultasiOrtu";
 import PastelBackdrop from "@/components/PastelBackdrop";
+import SppOrtu from "@/components/SppOrtu";
 import TombolKeluarOrtu from "@/components/TombolKeluarOrtu";
 import { TombolUnduhSertifikat } from "@/components/TombolRapot";
 import { ambilSesiOrtu } from "@/lib/auth";
 import { dataKonsultasiOrtu } from "@/lib/konsultasiStore";
 import { ambilBerandaOrtu } from "@/lib/ortuStore";
+import { formatRupiah } from "@/lib/konten";
 import { linkWaLembaga } from "@/lib/pesanWa";
+import { namaBulan, type Tagihan } from "@/lib/spp";
+import { dataSppOrtu } from "@/lib/sppStore";
 
 // Beranda orang tua (UC-M01..M04, N02, N04, L02..L04): sertifikat, rapot terbaru, grafik, linimasa, riwayat, label Baru.
 export const metadata: Metadata = {
@@ -25,6 +29,27 @@ function tgl(iso: string) {
   return new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
+// Pengingat SPP di paling atas (UC-B05): mulai H-7, atau peringatan bila sudah lewat jatuh tempo.
+function PengingatSpp({ items }: { items: Tagihan[] }) {
+  const belum = items.filter((t) => t.status === "belum");
+  if (belum.length === 0) return null;
+  const telat = belum.filter((t) => t.telat);
+  const t = belum[0];
+  return (
+    <a
+      href="#spp"
+      className={`flex items-center justify-between gap-3 rounded-panel px-4 py-3 text-sm font-bold ${telat.length > 0 ? "bg-pink text-[#8f1a46]" : "bg-lemon text-ink"}`}
+    >
+      <span>
+        {telat.length > 0
+          ? `SPP ${telat.map((x) => namaBulan(x.bulan)).reverse().join(", ")} sudah lewat jatuh tempo. Mohon segera dibayar ya.`
+          : `SPP ${namaBulan(t.bulan)} ${formatRupiah(t.nominal)} jatuh tempo ${t.sisaHari === 0 ? "hari ini" : `${t.sisaHari} hari lagi`}.`}
+      </span>
+      <span className="shrink-0 underline underline-offset-2">Bayar</span>
+    </a>
+  );
+}
+
 async function Beranda() {
   await connection();
   const sesi = await ambilSesiOrtu();
@@ -33,6 +58,7 @@ async function Beranda() {
   const data = await ambilBerandaOrtu(sesi.siswaId);
   if (!data) redirect("/masuk");
   const konsultasi = await dataKonsultasiOrtu(sesi.siswaId);
+  const spp = await dataSppOrtu(sesi.siswaId);
   const terbaru = data.rapot[0] ?? null;
 
   return (
@@ -54,6 +80,8 @@ async function Beranda() {
           .
         </p>
       )}
+
+      <PengingatSpp items={spp.items} />
 
       <section className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
         <p className="text-sm font-bold text-muted">Halo, Ayah &amp; Bunda dari</p>
@@ -135,6 +163,8 @@ async function Beranda() {
           </Link>
         </section>
       )}
+
+      {(spp.items.length > 0 || (spp.berjalan && data.status === "aktif")) && <SppOrtu awal={spp} namaAnak={data.namaAnak} />}
 
       {(data.status === "aktif" || konsultasi.items.length > 0) && (
         <KonsultasiOrtu awal={konsultasi} namaAnak={data.namaAnak} namaPanggilan={data.namaPanggilan} aktif={data.status === "aktif"} />

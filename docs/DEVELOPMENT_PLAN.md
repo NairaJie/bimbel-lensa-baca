@@ -59,6 +59,11 @@ profil guru, berita, testimoni, galeri, QR poster PDF. Database Supabase, deploy
 - [x] Tanggal pembagian rapot per periode, tabel `konsultasi`, API staf dan ortu, menu Konsultasi, bagian Konsultasi di beranda ortu (UC-K01..K05)
 - [x] Skema konsultasi sudah dijalankan di Supabase (15 Des, data dicadangkan dulu ke `data/cadangan/`)
 
+### Tambahan — Pembayaran SPP (status saja) · 15 Des (disetujui user)
+- [x] Tabel `tagihan_spp`, kolom `siswa.spp_khusus`, API admin dan ortu, menu Pembayaran SPP, bagian SPP dan pengingat di beranda ortu (UC-B01..B09)
+- [x] Skema SPP sudah dijalankan di Supabase (15 Des, data dicadangkan dulu)
+- [ ] Miss Rina mengisi jatuh tempo, rekening, dan QRIS di menu Pembayaran SPP (penagihan baru berjalan setelah itu)
+
 ### Sprint R4 — Impor, uji, rilis · 22–24 Des
 - [x] Grid penilaian satu sesi (UC-R02, Should; sisa dari R2), selesai 10 Des
 - [x] ~~Impor Excel (UC-S03)~~ dihapus 10 Des: Data Siswa jadi data master, Isi Kelas tampilan + pindah sesi + jadwal PDF

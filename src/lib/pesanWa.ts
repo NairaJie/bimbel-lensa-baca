@@ -208,3 +208,35 @@ export function pesanKonsultasi(d: {
   };
   return [`Halo ${sapa}! 👋`, isi[d.status], `🔗 ${d.url}`, `Terima kasih 🙏`].join("\n\n");
 }
+
+// Pengingat SPP dari Master (UC-B05). `bulan` = semua bulan yang belum dibayar.
+export function pesanPengingatSpp(d: {
+  namaOrtu: string;
+  namaAnak: string;
+  bulan: string[];
+  total: string;
+  jatuhTempo: string;
+  telat: boolean;
+  url: string;
+}): string {
+  const depan = namaDepan(d.namaOrtu);
+  const sapa = depan ? `Bapak/Ibu ${depan}` : "Bapak/Ibu";
+  const anak = d.namaAnak.trim().split(/\s+/)[0] ?? d.namaAnak;
+  return [
+    `Halo ${sapa}! 👋`,
+    d.telat
+      ? `Kami ingin mengingatkan SPP *${anak}* bulan *${d.bulan.join(", ")}* sebesar *${d.total}* yang sudah melewati jatuh tempo (${d.jatuhTempo}).`
+      : `Kami ingin mengingatkan SPP *${anak}* bulan *${d.bulan.join(", ")}* sebesar *${d.total}*, jatuh tempo *${d.jatuhTempo}*.${d.bulan.length > 1 ? " Bulan sebelumnya sudah melewati jatuh tempo." : ""}`,
+    `Cara bayar dan status SPP bisa dilihat di akun orang tua:\n🔗 ${d.url}`,
+    `Kalau sudah membayar, mohon abaikan pesan ini. Terima kasih 🙏`,
+  ].join("\n\n");
+}
+
+// Orang tua memberi tahu Miss Rina setelah mengirim bukti pembayaran SPP (UC-B04).
+export function pesanKabariSpp(d: { namaAnak: string; bulan: string; metode: string }): string {
+  return [
+    `Halo Miss Rina 👋`,
+    `Saya orang tua *${d.namaAnak}*. SPP bulan *${d.bulan}* sudah saya bayar lewat ${d.metode}, buktinya sudah saya kirim di akun orang tua.`,
+    `Mohon dicek ya, terima kasih 🙏`,
+  ].join("\n\n");
+}

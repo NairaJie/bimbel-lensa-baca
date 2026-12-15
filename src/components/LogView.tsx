@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import TabPil from "@/components/TabPil";
 import { kartu, labelPeran, pesanGalat, tombolKecil } from "@/components/gayaAdmin";
+import { formatRupiah } from "@/lib/konten";
 import { labelStatus, type StatusPendaftar } from "@/lib/statusPendaftar";
 import type { EntriLog } from "@/lib/logStore";
 
@@ -39,6 +40,15 @@ const LABEL_AKSI: Record<string, string> = {
   "konsultasi.usul": "Usulkan jam konsultasi lain",
   "konsultasi.batal": "Batalkan konsultasi",
   "konsultasi.selesai": "Selesaikan konsultasi",
+  "spp.pengaturan": "Ubah pengaturan SPP",
+  "spp.lunas": "Catat SPP lunas",
+  "spp.catat": "Catat pembayaran SPP",
+  "spp.hapus": "Hapus catatan SPP",
+  "spp.tolak": "Tolak bukti SPP",
+  "spp.batal": "Batalkan status SPP",
+  "spp.bebas": "Bebaskan SPP",
+  "spp.nominal": "Ubah nominal SPP",
+  "spp.ingatkan": "Ingatkan SPP lewat WA",
   "ttd.ubah": "Ubah tanda tangan",
   "ttd.hapus": "Hapus tanda tangan",
   "siswa.keluar": "Tandai keluar",
@@ -59,6 +69,7 @@ const FILTER = [
   { v: "siswa", l: "Siswa" },
   { v: "pendaftar", l: "Pendaftaran" },
   { v: "konsultasi", l: "Konsultasi" },
+  { v: "spp", l: "SPP" },
 ];
 
 function waktu(iso: string) {
@@ -91,12 +102,21 @@ const LABEL_KUNCI: Record<string, string> = {
   tanggalPembagian: "Pembagian rapot",
   tanggal: "Tanggal",
   jam: "Jam",
+  bulan: "Bulan",
+  nominal: "Nominal",
+  metode: "Cara bayar",
+  seterusnya: "Berlaku seterusnya",
+  jatuhTempo: "Tanggal jatuh tempo",
+  mulaiTagihan: "Mulai ditagih",
+  rekening: "Rekening",
+  qris: "QRIS",
 };
 
 function nilai(k: string, v: unknown): string {
   if (v === null || v === undefined || v === "") return "-";
   if (k === "peran") return labelPeran(String(v));
   if (k === "aktif") return v ? "aktif" : "nonaktif";
+  if (k === "nominal" && typeof v === "number") return formatRupiah(v);
   if (typeof v === "boolean") return v ? "ya" : "tidak";
   if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
     const [y, m, d] = v.split("-").map(Number);
