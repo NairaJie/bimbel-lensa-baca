@@ -4,8 +4,37 @@
     {
       "name": "dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "dev-3001",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3001"
+      ],
+      "port": 3001
+    },
+    {
+      "name": "dev-lokal",
+      "runtimeExecutable": "/usr/bin/env",
+      "runtimeArgs": [
+        "DATABASE_URL=postgres://postgres@localhost:54329/lensa",
+        "UPSTASH_REDIS_REST_URL=",
+        "npx",
+        "next",
+        "dev",
+        "-p",
+        "3010"
+      ],
+      "port": 3010
     }
   ]
 }
