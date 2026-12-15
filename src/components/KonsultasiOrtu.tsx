@@ -53,18 +53,19 @@ function Rincian({ k }: { k: Konsultasi }) {
 }
 
 export default function KonsultasiOrtu({
-  awal,
+  data,
+  onData,
   namaAnak,
   namaPanggilan,
   aktif,
 }: {
-  awal: DataKonsultasiOrtu;
+  data: DataKonsultasiOrtu;
+  onData: (d: DataKonsultasiOrtu) => void;
   namaAnak: string;
   namaPanggilan: string;
   aktif: boolean;
 }) {
   const router = useRouter();
-  const [data, setData] = useState(awal);
   const [form, setForm] = useState<Form | null>(null);
   const [galat, setGalat] = useState("");
   const [sibuk, setSibuk] = useState(false);
@@ -88,11 +89,11 @@ export default function KonsultasiOrtu({
         if (res.status === 409) {
           // Data berubah di sisi guru: tampilkan keadaan terbaru.
           const segar = await fetch("/api/ortu/konsultasi", { cache: "no-store" });
-          if (segar.ok) setData((await segar.json()) as DataKonsultasiOrtu);
+          if (segar.ok) onData((await segar.json()) as DataKonsultasiOrtu);
         }
         return;
       }
-      setData(d);
+      onData(d);
       setForm(null);
     } catch {
       setGalat("Gagal terhubung ke server. Coba lagi ya.");

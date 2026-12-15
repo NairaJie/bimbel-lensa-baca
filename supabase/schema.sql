@@ -399,3 +399,32 @@ begin
     revoke all on tagihan_spp from authenticated;
   end if;
 end $$;
+
+-- =====================================================================================================================
+-- Absensi harian siswa per sesi (oleh guru pengajar / admin).
+-- Status: 'hadir', 'tidak_hadir', 'izin'. Satu catatan absensi per siswa per tanggal.
+-- =====================================================================================================================
+create table if not exists absensi (
+  id uuid primary key default gen_random_uuid(),
+  siswa_id uuid not null references siswa(id) on delete cascade,
+  sesi_id text not null,
+  tanggal date not null,
+  status text not null check (status in ('hadir', 'tidak_hadir', 'izin')),
+  catatan text check (char_length(catatan) <= 200),
+  dicatat_oleh uuid references akun(id),
+  dibuat_pada timestamptz not null default now(),
+  diubah_pada timestamptz,
+  unique (siswa_id, tanggal)
+);
+create index if not exists absensi_tanggal_idx on absensi (tanggal, sesi_id);
+
+alter table absensi enable row level security;
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke all on absensi from anon;
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    revoke all on absensi from authenticated;
+  end if;
+end $$;

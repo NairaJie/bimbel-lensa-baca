@@ -175,9 +175,7 @@ function FormBayar({ t, kelompok, data, onTutup, onTerkirim, onUsang }: { t: Pic
   );
 }
 
-export default function SppOrtu({ awal, namaAnak }: { awal: DataSppOrtu; namaAnak: string }) {
-  const router = useRouter();
-  const [data, setData] = useState(awal);
+export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu; onData: (d: DataSppOrtu) => void; namaAnak: string }) {
   const [buka, setBuka] = useState<string | null>(null);
   const [galat, setGalat] = useState("");
 
@@ -197,21 +195,20 @@ export default function SppOrtu({ awal, namaAnak }: { awal: DataSppOrtu; namaAna
   const muka = data.berjalan && terbuka.length === 0 ? data.bisaDibayar[0] : undefined;
 
   const terkirim = (d: DataSppOrtu) => {
-    setData(d);
+    onData(d);
     setBuka(null);
-    router.refresh(); // banner pengingat di atas halaman ikut diperbarui
   };
   const usang = (pesan: string) => {
     setGalat(pesan);
     setBuka(null);
     void fetch("/api/ortu/spp", { cache: "no-store" })
-      .then(async (r) => r.ok && setData((await r.json()) as DataSppOrtu))
+      .then(async (r) => r.ok && onData((await r.json()) as DataSppOrtu))
       .catch(() => {});
   };
 
   return (
     <section id="spp" className="lapis scroll-mt-6 rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
-      <h2 className="font-display text-2xl font-bold text-ink">Pembayaran SPP</h2>
+      <h2 className="font-display text-2xl font-bold text-ink">Tagihan SPP</h2>
       {galat && <p className={`${pesanGalat} mt-3`} role="alert">{galat}</p>}
 
       {terbuka.length === 0 && (

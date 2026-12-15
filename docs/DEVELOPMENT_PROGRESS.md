@@ -17,6 +17,12 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 15 Desember 2026 — Gabung branch `satria`: absensi dan dashboard orang tua
+- Dari Satria: absensi (`AbsensiEditor`, `absensiStore`, UC-H), dashboard orang tua (`OrtuDashboard`), `SiteHeader` di beranda, isian sandi, dan perbaikan baca jadwal di dalam transaksi.
+- Penyesuaian saat digabung: Konsultasi dan SPP jadi menu di dashboard orang tua; tagihan dan ajakan konsultasi masuk ke lonceng; "Muat ulang" memperbarui semuanya; `TombolKeluarOrtu` dihapus karena tidak dipakai lagi.
+- **Skema**: tabel `absensi` sudah dibuat di Supabase (cadangan di `data/cadangan/`).
+- Uji lokal: 209 skenario API lulus (konsultasi 53, SPP 143, absensi 13), terbit rapot dan sertifikat, tampilan desktop dan HP.
+
 ### Log 15 Desember 2026 — Pembayaran SPP (UC-B)
 - **Aturan**: status saja, tanpa payment gateway. Cash, QRIS, transfer; satu tanggal jatuh tempo; pengingat H-7 dan peringatan telat di akun orang tua; hanya Master yang mengonfirmasi.
 - **Penagihan belum berjalan** sampai Master menyimpan Pengaturan SPP (jatuh tempo, rekening, QRIS). Tidak memakai data rekening contoh.

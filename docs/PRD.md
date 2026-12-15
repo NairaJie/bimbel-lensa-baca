@@ -40,7 +40,7 @@ Produk: website dengan
 ## 4. Ruang lingkup
 
 **Termasuk:** semua fitur di bagian 5. Tampilan utama desktop (untuk laporan), tetap responsif di HP.
-**Tidak termasuk (Saran Bab VI):** pre-test online, pembayaran online lewat payment gateway (SPP hanya dicatat statusnya, lihat 5.9), presensi/kehadiran, OTP/SMS, aplikasi mobile native,
+**Tidak termasuk (Saran Bab VI):** pre-test online, pembayaran online lewat payment gateway (SPP hanya dicatat statusnya, lihat 5.9), OTP/SMS, aplikasi mobile native,
 notifikasi WA otomatis lewat API berbayar, email, penempatan kelas otomatis dari nilai.
 
 ## 5. Kebutuhan fungsional
@@ -134,6 +134,14 @@ Prioritas: **M** wajib, **S** sebaiknya, **C** bila waktu cukup. Status: ✅ sud
 | SP-07 | Admin memilih bulan lewat kalender dan mencatat pembayaran bulan mana saja secara manual, satu atau banyak anak | M | B07 |
 | SP-08 | Satu pembayaran untuk beberapa bulan sekaligus, termasuk bulan depan, oleh admin maupun orang tua | M | B08 |
 | SP-09 | Rekap SPP per anak per bulan (satu tahun atau rentang pilihan) dengan tanda centang/silang dan total yang sudah dibayar | M | B09 |
+
+### 5.10 Absensi (AB)
+
+| ID | Kebutuhan | Prioritas | UC |
+|---|---|---|---|
+| AB-01 | Guru mencatat absensi harian (hadir, tidak hadir, izin + catatan) untuk kelasnya; Master untuk semua kelas | S | H01 |
+| AB-02 | Rekap absensi per minggu, bulan, atau rentang tanggal | S | H02 |
+| AB-03 | Orang tua melihat absensi anaknya sendiri | S | H03 |
 
 ## 6. Kebutuhan nonfungsional
 

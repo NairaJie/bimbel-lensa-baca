@@ -27,7 +27,8 @@ Pengerjaan kode di folder ini; laporan dan keputusan ada di Project claude.ai "C
 - Pembayaran SPP (UC-B): status saja, tanpa payment gateway. Cash, QRIS, atau transfer; satu tanggal jatuh tempo; orang tua mengirim bukti, hanya admin
   yang mengonfirmasi. Penagihan berjalan setelah admin menyimpan Pengaturan SPP.
 - Kelulusan: sertifikat digital (tanda tangan digital guru) + ringkasan belajar; akses orang tua alumni 2 tahun.
-- **Pre-test online sudah dihapus** (tidak dikerjakan lagi). Kehadiran tidak dibuat.
+- **Pre-test online sudah dihapus** (tidak dikerjakan lagi).
+- Absensi (UC-H): guru mencatat hadir, tidak hadir, atau izin untuk kelasnya sendiri, Master untuk semua kelas; orang tua melihat milik anaknya.
 - Data anak adalah data sensitif: cek hak akses dan kepemilikan data di server, uji IDOR.
 
 ## Teknis

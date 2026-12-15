@@ -226,6 +226,7 @@ flowchart LR
 ## 8. Monitoring orang tua (UC-M)
 
 ### UC-M01 Beranda orang tua — Must
+- [KEPUTUSAN 15 Des] Berbentuk dashboard bermenu: Ringkasan, Absensi, Rapot, Perkembangan, Sertifikat, Konsultasi, Pembayaran SPP, Akun & Sandi. Tautan `/ortu#spp` dan `/ortu#konsultasi` langsung membuka menunya.
 - Kartu ringkas anak: rapot terbaru (periode, jumlah tercapai dari total), tombol Lihat rapot, grafik singkat, catatan guru terbaru.
 
 ### UC-M02 Lihat rapot dan riwayat — Must
@@ -349,6 +350,21 @@ Hanya mencatat status. Uang tetap dibayar di luar sistem (cash, QRIS, atau trans
 - Di ujung baris ada total yang sudah dibayar dan jumlah bulannya; di bawah ada total per bulan dan total semua. Hanya yang lunas dihitung.
 - Tanda silang dan kotak kosong bisa diklik untuk mencatat pembayaran; tanda lain membuka bulan itu di tab Bulanan.
 - Berisi semua anak aktif, ditambah anak tidak aktif yang punya catatan di rentang itu.
+
+---
+
+## 9c. Absensi (UC-H) [KEPUTUSAN 15 Des]
+
+### UC-H01 Catat absensi harian — Should (guru, admin)
+- Status Hadir, Tidak Hadir, atau Izin (izin boleh diberi catatan, maks. 200 karakter). Satu catatan per anak per tanggal, bisa diubah atau dikosongkan.
+- Guru hanya kelas miliknya (akun harus ditautkan ke nama pengajar); Master semua kelas. Dicek di server.
+- Tanggal yang akan datang boleh diisi [KEPUTUSAN 15 Des], misalnya izin yang sudah diketahui.
+
+### UC-H02 Rekap absensi — Should (guru, admin)
+- Per minggu, bulan, atau rentang tanggal pilihan; jumlah tiap status dan persentase hadir per anak.
+
+### UC-H03 Absensi di akun orang tua — Should
+- Orang tua melihat persentase hadir dan riwayat anaknya sendiri.
 
 ---
 

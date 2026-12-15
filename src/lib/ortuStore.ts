@@ -6,7 +6,22 @@ import { bangunJadwal, cariSesiDiJadwal } from "@/lib/slotHelper";
 import { getJadwalConfig } from "@/lib/slotStore";
 
 // Data untuk orang tua. Selalu memakai siswaId dari SESI (bukan dari klien) dan hanya mengembalikan data minimal:
-// tanpa nomor HP, alamat, catatan admin, atau data anak lain (RAPOT_SPEC bagian 3 dan 10).
+// tanpa nomor HP, alamat, catatan admin/izin internal, atau data anak lain (RAPOT_SPEC bagian 3 dan 10).
+
+export type CatatanAbsensiOrtu = {
+  tanggal: string;
+  status: "hadir" | "tidak_hadir" | "izin";
+  catatan: string | null;
+};
+
+export type RingkasAbsensiOrtu = {
+  hadir: number;
+  tidakHadir: number;
+  izin: number;
+  total: number;
+  persenHadir: number | null;
+  riwayat: CatatanAbsensiOrtu[];
+};
 
 export type BerandaOrtu = {
   namaAnak: string;
@@ -22,7 +37,38 @@ export type BerandaOrtu = {
   grafik: TitikGrafik[];
   linimasa: ItemLinimasa[];
   sertifikat: RingkasSertifikat | null;
+  absensi: RingkasAbsensiOrtu;
 };
+
+async function bacaAbsensiOrtu(siswaId: string): Promise<RingkasAbsensiOrtu> {
+  try {
+    const rows = await sql()<CatatanAbsensiOrtu[]>`
+      select tanggal::text as tanggal, status, case when status = 'izin' then catatan else null end as catatan
+      from absensi
+      where siswa_id = ${siswaId}
+      order by tanggal desc
+      limit 366`;
+    let hadir = 0;
+    let tidakHadir = 0;
+    let izin = 0;
+    for (const r of rows) {
+      if (r.status === "hadir") hadir += 1;
+      else if (r.status === "tidak_hadir") tidakHadir += 1;
+      else if (r.status === "izin") izin += 1;
+    }
+    const total = rows.length;
+    return {
+      hadir,
+      tidakHadir,
+      izin,
+      total,
+      persenHadir: total > 0 ? Math.round((hadir / total) * 100) : null,
+      riwayat: rows,
+    };
+  } catch {
+    return { hadir: 0, tidakHadir: 0, izin: 0, total: 0, persenHadir: null, riwayat: [] };
+  }
+}
 
 export async function ambilBerandaOrtu(siswaId: string): Promise<BerandaOrtu | null> {
   const [s] = await sql()<
@@ -56,5 +102,6 @@ export async function ambilBerandaOrtu(siswaId: string): Promise<BerandaOrtu | n
     rapot: await listRapotOrtu(siswaId),
     ...(await perkembanganSiswa(siswaId)),
     sertifikat: await sertifikatOrtu(siswaId),
+    absensi: await bacaAbsensiOrtu(siswaId),
   };
 }

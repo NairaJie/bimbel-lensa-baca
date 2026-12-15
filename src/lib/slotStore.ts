@@ -1,8 +1,10 @@
 import { randomBytes } from "node:crypto";
 import { jadwal as jadwalAwal, pengajarBawaan } from "@/content/lembaga";
-import { bacaDokumen, ubahDokumen } from "@/lib/db";
+import { sql, ubahDokumen } from "@/lib/db";
 import type { JadwalConfig, SlotConfigShape } from "@/lib/slotHelper";
 import { hitungSiswaPerSesi } from "@/lib/siswaStore";
+
+type Tx = Parameters<Parameters<ReturnType<typeof sql>["begin"]>[1]>[0];
 
 export type SlotItemConfig = SlotConfigShape;
 
@@ -64,15 +66,22 @@ async function sertakanJumlahAnak(config: JadwalConfig): Promise<JadwalConfig> {
   }
 }
 
-// Baca jadwal untuk halaman publik. Jika database masih menyimpan format lama (berbasis hari), pakai bawaan berbasis pengajar.
-export async function getJadwalConfig(): Promise<JadwalConfig> {
+// Baca jadwal tanpa menghitung jumlah anak (aman dipanggil di dalam transaksi dengan pool max 1).
+export async function bacaJadwalConfig(tx?: Tx): Promise<JadwalConfig> {
   try {
-    const nilai = await bacaDokumen<unknown>(KUNCI);
-    if (formatValid(nilai)) return sertakanJumlahAnak(rapikan(nilai));
+    const q = tx ?? sql();
+    const [row] = await q<{ value: unknown }[]>`select value from app_settings where key = ${KUNCI}`;
+    const nilai = row?.value ?? null;
+    if (formatValid(nilai)) return rapikan(nilai);
   } catch (e) {
     console.error("Gagal membaca jadwal dari database:", e instanceof Error ? e.message : e);
   }
-  return sertakanJumlahAnak(bawaan());
+  return bawaan();
+}
+
+// Baca jadwal untuk halaman publik. Jika database masih menyimpan format lama (berbasis hari), pakai bawaan berbasis pengajar.
+export async function getJadwalConfig(): Promise<JadwalConfig> {
+  return sertakanJumlahAnak(await bacaJadwalConfig());
 }
 
 // Satu pintu untuk semua perubahan: baca-ubah-tulis dalam transaksi, `diperbarui` otomatis diisi.
