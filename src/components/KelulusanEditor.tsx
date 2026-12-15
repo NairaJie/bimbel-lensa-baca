@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
 import { TombolUnduhSertifikat } from "@/components/TombolRapot";
+import TabPil from "@/components/TabPil";
 import { inputIsi, kartu, pesanGalat, pesanOk, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
 import { keNomorWa } from "@/lib/formatPendaftar";
 import { linkWa, pesanPengingatAlumni } from "@/lib/pesanWa";
@@ -92,16 +93,15 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
     <div className="space-y-4">
       <div className={`${kartu} space-y-3`}>
         <div className="flex flex-wrap items-center gap-2">
-          {(["aktif", "alumni"] as Tab[]).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTab(t)}
-              className={`cursor-pointer rounded-full px-4 py-2 text-xs font-bold ${tab === t ? "bg-violet text-white" : "bg-lilac-soft text-ink hover:bg-lilac"}`}
-            >
-              {t === "aktif" ? "Anak aktif" : `Alumni (${jumlahAlumni})`}
-            </button>
-          ))}
+          <TabPil
+            label="Kelompok anak"
+            nilai={tab}
+            onPilih={setTab}
+            opsi={[
+              { id: "aktif", label: "Anak aktif" },
+              { id: "alumni", label: "Alumni", jumlah: jumlahAlumni },
+            ]}
+          />
           <input
             value={cari}
             onChange={(e) => setCari(e.target.value)}

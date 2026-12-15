@@ -71,23 +71,31 @@ export function HeroSlotCard() {
   const t = ringkasSlot.sesiTerdekat;
   if (!t) return null;
   return (
-    <div className="lapis mt-2 rounded-card bg-white p-5 [--edge:#bba8f2] md:absolute md:-bottom-10 md:-left-6 md:mt-0 md:w-72 md:-rotate-2 lg:-left-12">
-      <p className="inline-block rounded-full bg-mint px-3 py-1 text-sm font-bold text-ok">Slot kosong terdekat</p>
-      <p className="mt-3 font-display text-2xl font-bold leading-tight text-ink">
-        {t.pengajar}, {t.mulai}
-      </p>
-      <p className="mt-1 text-sm text-muted">
-        {t.kelas} (Senin–Jumat), tersisa {t.kosong} slot
-      </p>
-      <Link
-        href={`/daftar?sesi=${encodeURIComponent(t.id)}`}
-        className={`${tombolUtama} mt-4 min-h-11 w-full px-5 py-2.5 text-sm`}
-      >
-        Daftar sesi ini
-      </Link>
-      <p className="mt-3 text-center text-sm text-muted">
-        Tersisa {ringkasSlot.kosong} dari {ringkasSlot.kapasitas} kursi belajar
-      </p>
+    // Margin atas negatif: kartu menutup kaki meja maskot di atasnya.
+    <div className="lapis relative mt-[-15%] rounded-card bg-white p-4 [--edge:#bba8f2] md:mt-[-25%] md:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="rounded-full bg-mint px-3 py-1 text-xs font-bold text-ok md:text-sm">Slot kosong terdekat</p>
+        <p className="text-xs text-muted md:text-sm">
+          Sisa {ringkasSlot.kosong} dari {ringkasSlot.kapasitas} kursi
+        </p>
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-display text-xl font-bold leading-tight text-ink md:text-2xl">
+            {t.pengajar}, {t.mulai}
+          </p>
+          <p className="mt-0.5 text-sm text-muted">
+            Senin–Jumat · sisa {t.kosong} slot
+          </p>
+        </div>
+        <Link
+          href={`/daftar?sesi=${encodeURIComponent(t.id)}`}
+          className={`${tombolUtama} min-h-11 shrink-0 px-5 py-2.5 text-sm`}
+        >
+          Daftar
+          <span className="sr-only"> sesi ini</span>
+        </Link>
+      </div>
     </div>
   );
 }

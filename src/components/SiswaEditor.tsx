@@ -3,6 +3,7 @@
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import ImporSiswa from "@/components/ImporSiswa";
 import HasilAkunMassal from "@/components/HasilAkunMassal";
+import TabPil from "@/components/TabPil";
 import TombolIkon, { IkonAkun, IkonBuka, IkonUnduh, IkonUnggah } from "@/components/TombolIkon";
 import type { HasilMassalOrtu } from "@/lib/akunStore";
 import KotakAkunOrtu, { type InfoAkunOrtu } from "@/components/KotakAkunOrtu";
@@ -307,20 +308,16 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
     <div className="space-y-4">
       <div className={`${kartu} space-y-3`}>
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="flex shrink-0 flex-wrap gap-1 rounded-full bg-lilac-soft p-1">
-            {(["aktif", "nonaktif", "keluar", "lulus", ""] as const).map((s) => (
-              <button
-                key={s || "semua"}
-                type="button"
-                onClick={() => setFilterStatus(s)}
-                className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-                  filterStatus === s ? "bg-violet text-white" : "text-muted hover:text-ink"
-                }`}
-              >
-                {s ? LABEL_STATUS[s] : "Semua"} <span className="opacity-70">{s ? hitung[s] : (items?.length ?? 0)}</span>
-              </button>
-            ))}
-          </div>
+          <TabPil
+            label="Status anak"
+            nilai={filterStatus}
+            onPilih={setFilterStatus}
+            opsi={(["", "aktif", "nonaktif", "keluar", "lulus"] as const).map((s) => ({
+              id: s,
+              label: s ? LABEL_STATUS[s] : "Semua",
+              jumlah: s ? hitung[s] : (items?.length ?? 0),
+            }))}
+          />
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             {admin && (
               <>
@@ -378,7 +375,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
 
       {tanpaAkun > 0 && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-panel bg-lemon/70 px-4 py-2.5 text-sm text-ink" role="note">
-          <span className="min-w-0 flex-1">
+          <span className="min-w-0 basis-full sm:flex-1">
             <b>{tanpaAkun} anak belum punya akun orang tua</b>
             <span className="text-muted"> · orang tuanya belum bisa melihat rapot.</span>
           </span>

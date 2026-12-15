@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import TabPil from "@/components/TabPil";
 import { tombolSekunder, tombolUtama } from "@/components/BrandMark";
 import { galeri } from "@/content/lembaga";
 import { formatRupiah, type Konten, teksSpp } from "@/lib/konten";
@@ -146,26 +147,17 @@ export default function QrPendaftaran({ konten }: { konten: Konten }) {
 
           <div>
             <span className={labelKelas}>Tampilan</span>
-            <div className="mt-1.5 grid grid-cols-2 gap-2">
-              {(
-                [
+            <div className="mt-1.5">
+              <TabPil<ModeCetak>
+                label="Tampilan"
+                penuh
+                nilai={modeCetak}
+                onPilih={setModeCetak}
+                opsi={[
                   { id: "poster", label: "Poster Lengkap" },
                   { id: "kartu", label: "Kartu Ringkas" },
-                ] as { id: ModeCetak; label: string }[]
-              ).map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setModeCetak(m.id)}
-                  className={`cursor-pointer rounded-panel px-3 py-2 text-xs font-bold transition-colors ${
-                    modeCetak === m.id
-                      ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]"
-                      : "bg-lilac-soft text-ink hover:bg-lemon"
-                  }`}
-                >
-                  {m.label}
-                </button>
-              ))}
+                ]}
+              />
             </div>
           </div>
 

@@ -17,6 +17,15 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 15 Desember 2026 — Maskot gajah di hero
+- Ilustrasi kaca pembesar di hero diganti maskot gajah (`public/maskot/gajah-belajar.webp`, gambar dari user), sekarang tampil juga di HP. Kartu slot terdekat dibuat mendatar dan menutup kaki meja.
+
+### Log 15 Desember 2026 — Tab dashboard diseragamkan
+- Semua tab/saringan di dashboard memakai satu komponen `src/components/TabPil.tsx` (gaya Data Siswa): Pendaftaran, Jadwal & Slot, QR Pendaftaran, Isi Kelas, Data Siswa, Kelulusan, Penilaian, Konsultasi, Akun Pengguna (jendela kata sandi), Log Aktivitas. Tab baru wajib memakai komponen ini.
+- Saringan status selalu diawali "Semua". Di HP tab digeser ke samping, tidak turun baris.
+- Pemberitahuan "belum punya akun" di Data Siswa tidak lagi tergencet di HP.
+- Penilaian: kotak cari pindah dari kanan ke kiri, tepat di atas kolom Anak.
+
 ### Log 15 Desember 2026 — Konsultasi orang tua dan guru (UC-K)
 
 - **Aturan**: orang tua mengajukan maks. 7 hari sejak pembagian rapot (rapot harus sudah terbit) dan disetujui guru; guru boleh mengundang

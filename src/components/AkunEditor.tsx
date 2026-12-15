@@ -1,5 +1,6 @@
 "use client";
 
+import TabPil from "@/components/TabPil";
 import TombolIkon, { IkonAktif, IkonKunci, IkonNonaktif, IkonTtd, IkonUbah } from "@/components/TombolIkon";
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import KotakAkunOrtu, { type InfoAkunOrtu } from "@/components/KotakAkunOrtu";
@@ -470,18 +471,16 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
       {formSandi && akunSandi && (
         <ModalAdmin judul={`Kata sandi ${akunSandi.username}`} subjudul={`${labelPeran(akunSandi.peran)} · ${akunSandi.peran === "ortu" ? akunSandi.namaAnak : akunSandi.nama}`} onTutup={() => setFormSandi(null)}>
           <form onSubmit={simpanSandi} className="space-y-3">
-            <div className="grid grid-cols-2 gap-1 rounded-full bg-lilac-soft p-1 text-xs font-bold">
-              {(["atur", "sementara"] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setFormSandi({ ...formSandi, mode: m })}
-                  className={`cursor-pointer rounded-full px-3 py-1.5 ${formSandi.mode === m ? "bg-violet text-white" : "text-muted hover:text-ink"}`}
-                >
-                  {m === "atur" ? "Tentukan sendiri" : "Buat sandi sementara"}
-                </button>
-              ))}
-            </div>
+            <TabPil
+              label="Cara mengatur kata sandi"
+              penuh
+              nilai={formSandi.mode}
+              onPilih={(mode) => setFormSandi({ ...formSandi, mode })}
+              opsi={[
+                { id: "atur", label: "Tentukan sendiri" },
+                { id: "sementara", label: "Buat sandi sementara" },
+              ]}
+            />
 
             {formSandi.mode === "atur" ? (
               <>

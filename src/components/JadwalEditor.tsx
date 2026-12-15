@@ -1,5 +1,6 @@
 "use client";
 
+import TabPil from "@/components/TabPil";
 import TombolIkon, { IkonHapus } from "@/components/TombolIkon";
 import { useState } from "react";
 import { HARI_BELAJAR_TEKS, KAPASITAS_MAKS } from "@/lib/hari";
@@ -433,47 +434,24 @@ export default function JadwalEditor({
       )}
 
       <div className="lapis rounded-2xl bg-white p-3 [--edge:#bba8f2] sm:p-6 md:rounded-card">
-        <div className="flex flex-wrap items-stretch gap-2">
-          <div
-            role="tablist"
-            aria-label="Daftar pengajar"
-            className="grid min-w-0 flex-1 gap-1.5 sm:gap-2"
-            style={{ gridTemplateColumns: `repeat(${Math.max(1, config.pengajar.length)}, minmax(0, 1fr))` }}
-          >
-            {config.pengajar.map((nama) => {
-              const dipilih = nama === pengajar;
-              const stat = statsPengajar(nama);
-              return (
-                <button
-                  key={nama}
-                  type="button"
-                  role="tab"
-                  aria-selected={dipilih}
-                  onClick={() => {
-                    setPengajarAktif(nama);
-                    setKonfirmasiHapusPengajar(false);
-                  }}
-                  className={`pop flex cursor-pointer flex-col items-center gap-1.5 rounded-xl px-2 py-2.5 md:rounded-panel md:py-3 ${
-                    dipilih ? "bg-violet text-white shadow-[0_4px_0_0_#3b2594]" : "bg-lilac hover:bg-lemon"
-                  }`}
-                >
-                  <span className="font-display text-sm font-bold leading-none sm:text-lg">{nama}</span>
-                  <span
-                    className={`min-w-6 rounded-full px-2 py-1 text-[11px] font-bold leading-none ${
-                      stat.kosong === 0 ? (dipilih ? "text-white" : "text-muted") : dipilih ? "bg-lemon text-ink" : "bg-white text-ink"
-                    }`}
-                  >
-                    {stat.kosong === 0 ? "Penuh" : `${stat.kosong} kosong`}
-                  </span>
-                </button>
-              );
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <TabPil
+            label="Daftar pengajar"
+            nilai={pengajar}
+            onPilih={(nama) => {
+              setPengajarAktif(nama);
+              setKonfirmasiHapusPengajar(false);
+            }}
+            opsi={config.pengajar.map((nama) => {
+              const { kosong } = statsPengajar(nama);
+              return { id: nama, label: nama, jumlah: kosong === 0 ? "Penuh" : `${kosong} kosong` };
             })}
-          </div>
+          />
 
           <button
             type="button"
             onClick={() => setFormPengajarTerbuka((v) => !v)}
-            className="pop cursor-pointer rounded-xl bg-lemon px-4 py-2.5 text-sm font-bold text-ink hover:bg-paper max-md:w-full md:rounded-panel md:py-3"
+            className="shrink-0 cursor-pointer rounded-full bg-lemon px-4 py-2 text-xs font-bold text-ink hover:bg-lilac-soft"
             aria-expanded={formPengajarTerbuka}
           >
             + Tambah pengajar
@@ -518,7 +496,7 @@ export default function JadwalEditor({
         )}
 
         {pengajar && (
-          <div role="tabpanel" className="mt-4 md:mt-5">
+          <div className="mt-4 md:mt-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="font-display text-xl font-bold text-ink">

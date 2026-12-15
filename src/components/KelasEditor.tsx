@@ -1,5 +1,6 @@
 "use client";
 
+import TabPil from "@/components/TabPil";
 import TombolIkon, { IkonNonaktif, IkonPindah } from "@/components/TombolIkon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { kartu, pesanGalat, pesanOk, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
@@ -191,27 +192,20 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBukaSi
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        {config.pengajar.map((p) => {
-          const n = config.sesi.filter((s) => s.pengajar === p).reduce((a, s) => a + (jumlahPerSesi[s.id] ?? 0), 0);
-          const aktif = p === pengajar;
-          return (
-            <button
-              key={p}
-              type="button"
-              onClick={() => {
-                setPengajar(p);
-                setPindahId(null);
-              }}
-              className={`cursor-pointer rounded-full px-4 py-2 text-sm font-bold ${
-                aktif ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]" : "bg-white text-ink hover:bg-lemon"
-              }`}
-            >
-              {p} <span className={aktif ? "text-white/80" : "text-muted"}>· {n} anak</span>
-            </button>
-          );
-        })}
-      </div>
+      <TabPil
+        label="Pengajar"
+        latar="putih"
+        nilai={pengajar}
+        onPilih={(p) => {
+          setPengajar(p);
+          setPindahId(null);
+        }}
+        opsi={config.pengajar.map((p) => ({
+          id: p,
+          label: p,
+          jumlah: `${config.sesi.filter((s) => s.pengajar === p).reduce((a, s) => a + (jumlahPerSesi[s.id] ?? 0), 0)} anak`,
+        }))}
+      />
 
       <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
         {sesiPengajar.map((s) => {

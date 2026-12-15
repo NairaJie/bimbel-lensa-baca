@@ -152,88 +152,42 @@ function Balok({ huruf, className = "", warna }: { huruf: string; className?: st
   );
 }
 
-function IlustrasiLensa() {
-  const baris = [
-    "a i u e o  b c d f g",
-    "h j k l m  n p r s t",
-    "ba bi bu be bo  ca ci",
-    "da di du de do  fa fi",
-    "ka ki ku ke ko  la li",
-    "ma mi mu me mo  na ni",
-  ];
+// Maskot gajah di depan lingkaran, dengan balok huruf di sudut yang kosong. Kaki mejanya ditutup HeroSlotCard.
+function IlustrasiMaskot() {
   return (
-    <svg
-      viewBox="0 0 520 480"
-      className="h-auto w-full"
-      role="img"
-      aria-label="Kaca pembesar memperbesar kata baca di atas halaman latihan huruf, dikelilingi balok huruf"
-    >
-      {/* Bentuk datar di belakang */}
-      <circle cx="270" cy="240" r="230" fill="var(--lilac)" />
-      <circle cx="58" cy="96" r="22" fill="var(--pink)" />
-      <circle cx="486" cy="420" r="16" fill="var(--mint)" />
-      <path
-        d="M20 430 q12 -16 24 0 t24 0 t24 0 t24 0"
-        fill="none"
-        stroke="var(--lemon)"
-        strokeWidth="7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-
-      {/* Kertas kedua di belakang, memberi kesan bertumpuk */}
-      <g transform="rotate(7 250 260)">
-        <rect x="74" y="92" width="360" height="330" rx="38" fill="#fff" opacity="0.9" />
-      </g>
-
-      {/* Halaman latihan */}
-      <g transform="rotate(-3 230 250)">
-        <rect x="60" y="76" width="370" height="340" rx="40" fill="var(--lemon)" />
-        {baris.map((t, i) => (
-          <text key={t} x="88" y={128 + i * 46} fontSize="22" letterSpacing="3" fill="rgba(43,35,80,0.28)" style={fontSvg}>
-            {t}
+    <div className="relative mx-auto w-3/5 md:w-full">
+      <svg viewBox="0 0 520 540" className="block h-auto w-full" aria-hidden>
+        <circle cx="260" cy="290" r="232" fill="var(--lilac)" />
+        <circle cx="478" cy="262" r="11" fill="var(--pink)" />
+        <g transform="translate(34 48) rotate(-10)">
+          <rect width="76" height="76" rx="18" fill="var(--mint)" />
+          <text x="38" y="56" textAnchor="middle" fontSize="48" fontWeight="700" fill="var(--ink)" style={fontSvg}>
+            7
           </text>
-        ))}
-      </g>
-
-      {/* Balok huruf */}
-      <g transform="translate(402 36) rotate(9)">
-        <rect width="84" height="84" rx="20" fill="var(--pink)" />
-        <text x="42" y="62" textAnchor="middle" fontSize="58" fontWeight="700" fill="var(--violet)" style={fontSvg}>
-          A
-        </text>
-      </g>
-      <g transform="translate(14 292) rotate(-10)">
-        <rect width="76" height="76" rx="18" fill="var(--mint)" />
-        <text x="38" y="56" textAnchor="middle" fontSize="48" fontWeight="700" fill="var(--ink)" style={fontSvg}>
-          7
-        </text>
-      </g>
-      <g transform="translate(430 150) rotate(6)">
-        <rect width="70" height="70" rx="18" fill="var(--violet)" />
-        <text x="35" y="52" textAnchor="middle" fontSize="44" fontWeight="700" fill="#fff" style={fontSvg}>
-          b
-        </text>
-      </g>
-
-      {/* Kaca pembesar */}
-      <line x1="372" y1="338" x2="452" y2="418" stroke="var(--violet)" strokeWidth="30" strokeLinecap="round" />
-      <circle cx="270" cy="228" r="140" fill="var(--paper)" stroke="var(--violet)" strokeWidth="16" />
-      <text x="270" y="262" textAnchor="middle" fontSize="118" fontWeight="700" fill="var(--violet)" style={fontSvg}>
-        baca
-      </text>
-      <path
-        d="M168 292 q10 -12 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"
-        fill="none"
-        stroke="var(--pink)"
-        strokeWidth="7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        </g>
+        <g transform="translate(398 24) rotate(9)">
+          <rect width="84" height="84" rx="20" fill="var(--pink)" />
+          <text x="42" y="62" textAnchor="middle" fontSize="58" fontWeight="700" fill="var(--violet)" style={fontSvg}>
+            A
+          </text>
+        </g>
+        <g transform="translate(436 306) rotate(8)">
+          <rect width="66" height="66" rx="17" fill="var(--violet)" />
+          <text x="33" y="49" textAnchor="middle" fontSize="42" fontWeight="700" fill="#fff" style={fontSvg}>
+            b
+          </text>
+        </g>
+      </svg>
+      <Image
+        src="/maskot/gajah-belajar.webp"
+        alt="Gajah kecil berkacamata sedang menulis di meja belajar"
+        width={556}
+        height={750}
+        preload
+        sizes="(min-width: 768px) 360px, 170px"
+        className="absolute left-[14%] top-[3%] h-auto w-[72%]"
       />
-      <text x="270" y="172" textAnchor="middle" fontSize="22" letterSpacing="6" fill="var(--muted)" style={fontSvg}>
-        ba · ca
-      </text>
-    </svg>
+    </div>
   );
 }
 
@@ -304,7 +258,7 @@ export default async function Home() {
               <path d="M20 4v32M4 20h32" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
             </svg>
           </div>
-          {/* Mobile: judul, kartu slot, lalu tombol. Desktop: teks di kiri, ilustrasi dan kartu di kanan. */}
+          {/* Mobile: judul, maskot dan kartu slot, lalu tombol. Desktop: teks di kiri, maskot dan kartu di kanan. */}
           <div className="relative mx-auto grid max-w-6xl items-center gap-x-12 gap-y-5 px-4 pb-8 pt-10 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:gap-y-0 md:pb-16 md:pt-20">
             <div className="md:col-start-1 md:row-start-1 md:self-end">
               <h1 className="font-display text-[2.6rem] font-bold leading-[1.02] text-violet [text-shadow:0_3px_0_#d9ccff] sm:text-6xl md:[text-shadow:0_4px_0_#d9ccff] lg:text-7xl">
@@ -313,10 +267,8 @@ export default async function Home() {
               <p className="mt-3 max-w-xl text-base leading-relaxed text-muted md:mt-6 md:text-lg">{lembaga.deskripsi}</p>
             </div>
 
-            <div className="relative mx-auto w-full max-w-md md:col-start-2 md:row-span-2 md:row-start-1 md:max-w-none">
-              <div className="hidden md:block">
-                <IlustrasiLensa />
-              </div>
+            <div className="relative mx-auto w-full max-w-md md:col-start-2 md:row-span-2 md:row-start-1 md:max-w-[30rem]">
+              <IlustrasiMaskot />
               <HeroSlotCard />
             </div>
 

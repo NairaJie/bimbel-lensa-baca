@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import TabPil from "@/components/TabPil";
 import { kartu, labelPeran, pesanGalat, tombolKecil } from "@/components/gayaAdmin";
 import { labelStatus, type StatusPendaftar } from "@/lib/statusPendaftar";
 import type { EntriLog } from "@/lib/logStore";
@@ -150,18 +151,7 @@ export default function LogView() {
 
   return (
     <div className={kartu}>
-      <div className="flex flex-wrap gap-2">
-        {FILTER.map((f) => (
-          <button
-            key={f.v}
-            type="button"
-            onClick={() => setAksi(f.v)}
-            className={`${tombolKecil} ${aksi === f.v ? "!bg-violet !text-white" : "bg-lilac-soft"}`}
-          >
-            {f.l}
-          </button>
-        ))}
-      </div>
+      <TabPil label="Jenis aktivitas" nilai={aksi} onPilih={setAksi} opsi={FILTER.map((f) => ({ id: f.v, label: f.l }))} />
       {galat && <p className={`mt-3 ${pesanGalat}`}>{galat}</p>}
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">

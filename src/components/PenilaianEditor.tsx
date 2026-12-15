@@ -5,6 +5,7 @@ import { useRef, useCallback, useEffect, useMemo, useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
 import PenilaianGrid from "@/components/PenilaianGrid";
 import RapotView, { LABEL_NILAI } from "@/components/RapotView";
+import TabPil from "@/components/TabPil";
 import { TombolCetakSesi, TombolKirimWa, TombolUnduhRapot } from "@/components/TombolRapot";
 import { inputIsi, kartu, pesanGalat, pesanOk, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
 import type { Periode } from "@/lib/periodeStore";
@@ -228,20 +229,16 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
             <div className="bg-lilac" style={{ width: `${(hitung.dilewati / totalKelas) * 100}%` }} />
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap gap-1 rounded-full bg-lilac-soft p-1">
-              {(["", "belum", "draf", "terbit", "dilewati"] as const).map((s) => (
-                <button
-                  key={s || "semua"}
-                  type="button"
-                  onClick={() => setFilterStatus(s)}
-                  className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-                    filterStatus === s ? "bg-violet text-white" : "text-muted hover:text-ink"
-                  }`}
-                >
-                  {s ? LABEL_STATUS[s] : "Semua"} <span className="opacity-70">{s ? hitung[s] : dalamKelas.length}</span>
-                </button>
-              ))}
-            </div>
+            <TabPil
+              label="Status rapot"
+              nilai={filterStatus}
+              onPilih={setFilterStatus}
+              opsi={(["", "belum", "draf", "terbit", "dilewati"] as const).map((s) => ({
+                id: s,
+                label: s ? LABEL_STATUS[s] : "Semua",
+                jumlah: s ? hitung[s] : dalamKelas.length,
+              }))}
+            />
             <div className="flex flex-wrap items-center gap-2">
               {filterSesi && periode && hitung.terbit > 0 && (
                 <TombolCetakSesi
@@ -272,20 +269,16 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
       {info && <p className={pesanOk} role="status">{info}</p>}
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex gap-1 rounded-full bg-white p-1 shadow-card" role="tablist" aria-label="Tampilan penilaian">
-          {(["anak", "grid"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="tab"
-              aria-selected={mode === m}
-              onClick={() => setMode(m)}
-              className={`cursor-pointer rounded-full px-4 py-2 text-xs font-bold ${mode === m ? "bg-violet text-white" : "text-muted hover:text-ink"}`}
-            >
-              {m === "anak" ? "Per anak" : "Grid satu sesi"}
-            </button>
-          ))}
-        </div>
+        <TabPil
+          label="Tampilan penilaian"
+          latar="putih"
+          nilai={mode}
+          onPilih={setMode}
+          opsi={[
+            { id: "anak", label: "Per anak" },
+            { id: "grid", label: "Grid satu sesi" },
+          ]}
+        />
         {mode === "grid" && filterSesi && (
           <span className="flex items-center gap-1.5 rounded-full bg-lilac-soft py-1 pl-3 pr-1 text-xs font-bold text-ink">
             {labelSesi(filterSesi)}
@@ -349,10 +342,9 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
           </div>
         )
       ) : (
-      <div className={`${kartu} overflow-x-auto`}>
-        <div className="mb-2 flex justify-end">
-          <input type="search" placeholder="Cari nama anak atau orang tua" value={cari} onChange={(e) => setCari(e.target.value)} className={`${inputIsi} !mt-0 sm:max-w-xs`} />
-        </div>
+      <div className={kartu}>
+        <input type="search" placeholder="Cari nama anak atau orang tua" value={cari} onChange={(e) => setCari(e.target.value)} className={`${inputIsi} !mt-0 sm:max-w-sm`} aria-label="Cari anak" />
+        <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="text-[11px] uppercase tracking-wide text-muted">
             <tr>
@@ -426,6 +418,7 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
             )}
           </tbody>
         </table>
+        </div>
       </div>
       )}
 

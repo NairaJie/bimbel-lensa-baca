@@ -4,6 +4,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import ModalAdmin from "@/components/ModalAdmin";
 import PilihTopikKonsultasi from "@/components/PilihTopikKonsultasi";
 import PilihWaktuKonsultasi, { type Waktu } from "@/components/PilihWaktuKonsultasi";
+import TabPil from "@/components/TabPil";
 import TombolIkon, { IkonPindah, IkonSilang, IkonUbah, IkonWa } from "@/components/TombolIkon";
 import { inputIsi, kartu, pesanGalat, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
 import { keNomorWa } from "@/lib/formatPendaftar";
@@ -209,32 +210,12 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
 
       <section className={kartu}>
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Saring konsultasi">
-            {TAB.map((t) => {
-              const n = jumlah(t);
-              const aktif = t.id === tabAktif.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  aria-pressed={aktif}
-                  onClick={() => setTab(t.id)}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-bold ${aktif ? "bg-violet text-white" : "bg-lilac-soft text-ink hover:bg-lemon"}`}
-                >
-                  {t.label}
-                  {n > 0 && (
-                    <span
-                      className={`min-w-5 rounded-full px-1.5 text-center text-xs ${
-                        t.id === "jawab" ? "bg-lemon text-ink" : aktif ? "bg-white text-violet-dark" : "bg-white text-ink"
-                      }`}
-                    >
-                      {n}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          <TabPil
+            label="Saring konsultasi"
+            nilai={tabAktif.id}
+            onPilih={setTab}
+            opsi={TAB.map((t) => ({ id: t.id, label: t.label, jumlah: jumlah(t) }))}
+          />
           <button
             type="button"
             className={`${tombolUtamaKecil} shrink-0 self-start`}

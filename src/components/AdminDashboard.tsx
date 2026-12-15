@@ -1,5 +1,6 @@
 "use client";
 
+import TabPil from "@/components/TabPil";
 import TombolIkon, { IkonBuka, IkonWa } from "@/components/TombolIkon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -1282,30 +1283,15 @@ export default function AdminDashboard({
           {menuAktif === "pendaftaran" && (
             <div className={`grid min-w-0 gap-6 ${selectedItem ? "xl:grid-cols-[1fr_24rem]" : ""}`}>
               <section className="lapis min-w-0 rounded-card bg-white p-4 [--edge:#bba8f2] sm:p-6">
-                <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Status pendaftaran">
-                  {(
-                    [
-                      { id: "semua", label: `Semua (${items.length})` },
-                      ...STATUS_PENDAFTAR.map((s) => ({ id: s, label: `${labelStatus[s]} (${hitungStatus[s]})` })),
-                    ] as { id: TabPendaftaran; label: string }[]
-                  ).map((tab) => {
-                    const aktif = tabPendaftaran === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={aktif}
-                        onClick={() => setTabPendaftaran(tab.id)}
-                        className={`pop shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-bold sm:text-sm md:px-4 ${
-                          aktif ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]" : "bg-lilac text-ink hover:bg-lemon"
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    );
-                  })}
-                </div>
+                <TabPil<TabPendaftaran>
+                  label="Status pendaftaran"
+                  nilai={tabPendaftaran}
+                  onPilih={setTabPendaftaran}
+                  opsi={[
+                    { id: "semua", label: "Semua", jumlah: items.length },
+                    ...STATUS_PENDAFTAR.map((s) => ({ id: s, label: labelStatus[s], jumlah: hitungStatus[s] })),
+                  ]}
+                />
 
                 {tabPendaftaran === "daftar_tunggu" && (
                   <div className="mt-3 rounded-panel bg-lemon/45 p-3.5 md:p-4">
