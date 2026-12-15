@@ -8,6 +8,7 @@ import { linkWaLembaga } from "@/lib/pesanWa";
 import KartuBerita from "@/components/KartuBerita";
 import PastelBackdrop from "@/components/PastelBackdrop";
 import BottomNav from "@/components/BottomNav";
+import SiteHeader from "@/components/SiteHeader";
 import SlotBoard from "@/components/SlotBoard";
 import { formatRupiah, teksSpp, urutBeritaTerbaru } from "@/lib/konten";
 import { getKonten } from "@/lib/kontenCache";
@@ -252,45 +253,7 @@ export default async function Home() {
 
   return (
     <>
-      <header className="sticky top-2 z-30 px-3 sm:px-6 md:top-3">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-lilac py-1.5 pl-4 pr-1.5 shadow-card md:py-2 md:pl-5 md:pr-2">
-          <a href="#" className="goyang flex items-center gap-2 text-violet" aria-label={`${lembaga.nama}, ke atas`}>
-            <Logo className="h-8 w-8" />
-            <span className="whitespace-nowrap font-display text-[22px] font-bold leading-none">{lembaga.nama}</span>
-          </a>
-
-          <nav className="hidden items-center gap-1 text-sm font-medium text-muted md:flex" aria-label="Utama">
-            {nav.map((n) =>
-              n.href.startsWith("/") ? (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  className="whitespace-nowrap rounded-full px-2.5 py-2 transition-colors duration-150 hover:bg-lemon hover:text-ink lg:px-3.5"
-                >
-                  {n.label}
-                </Link>
-              ) : (
-                <a
-                  key={n.href}
-                  href={n.href}
-                  className="whitespace-nowrap rounded-full px-2.5 py-2 transition-colors duration-150 hover:bg-lemon hover:text-ink lg:px-3.5"
-                >
-                  {n.label}
-                </a>
-              ),
-            )}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <Link href="/daftar" className={`${tombolUtama} min-h-10 whitespace-nowrap px-5 py-2 text-sm md:hidden`}>
-              Daftar
-            </Link>
-            <a href="#slot" className={`${tombolUtama} min-h-11 whitespace-nowrap px-5 py-2 text-sm max-md:hidden`}>
-              Cek slot
-            </a>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <BottomNav />
 

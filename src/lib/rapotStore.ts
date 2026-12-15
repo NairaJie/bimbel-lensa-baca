@@ -3,7 +3,7 @@ import { linimasa, titikGrafik, type ItemLinimasa, type TitikGrafik } from "@/li
 import { sql } from "@/lib/db";
 import { catatLog } from "@/lib/logStore";
 import { bangunJadwal, cariSesiDiJadwal } from "@/lib/slotHelper";
-import { getJadwalConfig } from "@/lib/slotStore";
+import { bacaJadwalConfig } from "@/lib/slotStore";
 
 // Rapot per siswa per periode (RAPOT_SPEC bagian 5, UC-R01..R09, UC-M02, UC-N02).
 // - Draf dibuat saat guru membuka siswa di periode itu; Tercapai dari rapot terbit terakhir ikut terbawa.
@@ -86,8 +86,8 @@ type Tx = Parameters<Parameters<ReturnType<typeof sql>["begin"]>[1]>[0];
 
 const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null);
 
-async function labelSesi(sesiId: string): Promise<string> {
-  const s = cariSesiDiJadwal(bangunJadwal(await getJadwalConfig()).jadwal, sesiId);
+async function labelSesi(sesiId: string, tx?: Tx): Promise<string> {
+  const s = cariSesiDiJadwal(bangunJadwal(await bacaJadwalConfig(tx)).jadwal, sesiId);
   return s ? `${s.pengajar} · ${s.kelas} (${s.mulai}–${s.selesai})` : "-";
 }
 
@@ -345,7 +345,7 @@ async function buatSnapshot(tx: Tx, rapotId: string, guru: string, diterbitkanPa
     where n.rapot_id = ${rapotId}
     order by i.urutan, i.dibuat_pada`;
   return {
-    siswa: { nama: r.nama_anak, sesi: await labelSesi(r.sesi_id) },
+    siswa: { nama: r.nama_anak, sesi: await labelSesi(r.sesi_id, tx) },
     periode: { nama: periode.nama, mulai: periode.mulai, selesai: periode.selesai },
     indikator: nilai,
     ringkas: hitungRingkas(nilai),

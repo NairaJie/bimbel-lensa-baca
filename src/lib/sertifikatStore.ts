@@ -5,7 +5,7 @@ import { catatLog } from "@/lib/logStore";
 import { linimasa, type ItemLinimasa } from "@/lib/perkembangan";
 import type { Snapshot } from "@/lib/rapotStore";
 import { bangunJadwal, cariSesiDiJadwal, formatLabelSesi } from "@/lib/slotHelper";
-import { getJadwalConfig } from "@/lib/slotStore";
+import { bacaJadwalConfig } from "@/lib/slotStore";
 
 // Kelulusan dan sertifikat digital (UC-L01..L04).
 // - Luluskan = keputusan manual guru/Master; anak keluar dari Isi Kelas, akses orang tua 2 tahun dari tanggal lulus.
@@ -163,7 +163,7 @@ function selisihBulan(dari: string, sampai: string): number {
   return Math.max(0, bulan);
 }
 
-async function terbitkanDalam(tx: Tx, siswaId: string, catatanPenutup: string, oleh: SesiStaf): Promise<string> {
+async function terbitkanDalam(tx: Tx, siswaId: string, catatanPenutup: string, oleh: SesiStaf, teks: string): Promise<string> {
   const [s] = await tx<{ nama_anak: string; sesi_id: string; status: string; tanggal_masuk: string; tanggal_selesai: string | null }[]>`
     select nama_anak, sesi_id, status, tanggal_masuk::text as tanggal_masuk, tanggal_selesai::text as tanggal_selesai
     from siswa where id = ${siswaId} for update`;
@@ -179,7 +179,7 @@ async function terbitkanDalam(tx: Tx, siswaId: string, catatanPenutup: string, o
       where r.siswa_id = ${siswaId} and r.status = 'terbit' and r.snapshot is not null order by p.mulai`
   ).map((r) => r.snapshot);
   const terakhir = snaps[snaps.length - 1];
-  const sesi = cariSesiDiJadwal(bangunJadwal(await getJadwalConfig()).jadwal, s.sesi_id);
+  const sesi = cariSesiDiJadwal(bangunJadwal(await bacaJadwalConfig(tx)).jadwal, s.sesi_id);
   const ringkasan: RingkasanBelajar = {
     sesi: sesi ? formatLabelSesi(sesi) : "",
     tanggalMasuk: s.tanggal_masuk,
@@ -197,7 +197,6 @@ async function terbitkanDalam(tx: Tx, siswaId: string, catatanPenutup: string, o
   const [u] = await tx<{ urut: number }[]>`
     select coalesce(max(split_part(nomor, '/', 3)::int), 0) + 1 as urut from sertifikat where nomor like ${`LB/${tahun}/%`}`;
   const nomor = `LB/${tahun}/${String(u.urut).padStart(3, "0")}`;
-  const teks = await teksKelulusan();
   await tx`
     insert into sertifikat (siswa_id, nomor, tanggal_lulus, ringkasan, teks_kelulusan, catatan_penutup, kode_verifikasi, ttd_terbit, diterbitkan_oleh)
     values (${siswaId}, ${nomor}, ${s.tanggal_selesai}, ${tx.json(ringkasan as never)}, ${teks}, ${catatanPenutup || null},
@@ -215,6 +214,7 @@ export async function luluskan(
 ): Promise<{ nomor: string | null }> {
   const tanggal = cekTanggal(input.tanggalLulus);
   const catatan = cekCatatan(input.catatanPenutup);
+  const teks = input.terbitkan ? await teksKelulusan() : "";
   return sql().begin(async (tx) => {
     const [s] = await tx<{ status: string; tanggal_masuk: string }[]>`
       select status, tanggal_masuk::text as tanggal_masuk from siswa where id = ${siswaId} for update`;
@@ -226,14 +226,15 @@ export async function luluskan(
         akses_sampai = (${tanggal}::date + interval '2 years')::date, alasan_keluar = null, diubah_pada = now()
       where id = ${siswaId}`;
     await catatLog(oleh.akunId, "siswa.lulus", { objek: "siswa", objekId: siswaId, detail: { tanggal } }, tx);
-    const nomor = input.terbitkan ? await terbitkanDalam(tx, siswaId, catatan, oleh) : null;
+    const nomor = input.terbitkan ? await terbitkanDalam(tx, siswaId, catatan, oleh, teks) : null;
     return { nomor };
   });
 }
 
 export async function terbitkanSertifikat(siswaId: string, catatanPenutup: unknown, oleh: SesiStaf): Promise<string> {
   const catatan = cekCatatan(catatanPenutup);
-  return sql().begin((tx) => terbitkanDalam(tx, siswaId, catatan, oleh));
+  const teks = await teksKelulusan();
+  return sql().begin((tx) => terbitkanDalam(tx, siswaId, catatan, oleh, teks));
 }
 
 type BarisSertifikat = {

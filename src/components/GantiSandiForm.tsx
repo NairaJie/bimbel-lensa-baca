@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { tombolUtama } from "@/components/BrandMark";
+import InputSandi from "@/components/InputSandi";
 import { inputLembut } from "@/components/gayaAdmin";
 
 // Ganti kata sandi. `wajib`: tampil sebagai layar penuh saat login pertama/setelah reset.
@@ -83,9 +84,8 @@ export default function GantiSandiForm({
             <label htmlFor={f.id} className="block text-sm font-bold text-ink">
               {f.label}
             </label>
-            <input
+            <InputSandi
               id={f.id}
-              type="password"
               autoComplete={f.ac}
               value={f.v}
               onChange={(e) => f.set(e.target.value)}

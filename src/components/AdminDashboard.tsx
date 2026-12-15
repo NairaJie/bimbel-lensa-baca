@@ -10,6 +10,7 @@ import JadwalEditor from "@/components/JadwalEditor";
 import KontenEditor from "@/components/KontenEditor";
 import GuruEditor from "@/components/GuruEditor";
 import type { Konten } from "@/lib/konten";
+import AbsensiEditor from "@/components/AbsensiEditor";
 import AkunEditor from "@/components/AkunEditor";
 import KelasEditor from "@/components/KelasEditor";
 import KotakAkunOrtu, { type InfoAkunOrtu } from "@/components/KotakAkunOrtu";
@@ -47,6 +48,7 @@ type MenuAdmin =
   | "jadwal"
   | "kelas"
   | "siswa"
+  | "absensi"
   | "konten"
   | "guru"
   | "berita"
@@ -60,9 +62,9 @@ type MenuAdmin =
   | "kelulusan";
 
 // Menu yang boleh dibuka guru (UC-A07). Menu lain disembunyikan dan juga ditolak di server (403).
-const MENU_GURU: MenuAdmin[] = ["ringkasan", "pendaftaran", "kelas", "siswa", "kelulusan", "penilaian", "profil"];
+const MENU_GURU: MenuAdmin[] = ["ringkasan", "pendaftaran", "kelas", "siswa", "absensi", "kelulusan", "penilaian", "profil"];
 
-export type SesiDashboard = { akunId: string; nama: string; username: string; peran: "admin" | "guru" };
+export type SesiDashboard = { akunId: string; nama: string; username: string; peran: "admin" | "guru"; namaPengajar: string | null };
 type TabPendaftaran = "semua" | StatusPendaftar;
 
 const avatarWarna = ["bg-pink text-violet", "bg-mint text-ok", "bg-lemon text-ink", "bg-lilac text-violet"];
@@ -509,6 +511,16 @@ export default function AdminDashboard({
       ),
     },
     {
+      id: "absensi",
+      label: "Absensi",
+      ikon: (
+        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+          <rect x="3.5" y="3" width="13" height="14.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M7 2.5v2M13 2.5v2M6.8 9.2l1.6 1.6 4.8-4.2M6.8 14h6.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ),
+    },
+    {
       id: "konten",
       label: "Konten Website",
       ikon: (
@@ -638,7 +650,7 @@ export default function AdminDashboard({
   const kelompokMenu: { id: string; judul: string | null; menu: typeof navMenu }[] = [
     { id: "utama", judul: null, menu: navMenu.filter((m) => m.id === "ringkasan") },
     { id: "pendaftaran", judul: "Pendaftaran", menu: navMenu.filter((m) => ["pendaftaran", "jadwal", "qr"].includes(m.id)) },
-    { id: "siswa", judul: "Siswa & Kelas", menu: navMenu.filter((m) => ["kelas", "siswa", "kelulusan"].includes(m.id)) },
+    { id: "siswa", judul: "Siswa & Kelas", menu: navMenu.filter((m) => ["kelas", "siswa", "absensi", "kelulusan"].includes(m.id)) },
     { id: "rapot", judul: "Rapot", menu: navMenu.filter((m) => ["penilaian", "indikator"].includes(m.id)) },
     { id: "konten", judul: "Konten Website", menu: navMenu.filter((m) => ["konten", "guru", "berita", "testimoni"].includes(m.id)) },
     { id: "pengaturan", judul: "Pengaturan", menu: navMenu.filter((m) => ["profil", "akun", "log"].includes(m.id)) },
@@ -670,6 +682,10 @@ export default function AdminDashboard({
     siswa: {
       judul: "Data Siswa",
       subjudul: "Data master anak: tambah, impor, dan ekspor data anak; atur sesi, akun orang tua, nonaktif, keluar, dan aktifkan lagi.",
+    },
+    absensi: {
+      judul: "Absensi Siswa",
+      subjudul: "Catat kehadiran harian anak (Hadir, Tidak Hadir, Izin) per kelas dan sesi guru.",
     },
     penilaian: {
       judul: "Penilaian",
@@ -1887,6 +1903,15 @@ export default function AdminDashboard({
               admin={admin}
               pilihAwal={fokusSiswa?.id}
               onBerubah={() => void syncData(true)}
+              onTidakSah={() => router.refresh()}
+            />
+          )}
+
+          {menuAktif === "absensi" && (
+            <AbsensiEditor
+              config={config}
+              admin={admin}
+              namaPengajar={sesi.namaPengajar}
               onTidakSah={() => router.refresh()}
             />
           )}

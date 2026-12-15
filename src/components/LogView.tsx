@@ -41,6 +41,7 @@ const LABEL_AKSI: Record<string, string> = {
   "siswa.aktifkan": "Aktifkan siswa lagi",
   "siswa.ubah": "Ubah data siswa",
   "siswa.hapus": "Hapus siswa",
+  "absensi.simpan": "Simpan absensi",
   "pendaftar.status": "Ubah status pendaftar",
   "pendaftar.hapus": "Hapus pendaftar",
 };

@@ -47,7 +47,13 @@ async function AdminArea() {
       initialNotifs={notifs}
       initialConfig={config}
       initialKonten={konten}
-      sesi={{ akunId: sesi.akunId, nama: sesi.nama, username: sesi.username, peran: sesi.peran }}
+      sesi={{
+        akunId: sesi.akunId,
+        nama: sesi.nama,
+        username: sesi.username,
+        peran: sesi.peran,
+        namaPengajar: sesi.namaPengajar,
+      }}
     />
   );
 }

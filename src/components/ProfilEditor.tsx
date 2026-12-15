@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 import GantiSandiForm from "@/components/GantiSandiForm";
+import InputSandi from "@/components/InputSandi";
 import TandaTanganPad from "@/components/TandaTanganPad";
 import TombolIkon, { IkonUbah } from "@/components/TombolIkon";
 import { inputIsi, kartu, labelPeran, pesanGalat, pesanOk, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
@@ -127,7 +128,7 @@ export default function ProfilEditor({ nama, username, peran }: { nama: string; 
               </label>
               <label className="block text-xs font-bold text-ink">
                 Kata sandi saat ini
-                <input type="password" className={inputIsi} value={sandi} onChange={(e) => setSandi(e.target.value)} required autoComplete="current-password" />
+                <InputSandi jarakAtas="mt-1" className={inputIsi} value={sandi} onChange={(e) => setSandi(e.target.value)} required autoComplete="current-password" />
               </label>
               <p className="text-[11px] text-muted">4–30 karakter: huruf kecil, angka, titik, garis bawah, atau minus.</p>
               {galat && <p className={pesanGalat} role="alert">{galat}</p>}

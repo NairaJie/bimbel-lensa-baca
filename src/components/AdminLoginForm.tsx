@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Logo, tombolUtama } from "@/components/BrandMark";
+import InputSandi from "@/components/InputSandi";
 import { inputLembut } from "@/components/gayaAdmin";
 import { linkWaLembaga, pesanKeAdmin } from "@/lib/pesanWa";
 
@@ -112,10 +113,9 @@ export default function AdminLoginForm({ untuk = "staf" }: { untuk?: "staf" | "o
             <label htmlFor="login-password" className="block text-sm font-bold text-ink">
               Kata sandi
             </label>
-            <input
+            <InputSandi
               id="login-password"
               name="password"
-              type="password"
               autoComplete="current-password"
               placeholder="Masukkan kata sandi..."
               value={password}
