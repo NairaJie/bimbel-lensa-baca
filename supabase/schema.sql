@@ -308,3 +308,50 @@ begin
     revoke all on sertifikat from authenticated;
   end if;
 end $$;
+
+-- =====================================================================================================================
+-- Konsultasi orang tua dan guru (UC-K, 15 Des 2026). Tindak lanjut rapot: orang tua mengajukan dalam 1 minggu setelah
+-- tanggal pembagian rapot, guru boleh mengundang kapan saja.
+-- =====================================================================================================================
+alter table periode add column if not exists tanggal_pembagian date;
+
+-- pengajar: nama pengajar (sesuai jadwal) saat konsultasi dibuat; menentukan guru yang berwenang dan slot yang terkunci.
+-- versi: naik tiap perubahan, supaya dua orang yang menjawab bersamaan tidak saling menimpa.
+create table if not exists konsultasi (
+  id uuid primary key default gen_random_uuid(),
+  siswa_id uuid not null references siswa(id),
+  pengajar text not null check (char_length(pengajar) between 1 and 100),
+  periode_id uuid references periode(id) on delete set null,
+  pengaju text not null check (pengaju in ('ortu', 'guru')),
+  topik text not null check (char_length(topik) between 5 and 300),
+  tanggal date not null,
+  jam text not null check (jam ~ '^[0-2][0-9][.][0-5][0-9]$'),
+  status text not null check (status in ('menunggu_guru', 'menunggu_ortu', 'disetujui', 'ditolak', 'dibatalkan', 'selesai')),
+  alasan text check (char_length(alasan) <= 300),
+  dibatalkan_oleh text check (dibatalkan_oleh in ('ortu', 'guru')),
+  catatan_hasil text check (char_length(catatan_hasil) <= 1000),
+  versi int not null default 1,
+  dibuat_oleh uuid references akun(id),
+  diubah_oleh uuid references akun(id),
+  dibuat_pada timestamptz not null default now(),
+  diubah_pada timestamptz not null default now()
+);
+create index if not exists konsultasi_siswa_idx on konsultasi (siswa_id, dibuat_pada desc);
+create index if not exists konsultasi_pengajar_idx on konsultasi (pengajar, tanggal);
+-- Satu jam hanya untuk satu anak: terkunci sejak guru mengusulkan jam atau menyetujui pengajuan.
+create unique index if not exists konsultasi_slot_idx on konsultasi (pengajar, tanggal, jam)
+  where status in ('menunggu_ortu', 'disetujui');
+-- Satu konsultasi yang masih berjalan per anak.
+create unique index if not exists konsultasi_berjalan_idx on konsultasi (siswa_id)
+  where status in ('menunggu_guru', 'menunggu_ortu', 'disetujui');
+
+alter table konsultasi enable row level security;
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke all on konsultasi from anon;
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    revoke all on konsultasi from authenticated;
+  end if;
+end $$;

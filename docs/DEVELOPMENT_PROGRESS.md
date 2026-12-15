@@ -2,7 +2,7 @@
 
 > Log kemajuan pengerjaan kode. Isi setiap selesai sesi kerja (paling baru di atas).
 > Status fitur: ⬜ belum · 🟨 dikerjakan · ✅ selesai · ⏸️ tertahan (menunggu data/keputusan)
-> Terakhir diperbarui: 10 Desember 2026.
+> Terakhir diperbarui: 15 Desember 2026.
 > Catatan: entri log lama di bawah (gaya visual, palet, "semua border dihapus") sudah digantikan. Kondisi terkini ada di entri paling atas, 20 November 2026 (versi final sesi ini).
 
 ## REVISI 10 Desember 2026 — fase baru: rapot digital
@@ -16,6 +16,20 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R2 — Indikator, periode, penilaian | 🟨 kode selesai dan diuji lokal; skema produksi menunggu cadangan |
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
+
+### Log 15 Desember 2026 — Konsultasi orang tua dan guru (UC-K)
+
+- **Aturan**: orang tua mengajukan maks. 7 hari sejak pembagian rapot (rapot harus sudah terbit) dan disetujui guru; guru boleh mengundang
+  kapan saja dan orang tua mengonfirmasi. Jam 11.30, 12.00, 17.30, 18.00 (30 menit). Rancangan awal 11.00–13.00 bentrok dengan Sesi 2 dan 3.
+- **Skema**: kolom `periode.tanggal_pembagian` dan tabel `konsultasi` (dua indeks unik: slot per pengajar, satu konsultasi berjalan per anak).
+  Sudah dijalankan di Supabase (hanya blok konsultasi dari `schema.sql`); cadangan sebelum perubahan ada di `data/cadangan/` (tidak ikut Git).
+- **Tampilan**: menu Konsultasi, pengingat di Ringkasan, tanggal pembagian di form periode, bagian Konsultasi di `/ortu`.
+- **Revisi user**: istilah "Undang orang tua" jadi "Ajukan konsultasi", topik jadi dropdown, hari jadi kalender, tombol WA ke Miss Rina setelah orang tua
+  mengajukan. Daftar topik di `TOPIK_KONSULTASI` (`src/lib/konsultasi.ts`) masih usulan, perlu dicek Miss Rina.
+- **Revisi user 2**: daftar konsultasi staf jadi tabel dengan status berwarna (kartu di HP), tab Semua jadi tab awal.
+- **Perbaikan build**: `bacaSesi` membaca cookie sebelum query database. Sebelumnya `next build` gagal acak di `/api/ortu/beranda`.
+- Uji lokal (Postgres sementara): 53 skenario API lulus, termasuk IDOR, guru lain, dan permintaan bersamaan; lint, tsc, build lolos.
+- **Temuan lama, belum diperbaiki**: orang tua dari anak berstatus nonaktif tidak bisa masuk (401), padahal UC-S06 menyebut akunnya tetap aktif.
 
 ### Log 11 Desember 2026 — Revisi minor batch 2 (profil, akun orang tua, grid, ikon)
 

@@ -32,6 +32,12 @@ const LABEL_AKSI: Record<string, string> = {
   "periode.tutup": "Tutup periode",
   "periode.buka": "Buka lagi periode",
   "periode.hapus": "Hapus periode",
+  "konsultasi.undang": "Ajukan konsultasi",
+  "konsultasi.setuju": "Setujui konsultasi",
+  "konsultasi.tolak": "Tolak konsultasi",
+  "konsultasi.usul": "Usulkan jam konsultasi lain",
+  "konsultasi.batal": "Batalkan konsultasi",
+  "konsultasi.selesai": "Selesaikan konsultasi",
   "ttd.ubah": "Ubah tanda tangan",
   "ttd.hapus": "Hapus tanda tangan",
   "siswa.keluar": "Tandai keluar",
@@ -51,6 +57,7 @@ const FILTER = [
   { v: "ttd", l: "Tanda tangan" },
   { v: "siswa", l: "Siswa" },
   { v: "pendaftar", l: "Pendaftaran" },
+  { v: "konsultasi", l: "Konsultasi" },
 ];
 
 function waktu(iso: string) {
@@ -80,6 +87,9 @@ const LABEL_KUNCI: Record<string, string> = {
   kelompok: "Kelompok",
   mulai: "Mulai",
   selesai: "Selesai",
+  tanggalPembagian: "Pembagian rapot",
+  tanggal: "Tanggal",
+  jam: "Jam",
 };
 
 function nilai(k: string, v: unknown): string {

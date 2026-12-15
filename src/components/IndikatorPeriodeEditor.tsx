@@ -11,7 +11,7 @@ import type { Periode } from "@/lib/periodeStore";
 const KELOMPOK = ["Membaca", "Menulis", "Berhitung", "Persiapan SD"];
 
 type FormIndikator = { id: string | null; judul: string; rincian: string; kelompok: string };
-type FormPeriode = { id: string | null; nama: string; mulai: string; selesai: string };
+type FormPeriode = { id: string | null; nama: string; mulai: string; selesai: string; tanggalPembagian: string };
 type Usulan = { nama: string; mulai: string; selesai: string };
 
 function tgl(iso: string) {
@@ -98,7 +98,7 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
   async function simpanPeriode(e: FormEvent) {
     e.preventDefault();
     if (!formP) return;
-    const isi = { nama: formP.nama, mulai: formP.mulai, selesai: formP.selesai };
+    const isi = { nama: formP.nama, mulai: formP.mulai, selesai: formP.selesai, tanggalPembagian: formP.tanggalPembagian };
     const ok = formP.id
       ? await panggil("/api/admin/periode", "PATCH", { id: formP.id, ...isi }, true)
       : await panggil("/api/admin/periode", "POST", isi, true);
@@ -150,7 +150,7 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
             className={tombolUtamaKecil}
             onClick={() => {
               setGalatModal("");
-              setFormP({ id: null, nama: usulan?.nama ?? "", mulai: usulan?.mulai ?? "", selesai: usulan?.selesai ?? "" });
+              setFormP({ id: null, nama: usulan?.nama ?? "", mulai: usulan?.mulai ?? "", selesai: usulan?.selesai ?? "", tanggalPembagian: "" });
             }}
           >
             + {periode && periode.length > 0 ? "Buat periode berikutnya" : "Buat periode pertama"}
@@ -162,6 +162,7 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
               <tr>
                 <th className={kepala}>Periode</th>
                 <th className={kepala}>Tanggal</th>
+                <th className={kepala}>Pembagian rapot</th>
                 <th className={kepala}>Rapot</th>
                 <th className={kepala}>Status</th>
                 <th className={kepala} />
@@ -169,14 +170,17 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
             </thead>
             <tbody>
               {periode === null ? (
-                <tr><td colSpan={5} className="px-3 py-6 text-center text-muted">Memuat...</td></tr>
+                <tr><td colSpan={6} className="px-3 py-6 text-center text-muted">Memuat...</td></tr>
               ) : periode.length === 0 ? (
-                <tr><td colSpan={5} className="px-3 py-6 text-center text-muted">Belum ada periode. Buat periode pertama supaya guru bisa mulai menilai.</td></tr>
+                <tr><td colSpan={6} className="px-3 py-6 text-center text-muted">Belum ada periode. Buat periode pertama supaya guru bisa mulai menilai.</td></tr>
               ) : (
                 periode.map((p) => (
                   <tr key={p.id} className="border-t border-lilac/60 align-middle">
                     <td className="px-3 py-2.5 font-bold text-ink">{p.nama}</td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-xs text-ink">{tgl(p.mulai)} – {tgl(p.selesai)}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-xs text-ink">
+                      {p.tanggalPembagian ? tgl(p.tanggalPembagian) : <span className="text-muted">Belum diatur</span>}
+                    </td>
                     <td className="px-3 py-2.5 text-xs text-muted">{p.jumlahTerbit} terbit dari {p.jumlahRapot}</td>
                     <td className="px-3 py-2.5">
                       <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${p.ditutup ? "bg-lilac text-muted" : "bg-mint text-ok"}`}>
@@ -185,7 +189,7 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="flex justify-end gap-1">
-                        <TombolIkon label="Ubah periode" warna="lembut" onClick={() => { setGalatModal(""); setFormP({ id: p.id, nama: p.nama, mulai: p.mulai, selesai: p.selesai }); }}>
+                        <TombolIkon label="Ubah periode" warna="lembut" onClick={() => { setGalatModal(""); setFormP({ id: p.id, nama: p.nama, mulai: p.mulai, selesai: p.selesai, tanggalPembagian: p.tanggalPembagian ?? "" }); }}>
                           <IkonUbah />
                         </TombolIkon>
                         <TombolIkon label={p.ditutup ? "Buka lagi periode" : "Tutup periode"} warna="lembut" disabled={sibuk} onClick={() => void tutupPeriode(p)}>
@@ -318,6 +322,13 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
                 <input type="date" className={inputIsi} value={formP.selesai} required onChange={(e) => setFormP({ ...formP, selesai: e.target.value })} />
               </label>
             </div>
+            <label className="block text-xs font-bold text-ink">
+              Tanggal pembagian rapot (boleh menyusul)
+              <input type="date" className={inputIsi} value={formP.tanggalPembagian} min={formP.mulai || undefined} onChange={(e) => setFormP({ ...formP, tanggalPembagian: e.target.value })} />
+              <span className="mt-1 block font-medium text-muted">
+                Orang tua bisa mengajukan konsultasi mulai tanggal ini sampai 7 hari setelahnya.
+              </span>
+            </label>
             {galatModal && <p className={pesanGalat} role="alert">{galatModal}</p>}
             <div className="flex justify-end gap-2 pt-1">
               <button type="button" onClick={() => setFormP(null)} className={`${tombolKecil} !bg-lilac-soft`}>Batal</button>

@@ -1,4 +1,5 @@
 import { kontak } from "@/content/lembaga";
+import type { StatusKonsultasi } from "@/lib/konsultasi";
 import type { Hubungan, StatusPendaftar } from "@/lib/statusPendaftar";
 
 // Semua teks WhatsApp ke orang tua dikumpulkan di sini supaya nadanya seragam: ramah, hangat, dan tidak kaku.
@@ -172,4 +173,38 @@ export function pesanPengingatAlumni(d: { namaOrtu: string; namaAnak: string; ak
     `Akses akun rapot digital *${d.namaAnak}* di Lensa Baca berakhir pada *${d.aksesSampai}*. Bila perlu, silakan unduh rapot dan sertifikat sebelum tanggal itu:\n🔗 ${d.url}`,
     `Terima kasih sudah belajar bersama Lensa Baca 🙏`,
   ].join("\n\n");
+}
+
+// Orang tua memberi tahu Miss Rina setelah mengajukan konsultasi atau meminta jam lain (UC-K05). Topik tidak ikut ditulis.
+export function pesanKabariKonsultasi(d: { namaAnak: string; pengajar: string; waktu: string; mintaJamLain: boolean }): string {
+  return [
+    `Halo Miss Rina 👋`,
+    d.mintaJamLain
+      ? `Saya orang tua *${d.namaAnak}*. Untuk konsultasi bersama ${d.pengajar}, saya meminta jam lain:\n🗓️ *${d.waktu}*`
+      : `Saya orang tua *${d.namaAnak}*. Saya baru mengajukan konsultasi bersama ${d.pengajar} lewat akun rapot digital:\n🗓️ *${d.waktu}*`,
+    `Mohon dicek ya, terima kasih 🙏`,
+  ].join("\n\n");
+}
+
+// Konsultasi (UC-K). Topik tidak ditulis di WhatsApp karena bisa berisi hal pribadi tentang anak; dibaca di akun.
+export function pesanKonsultasi(d: {
+  namaOrtu: string;
+  namaAnak: string;
+  pengajar: string;
+  status: StatusKonsultasi;
+  waktu: string;
+  url: string;
+}): string {
+  const depan = namaDepan(d.namaOrtu);
+  const sapa = depan ? `Bapak/Ibu ${depan}` : "Bapak/Ibu";
+  const anak = d.namaAnak.trim().split(/\s+/)[0] ?? d.namaAnak;
+  const isi: Record<StatusKonsultasi, string> = {
+    menunggu_guru: `Pengajuan konsultasi tentang *${anak}* sudah kami terima. ${d.pengajar} akan segera menjawabnya ya.`,
+    menunggu_ortu: `${d.pengajar} ingin mengajak berkonsultasi tentang perkembangan *${anak}* di Lensa Baca pada:\n🗓️ *${d.waktu}*\n\nMohon dikonfirmasi lewat akun rapot digital ya. Kalau belum bisa, silakan pilih jam lain di sana.`,
+    disetujui: `Konsultasi tentang *${anak}* bersama ${d.pengajar} sudah terjadwal:\n🗓️ *${d.waktu}*\n📍 ${kontak.alamat}`,
+    ditolak: `Mohon maaf, pengajuan konsultasi tentang *${anak}* belum bisa kami penuhi. Keterangannya bisa dilihat di akun rapot digital.`,
+    dibatalkan: `Mohon maaf, konsultasi tentang *${anak}* pada ${d.waktu} dibatalkan. Keterangannya bisa dilihat di akun rapot digital.`,
+    selesai: `Terima kasih sudah berkonsultasi dengan ${d.pengajar} tentang *${anak}*. Catatan hasilnya bisa dilihat di akun rapot digital.`,
+  };
+  return [`Halo ${sapa}! 👋`, isi[d.status], `🔗 ${d.url}`, `Terima kasih 🙏`].join("\n\n");
 }

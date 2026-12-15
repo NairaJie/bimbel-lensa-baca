@@ -22,6 +22,8 @@ Pengerjaan kode di folder ini; laporan dan keputusan ada di Project claude.ai "C
 - Rapot dan sertifikat wajib memakai tanda tangan digital guru penerbit.
 - Rapot per periode 3 bulan (tanggal diatur admin), indikator bisa diedit admin, status Tercapai / Belum Tercapai / – (belum dinilai),
   catatan guru, terbit dulu baru terlihat orang tua, unduh PDF, kirim kartu rapot via WhatsApp, grafik perkembangan.
+- Konsultasi (UC-K): orang tua mengajukan maks. 7 hari setelah tanggal pembagian rapot dengan persetujuan guru; guru boleh mengundang kapan saja.
+  Pengajuan online, pertemuan di bimbel.
 - Kelulusan: sertifikat digital (tanda tangan digital guru) + ringkasan belajar; akses orang tua alumni 2 tahun.
 - **Pre-test online sudah dihapus** (tidak dikerjakan lagi). Kehadiran tidak dibuat.
 - Data anak adalah data sensitif: cek hak akses dan kepemilikan data di server, uji IDOR.

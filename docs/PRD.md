@@ -113,6 +113,15 @@ Prioritas: **M** wajib, **S** sebaiknya, **C** bila waktu cukup. Status: ✅ sud
 | KL-03 | Ringkasan belajar selama di Lensa Baca | S | L03 |
 | KL-04 | Akses orang tua alumni 2 tahun, lalu otomatis berakhir; pengingat | S | L04, N04 |
 
+### 5.8 Konsultasi (KS)
+| ID | Kebutuhan | P | UC |
+|---|---|---|---|
+| KS-01 | Admin mengatur tanggal pembagian rapot per periode | M | K01 |
+| KS-02 | Orang tua mengajukan konsultasi maks. 7 hari setelah pembagian rapot, dengan persetujuan guru | M | K02 |
+| KS-03 | Guru mengajukan konsultasi ke orang tua kapan saja; orang tua mengonfirmasi atau meminta jam lain | M | K03 |
+| KS-04 | Jam konsultasi tidak dobel dan tidak bentrok dengan sesi mengajar | M | K04 |
+| KS-05 | Status, kabar lewat WA (dua arah, orang tua ke Miss Rina), dan catatan hasil konsultasi | M | K05 |
+
 ## 6. Kebutuhan nonfungsional
 
 | ID | Target |

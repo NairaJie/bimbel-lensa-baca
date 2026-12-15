@@ -145,6 +145,8 @@ create table if not exists log_aktivitas (
 | Hapus siswa permanen (salah input) | – | – | ✓ |
 | Nilai, catatan, terbit, tarik, kirim WA, unduh PDF | – | ✓ | ✓ |
 | Luluskan, sertifikat | – | ✓ | ✓ |
+| Konsultasi: jawab, undang, selesaikan | – | ✓ (anak di jadwalnya) | ✓ |
+| Konsultasi anak sendiri: ajukan, jawab undangan, batalkan | ✓ | – | – |
 | Indikator, periode | – | – | ✓ |
 | Tanda tangan digital milik sendiri | – | ✓ | ✓ |
 | Tanda tangan digital guru lain | – | – | ✓ |
@@ -237,6 +239,8 @@ Library: `src/lib/akunStore.ts`, `rapotStore.ts`, `indikatorStore.ts`, `periodeS
 | `PATCH /api/admin/siswa/[id]` | staf | Data siswa, tandai keluar, aktifkan lagi |
 | `POST /api/admin/siswa/[id]/lulus` | staf | Luluskan + (opsional) terbitkan sertifikat |
 | `GET /api/admin/log` | admin | Log aktivitas |
+| `GET/POST /api/admin/konsultasi`, `PATCH /api/admin/konsultasi/[id]` | staf (guru: anak di jadwalnya) | Daftar, undang; aksi `setuju`, `tolak`, `usul`, `batal`, `selesai` (dengan versi) |
+| `GET/POST /api/ortu/konsultasi`, `PATCH /api/ortu/konsultasi/[id]` | ortu | Data dan pengajuan; aksi `setuju`, `usul`, `batal`. Milik anak lain → 404 |
 
 ### Perubahan pada alur pendaftaran yang sudah ada
 - Di `updatePendaftar` saat status baru = `mulai_belajar`: setelah `masukkanDariPendaftar`, panggil `siapkanAkunOrtu(siswa)`:
@@ -290,6 +294,7 @@ Library: `src/lib/akunStore.ts`, `rapotStore.ts`, `indikatorStore.ts`, `periodeS
 - Siswa: status pendaftar keluar dari Mulai belajar tidak menghapus siswa yang punya rapot; Isi Kelas tidak menghitung lulus/keluar. (Impor dihapus 10 Des.)
 - Kelulusan: sertifikat nomor unik dan berurutan; akses alumni berakhir setelah `akses_sampai`; ortu dengan anak aktif lain tetap bisa login.
 - PDF/gambar: PDF terbuka di Chrome/Acrobat, teks panjang tidak terpotong; kartu WA tanpa data selain nama depan.
+- Konsultasi: ajukan sebelum/di hari ke-8 setelah pembagian → 403, hari ke-7 masih bisa; rapot belum terbit → 403; jam bentrok sesi, akhir pekan, jam lewat → 400; slot terisi atau dua permintaan bersamaan → satu 409; ortu lain dan guru lain → 404; versi lama → 409; data ortu tidak memuat nama anak lain.
 - Lint dan build lolos.
 
 ---

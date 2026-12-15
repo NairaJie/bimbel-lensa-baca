@@ -229,9 +229,10 @@ type BarisSesi = {
 };
 
 async function bacaSesi(kelompok: "staf" | "ortu"): Promise<BarisSesi | null> {
+  // Cookie dibaca sebelum query apa pun: saat build, prerender berhenti rapi di sini. Bila query lebih dulu, build bisa gagal acak.
+  const store = await cookies();
   const secret = await rahasiaServer();
   if (!secret) return null;
-  const store = await cookies();
   const token = store.get(kelompok === "ortu" ? COOKIE_ORTU : COOKIE_STAF)?.value;
   if (!token) return null;
   const isi = bacaToken(token, secret);

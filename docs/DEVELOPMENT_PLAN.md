@@ -55,6 +55,10 @@ profil guru, berita, testimoni, galeri, QR poster PDF. Database Supabase, deploy
 - [x] Could: verifikasi sertifikat lewat QR, cetak massal rapot satu sesi (selesai 10 Des)
 **Selesai jika:** rapot dan sertifikat bisa diunduh PDF, pemberitahuan WA terkirim dengan gambar, alumni dibatasi.
 
+### Tambahan — Konsultasi orang tua dan guru · 15 Des (disetujui user)
+- [x] Tanggal pembagian rapot per periode, tabel `konsultasi`, API staf dan ortu, menu Konsultasi, bagian Konsultasi di beranda ortu (UC-K01..K05)
+- [x] Skema konsultasi sudah dijalankan di Supabase (15 Des, data dicadangkan dulu ke `data/cadangan/`)
+
 ### Sprint R4 — Impor, uji, rilis · 22–24 Des
 - [x] Grid penilaian satu sesi (UC-R02, Should; sisa dari R2), selesai 10 Des
 - [x] ~~Impor Excel (UC-S03)~~ dihapus 10 Des: Data Siswa jadi data master, Isi Kelas tampilan + pindah sesi + jadwal PDF

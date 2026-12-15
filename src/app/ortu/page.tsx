@@ -5,10 +5,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Logo } from "@/components/BrandMark";
 import GrafikProgres from "@/components/GrafikProgres";
+import KonsultasiOrtu from "@/components/KonsultasiOrtu";
 import PastelBackdrop from "@/components/PastelBackdrop";
 import TombolKeluarOrtu from "@/components/TombolKeluarOrtu";
 import { TombolUnduhSertifikat } from "@/components/TombolRapot";
 import { ambilSesiOrtu } from "@/lib/auth";
+import { dataKonsultasiOrtu } from "@/lib/konsultasiStore";
 import { ambilBerandaOrtu } from "@/lib/ortuStore";
 import { linkWaLembaga } from "@/lib/pesanWa";
 
@@ -30,6 +32,7 @@ async function Beranda() {
   if (sesi.wajibGantiSandi) redirect("/masuk/ganti-sandi");
   const data = await ambilBerandaOrtu(sesi.siswaId);
   if (!data) redirect("/masuk");
+  const konsultasi = await dataKonsultasiOrtu(sesi.siswaId);
   const terbaru = data.rapot[0] ?? null;
 
   return (
@@ -131,6 +134,10 @@ async function Beranda() {
             Lihat rapot lengkap
           </Link>
         </section>
+      )}
+
+      {(data.status === "aktif" || konsultasi.items.length > 0) && (
+        <KonsultasiOrtu awal={konsultasi} namaAnak={data.namaAnak} namaPanggilan={data.namaPanggilan} aktif={data.status === "aktif"} />
       )}
 
       {data.grafik.length > 0 && (

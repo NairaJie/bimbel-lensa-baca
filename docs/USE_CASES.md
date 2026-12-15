@@ -266,6 +266,37 @@ flowchart LR
 
 ---
 
+## 9a. Konsultasi (UC-K) [KEPUTUSAN 15 Des]
+
+Tindak lanjut rapot. Pengajuannya online lewat akun, konsultasinya tatap muka di bimbel.
+
+### UC-K01 Tanggal pembagian rapot — Must (admin)
+- Diisi per periode di Indikator & Periode (boleh menyusul, maks. 60 hari setelah periode selesai). Tidak mengubah kapan rapot terlihat:
+  rapot tetap terlihat orang tua begitu diterbitkan.
+
+### UC-K02 Orang tua mengajukan konsultasi — Must
+- Dibuka dari tanggal pembagian sampai 7 hari setelahnya, dan hanya bila rapot anak di periode itu sudah terbit. [KEPUTUSAN]
+- Isi: hal yang ingin dibahas (dropdown, ada "Lainnya" untuk tulis sendiri), hari (kalender), jam. Tanggal yang bisa dipilih: besok sampai 14 hari ke depan. [DEFAULT]
+- Harus disetujui guru: setujui, tolak dengan alasan, atau usulkan jam lain. [KEPUTUSAN]
+
+### UC-K03 Guru mengajukan konsultasi ke orang tua — Must
+- Boleh kapan saja, tidak terikat pembagian rapot. [KEPUTUSAN] Tanggal sampai 30 hari ke depan. [DEFAULT]
+- Orang tua mengonfirmasi hadir, meminta jam lain, atau menyatakan tidak bisa. Anak yang orang tuanya belum punya akun tidak bisa diajukan. Di tampilan istilahnya "Ajukan konsultasi", bukan "undang". [KEPUTUSAN 15 Des]
+
+### UC-K04 Jam konsultasi — Must
+- Senin–Jumat, 30 menit: 11.30, 12.00, 17.30, 18.00 (di sela Sesi 2–3 dan setelah sesi terakhir). Jam yang bentrok dengan sesi pengajar
+  otomatis tidak ditawarkan.
+- Satu jam hanya untuk satu anak per pengajar; terkunci sejak guru mengusulkan jam atau menyetujui. Satu konsultasi berjalan per anak.
+
+### UC-K05 Pemberitahuan dan hasil — Must
+- Status tampil di beranda orang tua; guru melihat pengingat di Ringkasan dan angka di menu. Guru bisa mengabari lewat WA (topik tidak ditulis di WA).
+- Setelah orang tua mengajukan atau meminta jam lain, ada tombol WA ke Miss Rina (nomor di `kontak.whatsapp`) untuk memberi tahu. [KEPUTUSAN 15 Des]
+- Setelah jamnya lewat, guru menandai selesai dan boleh menulis catatan hasil (terlihat orang tua).
+- Guru hanya melihat anak di jadwalnya (`akun.nama_pengajar`), Master melihat semua.
+- Tidak dibuat: pengingat otomatis, sinkron kalender, video call.
+
+---
+
 ## 10. Modul lama yang terdampak
 
 | Modul | Perubahan |

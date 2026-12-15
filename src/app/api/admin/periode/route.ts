@@ -20,7 +20,7 @@ export async function GET() {
   }
 }
 
-// { nama, mulai, selesai }
+// { nama, mulai, selesai, tanggalPembagian? }
 export async function POST(request: Request) {
   const cek = await wajibStaf(PERAN_ADMIN);
   if (!cek.ok) return cek.res;
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   }
 }
 
-// { id, nama?, mulai?, selesai?, ditutup? }
+// { id, nama?, mulai?, selesai?, ditutup?, tanggalPembagian? }
 export async function PATCH(request: Request) {
   const cek = await wajibStaf(PERAN_ADMIN);
   if (!cek.ok) return cek.res;
@@ -44,7 +44,7 @@ export async function PATCH(request: Request) {
     const { lama, baru } = await ubahPeriode(id, body);
     const aksi = lama.ditutup !== baru.ditutup ? (baru.ditutup ? "periode.tutup" : "periode.buka") : "periode.ubah";
     const detail: Record<string, unknown> = { nama: baru.nama };
-    for (const k of ["mulai", "selesai"] as const) if (lama[k] !== baru[k]) detail[k] = [lama[k], baru[k]];
+    for (const k of ["mulai", "selesai", "tanggalPembagian"] as const) if (lama[k] !== baru[k]) detail[k] = [lama[k], baru[k]];
     await catatLog(cek.sesi.akunId, aksi, { objek: "periode", objekId: id, detail });
     return NextResponse.json({ item: baru });
   } catch (e) {
