@@ -27,7 +27,7 @@ import type { DataKonsultasiOrtu } from "@/lib/konsultasiStore";
 import { formatRupiah } from "@/lib/konten";
 import type { BerandaOrtu } from "@/lib/ortuStore";
 import { linkWaLembaga } from "@/lib/pesanWa";
-import { namaBulan } from "@/lib/spp";
+import { namaBulan, rentangBulan, tglSpp } from "@/lib/spp";
 import type { DataSppOrtu } from "@/lib/sppStore";
 
 type MenuOrtu = "ringkasan" | "absensi" | "rapot" | "perkembangan" | "konsultasi" | "spp" | "sertifikat" | "akun";
@@ -105,6 +105,8 @@ export default function OrtuDashboard({
   const menuAktif = menuDipilih ?? menuTautan;
   const sppBelum = spp.items.filter((t) => t.status === "belum");
   const sppTelat = sppBelum.filter((t) => t.telat);
+  const sppMenunggu = spp.items.filter((t) => t.status === "menunggu");
+  const totalSppBelum = sppBelum.reduce((n, t) => n + t.nominal, 0);
   const perluJawab = konsultasi.items.find((k) => k.status === "menunggu_ortu") ?? null;
   // Pengingat SPP (UC-B05): mulai H-7, atau peringatan bila sudah lewat jatuh tempo.
   const pengingatSpp =
@@ -119,10 +121,19 @@ export default function OrtuDashboard({
     if (pengingatSpp) {
       daftar.push({
         id: "spp",
-        badge: sppTelat.length > 0 ? "SPP telat" : "Pengingat SPP",
+        badge: sppTelat.length > 0 ? "Harus Bayar SPP · Telat" : "Harus Bayar SPP",
         badgeTone: sppTelat.length > 0 ? "bg-pink text-[#b4235a]" : "bg-lemon text-ink",
         judul: pengingatSpp,
-        pesan: "Buka menu Pembayaran SPP untuk mengirim bukti bayar.",
+        pesan: "Buka menu Pembayaran SPP untuk memilih cara bayar dan mengirim bukti.",
+        tujuan: "spp",
+      });
+    } else if (sppMenunggu.length > 0) {
+      daftar.push({
+        id: "spp-menunggu",
+        badge: "SPP Dicek",
+        badgeTone: "bg-lilac text-violet-dark",
+        judul: `Bukti pembayaran SPP ${rentangBulan(sppMenunggu.map((t) => t.bulan).reverse())} sedang dicek`,
+        pesan: "Admin akan mengonfirmasi setelah memeriksa bukti bayar.",
         tujuan: "spp",
       });
     }
@@ -771,6 +782,84 @@ export default function OrtuDashboard({
                   onClick={() => pilihMenu("sertifikat")}
                 />
               </div>
+
+              {adaSpp && (
+                <section
+                  className={`lapis rounded-card p-6 sm:p-7 ${
+                    sppBelum.length > 0
+                      ? "border-2 border-[#e55b88] bg-[#fff5f8] [--edge:#d93b6e]"
+                      : sppMenunggu.length > 0
+                        ? "bg-white [--edge:#bba8f2]"
+                        : "bg-white [--edge:#b8ebd0]"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p
+                        className={`text-xs font-bold uppercase tracking-wide ${
+                          sppBelum.length > 0 ? "text-[#b4235a]" : "text-muted"
+                        }`}
+                      >
+                        Tagihan SPP Bulan Ini
+                      </p>
+                      <span
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                          sppBelum.length > 0
+                            ? "bg-[#b4235a] text-white"
+                            : sppMenunggu.length > 0
+                              ? "bg-lilac text-violet-dark"
+                              : "bg-mint text-ok"
+                        }`}
+                      >
+                        {sppTelat.length > 0
+                          ? "Belum Bayar · Telat"
+                          : sppBelum.length > 0
+                            ? "Belum Bayar"
+                            : sppMenunggu.length > 0
+                              ? "Sedang Dicek"
+                              : "Lunas"}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => pilihMenu("spp")}
+                      className={`shrink-0 cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                        sppBelum.length > 0
+                          ? "bg-[#b4235a] text-white hover:bg-[#8f1a46]"
+                          : "bg-lilac-soft text-violet hover:bg-lemon"
+                      }`}
+                    >
+                      {sppBelum.length > 0 ? "Bayar Sekarang" : "Detail"}
+                    </button>
+                  </div>
+
+                  <p
+                    className={`mt-2.5 font-display text-3xl font-extrabold leading-none sm:text-4xl ${
+                      sppBelum.length > 0 ? "text-[#b4235a]" : "text-ink"
+                    }`}
+                  >
+                    {sppBelum.length > 0 ? formatRupiah(totalSppBelum) : "Rp 0"}
+                  </p>
+
+                  {sppBelum.length > 0 ? (
+                    <p className="mt-2 text-sm font-medium text-[#8f1a46]">
+                      {rentangBulan(sppBelum.map((t) => t.bulan).reverse())} ·{" "}
+                      {sppBelum.length === 1
+                        ? `Jatuh tempo ${tglSpp(sppBelum[0].jatuhTempo)}${sppBelum[0].telat ? ` (lewat ${-sppBelum[0].sisaHari} hari)` : sppBelum[0].sisaHari === 0 ? " (hari ini)" : ` (${sppBelum[0].sisaHari} hari lagi)`}.`
+                        : `${sppBelum.length} bulan belum dibayar.`}
+                    </p>
+                  ) : sppMenunggu.length > 0 ? (
+                    <p className="mt-2 text-sm text-muted">
+                      Pembayaran {rentangBulan(sppMenunggu.map((t) => t.bulan).reverse())} sudah dikirim dan sedang dicek pengelola.
+                    </p>
+                  ) : (
+                    <p className="mt-2 text-sm text-muted">
+                      {spp.items[0] ? `SPP ${namaBulan(spp.items[0].bulan)} sudah lunas.` : "Belum ada tagihan SPP aktif."}
+                    </p>
+                  )}
+                </section>
+              )}
 
               {data.sertifikat && (
                 <KartuSertifikat namaPanggilan={data.namaPanggilan} sertifikat={data.sertifikat} />

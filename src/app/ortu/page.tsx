@@ -25,8 +25,11 @@ async function Beranda() {
   const konsultasi = await dataKonsultasiOrtu(sesi.siswaId);
   const spp = await dataSppOrtu(sesi.siswaId);
 
+  const kunciSpp = spp.items.map((x) => `${x.id}:${x.status}:${x.versi}`).join(",");
+
   return (
     <OrtuDashboard
+      key={kunciSpp}
       initialData={data}
       initialKonsultasi={konsultasi}
       initialSpp={spp}

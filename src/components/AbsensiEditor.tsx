@@ -85,8 +85,16 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
   const [data, setData] = useState<DataAbsensi | null>(null);
   const [draft, setDraft] = useState<BarisAbsensi[]>([]);
   const [diubah, setDiubah] = useState(false);
+  const [sedangEdit, setSedangEdit] = useState(false);
   const [memuat, setMemuat] = useState(true);
   const [menyimpan, setMenyimpan] = useState(false);
+  const [popupTersimpan, setPopupTersimpan] = useState<{
+    tanggal: string;
+    pengajar: string;
+    hadir: number;
+    tidakHadir: number;
+    izin: number;
+  } | null>(null);
 
   const [rekap, setRekap] = useState<DataRekapAbsensi | null>(null);
   const [memuatRekap, setMemuatRekap] = useState(false);
@@ -102,6 +110,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
     if (m === mode) return;
     setGalat("");
     setInfo("");
+    setSedangEdit(false);
     if (m === "rekap") setMemuatRekap(true);
     else setMemuat(true);
     setMode(m);
@@ -112,6 +121,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
     setGalat("");
     setInfo("");
     setFilterSesi("");
+    setSedangEdit(false);
     if (mode === "rekap") setMemuatRekap(true);
     else setMemuat(true);
     setPengajar(p);
@@ -122,6 +132,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
     setMemuat(true);
     setGalat("");
     setInfo("");
+    setSedangEdit(false);
     setTanggal(t);
   }
 
@@ -228,6 +239,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
         setData(hasil);
         setDraft(hasil.items);
         setDiubah(false);
+        setSedangEdit(false);
       } catch (e) {
         if (!batal) setGalat(e instanceof Error ? e.message : "Gagal memuat data absensi.");
       } finally {
@@ -335,10 +347,20 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
     setInfo("");
   }
 
+  const sudahTersimpan = useMemo(() => (data?.items ?? []).some((b) => b.diubahPada !== null), [data]);
+  const terkunci = sudahTersimpan && !sedangEdit;
   const adaIzin = barisTampil.some((b) => b.status === "izin");
 
+  function batalEdit() {
+    setDraft(data?.items ?? []);
+    setDiubah(false);
+    setSedangEdit(false);
+    setGalat("");
+    setInfo("");
+  }
+
   async function simpan() {
-    if (draft.length === 0) return;
+    if (draft.length === 0 || terkunci) return;
     setMenyimpan(true);
     setGalat("");
     setInfo("");
@@ -360,10 +382,26 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
       const json = (await res.json().catch(() => ({}))) as Partial<DataAbsensi> & { error?: string };
       if (!res.ok || !json.items) throw new Error(json.error || "Gagal menyimpan absensi.");
       const hasil = json as DataAbsensi;
+      let jHadir = 0;
+      let jTidakHadir = 0;
+      let jIzin = 0;
+      for (const b of hasil.items) {
+        if (b.status === "hadir") jHadir += 1;
+        else if (b.status === "tidak_hadir") jTidakHadir += 1;
+        else if (b.status === "izin") jIzin += 1;
+      }
       setData(hasil);
       setDraft(hasil.items);
       setDiubah(false);
+      setSedangEdit(false);
       setInfo(`Absensi tanggal ${formatTglPendek(tanggal)} berhasil disimpan.`);
+      setPopupTersimpan({
+        tanggal,
+        pengajar: hasil.pengajar ?? pengajarAktif ?? "-",
+        hadir: jHadir,
+        tidakHadir: jTidakHadir,
+        izin: jIzin,
+      });
     } catch (e) {
       setGalat(e instanceof Error ? e.message : "Gagal menyimpan absensi.");
     } finally {
@@ -893,17 +931,21 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                     <h2 className="font-display text-xl font-bold text-ink">Daftar Absensi · {pengajarAktif ?? "-"}</h2>
                     <p className="text-xs text-muted">
                       Tanggal {formatTglPendek(tanggal)}
-                      {ringkas.belum > 0
-                        ? ` · ${ringkas.belum} anak belum dipilih`
-                        : " · Tersimpan (bisa diubah kapan saja lalu simpan ulang)"}
+                      {terkunci
+                        ? " · Tersimpan (klik Edit Absensi untuk mengubah)"
+                        : sedangEdit
+                          ? " · Mode edit aktif"
+                          : ringkas.belum > 0
+                            ? ` · ${ringkas.belum} anak belum dipilih`
+                            : " · Siap disimpan"}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      disabled={memuat || barisTampil.length === 0}
+                      disabled={memuat || terkunci || barisTampil.length === 0}
                       onClick={tandaiSemuaHadir}
-                      className={tombolKecil}
+                      className={`${tombolKecil} disabled:cursor-not-allowed disabled:opacity-50`}
                     >
                       Tandai semua Hadir
                     </button>
@@ -938,8 +980,9 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                               <select
                                 aria-label={`Absensi ${b.namaAnak}`}
                                 value={b.status}
+                                disabled={terkunci}
                                 onChange={(e) => ubahBaris(b.siswaId, { status: e.target.value as StatusAbsensi | "" })}
-                                className={`w-full cursor-pointer rounded-xl border px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-violet ${gayaSelectStatus(b.status)}`}
+                                className={`w-full cursor-pointer rounded-xl border px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-violet disabled:cursor-not-allowed disabled:opacity-80 ${gayaSelectStatus(b.status)}`}
                               >
                                 <option value="">-- Pilih absensi --</option>
                                 {PILIHAN_ABSENSI.map((p) => (
@@ -953,9 +996,10 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                                   type="text"
                                   value={b.catatan}
                                   maxLength={200}
+                                  disabled={terkunci}
                                   onChange={(e) => ubahBaris(b.siswaId, { catatan: e.target.value })}
                                   placeholder="Alasan izin (opsional)..."
-                                  className="w-full rounded-xl bg-white px-3 py-2 text-xs text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-violet"
+                                  className="w-full rounded-xl bg-white px-3 py-2 text-xs text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-violet disabled:cursor-not-allowed disabled:opacity-80"
                                 />
                               )}
                             </div>
@@ -994,8 +1038,9 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                                   <select
                                     aria-label={`Absensi ${b.namaAnak}`}
                                     value={b.status}
+                                    disabled={terkunci}
                                     onChange={(e) => ubahBaris(b.siswaId, { status: e.target.value as StatusAbsensi | "" })}
-                                    className={`w-full cursor-pointer rounded-xl border px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-violet ${gayaSelectStatus(b.status)}`}
+                                    className={`w-full cursor-pointer rounded-xl border px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-violet disabled:cursor-not-allowed disabled:opacity-80 ${gayaSelectStatus(b.status)}`}
                                   >
                                     <option value="">-- Pilih absensi --</option>
                                     {PILIHAN_ABSENSI.map((p) => (
@@ -1012,9 +1057,10 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                                         type="text"
                                         value={b.catatan}
                                         maxLength={200}
+                                        disabled={terkunci}
                                         onChange={(e) => ubahBaris(b.siswaId, { catatan: e.target.value })}
                                         placeholder="Alasan izin (opsional)..."
-                                        className="w-full rounded-xl bg-lilac-soft/70 px-3 py-2 text-xs text-ink placeholder:text-muted/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
+                                        className="w-full rounded-xl bg-lilac-soft/70 px-3 py-2 text-xs text-ink placeholder:text-muted/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet disabled:cursor-not-allowed disabled:opacity-80"
                                       />
                                     ) : (
                                       <span className="text-xs text-muted">–</span>
@@ -1028,15 +1074,37 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                       </table>
                     </div>
 
-                    <div className="mt-4 flex justify-end border-t border-lilac/60 pt-4">
-                      <button
-                        type="button"
-                        disabled={memuat || menyimpan || draft.length === 0}
-                        onClick={() => void simpan()}
-                        className={tombolUtamaKecil}
-                      >
-                        {menyimpan ? "Menyimpan..." : diubah ? "Simpan Absensi*" : "Simpan Absensi"}
-                      </button>
+                    <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-lilac/60 pt-4">
+                      {terkunci ? (
+                        <button
+                          type="button"
+                          disabled={memuat || draft.length === 0}
+                          onClick={() => {
+                            setSedangEdit(true);
+                            setGalat("");
+                            setInfo("");
+                          }}
+                          className={tombolUtamaKecil}
+                        >
+                          Edit Absensi
+                        </button>
+                      ) : (
+                        <>
+                          {sudahTersimpan && (
+                            <button type="button" disabled={menyimpan} onClick={batalEdit} className={tombolKecil}>
+                              Batal
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={memuat || menyimpan || draft.length === 0}
+                            onClick={() => void simpan()}
+                            className={tombolUtamaKecil}
+                          >
+                            {menyimpan ? "Menyimpan..." : diubah ? "Simpan Absensi*" : "Simpan Absensi"}
+                          </button>
+                        </>
+                      )}
                     </div>
                   </>
                 )}
@@ -1248,6 +1316,56 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                 })}
               </ul>
             )}
+          </div>
+        </ModalAdmin>
+      )}
+
+      {popupTersimpan && (
+        <ModalAdmin
+          judul="Absensi Tersimpan"
+          subjudul={`${popupTersimpan.pengajar} · ${formatTglPendek(popupTersimpan.tanggal)}`}
+          onTutup={() => setPopupTersimpan(null)}
+          lebar="max-w-md"
+        >
+          <div className="space-y-4">
+            <div className="flex items-start gap-3 rounded-2xl bg-mint/55 p-3.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ok text-white">
+                <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
+                  <path
+                    d="M5 10.5l3.2 3.2L15 7"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              <p className="text-sm font-medium leading-relaxed text-ink">
+                Data absensi sudah tersimpan. Tekan tombol <b>Edit Absensi</b> bila ingin mengubah data ini lagi.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 text-center text-xs">
+              <div className="rounded-xl bg-mint px-3 py-2">
+                <span className="block text-base font-bold text-ok">{popupTersimpan.hadir}</span>
+                <span className="text-[11px] font-bold text-ok/80">Hadir</span>
+              </div>
+              <div className="rounded-xl bg-pink px-3 py-2">
+                <span className="block text-base font-bold text-[#b4235a]">{popupTersimpan.tidakHadir}</span>
+                <span className="text-[11px] font-bold text-[#b4235a]/80">Tidak Hadir</span>
+              </div>
+              <div className="rounded-xl bg-lemon px-3 py-2">
+                <span className="block text-base font-bold text-ink">{popupTersimpan.izin}</span>
+                <span className="text-[11px] font-bold text-ink/75">Izin</span>
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button type="button" onClick={() => setPopupTersimpan(null)} className={tombolUtamaKecil}>
+                OK, Tutup
+              </button>
+            </div>
           </div>
         </ModalAdmin>
       )}

@@ -175,8 +175,68 @@ function FormBayar({ t, kelompok, data, onTutup, onTerkirim, onUsang }: { t: Pic
   );
 }
 
+type FilterDetailSpp = "semua" | "belum" | "lunas";
+
+type BarisLedgerSpp = {
+  kunci: string;
+  deskripsi: string;
+  subDeskripsi?: string | null;
+  periode: string;
+  tanggal: string;
+  jatuhTempo: string;
+  tagihan: string;
+  pembayaran: string;
+  tagihanMerah?: boolean;
+  pembayaranHijau?: boolean;
+  tag?: Tagihan;
+};
+
+function bangunLedgerSpp(items: Tagihan[]): BarisLedgerSpp[] {
+  const urut = [...items].sort((a, b) => a.bulan.localeCompare(b.bulan));
+  const baris: BarisLedgerSpp[] = [];
+  for (const t of urut) {
+    const labelBulan = namaBulan(t.bulan);
+    baris.push({
+      kunci: `${t.id}-tagihan`,
+      deskripsi: `Tagihan SPP ${labelBulan}`,
+      subDeskripsi: t.status === "bebas" ? t.alasan || "Dibebaskan" : null,
+      periode: labelBulan,
+      tanggal: "–",
+      jatuhTempo: tglSpp(t.jatuhTempo),
+      tagihan: formatRupiah(t.nominal),
+      pembayaran: "–",
+      tagihanMerah: t.status === "belum",
+      tag: t,
+    });
+    if (t.status === "lunas" && t.dibayarPada) {
+      baris.push({
+        kunci: `${t.id}-bayar`,
+        deskripsi: `Pembayaran (${t.metode ? LABEL_METODE[t.metode] : "–"})`,
+        periode: "",
+        tanggal: tglSpp(t.dibayarPada),
+        jatuhTempo: "",
+        tagihan: "–",
+        pembayaran: formatRupiah(t.nominal),
+        pembayaranHijau: true,
+      });
+    } else if (t.status === "menunggu" && t.dibayarPada) {
+      baris.push({
+        kunci: `${t.id}-menunggu`,
+        deskripsi: `Pembayaran (${t.metode ? LABEL_METODE[t.metode] : "–"}) · Menunggu verifikasi`,
+        periode: "",
+        tanggal: tglSpp(t.dibayarPada),
+        jatuhTempo: "",
+        tagihan: "–",
+        pembayaran: formatRupiah(t.nominal),
+      });
+    }
+  }
+  return baris;
+}
+
 export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu; onData: (d: DataSppOrtu) => void; namaAnak: string }) {
   const [buka, setBuka] = useState<string | null>(null);
+  const [filterDetail, setFilterDetail] = useState<FilterDetailSpp>("semua");
   const [galat, setGalat] = useState("");
 
   // Yang paling lama didahulukan, supaya tunggakan terlihat lebih dulu. Bulan yang dibayar sekaligus tampil jadi satu.
@@ -191,6 +251,14 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
     }, []);
   const riwayat = data.items.filter((t) => t.status === "lunas" || t.status === "bebas");
 
+  const itemTersaring =
+    filterDetail === "semua"
+      ? data.items
+      : filterDetail === "belum"
+        ? data.items.filter((t) => t.status === "belum" || t.status === "menunggu")
+        : riwayat;
+  const ledger = bangunLedgerSpp(itemTersaring);
+
   // Tidak ada tagihan yang belum selesai, tapi orang tua boleh membayar bulan depan lebih awal.
   const muka = data.berjalan && terbuka.length === 0 ? data.bisaDibayar[0] : undefined;
 
@@ -203,134 +271,223 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
     setBuka(null);
     void fetch("/api/ortu/spp", { cache: "no-store" })
       .then(async (r) => r.ok && onData((await r.json()) as DataSppOrtu))
-      .catch(() => {});
+      .catch(() => { });
   };
 
   return (
-    <section id="spp" className="lapis scroll-mt-6 rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
-      <h2 className="font-display text-2xl font-bold text-ink">Tagihan SPP</h2>
-      {galat && <p className={`${pesanGalat} mt-3`} role="alert">{galat}</p>}
+    <div className="space-y-5">
+      <section id="spp" className="lapis scroll-mt-6 rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
+        <h2 className="font-display text-2xl font-bold text-ink">Tagihan SPP</h2>
+        {galat && <p className={`${pesanGalat} mt-3`} role="alert">{galat}</p>}
 
-      {terbuka.length === 0 && (
-        <p className="mt-2 text-sm leading-relaxed text-muted">
-          {riwayat[0] ? `SPP ${namaBulan(riwayat[0].bulan)} sudah selesai. Terima kasih ya!` : "Belum ada tagihan SPP."}
-        </p>
-      )}
+        {terbuka.length === 0 && (
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            {riwayat[0] ? `SPP ${namaBulan(riwayat[0].bulan)} sudah selesai. Terima kasih ya!` : "Belum ada tagihan SPP."}
+          </p>
+        )}
 
-      <ul className="divide-y divide-lilac/70">
-        {terbuka.map((k) => {
-          const t = k[0];
-          return (
-            <li key={t.id} className="py-4 first:pt-3 last:pb-0">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm font-bold text-ink">{rentangBulan(k.map((x) => x.bulan))}</p>
-                  <p className="font-display text-3xl font-bold leading-tight text-violet">{formatRupiah(jumlahkan(k))}</p>
-                  {k.length === 1 && (
-                    <p className={`mt-1 text-sm ${t.telat ? "font-bold text-[#b4235a]" : "text-muted"}`}>
-                    Jatuh tempo {tglSpp(t.jatuhTempo)}
-                    {t.telat && `, lewat ${-t.sisaHari} hari`}
-                    {t.status === "belum" && !t.telat && (t.sisaHari === 0 ? ", hari ini" : `, ${t.sisaHari} hari lagi`)}
-                  </p>
-                  )}
+        <ul className="divide-y divide-lilac/70">
+          {terbuka.map((k) => {
+            const t = k[0];
+            return (
+              <li key={t.id} className="py-4 first:pt-3 last:pb-0">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold text-ink">{rentangBulan(k.map((x) => x.bulan))}</p>
+                    <p className={`font-display text-3xl font-bold leading-tight ${t.status === "belum" ? "text-[#b4235a]" : "text-violet"}`}>
+                      {formatRupiah(jumlahkan(k))}
+                    </p>
+                    {k.length === 1 && (
+                      <p className={`mt-1 text-sm ${t.telat ? "font-bold text-[#b4235a]" : "text-muted"}`}>
+                        Jatuh tempo {tglSpp(t.jatuhTempo)}
+                        {t.telat && `, lewat ${-t.sisaHari} hari`}
+                        {t.status === "belum" && !t.telat && (t.sisaHari === 0 ? ", hari ini" : `, ${t.sisaHari} hari lagi`)}
+                      </p>
+                    )}
+                  </div>
+                  <Chip t={t} />
                 </div>
-                <Chip t={t} />
-              </div>
 
-              {t.status === "belum" && t.alasan && (
-                <p className="mt-3 break-words rounded-panel bg-lemon/60 px-3 py-2 text-sm text-ink">
-                  <b>Pesan dari Miss Rina:</b> {t.alasan}
-                </p>
-              )}
-              {t.status === "menunggu" && buka !== t.id && (
-                <p className="mt-3 text-sm leading-relaxed text-ink">
-                  Bukti {t.metode && LABEL_METODE[t.metode]} sudah terkirim dan sedang dicek. Kabari Miss Rina supaya cepat dicek ya.
-                </p>
-              )}
+                {t.status === "belum" && t.alasan && (
+                  <p className="mt-3 break-words rounded-panel bg-lemon/60 px-3 py-2 text-sm text-ink">
+                    <b>Pesan dari Miss Rina:</b> {t.alasan}
+                  </p>
+                )}
+                {t.status === "menunggu" && buka !== t.id && (
+                  <p className="mt-3 text-sm leading-relaxed text-ink">
+                    Bukti {t.metode && LABEL_METODE[t.metode]} sudah terkirim dan sedang dicek. Kabari Miss Rina supaya cepat dicek ya.
+                  </p>
+                )}
 
-              {buka === t.id ? (
-                <FormBayar
-                  key={t.versi}
-                  t={t}
-                  kelompok={k}
-                  data={data}
-                  onTutup={() => setBuka(null)}
-                  onTerkirim={terkirim}
-                  onUsang={usang}
-                />
-              ) : (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {t.status === "menunggu" && t.metode && (
-                    <a
-                      href={linkWaLembaga(pesanKabariSpp({ namaAnak, bulan: rentangBulan(k.map((x) => x.bulan)), metode: LABEL_METODE[t.metode] }))}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={utama}
+                {buka === t.id ? (
+                  <FormBayar
+                    key={t.versi}
+                    t={t}
+                    kelompok={k}
+                    data={data}
+                    onTutup={() => setBuka(null)}
+                    onTerkirim={terkirim}
+                    onUsang={usang}
+                  />
+                ) : (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {t.status === "menunggu" && t.metode && (
+                      <a
+                        href={linkWaLembaga(pesanKabariSpp({ namaAnak, bulan: rentangBulan(k.map((x) => x.bulan)), metode: LABEL_METODE[t.metode] }))}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={utama}
+                      >
+                        <IkonWa />
+                        Kabari Miss Rina
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      className={t.status === "belum" ? utama : kedua}
+                      onClick={() => {
+                        setGalat("");
+                        setBuka(t.id);
+                      }}
                     >
-                      <IkonWa />
-                      Kabari Miss Rina
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    className={t.status === "belum" ? utama : kedua}
-                    onClick={() => {
-                      setGalat("");
-                      setBuka(t.id);
-                    }}
-                  >
-                    {t.status === "belum" ? "Bayar SPP" : "Ganti bukti"}
-                  </button>
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-
-      {muka &&
-        (buka === BARU ? (
-          <FormBayar
-            t={{ id: BARU, status: "belum", bulan: muka.bulan, versi: 0 }}
-            kelompok={[]}
-            data={data}
-            onTutup={() => setBuka(null)}
-            onTerkirim={terkirim}
-            onUsang={usang}
-          />
-        ) : (
-          <button
-            type="button"
-            className={`${kedua} mt-4`}
-            onClick={() => {
-              setGalat("");
-              setBuka(BARU);
-            }}
-          >
-            Bayar SPP lebih awal
-          </button>
-        ))}
-
-      {riwayat.length > 0 && (
-        <details className="mt-5" open={terbuka.length === 0}>
-          <summary className="cursor-pointer text-sm font-bold text-violet">Riwayat pembayaran ({riwayat.length})</summary>
-          <ul className="mt-2 divide-y divide-lilac/70">
-            {riwayat.map((t) => (
-              <li key={t.id} className="flex items-center justify-between gap-3 py-3">
-                <div className="min-w-0 text-sm">
-                  <p className="font-bold text-ink">{namaBulan(t.bulan)}</p>
-                  <p className="break-words text-xs text-muted">
-                    {t.status === "lunas" && t.metode && t.dibayarPada
-                      ? `${formatRupiah(t.nominal)} · ${LABEL_METODE[t.metode]} · ${tglSpp(t.dibayarPada)}`
-                      : t.alasan}
-                  </p>
-                </div>
-                <Chip t={t} />
+                      {t.status === "belum" ? "Bayar SPP" : "Ganti bukti"}
+                    </button>
+                  </div>
+                )}
               </li>
-            ))}
-          </ul>
-        </details>
-      )}
-    </section>
+            );
+          })}
+        </ul>
+
+        {muka &&
+          (buka === BARU ? (
+            <FormBayar
+              t={{ id: BARU, status: "belum", bulan: muka.bulan, versi: 0 }}
+              kelompok={[]}
+              data={data}
+              onTutup={() => setBuka(null)}
+              onTerkirim={terkirim}
+              onUsang={usang}
+            />
+          ) : (
+            <button
+              type="button"
+              className={`${kedua} mt-4`}
+              onClick={() => {
+                setGalat("");
+                setBuka(BARU);
+              }}
+            >
+              Bayar SPP lebih awal
+            </button>
+          ))}
+      </section>
+
+      <section className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-2xl font-bold text-ink">Detail Tagihan & Riwayat Pembayaran</h2>
+          {data.items.length > 0 && (
+            <TabPil
+              label="Filter riwayat SPP"
+              nilai={filterDetail}
+              onPilih={setFilterDetail}
+              opsi={[
+                { id: "semua", label: `Semua (${data.items.length})` },
+                { id: "belum", label: `Belum Lunas (${terbuka.length})` },
+                { id: "lunas", label: `Lunas (${riwayat.length})` },
+              ]}
+            />
+          )}
+        </div>
+
+        {ledger.length === 0 ? (
+          <p className="mt-4 rounded-panel bg-lilac-soft p-5 text-center text-sm text-muted">
+            {data.items.length === 0 ? "Belum ada riwayat tagihan maupun pembayaran SPP." : "Tidak ada data pada filter yang dipilih."}
+          </p>
+        ) : (
+          <>
+            {/* Tampilan Mobile */}
+            <ul className="mt-4 space-y-3 md:hidden">
+              {[...itemTersaring]
+                .sort((a, b) => a.bulan.localeCompare(b.bulan))
+                .map((t) => (
+                  <li key={t.id} className="rounded-2xl bg-lilac-soft/60 p-3.5 text-sm">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-bold text-ink">Tagihan SPP {namaBulan(t.bulan)}</p>
+                        <p className="text-xs text-muted">Jatuh tempo {tglSpp(t.jatuhTempo)}</p>
+                      </div>
+                      <Chip t={t} />
+                    </div>
+                    <div className="mt-2.5 grid grid-cols-2 gap-2 rounded-xl bg-white px-3 py-2 text-xs">
+                      <div>
+                        <span className="block text-[11px] text-muted">Tagihan</span>
+                        <span className={`font-bold ${t.status === "belum" ? "text-[#b4235a]" : "text-ink"}`}>
+                          {formatRupiah(t.nominal)}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[11px] text-muted">Pembayaran</span>
+                        <span className={`font-bold ${t.status === "lunas" ? "text-ok" : "text-muted"}`}>
+                          {t.status === "lunas" ? formatRupiah(t.nominal) : "–"}
+                        </span>
+                      </div>
+                    </div>
+                    {t.status === "lunas" && t.dibayarPada && (
+                      <p className="mt-2 text-xs text-muted">
+                        Dibayar {tglSpp(t.dibayarPada)} via {t.metode ? LABEL_METODE[t.metode] : "-"}
+                      </p>
+                    )}
+                    {t.alasan && <p className="mt-1 text-xs text-muted">Catatan: {t.alasan}</p>}
+                  </li>
+                ))}
+            </ul>
+
+            {/* Tampilan Desktop: tabel detail tagihan & pembayaran */}
+            <div className="mt-4 hidden overflow-x-auto rounded-panel bg-lilac-soft/50 md:block">
+              <table className="w-full min-w-[46rem] border-separate border-spacing-0 text-left text-sm">
+                <caption className="sr-only">Tabel detail tagihan dan riwayat pembayaran SPP</caption>
+                <thead>
+                  <tr className="text-xs font-bold uppercase tracking-wide text-muted">
+                    <th scope="col" className="w-12 px-4 py-3">No</th>
+                    <th scope="col" className="px-4 py-3">Deskripsi</th>
+                    <th scope="col" className="px-4 py-3">Periode</th>
+                    <th scope="col" className="px-4 py-3">Tanggal Bayar</th>
+                    <th scope="col" className="px-4 py-3">Jatuh Tempo</th>
+                    <th scope="col" className="px-4 py-3 text-right">Tagihan</th>
+                    <th scope="col" className="px-4 py-3 text-right">Pembayaran</th>
+                    <th scope="col" className="px-4 py-3 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ledger.map((row, idx) => {
+                    const sel = "border-t border-lilac px-4 py-3 align-middle";
+                    return (
+                      <tr key={row.kunci} className="bg-white hover:bg-lemon/15">
+                        <td className={`${sel} text-xs font-bold text-muted`}>{idx + 1}</td>
+                        <td className={sel}>
+                          <p className="font-semibold text-ink">{row.deskripsi}</p>
+                          {row.subDeskripsi && <p className="text-xs text-muted">{row.subDeskripsi}</p>}
+                        </td>
+                        <td className={`${sel} text-xs text-ink`}>{row.periode}</td>
+                        <td className={`${sel} text-xs text-muted`}>{row.tanggal}</td>
+                        <td className={`${sel} text-xs text-muted`}>{row.jatuhTempo}</td>
+                        <td className={`${sel} text-right font-bold ${row.tagihanMerah ? "text-[#b4235a]" : "text-ink"}`}>
+                          {row.tagihan}
+                        </td>
+                        <td className={`${sel} text-right font-bold ${row.pembayaranHijau ? "text-ok" : "text-muted"}`}>
+                          {row.pembayaran}
+                        </td>
+                        <td className={`${sel} text-right`}>{row.tag ? <Chip t={row.tag} /> : null}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </section>
+    </div>
   );
 }
