@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { tombolUtama } from "@/components/BrandMark";
+import TabPil from "@/components/TabPil";
 import { hariBelajarTeks, type JadwalPengajar } from "@/content/lembaga";
 import { formatNomorHp, validasiNomorHp } from "@/lib/formatPendaftar";
 import type { HasilAkunOrtu } from "@/lib/akunStore";
@@ -134,20 +135,14 @@ export default function PendaftarManualForm({ jadwal, onSukses, onTutup, onTidak
             <input className={input} value={f.namaOrtu} maxLength={100} onChange={(e) => ubah("namaOrtu", e.target.value)} />
           </label>
           <fieldset>
-            <legend className={label}>Hubungan dengan anak</legend>
-            <div className="mt-1.5 flex flex-wrap gap-2">
-              {HUBUNGAN.map((h) => (
-                <label
-                  key={h}
-                  className={`cursor-pointer rounded-full px-4 py-2 text-sm font-bold ${
-                    f.hubungan === h ? "bg-violet text-white" : "bg-lilac-soft text-ink hover:bg-lemon"
-                  } has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink`}
-                >
-                  <input type="radio" name="hubungan-manual" className="sr-only" checked={f.hubungan === h} onChange={() => ubah("hubungan", h)} />
-                  {labelHubungan[h]}
-                </label>
-              ))}
-            </div>
+            <legend className={`${label} mb-1.5`}>Hubungan dengan anak</legend>
+            <TabPil
+              label="Hubungan dengan anak"
+              ukuran="normal"
+              nilai={f.hubungan}
+              onPilih={(h) => ubah("hubungan", h)}
+              opsi={HUBUNGAN.map((h) => ({ id: h, label: labelHubungan[h] }))}
+            />
           </fieldset>
           <label className={label}>
             No. HP / WhatsApp

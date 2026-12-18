@@ -7,7 +7,9 @@ export type JenisNotifikasi =
   | "status"
   | "dibatalkan"
   | "slot_penuh"
-  | "dihapus";
+  | "dihapus"
+  | "konsultasi_baru"
+  | "spp_bukti";
 
 export type NotifikasiAdmin = {
   id: string;

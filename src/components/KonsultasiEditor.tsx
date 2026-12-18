@@ -5,6 +5,7 @@ import ModalAdmin from "@/components/ModalAdmin";
 import PilihTopikKonsultasi from "@/components/PilihTopikKonsultasi";
 import PilihWaktuKonsultasi, { type Waktu } from "@/components/PilihWaktuKonsultasi";
 import TabPil from "@/components/TabPil";
+import { CentangGambar } from "@/components/CentangGambar";
 import TombolIkon, { IkonPindah, IkonSilang, IkonUbah, IkonWa } from "@/components/TombolIkon";
 import { inputIsi, kartu, pesanGalat, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
 import { keNomorWa } from "@/lib/formatPendaftar";
@@ -283,7 +284,8 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
                         )}
                       </td>
                       <td className={sel}>
-                        <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${STATUS[k.status].warna}`}>
+                        <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${STATUS[k.status].warna}`}>
+                          {(k.status === "disetujui" || k.status === "selesai") && <CentangGambar className="h-3.5 w-3.5" tebal={2.6} />}
                           {STATUS[k.status].label}
                         </span>
                         <p className="mt-1 text-xs text-ink">Dari {k.pengaju === "ortu" ? "orang tua" : "guru"}</p>

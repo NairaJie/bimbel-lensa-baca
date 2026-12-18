@@ -2,14 +2,19 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Logo } from "@/components/BrandMark";
+import { CentangGambar } from "@/components/CentangGambar";
 import GantiSandiForm from "@/components/GantiSandiForm";
 import GrafikProgres from "@/components/GrafikProgres";
 import KonsultasiOrtu from "@/components/KonsultasiOrtu";
+import MenuAsal from "@/components/MenuAsal";
+import { AkordeonSidebar, KerangkaSidebar, TombolSidebarDesktop } from "@/components/KerangkaSidebarDesktop";
+import ToastNotif, { useToastAntrean } from "@/components/ToastNotif";
 import { KartuAngka } from "@/components/RingkasanRapot";
 import { scrollKeAtasInstan } from "@/components/SmoothScroll";
 import SppOrtu from "@/components/SppOrtu";
+import TabPil from "@/components/TabPil";
 import { TombolUnduhSertifikat } from "@/components/TombolRapot";
 import { kartu, pesanGalat } from "@/components/gayaAdmin";
 import {
@@ -89,6 +94,26 @@ export default function OrtuDashboard({
     tautan: false,
   });
   const [notifDropdown, setNotifDropdown] = useState(false);
+  const notifBtnRef = useRef<HTMLButtonElement>(null);
+  const { toasts, tambahToast, tutupToast } = useToastAntrean();
+  const sedangSyncRef = useRef(false);
+  const prevSnapshotRef = useRef<{
+    spp: Map<string, { status: string; bulan: string; nominal: number; telat: boolean; alasan: string | null }>;
+    konsultasi: Map<string, { status: string; pengajar: string; alasan: string | null }>;
+    rapot: Map<string, { periode: string; tercapai: number; total: number }>;
+    sertifikatNomor: string | null;
+  }>({
+    spp: new Map(
+      initialSpp.items.map((t) => [t.id, { status: t.status, bulan: t.bulan, nominal: t.nominal, telat: t.telat, alasan: t.alasan }]),
+    ),
+    konsultasi: new Map(
+      initialKonsultasi.items.map((k) => [k.id, { status: k.status, pengajar: k.pengajar, alasan: k.alasan }]),
+    ),
+    rapot: new Map(
+      initialData.rapot.map((r) => [r.id, { periode: r.periode, tercapai: r.ringkas.tercapai, total: r.ringkas.total }]),
+    ),
+    sertifikatNomor: initialData.sertifikat?.nomor ?? null,
+  });
   const [refreshing, setRefreshing] = useState(false);
   const [keluarSibuk, setKeluarSibuk] = useState(false);
   const [pesanError, setPesanError] = useState("");
@@ -180,27 +205,220 @@ export default function OrtuDashboard({
     return daftar;
   })();
 
-  async function muatUlang() {
-    setRefreshing(true);
-    setPesanError("");
+  const sinkronLive = useCallback(async () => {
+    if (sedangSyncRef.current) return;
+    sedangSyncRef.current = true;
     try {
       const [res, resKonsultasi, resSpp] = await Promise.all(
         ["beranda", "konsultasi", "spp"].map((x) => fetch(`/api/ortu/${x}`, { cache: "no-store" })),
       );
-      if (res.status === 401) {
+      if (res.status === 401 || resKonsultasi.status === 401 || resSpp.status === 401) {
         router.replace("/masuk");
         router.refresh();
         return;
       }
-      const baru = (await res.json().catch(() => null)) as (BerandaOrtu & { error?: string }) | null;
-      if (!res.ok || !baru || "error" in baru) {
-        setPesanError(baru?.error || "Gagal memuat ulang data.");
-        return;
+      const prev = prevSnapshotRef.current;
+
+      if (resSpp.ok) {
+        const baruSpp = (await resSpp.json()) as DataSppOrtu;
+        for (const t of baruSpp.items) {
+          const lama = prev.spp.get(t.id);
+          if (t.status === "lunas" && lama?.status !== "lunas") {
+            tambahToast({
+              badge: "SPP Lunas",
+              nada: "sukses",
+              judul: `Pembayaran SPP ${namaBulan(t.bulan)} Lunas!`,
+              pesan: `Pembayaran ${formatRupiah(t.nominal)} sudah dikonfirmasi oleh admin.`,
+              aksiLabel: "Lihat SPP",
+              onAksi: () => {
+                setMenuAktif("spp");
+                setSidebarMobile(false);
+                scrollKeAtasInstan();
+              },
+            });
+          } else if (t.status === "bebas" && lama?.status !== "bebas") {
+            tambahToast({
+              badge: "SPP Dibebaskan",
+              nada: "info",
+              judul: `Tagihan SPP ${namaBulan(t.bulan)} dibebaskan`,
+              pesan: t.alasan || "Tagihan ini tidak perlu dibayar.",
+              aksiLabel: "Lihat SPP",
+              onAksi: () => {
+                setMenuAktif("spp");
+                setSidebarMobile(false);
+                scrollKeAtasInstan();
+              },
+            });
+          } else if (t.status === "belum" && (!lama || lama.status === "menunggu")) {
+            const ditolak = lama?.status === "menunggu";
+            tambahToast({
+              badge: ditolak ? "Perlu Diperbaiki" : t.telat ? "SPP Telat" : "Tagihan SPP",
+              nada: t.telat || ditolak ? "penting" : "peringatan",
+              judul: ditolak ? `Bukti SPP ${namaBulan(t.bulan)} perlu diperbaiki` : `Tagihan SPP ${namaBulan(t.bulan)}`,
+              pesan: ditolak
+                ? t.alasan || "Silakan periksa dan kirim ulang bukti pembayaran."
+                : `Tagihan ${formatRupiah(t.nominal)} harus dibayar.`,
+              aksiLabel: "Bayar SPP",
+              onAksi: () => {
+                setMenuAktif("spp");
+                setSidebarMobile(false);
+                scrollKeAtasInstan();
+              },
+            });
+          }
+        }
+        prev.spp = new Map(
+          baruSpp.items.map((t) => [t.id, { status: t.status, bulan: t.bulan, nominal: t.nominal, telat: t.telat, alasan: t.alasan }]),
+        );
+        setSpp(baruSpp);
       }
-      setData(baru);
-      if (resKonsultasi.ok) setKonsultasi((await resKonsultasi.json()) as DataKonsultasiOrtu);
-      if (resSpp.ok) setSpp((await resSpp.json()) as DataSppOrtu);
-      if (!resKonsultasi.ok || !resSpp.ok) setPesanError("Sebagian data gagal dimuat ulang. Coba lagi ya.");
+
+      if (resKonsultasi.ok) {
+        const baruKonsul = (await resKonsultasi.json()) as DataKonsultasiOrtu;
+        for (const k of baruKonsul.items) {
+          const lama = prev.konsultasi.get(k.id);
+          if (lama?.status === k.status) continue;
+          if (k.status === "menunggu_ortu") {
+            tambahToast({
+              badge: "Konsultasi",
+              nada: "info",
+              judul: "Guru mengajukan jadwal konsultasi",
+              pesan: `Jadwal bersama ${k.pengajar}. Buka menu Konsultasi untuk menjawab.`,
+              aksiLabel: "Jawab",
+              onAksi: () => {
+                setMenuAktif("konsultasi");
+                setSidebarMobile(false);
+                scrollKeAtasInstan();
+              },
+            });
+          } else if (k.status === "disetujui") {
+            tambahToast({
+              badge: "Konsultasi Disetujui",
+              nada: "sukses",
+              judul: "Jadwal konsultasi disetujui!",
+              pesan: `Pertemuan konsultasi bersama ${k.pengajar} sudah terkonfirmasi.`,
+              aksiLabel: "Lihat",
+              onAksi: () => {
+                setMenuAktif("konsultasi");
+                setSidebarMobile(false);
+                scrollKeAtasInstan();
+              },
+            });
+          } else if (k.status === "selesai") {
+            tambahToast({
+              badge: "Konsultasi Selesai",
+              nada: "sukses",
+              judul: "Konsultasi selesai",
+              pesan: `Catatan hasil konsultasi bersama ${k.pengajar} sudah tersedia.`,
+              aksiLabel: "Lihat",
+              onAksi: () => {
+                setMenuAktif("konsultasi");
+                setSidebarMobile(false);
+                scrollKeAtasInstan();
+              },
+            });
+          } else if (k.status === "ditolak" || k.status === "dibatalkan") {
+            tambahToast({
+              badge: "Konsultasi",
+              nada: "peringatan",
+              judul: k.status === "ditolak" ? "Jadwal konsultasi ditolak" : "Jadwal konsultasi dibatalkan",
+              pesan: k.alasan || "Silakan cek status terbaru di menu Konsultasi.",
+              aksiLabel: "Lihat",
+              onAksi: () => {
+                setMenuAktif("konsultasi");
+                setSidebarMobile(false);
+                scrollKeAtasInstan();
+              },
+            });
+          }
+        }
+        prev.konsultasi = new Map(
+          baruKonsul.items.map((k) => [k.id, { status: k.status, pengajar: k.pengajar, alasan: k.alasan }]),
+        );
+        setKonsultasi(baruKonsul);
+      }
+
+      if (res.ok) {
+        const baru = (await res.json()) as (BerandaOrtu & { error?: string }) | null;
+        if (baru && !("error" in baru)) {
+          for (const r of baru.rapot) {
+            const lama = prev.rapot.get(r.id);
+            if (!lama) {
+              tambahToast({
+                badge: "Rapot Baru",
+                nada: "sukses",
+                judul: `Rapot ${r.periode} sudah terbit!`,
+                pesan: `${baru.namaPanggilan} mencapai ${r.ringkas.tercapai} dari ${r.ringkas.total} kemampuan.`,
+                aksiLabel: "Lihat Rapot",
+                onAksi: () => {
+                  setMenuAktif("rapot");
+                  setSidebarMobile(false);
+                  scrollKeAtasInstan();
+                },
+              });
+            } else if (lama.tercapai !== r.ringkas.tercapai || lama.total !== r.ringkas.total) {
+              tambahToast({
+                badge: "Perkembangan",
+                nada: "info",
+                judul: `Perkembangan ${r.periode} diperbarui`,
+                pesan: `Capaian ${baru.namaPanggilan}: ${r.ringkas.tercapai}/${r.ringkas.total} kemampuan tercapai.`,
+                aksiLabel: "Lihat",
+                onAksi: () => {
+                  setMenuAktif("perkembangan");
+                  setSidebarMobile(false);
+                  scrollKeAtasInstan();
+                },
+              });
+            }
+          }
+          const nomorBaru = baru.sertifikat?.nomor ?? null;
+          if (nomorBaru && nomorBaru !== prev.sertifikatNomor) {
+            tambahToast({
+              badge: "Kelulusan",
+              nada: "sukses",
+              judul: "Sertifikat kelulusan terbit!",
+              pesan: `Selamat! Sertifikat ${nomorBaru} sudah siap diunduh.`,
+              aksiLabel: "Lihat Sertifikat",
+              onAksi: () => {
+                setMenuAktif("sertifikat");
+                setSidebarMobile(false);
+                scrollKeAtasInstan();
+              },
+            });
+          }
+          prev.rapot = new Map(
+            baru.rapot.map((r) => [r.id, { periode: r.periode, tercapai: r.ringkas.tercapai, total: r.ringkas.total }]),
+          );
+          prev.sertifikatNomor = nomorBaru;
+          setData(baru);
+        }
+      }
+    } catch {
+      // Biarkan diam saat sinkronisasi latar belakang gagal sesaat.
+    } finally {
+      sedangSyncRef.current = false;
+    }
+  }, [router, tambahToast]);
+
+  useEffect(() => {
+    const saatAktif = () => {
+      if (document.visibilityState === "visible") void sinkronLive();
+    };
+    const timer = setInterval(saatAktif, 4000);
+    window.addEventListener("focus", saatAktif);
+    document.addEventListener("visibilitychange", saatAktif);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", saatAktif);
+      document.removeEventListener("visibilitychange", saatAktif);
+    };
+  }, [sinkronLive]);
+
+  async function muatUlang() {
+    setRefreshing(true);
+    setPesanError("");
+    try {
+      await sinkronLive();
     } catch {
       setPesanError("Gagal terhubung ke server.");
     } finally {
@@ -392,7 +610,7 @@ export default function OrtuDashboard({
 
   function renderSidebarContent() {
     const itemKelas = (aktif: boolean) =>
-      `flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] font-bold transition-colors [&_svg]:h-4 [&_svg]:w-4 ${
+      `flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] font-bold transition-all duration-200 hover:translate-x-0.5 [&_svg]:h-4 [&_svg]:w-4 ${
         aktif ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]" : "text-muted hover:bg-lilac-soft hover:text-ink"
       }`;
 
@@ -447,7 +665,7 @@ export default function OrtuDashboard({
                     <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
-                {terbuka && (
+                <AkordeonSidebar terbuka={terbuka}>
                   <div className="mt-0.5 space-y-0.5">
                     {k.menu.map((nav) => {
                       const aktif = menuAktif === nav.id;
@@ -470,7 +688,7 @@ export default function OrtuDashboard({
                       );
                     })}
                   </div>
-                )}
+                </AkordeonSidebar>
               </div>
             );
           })}
@@ -487,7 +705,7 @@ export default function OrtuDashboard({
                 <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
-            {grupTerbuka.tautan && (
+            <AkordeonSidebar terbuka={Boolean(grupTerbuka.tautan)}>
               <div className="mt-0.5 space-y-0.5">
                 <Link href="/" target="_blank" className={`${itemKelas(false)} !justify-start gap-2.5 font-medium`}>
                   <svg viewBox="0 0 20 20" aria-hidden>
@@ -508,7 +726,7 @@ export default function OrtuDashboard({
                   Hubungi Admin
                 </a>
               </div>
-            )}
+            </AkordeonSidebar>
           </div>
         </nav>
 
@@ -547,56 +765,27 @@ export default function OrtuDashboard({
   }
 
   return (
-    <div data-lenis-prevent className={`min-h-screen print:block ${sidebarDesktop ? "lg:grid lg:grid-cols-[15rem_1fr]" : ""}`}>
-      {sidebarMobile && (
-        <button
-          type="button"
-          aria-label="Tutup navigasi"
-          onClick={() => setSidebarMobile(false)}
-          className="fixed inset-0 z-30 bg-ink/40 lg:hidden print:hidden"
-        />
-      )}
-
-      {/* Sidebar Mobile Drawer & Desktop Sidebar (bisa ditutup/buka) */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-white shadow-card transition-transform duration-200 print:hidden ${
-          sidebarMobile ? "translate-x-0" : "-translate-x-full"
-        } ${
-          sidebarDesktop
-            ? "lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0 lg:shadow-[4px_0_24px_-12px_rgb(43_35_80/0.15)]"
-            : "lg:hidden"
-        }`}
-      >
-        {renderSidebarContent()}
-      </aside>
-
-      <div className="flex min-w-0 flex-col">
-        {/* Topbar Workspace */}
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-paper/90 px-3 py-3 backdrop-blur-sm sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8 print:hidden">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => setSidebarMobile(true)}
-              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-card hover:bg-lemon lg:hidden"
-              aria-label="Buka sidebar"
-            >
-              <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-                <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-              </svg>
-            </button>
-            {!sidebarDesktop && (
-              <button
-                type="button"
-                onClick={() => setSidebarDesktop(true)}
-                className="hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-card hover:bg-lemon lg:flex"
-                aria-label="Buka sidebar"
-                title="Buka sidebar"
-              >
-                <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-                  <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                </svg>
-              </button>
-            )}
+    <>
+    <KerangkaSidebar
+      sidebarMobile={sidebarMobile}
+      onTutupMobile={() => setSidebarMobile(false)}
+      sidebarDesktop={sidebarDesktop}
+      kontenSidebar={renderSidebarContent()}
+    >
+      {/* Topbar Workspace */}
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-paper/90 px-3 py-3 backdrop-blur-sm sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8 print:hidden">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => setSidebarMobile(true)}
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-card hover:bg-lemon lg:hidden"
+            aria-label="Buka sidebar"
+          >
+            <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+              <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
+          </button>
+          <TombolSidebarDesktop terbuka={sidebarDesktop} onToggle={() => setSidebarDesktop((v) => !v)} />
             <div className="min-w-0">
               <h1 className="truncate font-display text-xl font-bold leading-tight text-ink sm:text-2xl md:text-3xl">
                 {judulHalaman[menuAktif].judul}
@@ -607,6 +796,7 @@ export default function OrtuDashboard({
 
           <div className="relative flex shrink-0 items-center gap-2 sm:gap-2.5">
             <button
+              ref={notifBtnRef}
               type="button"
               onClick={() => setNotifDropdown((prev) => !prev)}
               className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-card transition-colors hover:bg-lemon"
@@ -637,14 +827,19 @@ export default function OrtuDashboard({
             </button>
 
             {notifDropdown && (
-              <>
-                <button
-                  type="button"
-                  aria-label="Tutup panel pemberitahuan"
-                  onClick={() => setNotifDropdown(false)}
-                  className="fixed inset-0 z-40 bg-ink/20 sm:bg-transparent"
-                />
-                <div className="lapis fixed inset-x-3 top-16 z-50 rounded-card bg-white p-4 [--edge:#bba8f2] sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-3 sm:w-96">
+              <button
+                type="button"
+                aria-label="Tutup panel pemberitahuan"
+                onClick={() => setNotifDropdown(false)}
+                className="fixed inset-0 z-40 bg-ink/20 sm:bg-transparent"
+              />
+            )}
+            <MenuAsal
+              terbuka={notifDropdown}
+              asal="atas-kanan"
+              jangkarRef={notifBtnRef}
+              className="lapis fixed inset-x-3 top-16 z-50 rounded-card bg-white p-4 [--edge:#bba8f2] sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-3 sm:w-96"
+            >
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-display text-lg font-bold text-ink">Pemberitahuan ({infoNotif.length})</p>
                   </div>
@@ -672,9 +867,7 @@ export default function OrtuDashboard({
                       ))}
                     </ul>
                   )}
-                </div>
-              </>
-            )}
+            </MenuAsal>
 
             <button
               type="button"
@@ -803,7 +996,7 @@ export default function OrtuDashboard({
                         Tagihan SPP Bulan Ini
                       </p>
                       <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           sppBelum.length > 0
                             ? "bg-[#b4235a] text-white"
                             : sppMenunggu.length > 0
@@ -811,6 +1004,9 @@ export default function OrtuDashboard({
                               : "bg-mint text-ok"
                         }`}
                       >
+                        {sppBelum.length === 0 && sppMenunggu.length === 0 && (
+                          <CentangGambar className="h-3 w-3" tebal={2.6} />
+                        )}
                         {sppTelat.length > 0
                           ? "Belum Bayar · Telat"
                           : sppBelum.length > 0
@@ -1009,8 +1205,9 @@ export default function OrtuDashboard({
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </KerangkaSidebar>
+    <ToastNotif items={toasts} onTutup={tutupToast} />
+    </>
   );
 }
 
@@ -1125,11 +1322,6 @@ function TrackKemampuan({
     });
   }, [tersaring, linimasa]);
 
-  const tabKelas = (aktif: boolean) =>
-    `cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-      aktif ? "bg-violet text-white" : "text-muted hover:text-ink"
-    }`;
-
   return (
     <section className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1139,17 +1331,17 @@ function TrackKemampuan({
             <b>{dikuasai}</b> dari {total} kemampuan sudah dikuasai ({persen}%).
           </p>
         </div>
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter status kemampuan">
-          <button type="button" role="tab" aria-selected={filter === "semua"} onClick={() => setFilter("semua")} className={tabKelas(filter === "semua")}>
-            Semua ({total})
-          </button>
-          <button type="button" role="tab" aria-selected={filter === "dikuasai"} onClick={() => setFilter("dikuasai")} className={tabKelas(filter === "dikuasai")}>
-            Sudah dikuasai ({dikuasai})
-          </button>
-          <button type="button" role="tab" aria-selected={filter === "berlatih"} onClick={() => setFilter("berlatih")} className={tabKelas(filter === "berlatih")}>
-            Masih berlatih ({berlatih})
-          </button>
-        </div>
+        <TabPil
+          label="Filter status kemampuan"
+          ukuran="kecil"
+          nilai={filter}
+          onPilih={setFilter}
+          opsi={[
+            { id: "semua", label: `Semua (${total})` },
+            { id: "dikuasai", label: `Sudah dikuasai (${dikuasai})` },
+            { id: "berlatih", label: `Masih berlatih (${berlatih})` },
+          ]}
+        />
       </div>
 
       <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-lilac-soft" aria-hidden>
@@ -1313,11 +1505,6 @@ function PanelAbsensiOrtu({
     [perPeriode, status],
   );
 
-  const tabKelas = (aktif: boolean) =>
-    `cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-      aktif ? "bg-violet text-white" : "text-muted hover:text-ink"
-    }`;
-
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -1475,20 +1662,13 @@ function PanelAbsensiOrtu({
               </select>
             </div>
 
-            <div className="flex shrink-0 flex-wrap gap-1 rounded-full bg-lilac-soft p-1" role="tablist" aria-label="Rentang waktu absensi">
-              {PILIHAN_RENTANG_ABSENSI.map((r) => (
-                <button
-                  key={r.nilai}
-                  type="button"
-                  role="tab"
-                  aria-selected={rentang === r.nilai}
-                  onClick={() => pilihRentang(r.nilai)}
-                  className={tabKelas(rentang === r.nilai)}
-                >
-                  {r.label}
-                </button>
-              ))}
-            </div>
+            <TabPil
+              label="Rentang waktu absensi"
+              ukuran="kecil"
+              nilai={rentang}
+              onPilih={pilihRentang}
+              opsi={PILIHAN_RENTANG_ABSENSI.map((r) => ({ id: r.nilai, label: r.label }))}
+            />
           </div>
 
           {rentang === "minggu" ? (

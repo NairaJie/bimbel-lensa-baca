@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { usePilMeluncur } from "@/components/usePilMeluncur";
 import { hariBelajarTeks } from "@/content/lembaga";
 import { useSlot } from "@/components/SlotLive";
 
@@ -12,6 +13,10 @@ export default function SlotBoard() {
   // Tab awal = pengajar pertama yang masih punya slot kosong. Jika admin mengubah daftar pengajar, indeks disesuaikan.
   const aktif = Math.min(dipilihManual ?? ringkasSlot.pengajarAwal, Math.max(0, jadwal.length - 1));
   const pengajarAktif = jadwal[aktif];
+  const { wadahRef, pillRef, setItemRef } = usePilMeluncur<HTMLDivElement, string>({
+    nilaiAktif: pengajarAktif ? pengajarAktif.pengajar : null,
+    kunci: jadwal.map((d) => `${d.pengajar}:${d.kosong}`).join("|"),
+  });
 
   function pindah(ke: number) {
     const n = (ke + jadwal.length) % jadwal.length;
@@ -35,29 +40,42 @@ export default function SlotBoard() {
   return (
     <div className="min-w-0 rounded-card bg-white p-3 text-ink shadow-[0_6px_0_0_var(--violet),0_30px_50px_-20px_rgb(0_0_0/0.55)] sm:p-6 md:shadow-[0_8px_0_0_var(--violet),0_30px_50px_-20px_rgb(0_0_0/0.55)]">
       <div
+        ref={wadahRef}
         role="tablist"
         aria-label="Pengajar"
         // Mobile: chip pengajar yang bisa digeser menyamping. Tablet/desktop: kolom sama lebar sesuai jumlah pengajar.
-        className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:overflow-visible md:px-0 md:pb-0 md:[grid-template-columns:repeat(var(--kolom),minmax(0,1fr))] [&::-webkit-scrollbar]:hidden"
+        className="group/tabs relative -mx-1 flex snap-x snap-mandatory gap-1.5 overflow-x-auto rounded-2xl bg-lilac p-1.5 pb-2.5 [scrollbar-width:none] md:mx-0 md:grid md:overflow-visible md:p-1.5 md:pb-2.5 md:[grid-template-columns:repeat(var(--kolom),minmax(0,1fr))] [&::-webkit-scrollbar]:hidden"
         style={{ "--kolom": Math.max(1, jadwal.length) } as React.CSSProperties}
       >
+        <span
+          ref={pillRef}
+          aria-hidden
+          className="pointer-events-none absolute left-0 top-0 rounded-panel bg-violet opacity-0 shadow-[0_4px_0_0_#3b2594] motion-reduce:transition-none!"
+        />
         {jadwal.map((d, i) => {
           const dipilih = i === aktif;
+          const setRef = setItemRef(d.pengajar);
           return (
             <button
               key={d.pengajar}
               ref={(el) => {
                 tabRefs.current[i] = el;
+                setRef(el);
               }}
               role="tab"
               id={`tab-${i}`}
               aria-selected={dipilih}
               aria-controls="panel-slot"
               tabIndex={dipilih ? 0 : -1}
-              onClick={() => setAktif(i)}
+              onClick={(e) => {
+                setAktif(i);
+                e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+              }}
               onKeyDown={(e) => tombol(e, i)}
-              className={`pop flex min-w-[6.5rem] shrink-0 snap-start flex-col items-center gap-1.5 rounded-panel px-3 py-2.5 md:min-w-0 md:px-2 md:py-3 ${
-                dipilih ? "bg-violet text-white shadow-[0_4px_0_0_#3b2594]" : "bg-lilac hover:bg-lemon"
+              className={`relative z-10 flex min-w-[6.5rem] shrink-0 cursor-pointer snap-start flex-col items-center gap-1.5 rounded-panel px-3 py-2.5 transition-colors duration-200 active:scale-[0.98] md:min-w-0 md:px-2 md:py-3 ${
+                dipilih
+                  ? "bg-violet text-white shadow-[0_4px_0_0_#3b2594] group-data-[glide=1]/tabs:bg-transparent group-data-[glide=1]/tabs:shadow-none"
+                  : "hover:bg-lemon/70"
               }`}
             >
               <span className="font-display text-base font-bold leading-none sm:text-lg">{d.pengajar}</span>

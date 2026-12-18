@@ -18,6 +18,7 @@ import {
   tambahHari,
 } from "@/lib/konsultasi";
 import { catatLog } from "@/lib/logStore";
+import { addNotifikasi } from "@/lib/notifStore";
 import type { JadwalConfig } from "@/lib/slotHelper";
 import { getJadwalConfig } from "@/lib/slotStore";
 
@@ -171,10 +172,10 @@ export type DataKonsultasiOrtu = {
   terisi: { tanggal: string; jam: string }[]; // tanpa keterangan siapa yang mengisi
 };
 
-async function pengajarSiswa(siswaId: string, config: JadwalConfig): Promise<{ status: string; pengajar: string | null } | null> {
-  const [s] = await sql()<{ status: string; sesi_id: string }[]>`select status, sesi_id from siswa where id = ${siswaId}`;
+async function pengajarSiswa(siswaId: string, config: JadwalConfig): Promise<{ status: string; namaAnak: string; pengajar: string | null } | null> {
+  const [s] = await sql()<{ status: string; nama_anak: string; sesi_id: string }[]>`select status, nama_anak, sesi_id from siswa where id = ${siswaId}`;
   if (!s) return null;
-  return { status: s.status, pengajar: config.sesi.find((x) => x.id === s.sesi_id)?.pengajar ?? null };
+  return { status: s.status, namaAnak: s.nama_anak, pengajar: config.sesi.find((x) => x.id === s.sesi_id)?.pengajar ?? null };
 }
 
 export async function dataKonsultasiOrtu(siswaId: string): Promise<DataKonsultasiOrtu> {
@@ -238,6 +239,11 @@ export async function ajukanOrtu(sesi: { akunId: string; siswaId: string }, inpu
   } catch (e) {
     terjemahkanUnik(e);
   }
+  await addNotifikasi({
+    jenis: "konsultasi_baru",
+    judul: `Konsultasi baru: ${s.namaAnak}`,
+    pesan: `Pengajuan jadwal ${w.tanggal} pukul ${w.jam} bersama ${s.pengajar}. Topik: ${topik}`,
+  }).catch(() => undefined);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -287,18 +293,39 @@ export async function ubahOrtu(
   if (input.aksi === "setuju") {
     wajibStatus(k, ["menunggu_ortu"]);
     if (sudahLewat(k.tanggal, k.jam)) throw new KonsultasiError("Jam itu sudah lewat. Minta jam lain ya.", 409);
-    return terapkan(k, input.versi, sesi.akunId, { status: "disetujui" });
+    await terapkan(k, input.versi, sesi.akunId, { status: "disetujui" });
+    const [sn] = await sql()<{ nama_anak: string }[]>`select nama_anak from siswa where id = ${sesi.siswaId}`;
+    await addNotifikasi({
+      jenis: "konsultasi_baru",
+      judul: `Konsultasi disetujui: ${sn?.nama_anak ?? "Siswa"}`,
+      pesan: `Orang tua menyetujui jadwal ${k.tanggal} pukul ${k.jam} bersama ${k.pengajar}.`,
+    }).catch(() => undefined);
+    return;
   }
   if (input.aksi === "usul") {
     wajibStatus(k, ["menunggu_guru", "menunggu_ortu", "disetujui"]);
     const w = periksaWaktu(input.tanggal, input.jam, k.pengajar, await getJadwalConfig(), batasOrtu());
     await pastikanSlotKosong(k.pengajar, w.tanggal, w.jam, k.id);
-    return terapkan(k, input.versi, sesi.akunId, { status: "menunggu_guru", ...w });
+    await terapkan(k, input.versi, sesi.akunId, { status: "menunggu_guru", ...w });
+    const [sn] = await sql()<{ nama_anak: string }[]>`select nama_anak from siswa where id = ${sesi.siswaId}`;
+    await addNotifikasi({
+      jenis: "konsultasi_baru",
+      judul: `Usul jadwal ulang: ${sn?.nama_anak ?? "Siswa"}`,
+      pesan: `Orang tua mengusulkan jadwal ${w.tanggal} pukul ${w.jam} bersama ${k.pengajar}.`,
+    }).catch(() => undefined);
+    return;
   }
   if (input.aksi === "batal") {
     wajibStatus(k, ["menunggu_guru", "menunggu_ortu", "disetujui"]);
     const alasan = teks(input.alasan, 300, "Alasan") || null;
-    return terapkan(k, input.versi, sesi.akunId, { status: "dibatalkan", alasan, dibatalkanOleh: "ortu" });
+    await terapkan(k, input.versi, sesi.akunId, { status: "dibatalkan", alasan, dibatalkanOleh: "ortu" });
+    const [sn] = await sql()<{ nama_anak: string }[]>`select nama_anak from siswa where id = ${sesi.siswaId}`;
+    await addNotifikasi({
+      jenis: "konsultasi_baru",
+      judul: `Konsultasi dibatalkan: ${sn?.nama_anak ?? "Siswa"}`,
+      pesan: alasan ? `Dibatalkan orang tua: ${alasan}` : `Jadwal ${k.tanggal} pukul ${k.jam} dibatalkan orang tua.`,
+    }).catch(() => undefined);
+    return;
   }
   throw new KonsultasiError("Aksi tidak dikenal.");
 }

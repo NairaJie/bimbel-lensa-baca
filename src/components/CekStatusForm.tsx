@@ -4,6 +4,7 @@ import { linkWa, pesanKeAdmin } from "@/lib/pesanWa";
 import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { tombolSekunder, tombolUtama } from "@/components/BrandMark";
+import { CentangGambar } from "@/components/CentangGambar";
 import { kontak } from "@/content/lembaga";
 import { formatWaktuIndo } from "@/lib/formatPendaftar";
 import { labelStatus, type StatusPendaftar, warnaStatus } from "@/lib/statusPendaftar";
@@ -208,7 +209,8 @@ export default function CekStatusForm() {
                   Kode <span className="font-mono tracking-wider text-violet">{hasil.kode}</span>
                 </h2>
               </div>
-              <span className={`rounded-full px-4 py-1.5 text-xs font-bold sm:text-sm ${warnaStatus[hasil.status]}`}>
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold sm:text-sm ${warnaStatus[hasil.status]}`}>
+                {hasil.status === "mulai_belajar" && <CentangGambar className="h-3.5 w-3.5" tebal={2.6} />}
                 {labelStatus[hasil.status]}
               </span>
             </div>
@@ -232,7 +234,13 @@ export default function CekStatusForm() {
                     <span
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${gayaLencanaAlur(alur.kondisi)}`}
                     >
-                      {alur.kondisi === "selesai" ? "✓" : alur.kondisi === "tolak" ? "!" : alur.nomor}
+                      {alur.kondisi === "selesai" ? (
+                        <CentangGambar className="h-4 w-4" tebal={2.6} />
+                      ) : alur.kondisi === "tolak" ? (
+                        "!"
+                      ) : (
+                        alur.nomor
+                      )}
                     </span>
                     <p className="text-sm font-bold leading-tight text-ink">{alur.judul}</p>
                   </div>

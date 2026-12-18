@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import MenuAsal from "@/components/MenuAsal";
 import { BULAN_PALING_AWAL, bulanPalingAkhir, geserBulan, namaBulan } from "@/lib/spp";
 
 // Pemilih bulan dan tahun model kalender: panah untuk bulan sebelum/sesudah, klik nama bulan untuk membuka satu tahun penuh.
@@ -78,46 +79,51 @@ export default function PilihBulan({
         </button>
       </div>
 
-      {buka && (
-        <div role="dialog" aria-label="Pilih bulan" className="absolute left-0 top-full z-30 mt-2 w-[min(21rem,calc(100vw-2rem))] rounded-panel bg-white p-3 shadow-lg ring-1 ring-lilac">
-          <div className="flex items-center justify-between">
-            <button type="button" className={panah} aria-label="Tahun sebelumnya" disabled={`${tahun}-01` <= BULAN_PALING_AWAL} onClick={() => setTahun(tahun - 1)}>
-              ‹
-            </button>
-            <p className="font-display text-lg font-bold text-ink" aria-live="polite">{tahun}</p>
-            <button type="button" className={panah} aria-label="Tahun berikutnya" disabled={`${tahun}-12` >= akhir} onClick={() => setTahun(tahun + 1)}>
-              ›
-            </button>
-          </div>
-          <div className="mt-2 grid grid-cols-3 gap-1.5">
-            {NAMA.map((nama, i) => {
-              const b = `${tahun}-${String(i + 1).padStart(2, "0")}`;
-              const aktif = b === nilai;
-              const t = tanda(b);
-              return (
-                <button
-                  key={b}
-                  type="button"
-                  aria-pressed={aktif}
-                  aria-label={`${namaBulan(b)}${t ? `, ${t.teks}` : ""}`}
-                  onClick={() => pilih(b)}
-                  className={`flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-xl px-1 py-1.5 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-violet ${
-                    aktif ? "bg-violet text-white" : `text-ink hover:bg-lilac ${b === sekarang ? "bg-lilac-soft ring-1 ring-violet" : "bg-lilac-soft"}`
-                  }`}
-                >
-                  {nama}
-                  {t && <span className={`mt-0.5 rounded-full px-1.5 text-[11px] font-bold leading-4 ${t.warna}`}>{t.teks}</span>}
-                </button>
-              );
-            })}
-          </div>
-          {nilai !== sekarang && (
-            <button type="button" className="mt-2 w-full cursor-pointer rounded-full py-2 text-sm font-bold text-violet hover:bg-lilac-soft" onClick={() => pilih(sekarang)}>
-              Ke bulan ini
-            </button>
-          )}
+      <MenuAsal
+        terbuka={buka}
+        asal="atas-kiri"
+        jangkarRef={tombol}
+        role="dialog"
+        ariaLabel="Pilih bulan"
+        className="absolute left-0 top-full z-30 mt-2 w-[min(21rem,calc(100vw-2rem))] rounded-panel bg-white p-3 shadow-lg ring-1 ring-lilac"
+      >
+        <div className="flex items-center justify-between">
+          <button type="button" className={panah} aria-label="Tahun sebelumnya" disabled={`${tahun}-01` <= BULAN_PALING_AWAL} onClick={() => setTahun(tahun - 1)}>
+            ‹
+          </button>
+          <p className="font-display text-lg font-bold text-ink" aria-live="polite">{tahun}</p>
+          <button type="button" className={panah} aria-label="Tahun berikutnya" disabled={`${tahun}-12` >= akhir} onClick={() => setTahun(tahun + 1)}>
+            ›
+          </button>
         </div>
-      )}
+        <div className="mt-2 grid grid-cols-3 gap-1.5">
+          {NAMA.map((nama, i) => {
+            const b = `${tahun}-${String(i + 1).padStart(2, "0")}`;
+            const aktif = b === nilai;
+            const t = tanda(b);
+            return (
+              <button
+                key={b}
+                type="button"
+                aria-pressed={aktif}
+                aria-label={`${namaBulan(b)}${t ? `, ${t.teks}` : ""}`}
+                onClick={() => pilih(b)}
+                className={`flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-xl px-1 py-1.5 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-violet ${
+                  aktif ? "bg-violet text-white" : `text-ink hover:bg-lilac ${b === sekarang ? "bg-lilac-soft ring-1 ring-violet" : "bg-lilac-soft"}`
+                }`}
+              >
+                {nama}
+                {t && <span className={`mt-0.5 rounded-full px-1.5 text-[11px] font-bold leading-4 ${t.warna}`}>{t.teks}</span>}
+              </button>
+            );
+          })}
+        </div>
+        {nilai !== sekarang && (
+          <button type="button" className="mt-2 w-full cursor-pointer rounded-full py-2 text-sm font-bold text-violet hover:bg-lilac-soft" onClick={() => pilih(sekarang)}>
+            Ke bulan ini
+          </button>
+        )}
+      </MenuAsal>
     </div>
   );
 }

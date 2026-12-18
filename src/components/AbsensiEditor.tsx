@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { LencanaCentang } from "@/components/CentangGambar";
 import ModalAdmin from "@/components/ModalAdmin";
+import TabPil from "@/components/TabPil";
 import { kartu, pesanGalat, pesanOk, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
 import type { BarisAbsensi, BarisRekapAbsensi, DataAbsensi, DataRekapAbsensi, RentangRekap, StatusAbsensi } from "@/lib/absensiStore";
 import {
@@ -476,30 +478,16 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
         </section>
       ) : (
         <>
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Mode absensi">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "harian"}
-              onClick={() => pilihMode("harian")}
-              className={`cursor-pointer rounded-full px-4 py-2 text-xs font-bold transition-colors sm:text-sm ${
-                mode === "harian" ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]" : "bg-white text-ink hover:bg-lemon"
-              }`}
-            >
-              Input Harian
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "rekap"}
-              onClick={() => pilihMode("rekap")}
-              className={`cursor-pointer rounded-full px-4 py-2 text-xs font-bold transition-colors sm:text-sm ${
-                mode === "rekap" ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]" : "bg-white text-ink hover:bg-lemon"
-              }`}
-            >
-              Rekap Absensi
-            </button>
-          </div>
+          <TabPil
+            label="Mode absensi"
+            latar="putih"
+            nilai={mode}
+            onPilih={pilihMode}
+            opsi={[
+              { id: "harian", label: "Input Harian" },
+              { id: "rekap", label: "Rekap Absensi" },
+            ]}
+          />
 
           {mode === "harian" ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -571,21 +559,14 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                     )}
 
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wide text-muted">Rentang Rekap</p>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        {PILIHAN_RENTANG.map((r) => (
-                          <button
-                            key={r.nilai}
-                            type="button"
-                            onClick={() => pilihRentang(r.nilai)}
-                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
-                              rentang === r.nilai ? "bg-violet text-white" : "bg-lilac-soft text-ink hover:bg-lemon"
-                            }`}
-                          >
-                            {r.label}
-                          </button>
-                        ))}
-                      </div>
+                      <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted">Rentang Rekap</p>
+                      <TabPil
+                        label="Rentang rekap"
+                        ukuran="kecil"
+                        nilai={rentang}
+                        onPilih={pilihRentang}
+                        opsi={PILIHAN_RENTANG.map((r) => ({ id: r.nilai, label: r.label }))}
+                      />
                     </div>
 
                     {rentang === "minggu" ? (
@@ -687,22 +668,13 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                         </div>
                       )}
 
-                      <div className="flex shrink-0 flex-wrap gap-1 rounded-full bg-lilac-soft p-1" role="tablist" aria-label="Rentang rekap">
-                        {PILIHAN_RENTANG.map((r) => (
-                          <button
-                            key={r.nilai}
-                            type="button"
-                            role="tab"
-                            aria-selected={rentang === r.nilai}
-                            onClick={() => pilihRentang(r.nilai)}
-                            className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-                              rentang === r.nilai ? "bg-violet text-white" : "text-muted hover:text-ink"
-                            }`}
-                          >
-                            {r.label}
-                          </button>
-                        ))}
-                      </div>
+                      <TabPil
+                        label="Rentang rekap"
+                        ukuran="kecil"
+                        nilai={rentang}
+                        onPilih={pilihRentang}
+                        opsi={PILIHAN_RENTANG.map((r) => ({ id: r.nilai, label: r.label }))}
+                      />
                     </div>
 
                     {rentang === "minggu" ? (
@@ -868,34 +840,20 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                       )}
 
                       {sesiPengajar.length > 0 && (
-                        <div className="flex shrink-0 flex-wrap gap-1 rounded-full bg-lilac-soft p-1" role="tablist" aria-label="Filter sesi belajar">
-                          <button
-                            type="button"
-                            role="tab"
-                            aria-selected={filterSesi === ""}
-                            onClick={() => setFilterSesi("")}
-                            className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-                              filterSesi === "" ? "bg-violet text-white" : "text-muted hover:text-ink"
-                            }`}
-                          >
-                            Semua
-                          </button>
-                          {sesiPengajar.map((s) => (
-                            <button
-                              key={s.id}
-                              type="button"
-                              role="tab"
-                              aria-selected={filterSesi === s.id}
-                              title={`${s.kelas} (${s.mulai}–${s.selesai})`}
-                              onClick={() => setFilterSesi(s.id)}
-                              className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-                                filterSesi === s.id ? "bg-violet text-white" : "text-muted hover:text-ink"
-                              }`}
-                            >
-                              {s.kelas}
-                            </button>
-                          ))}
-                        </div>
+                        <TabPil
+                          label="Filter sesi belajar"
+                          ukuran="kecil"
+                          nilai={filterSesi}
+                          onPilih={setFilterSesi}
+                          opsi={[
+                            { id: "", label: "Semua" },
+                            ...sesiPengajar.map((s) => ({
+                              id: s.id,
+                              label: s.kelas,
+                              judul: `${s.kelas} (${s.mulai}–${s.selesai})`,
+                            })),
+                          ]}
+                        />
                       )}
                     </div>
 
@@ -1266,29 +1224,18 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-1 rounded-full bg-lilac-soft p-1" role="tablist" aria-label="Filter detail absensi">
-              {(
-                [
-                  { id: "semua", label: `Semua (${detailSiswa.total})` },
-                  { id: "hadir", label: `Hadir (${detailSiswa.hadir})` },
-                  { id: "tidak_hadir", label: `Tidak Hadir (${detailSiswa.tidakHadir})` },
-                  { id: "izin", label: `Izin (${detailSiswa.izin})` },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={filterDetail === tab.id}
-                  onClick={() => setFilterDetail(tab.id)}
-                  className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-                    filterDetail === tab.id ? "bg-violet text-white" : "text-muted hover:text-ink"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+            <TabPil
+              label="Filter detail absensi"
+              ukuran="kecil"
+              nilai={filterDetail}
+              onPilih={setFilterDetail}
+              opsi={[
+                { id: "semua", label: `Semua (${detailSiswa.total})` },
+                { id: "hadir", label: `Hadir (${detailSiswa.hadir})` },
+                { id: "tidak_hadir", label: `Tidak Hadir (${detailSiswa.tidakHadir})` },
+                { id: "izin", label: `Izin (${detailSiswa.izin})` },
+              ]}
+            />
 
             {riwayatDetailTersaring.length === 0 ? (
               <p className="rounded-panel bg-lilac-soft p-5 text-center text-sm text-muted">
@@ -1329,18 +1276,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
         >
           <div className="space-y-4">
             <div className="flex items-start gap-3 rounded-2xl bg-mint/55 p-3.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ok text-white">
-                <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
-                  <path
-                    d="M5 10.5l3.2 3.2L15 7"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
+              <LencanaCentang ukuran="sedang" />
               <p className="text-sm font-medium leading-relaxed text-ink">
                 Data absensi sudah tersimpan. Tekan tombol <b>Edit Absensi</b> bila ingin mengubah data ini lagi.
               </p>

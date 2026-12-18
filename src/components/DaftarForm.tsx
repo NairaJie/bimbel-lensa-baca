@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { tombolSekunder, tombolTerang, tombolUtama } from "@/components/BrandMark";
+import { LencanaCentang } from "@/components/CentangGambar";
+import TabPil from "@/components/TabPil";
 import { hariBelajarTeks, type JadwalPengajar, kontak } from "@/content/lembaga";
 import { formatNomorHp, hitungUsiaRingkas, validasiNomorHp } from "@/lib/formatPendaftar";
 import { cariSesiDiJadwal } from "@/lib/slotHelper";
@@ -372,6 +374,7 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
     return (
       <div className="flex min-h-[65vh] items-center justify-center py-6">
         <div className="lapis w-full max-w-3xl rounded-card bg-white p-8 text-center [--edge:#7fcfae] sm:p-14">
+          <LencanaCentang ukuran="besar" className="mx-auto mb-5" />
           <h1 className="font-display text-3xl font-bold leading-tight text-violet [text-shadow:0_3px_0_#d9ccff] sm:text-5xl">
             Pengajuan pendaftaran {hasil.namaAnak} sudah kami terima
           </h1>
@@ -592,30 +595,16 @@ export default function DaftarForm({ initialJadwal, intro, sidebar }: Props) {
 
         {/* Hubungan dengan anak */}
         <fieldset className={tampil(2)}>
-          <legend className="text-sm font-bold text-ink">Hubungan dengan anak</legend>
-          <div className="mt-2 flex flex-wrap gap-2.5">
-            {HUBUNGAN.map((h) => {
-              const aktif = form.hubungan === h;
-              return (
-                <label
-                  key={h}
-                  className={`pop cursor-pointer rounded-full px-5 py-2.5 text-sm font-bold transition-colors ${
-                    aktif ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]" : "bg-lilac-soft/90 text-ink hover:bg-lemon"
-                  } has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink`}
-                >
-                  <input
-                    type="radio"
-                    name="hubungan"
-                    value={h}
-                    checked={aktif}
-                    onChange={() => ubah("hubungan", h)}
-                    className="sr-only"
-                  />
-                  {labelHubungan[h]}
-                </label>
-              );
-            })}
-          </div>
+          <legend className="mb-2 text-sm font-bold text-ink">Hubungan dengan anak</legend>
+          <TabPil<Hubungan | "">
+            label="Hubungan dengan anak"
+            ukuran="besar"
+            nilai={form.hubungan}
+            onPilih={(h) => {
+              if (h) ubah("hubungan", h);
+            }}
+            opsi={HUBUNGAN.map((h) => ({ id: h, label: labelHubungan[h] }))}
+          />
           {errors.hubungan && <p className="mt-1.5 text-sm font-medium text-[#b4235a]">{errors.hubungan}</p>}
         </fieldset>
 

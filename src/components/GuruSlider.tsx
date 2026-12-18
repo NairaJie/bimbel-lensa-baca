@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { terapkanKedalamanCarousel } from "@/components/CarouselDepth";
 import { ekstrakHandleInstagram, type Guru, urlInstagram } from "@/lib/konten";
 
 const temaKartu = [
@@ -25,6 +26,7 @@ export default function GuruSlider({ guru, dekorasi }: { guru: Guru[]; dekorasi?
   const hitungScroll = useCallback(() => {
     const el = trackRef.current;
     if (!el) return;
+    terapkanKedalamanCarousel(el);
     const maksScroll = Math.max(0, el.scrollWidth - el.clientWidth);
     if (maksScroll <= 8 || el.clientWidth === 0) {
       setJumlahHalaman(1);
@@ -128,7 +130,7 @@ export default function GuruSlider({ guru, dekorasi }: { guru: Guru[]; dekorasi?
           <ul
             ref={trackRef}
             onScroll={hitungScroll}
-            className={`flex snap-x snap-mandatory gap-6 overflow-x-auto pb-8 pt-2 scroll-smooth [scrollbar-width:none] sm:px-1 [&::-webkit-scrollbar]:hidden ${
+            className={`flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-8 pt-2 scroll-smooth [scrollbar-width:none] sm:gap-6 sm:px-1 [&::-webkit-scrollbar]:hidden ${
               guru.length <= 3 ? "lg:justify-center" : ""
             }`}
           >
@@ -138,7 +140,7 @@ export default function GuruSlider({ guru, dekorasi }: { guru: Guru[]; dekorasi?
               return (
                 <li
                   key={g.id}
-                  className={`lapis flex w-full shrink-0 snap-center flex-col overflow-hidden rounded-card bg-white p-5 sm:w-[calc(50%-0.75rem)] sm:snap-start sm:p-6 lg:w-[calc(33.333%-1rem)] ${tema.edge}`}
+                  className={`lapis flex w-[86%] shrink-0 snap-center flex-col overflow-hidden rounded-card bg-white p-5 sm:w-[calc(50%-0.75rem)] sm:snap-start sm:p-6 lg:w-[calc(33.333%-1rem)] ${tema.edge}`}
                 >
                   <div className="relative aspect-[10/9] overflow-hidden rounded-panel bg-[#f7f7fb]">
                     {g.fotoSrc ? (

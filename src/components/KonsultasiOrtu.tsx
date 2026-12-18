@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 import PilihTopikKonsultasi from "@/components/PilihTopikKonsultasi";
 import PilihWaktuKonsultasi, { type Waktu } from "@/components/PilihWaktuKonsultasi";
 import { IkonWa } from "@/components/TombolIkon";
+import { CentangGambar } from "@/components/CentangGambar";
 import { inputIsi, pesanGalat } from "@/components/gayaAdmin";
 import { jamSelesai, type Konsultasi, type StatusKonsultasi, tglKonsultasi } from "@/lib/konsultasi";
 import type { DataKonsultasiOrtu } from "@/lib/konsultasiStore";
@@ -123,7 +124,10 @@ export default function KonsultasiOrtu({
 
       {berjalan ? (
         <div className="mt-3">
-          <span className={`rounded-full px-3 py-1 text-xs font-bold ${LABEL[berjalan.status].warna}`}>{LABEL[berjalan.status].label}</span>
+          <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${LABEL[berjalan.status].warna}`}>
+            {(berjalan.status === "disetujui" || berjalan.status === "selesai") && <CentangGambar className="h-3.5 w-3.5" tebal={2.6} />}
+            {LABEL[berjalan.status].label}
+          </span>
           <div className="mt-3">
             <Rincian k={berjalan} />
           </div>

@@ -4,8 +4,11 @@ import TabPil from "@/components/TabPil";
 import TombolIkon, { IkonBuka, IkonWa } from "@/components/TombolIkon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Logo, tombolSekunder } from "@/components/BrandMark";
+import MenuAsal from "@/components/MenuAsal";
+import { AkordeonSidebar, KerangkaSidebar, TombolSidebarDesktop } from "@/components/KerangkaSidebarDesktop";
+import ToastNotif, { useToastAntrean } from "@/components/ToastNotif";
 import BeritaEditor from "@/components/BeritaEditor";
 import JadwalEditor from "@/components/JadwalEditor";
 import KontenEditor from "@/components/KontenEditor";
@@ -181,6 +184,12 @@ export default function AdminDashboard({
     if (Object.keys(grupTerbuka).length > 0) localStorage.setItem("lb-admin-grup", JSON.stringify(grupTerbuka));
   }, [grupTerbuka]);
   const [notifDropdown, setNotifDropdown] = useState(false);
+  const notifBtnRef = useRef<HTMLButtonElement>(null);
+  const { toasts, tambahToast, tutupToast } = useToastAntrean();
+  const seenNotifIdsRef = useRef<Set<string>>(new Set(initialNotifs.map((n) => n.id)));
+  const sedangSyncRef = useRef(false);
+  const prevKonsultasiRef = useRef<number | null>(null);
+  const prevSppRef = useRef<number | null>(null);
 
   const [cari, setCari] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -273,7 +282,11 @@ export default function AdminDashboard({
     for (const p of items) if (p.status === "daftar_tunggu") m[p.sesiId] = (m[p.sesiId] ?? 0) + 1;
     return m;
   }, [items]);
-  const unreadCount = useMemo(() => notifs.filter((n) => !n.dibaca).length, [notifs]);
+  const notifTampil = useMemo(
+    () => (admin ? notifs : notifs.filter((n) => n.jenis !== "spp_bukti")),
+    [admin, notifs],
+  );
+  const unreadCount = useMemo(() => notifTampil.filter((n) => !n.dibaca).length, [notifTampil]);
 
   const filteredItems = useMemo(() => {
     const q = cari.trim().toLowerCase();
@@ -312,6 +325,8 @@ export default function AdminDashboard({
 
   const syncData = useCallback(
     async (silent = false) => {
+      if (silent && sedangSyncRef.current) return;
+      sedangSyncRef.current = true;
       if (!silent) {
         setRefreshing(true);
         setPesanError("");
@@ -328,10 +343,102 @@ export default function AdminDashboard({
           return;
         }
         if (resP.ok) setItems(((await resP.json()) as { items: Pendaftar[] }).items);
-        if (resN.ok) setNotifs(((await resN.json()) as { items: NotifikasiAdmin[] }).items);
+
+        let adaNotifKonsultasiBaru = false;
+        let adaNotifSppBaru = false;
+        if (resN.ok) {
+          const daftarNotif = ((await resN.json()) as { items: NotifikasiAdmin[] }).items;
+          const seen = seenNotifIdsRef.current;
+          const baruMasuk = daftarNotif.filter((n) => !seen.has(n.id));
+          for (const n of daftarNotif) seen.add(n.id);
+
+          for (const n of [...baruMasuk].reverse()) {
+            if (n.dibaca) continue;
+            if (n.jenis === "spp_bukti" && !admin) continue;
+            if (n.jenis === "pendaftar_baru" || n.jenis === "daftar_tunggu") {
+              tambahToast({
+                badge: n.jenis === "pendaftar_baru" ? "Pendaftar Baru" : "Daftar Tunggu",
+                nada: n.jenis === "pendaftar_baru" ? "peringatan" : "info",
+                judul: n.judul,
+                pesan: n.pesan,
+                aksiLabel: "Lihat",
+                onAksi: () => {
+                  void tandaiNotifDibaca(n.id);
+                  setMenuAktif("pendaftaran");
+                  setTabPendaftaran("semua");
+                  setFilterSesi("");
+                  if (n.pendaftarId) setSelectedId(n.pendaftarId);
+                  scrollKeAtasInstan();
+                },
+              });
+            } else if (n.jenis === "konsultasi_baru") {
+              adaNotifKonsultasiBaru = true;
+              tambahToast({
+                badge: "Konsultasi",
+                nada: "info",
+                judul: n.judul,
+                pesan: n.pesan,
+                aksiLabel: "Buka",
+                onAksi: () => {
+                  void tandaiNotifDibaca(n.id);
+                  setMenuAktif("konsultasi");
+                  scrollKeAtasInstan();
+                },
+              });
+            } else if (n.jenis === "spp_bukti" && admin) {
+              adaNotifSppBaru = true;
+              tambahToast({
+                badge: "Bukti SPP",
+                nada: "sukses",
+                judul: n.judul,
+                pesan: n.pesan,
+                aksiLabel: "Cek SPP",
+                onAksi: () => {
+                  void tandaiNotifDibaca(n.id);
+                  setMenuAktif("spp");
+                  scrollKeAtasInstan();
+                },
+              });
+            }
+          }
+          setNotifs(daftarNotif);
+        }
+
         if (resS.ok) setConfig(((await resS.json()) as { config: JadwalConfig }).config);
         if (resR.ok) {
           const d = (await resR.json()) as { ringkasan: RingkasanRapot; konsultasiMenunggu: number; sppMenunggu: number };
+          if (
+            prevKonsultasiRef.current !== null &&
+            d.konsultasiMenunggu > prevKonsultasiRef.current &&
+            !adaNotifKonsultasiBaru
+          ) {
+            tambahToast({
+              badge: "Konsultasi",
+              nada: "info",
+              judul: "Pengajuan konsultasi baru",
+              pesan: `Ada ${d.konsultasiMenunggu} pengajuan konsultasi orang tua yang menunggu jawaban.`,
+              aksiLabel: "Buka",
+              onAksi: () => {
+                setMenuAktif("konsultasi");
+                scrollKeAtasInstan();
+              },
+            });
+          }
+          if (admin && prevSppRef.current !== null && d.sppMenunggu > prevSppRef.current && !adaNotifSppBaru) {
+            tambahToast({
+              badge: "Bukti SPP",
+              nada: "sukses",
+              judul: "Bukti pembayaran SPP baru",
+              pesan: `Ada ${d.sppMenunggu} bukti pembayaran SPP yang menunggu dicek.`,
+              aksiLabel: "Cek SPP",
+              onAksi: () => {
+                setMenuAktif("spp");
+                scrollKeAtasInstan();
+              },
+            });
+          }
+          prevKonsultasiRef.current = d.konsultasiMenunggu;
+          prevSppRef.current = d.sppMenunggu;
           setRingkasanR(d.ringkasan);
           setKonsultasiMenunggu(d.konsultasiMenunggu);
           setSppMenunggu(d.sppMenunggu);
@@ -339,10 +446,11 @@ export default function AdminDashboard({
       } catch {
         if (!silent) setPesanError("Gagal memuat ulang data dari server.");
       } finally {
+        sedangSyncRef.current = false;
         if (!silent) setRefreshing(false);
       }
     },
-    [router],
+    [admin, router, tambahToast],
   );
 
   // Angka ringkasan rapot dimuat saat dasbor dibuka (sisanya ikut sinkron berkala).
@@ -352,6 +460,8 @@ export default function AdminDashboard({
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { ringkasan: RingkasanRapot; konsultasiMenunggu: number; sppMenunggu: number } | null) => {
         if (batal || !d) return;
+        prevKonsultasiRef.current = d.konsultasiMenunggu;
+        prevSppRef.current = d.sppMenunggu;
         setRingkasanR(d.ringkasan);
         setKonsultasiMenunggu(d.konsultasiMenunggu);
         setSppMenunggu(d.sppMenunggu);
@@ -363,10 +473,17 @@ export default function AdminDashboard({
   }, []);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      void syncData(true);
-    }, 15000);
-    return () => clearInterval(timer);
+    const saatFokus = () => {
+      if (document.visibilityState === "visible") void syncData(true);
+    };
+    const timer = setInterval(saatFokus, 4000);
+    window.addEventListener("focus", saatFokus);
+    document.addEventListener("visibilitychange", saatFokus);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", saatFokus);
+      document.removeEventListener("visibilitychange", saatFokus);
+    };
   }, [syncData]);
 
   async function tandaiNotifDibaca(id?: string) {
@@ -385,11 +502,22 @@ export default function AdminDashboard({
   function bukaDariNotif(notif: NotifikasiAdmin) {
     void tandaiNotifDibaca(notif.id);
     setNotifDropdown(false);
+    if (notif.jenis === "konsultasi_baru") {
+      setMenuAktif("konsultasi");
+      scrollKeAtasInstan();
+      return;
+    }
+    if (notif.jenis === "spp_bukti" && admin) {
+      setMenuAktif("spp");
+      scrollKeAtasInstan();
+      return;
+    }
     if (notif.pendaftarId && items.some((it) => it.id === notif.pendaftarId)) {
       setMenuAktif("pendaftaran");
       setTabPendaftaran("semua");
       setFilterSesi("");
       setSelectedId(notif.pendaftarId);
+      scrollKeAtasInstan();
     }
   }
 
@@ -784,6 +912,10 @@ export default function AdminDashboard({
         return "bg-lilac text-violet";
       case "dikonfirmasi":
         return "bg-mint text-ok";
+      case "konsultasi_baru":
+        return "bg-lilac text-violet";
+      case "spp_bukti":
+        return "bg-mint text-ok";
       case "slot_penuh":
         return "bg-pink text-[#b4235a]";
       default:
@@ -799,6 +931,10 @@ export default function AdminDashboard({
         return "Daftar tunggu";
       case "dikonfirmasi":
         return "Mulai belajar";
+      case "konsultasi_baru":
+        return "Konsultasi";
+      case "spp_bukti":
+        return "Bukti SPP";
       case "status":
         return "Pembaruan";
       case "slot_penuh":
@@ -826,7 +962,7 @@ export default function AdminDashboard({
 
   function renderSidebarContent() {
     const itemKelas = (aktif: boolean) =>
-      `flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] font-bold transition-colors [&_svg]:h-4 [&_svg]:w-4 ${
+      `flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] font-bold transition-all duration-200 hover:translate-x-0.5 [&_svg]:h-4 [&_svg]:w-4 ${
         aktif ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]" : "text-muted hover:bg-lilac-soft hover:text-ink"
       }`;
     return (
@@ -880,7 +1016,7 @@ export default function AdminDashboard({
                     <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
-                {terbuka && (
+                <AkordeonSidebar terbuka={terbuka}>
                   <div className="mt-0.5 space-y-0.5">
                     {k.menu.map((nav) => {
                       const aktif = menuAktif === nav.id;
@@ -903,7 +1039,7 @@ export default function AdminDashboard({
                       );
                     })}
                   </div>
-                )}
+                </AkordeonSidebar>
               </div>
             );
           })}
@@ -920,7 +1056,7 @@ export default function AdminDashboard({
                 <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
-            {grupTerbuka.tautan && (
+            <AkordeonSidebar terbuka={Boolean(grupTerbuka.tautan)}>
               <div className="mt-0.5 space-y-0.5">
                 <Link href="/daftar" target="_blank" className={`${itemKelas(false)} !justify-start gap-2.5 font-medium`}>
                   <svg viewBox="0 0 20 20" aria-hidden>
@@ -935,7 +1071,7 @@ export default function AdminDashboard({
                   Website Utama
                 </Link>
               </div>
-            )}
+            </AkordeonSidebar>
           </div>
         </nav>
 
@@ -973,56 +1109,27 @@ export default function AdminDashboard({
   }
 
   return (
-    <div data-lenis-prevent className={`min-h-screen print:block ${sidebarDesktop ? "lg:grid lg:grid-cols-[15rem_1fr]" : ""}`}>
-      {sidebarMobile && (
-        <button
-          type="button"
-          aria-label="Tutup navigasi"
-          onClick={() => setSidebarMobile(false)}
-          className="fixed inset-0 z-30 bg-ink/40 lg:hidden print:hidden"
-        />
-      )}
-
-      {/* Sidebar Mobile Drawer & Desktop Sidebar (bisa ditutup/buka) */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-white shadow-card transition-transform duration-200 print:hidden ${
-          sidebarMobile ? "translate-x-0" : "-translate-x-full"
-        } ${
-          sidebarDesktop
-            ? "lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0 lg:shadow-[4px_0_24px_-12px_rgb(43_35_80/0.15)]"
-            : "lg:hidden"
-        }`}
-      >
-        {renderSidebarContent()}
-      </aside>
-
-      <div className="flex min-w-0 flex-col">
-        {/* Topbar Workspace */}
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-paper/90 px-3 py-3 backdrop-blur-sm sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8 print:hidden">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => setSidebarMobile(true)}
-              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-card hover:bg-lemon lg:hidden"
-              aria-label="Buka sidebar"
-            >
-              <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-                <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-              </svg>
-            </button>
-            {!sidebarDesktop && (
-              <button
-                type="button"
-                onClick={() => setSidebarDesktop(true)}
-                className="hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-card hover:bg-lemon lg:flex"
-                aria-label="Buka sidebar"
-                title="Buka sidebar"
-              >
-                <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-                  <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-                </svg>
-              </button>
-            )}
+    <>
+    <KerangkaSidebar
+      sidebarMobile={sidebarMobile}
+      onTutupMobile={() => setSidebarMobile(false)}
+      sidebarDesktop={sidebarDesktop}
+      kontenSidebar={renderSidebarContent()}
+    >
+      {/* Topbar Workspace */}
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-paper/90 px-3 py-3 backdrop-blur-sm sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8 print:hidden">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => setSidebarMobile(true)}
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-card hover:bg-lemon lg:hidden"
+            aria-label="Buka sidebar"
+          >
+            <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
+              <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
+          </button>
+          <TombolSidebarDesktop terbuka={sidebarDesktop} onToggle={() => setSidebarDesktop((v) => !v)} />
             <div className="min-w-0">
               <h1 className="truncate font-display text-xl font-bold leading-tight text-ink sm:text-2xl md:text-3xl">
                 {judulHalaman[menuAktif].judul}
@@ -1034,6 +1141,7 @@ export default function AdminDashboard({
           <div className="relative flex shrink-0 items-center gap-2 sm:gap-2.5">
             {/* Tombol Lonceng Notifikasi Pojok Kanan Atas */}
             <button
+              ref={notifBtnRef}
               type="button"
               onClick={() => setNotifDropdown((prev) => !prev)}
               className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-card transition-colors hover:bg-lemon"
@@ -1064,14 +1172,19 @@ export default function AdminDashboard({
             </button>
 
             {notifDropdown && (
-              <>
-                <button
-                  type="button"
-                  aria-label="Tutup panel notifikasi"
-                  onClick={() => setNotifDropdown(false)}
-                  className="fixed inset-0 z-40 bg-ink/20 sm:bg-transparent"
-                />
-                <div className="lapis fixed inset-x-3 top-16 z-50 rounded-card bg-white p-4 [--edge:#bba8f2] sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-3 sm:w-96">
+              <button
+                type="button"
+                aria-label="Tutup panel notifikasi"
+                onClick={() => setNotifDropdown(false)}
+                className="fixed inset-0 z-40 bg-ink/20 sm:bg-transparent"
+              />
+            )}
+            <MenuAsal
+              terbuka={notifDropdown}
+              asal="atas-kanan"
+              jangkarRef={notifBtnRef}
+              className="lapis fixed inset-x-3 top-16 z-50 rounded-card bg-white p-4 [--edge:#bba8f2] sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-3 sm:w-96"
+            >
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-display text-lg font-bold text-ink">Notifikasi ({unreadCount})</p>
                     {unreadCount > 0 && (
@@ -1085,13 +1198,13 @@ export default function AdminDashboard({
                     )}
                   </div>
 
-                  {notifs.length === 0 ? (
+                  {notifTampil.length === 0 ? (
                     <p className="mt-4 rounded-panel bg-lilac-soft p-4 text-center text-xs text-muted">
                       Belum ada notifikasi aktivitas.
                     </p>
                   ) : (
                     <ul className="mt-3 max-h-[60vh] space-y-2 overflow-y-auto pr-1 sm:max-h-80">
-                      {notifs.map((n) => (
+                      {notifTampil.map((n) => (
                         <li key={n.id}>
                           <button
                             type="button"
@@ -1115,9 +1228,7 @@ export default function AdminDashboard({
                       ))}
                     </ul>
                   )}
-                </div>
-              </>
-            )}
+            </MenuAsal>
 
             <button
               type="button"
@@ -2006,7 +2117,8 @@ export default function AdminDashboard({
           {/* VIEW 5: QR PENDAFTARAN */}
           {admin && menuAktif === "qr" && <QrPendaftaran konten={konten} />}
         </div>
-      </div>
-    </div>
+    </KerangkaSidebar>
+    <ToastNotif items={toasts} onTutup={tutupToast} />
+    </>
   );
 }

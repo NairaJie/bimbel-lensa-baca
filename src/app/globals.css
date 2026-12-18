@@ -224,6 +224,106 @@ input[type="time"]::-webkit-date-and-time-value {
   min-height: 1.5em;
 }
 
+@keyframes gambar-centang {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes muncul-centang {
+  0% {
+    transform: scale(0.76);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.toast-masuk {
+  animation: toast-masuk 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes toast-masuk {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animasi-centang-garis {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .animasi-centang-bulat {
+    animation: none !important;
+  }
+  .toast-masuk {
+    animation: none !important;
+  }
+  html[data-site-nav] body > header,
+  html[data-site-nav] body > main,
+  html[data-site-nav] body > footer,
+  html[data-site-nav] body > nav[aria-label="Menu cepat"] {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 1023px) {
+  html[data-site-nav] body > header,
+  html[data-site-nav] body > main,
+  html[data-site-nav] body > footer,
+  html[data-site-nav] body > nav[aria-label="Menu cepat"] {
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html[data-site-nav="open"] body > header,
+  html[data-site-nav="open"] body > main,
+  html[data-site-nav="open"] body > footer,
+  html[data-site-nav="open"] body > nav[aria-label="Menu cepat"] {
+    transform: translate3d(calc(-1 * min(18rem, 84vw)), 0, 0);
+  }
+}
+
+@media (min-width: 1024px) {
+  .sidebar-desktop-panel {
+    transition:
+      border-color 300ms ease,
+      box-shadow 300ms ease,
+      opacity 260ms ease,
+      visibility 350ms step-end;
+  }
+
+  .sidebar-desktop-panel[data-desktop-open="true"] {
+    visibility: visible;
+    opacity: 1;
+    transition:
+      border-color 300ms ease,
+      box-shadow 300ms ease,
+      opacity 260ms ease,
+      visibility 0ms step-start;
+  }
+
+  .sidebar-desktop-panel[data-desktop-open="false"] {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 @media print {
   @page {
     size: A5 portrait;

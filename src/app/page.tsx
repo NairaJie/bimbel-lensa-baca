@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Logo, SosialIkonBar } from "@/components/BrandMark";
 import Link from "next/link";
 import FaqTabs from "@/components/FaqTabs";
+import CarouselDepth from "@/components/CarouselDepth";
 import GuruSlider from "@/components/GuruSlider";
 import TestimoniSection from "@/components/TestimoniSection";
 import { linkWaLembaga } from "@/lib/pesanWa";
@@ -310,11 +311,14 @@ export default async function Home() {
           <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
             <h2 className={judul}>Tiga kemampuan dasar</h2>
             {/* Mobile: kartu bisa digeser menyamping. Desktop: tiga kolom. */}
-            <div className="-mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 pt-2 [scrollbar-width:none] md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
+            <CarouselDepth
+              as="div"
+              className="-mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 pt-2 [scrollbar-width:none] md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
+            >
               {aspek.map((a, i) => {
                 const k = kartuKemampuan[i % kartuKemampuan.length];
                 return (
-                  <article key={a.judul} className={`kartu-miring lapis w-[58%] shrink-0 snap-start rounded-2xl p-3.5 md:w-auto md:shrink md:rounded-card md:p-7 ${k.edge} ${k.latar} ${k.miring}`}>
+                  <article key={a.judul} className={`kartu-miring lapis w-[58%] shrink-0 snap-center md:snap-align-none rounded-2xl p-3.5 md:w-auto md:shrink md:rounded-card md:p-7 ${k.edge} ${k.latar} ${k.miring}`}>
                     <div className={`flex h-12 items-center font-display text-4xl font-bold md:h-28 md:text-7xl ${k.huruf}`} aria-hidden>
                       {a.contoh}
                     </div>
@@ -323,7 +327,7 @@ export default async function Home() {
                   </article>
                 );
               })}
-            </div>
+            </CarouselDepth>
           </div>
         </section>
 
@@ -553,14 +557,17 @@ export default async function Home() {
                 Sekilas keseruan anak-anak belajar membaca, menulis, dan berhitung bersama pengajar di Lensa Baca.
               </p>
             </div>
-            <ul className="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 pt-3 [scrollbar-width:none] md:mx-0 md:mt-12 md:flex-wrap md:justify-center md:gap-x-5 md:gap-y-9 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
+            <CarouselDepth
+              as="ul"
+              className="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 pt-3 [scrollbar-width:none] md:mx-0 md:mt-12 md:flex-wrap md:justify-center md:gap-x-5 md:gap-y-9 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
+            >
               {konten.galeri.map((g, i) => {
                 const miring = ["-rotate-2", "rotate-1", "rotate-2", "-rotate-1"][i % 4];
                 const selotip = ["bg-lemon/85", "bg-pink/90", "bg-mint/90", "bg-lilac"][i % 4];
                 return (
                   <li
                     key={g.id}
-                    className={`group relative w-[46%] shrink-0 snap-start sm:w-[40%] md:w-[calc(25%-0.95rem)] md:shrink md:snap-align-none ${miring} transition-transform duration-200 hover:z-10 hover:rotate-0 hover:scale-[1.03]`}
+                    className={`group relative w-[46%] shrink-0 snap-center sm:w-[40%] md:w-[calc(25%-0.95rem)] md:shrink md:snap-align-none ${miring} transition-transform duration-200 hover:z-10 hover:rotate-0 hover:scale-[1.03]`}
                   >
                     <span
                       className={`absolute -top-3 left-1/2 z-10 h-6 w-20 -translate-x-1/2 -rotate-3 rounded-[3px] shadow-sm ${selotip}`}
@@ -581,7 +588,7 @@ export default async function Home() {
                   </li>
                 );
               })}
-            </ul>
+            </CarouselDepth>
           </div>
         </section>
 

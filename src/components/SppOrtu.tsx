@@ -6,6 +6,7 @@ import JumlahBulan from "@/components/JumlahBulan";
 import TabPil from "@/components/TabPil";
 import { IkonWa } from "@/components/TombolIkon";
 import { pesanGalat } from "@/components/gayaAdmin";
+import { CentangGambar } from "@/components/CentangGambar";
 import { kecilkanGambar } from "@/lib/kecilkanGambar";
 import { formatRupiah } from "@/lib/konten";
 import { linkWaLembaga, pesanKabariSpp } from "@/lib/pesanWa";
@@ -27,7 +28,12 @@ function Chip({ t }: { t: Tagihan }) {
         : t.status === "lunas"
           ? ["Lunas", "bg-mint text-ok"]
           : ["Dibebaskan", "bg-lilac text-muted"];
-  return <span className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${warna}`}>{label}</span>;
+  return (
+    <span className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${warna}`}>
+      {label === "Lunas" && <CentangGambar className="h-3.5 w-3.5" tebal={2.6} />}
+      {label}
+    </span>
+  );
 }
 
 const BARU = "baru"; // pembayaran di muka, tagihannya belum dibuat

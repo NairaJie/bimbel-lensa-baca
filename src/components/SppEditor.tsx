@@ -7,6 +7,7 @@ import PengaturanSpp from "@/components/PengaturanSpp";
 import PilihBulan, { type TandaBulan } from "@/components/PilihBulan";
 import RekapSpp from "@/components/RekapSpp";
 import TabPil from "@/components/TabPil";
+import { CentangGambar } from "@/components/CentangGambar";
 import TombolIkon, { IkonMata, IkonSilang, IkonUbah, IkonWa } from "@/components/TombolIkon";
 import { inputIsi, kartu, pesanGalat, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
 import { keNomorWa } from "@/lib/formatPendaftar";
@@ -490,7 +491,8 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
                             {t.sppKhusus !== null && <p className="text-xs text-muted">SPP khusus</p>}
                           </td>
                           <td className={sel}>
-                            <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${STATUS[k].warna}`}>
+                            <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${STATUS[k].warna}`}>
+                              {k === "lunas" && <CentangGambar className="h-3.5 w-3.5" tebal={2.6} />}
                               {STATUS[k].label}
                               {k === "telat" && ` ${-t.sisaHari} hari`}
                             </span>

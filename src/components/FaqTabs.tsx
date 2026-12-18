@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { usePilMeluncur } from "@/components/usePilMeluncur";
 
 type Kelompok = { nama: string; item: { q: string; a: string }[] };
 
@@ -18,6 +19,10 @@ export default function FaqTabs({ kelompok }: { kelompok: Kelompok[] }) {
   const [aktif, setAktif] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const grup = kelompok[aktif];
+  const { wadahRef, pillRef, setItemRef } = usePilMeluncur<HTMLDivElement, string>({
+    nilaiAktif: grup?.nama ?? null,
+    kunci: kelompok.map((k) => k.nama).join("|"),
+  });
 
   function pindah(ke: number) {
     const n = (ke + kelompok.length) % kelompok.length;
@@ -40,14 +45,26 @@ export default function FaqTabs({ kelompok }: { kelompok: Kelompok[] }) {
 
   return (
     <div>
-      <div role="tablist" aria-label="Topik pertanyaan" className="flex flex-wrap justify-center gap-2">
+      <div
+        ref={wadahRef}
+        role="tablist"
+        aria-label="Topik pertanyaan"
+        className="group/tabs relative mx-auto flex w-fit max-w-full flex-wrap justify-center gap-1.5 rounded-[28px] bg-lilac p-1.5 pb-2.5 sm:rounded-full"
+      >
+        <span
+          ref={pillRef}
+          aria-hidden
+          className="pointer-events-none absolute left-0 top-0 rounded-full bg-violet opacity-0 shadow-[0_4px_0_0_#3b2594] motion-reduce:transition-none!"
+        />
         {kelompok.map((k, i) => {
           const dipilih = i === aktif;
+          const setRef = setItemRef(k.nama);
           return (
             <button
               key={k.nama}
               ref={(el) => {
                 tabRefs.current[i] = el;
+                setRef(el);
               }}
               role="tab"
               id={`faq-tab-${k.nama}`}
@@ -56,8 +73,10 @@ export default function FaqTabs({ kelompok }: { kelompok: Kelompok[] }) {
               tabIndex={dipilih ? 0 : -1}
               onClick={() => setAktif(i)}
               onKeyDown={(e) => tombol(e, i)}
-              className={`pop rounded-full px-6 py-2.5 font-bold ${
-                dipilih ? "bg-violet text-white shadow-[0_4px_0_0_#3b2594]" : "bg-lilac hover:bg-lemon"
+              className={`relative z-10 cursor-pointer rounded-full px-5 py-2 text-sm font-bold transition-colors duration-200 active:scale-[0.98] sm:px-6 sm:py-2.5 sm:text-base ${
+                dipilih
+                  ? "bg-violet text-white shadow-[0_4px_0_0_#3b2594] group-data-[glide=1]/tabs:bg-transparent group-data-[glide=1]/tabs:shadow-none"
+                  : "text-ink hover:bg-lemon/75"
               }`}
             >
               {k.nama}
