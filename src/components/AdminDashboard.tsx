@@ -1,7 +1,7 @@
 "use client";
 
 import TabPil from "@/components/TabPil";
-import TombolIkon, { IkonBuka, IkonWa } from "@/components/TombolIkon";
+import TombolIkon, { IkonBuka, IkonQr, IkonUnduh, IkonWa } from "@/components/TombolIkon";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -51,7 +51,7 @@ import {
 export type SesiDashboard = { akunId: string; nama: string; username: string; peran: "admin" | "guru"; namaPengajar: string | null };
 type TabPendaftaran = "semua" | StatusPendaftar;
 
-const avatarWarna = ["bg-pink text-violet", "bg-mint text-ok", "bg-lemon text-ink", "bg-lilac text-violet"];
+const avatarWarna = ["bg-sorot text-violet"]; // satu warna: ungu muda
 
 function inisialNama(nama: string): string {
   const bagian = nama.trim().split(/\s+/);
@@ -81,7 +81,7 @@ function labelWa(status: StatusPendaftar): string {
 
 function Lencana({ status, className = "" }: { status: StatusPendaftar; className?: string }) {
   return (
-    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${warnaStatus[status]} ${className}`}>
+    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${warnaStatus[status]} ${className}`}>
       {labelStatus[status]}
     </span>
   );
@@ -815,7 +815,7 @@ export default function AdminDashboard({
               title="Buka Profil Saya"
               className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg text-left hover:opacity-80"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet font-display text-xs font-bold text-white">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet font-display text-xs font-semibold text-white">
                 {inisialNama(sesi.nama)}
               </span>
               <span className="min-w-0 flex-1">
@@ -938,14 +938,14 @@ export default function AdminDashboard({
                   onClick={() => setNotifDropdown(false)}
                   className="fixed inset-0 z-40 bg-ink/20 sm:bg-transparent"
                 />
-                <div className="lapis fixed inset-x-3 top-16 z-50 rounded-card bg-white p-4 [--edge:#bba8f2] sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-3 sm:w-96">
+                <div className="lapis fixed inset-x-3 top-16 z-50 rounded-card bg-white p-4 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-3 sm:w-96">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-display text-lg font-bold text-ink">Notifikasi ({unreadCount})</p>
+                    <p className="font-display text-lg font-semibold text-ink">Notifikasi ({unreadCount})</p>
                     {unreadCount > 0 && (
                       <button
                         type="button"
                         onClick={() => void tandaiNotifDibaca()}
-                        className="cursor-pointer rounded-full bg-lilac px-3 py-1 text-xs font-bold text-violet hover:bg-lemon"
+                        className="cursor-pointer rounded-full bg-lilac px-3 py-1 text-xs font-semibold text-violet hover:bg-lemon"
                       >
                         Tandai semua dibaca
                       </button>
@@ -969,13 +969,13 @@ export default function AdminDashboard({
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span
-                                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${warnaBadgeNotif(n.jenis)}`}
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${warnaBadgeNotif(n.jenis)}`}
                               >
                                 {labelJenisNotif(n.jenis)}
                               </span>
                               <span className="text-[10px] text-muted">{formatWaktuIndo(n.dibuatPada)}</span>
                             </div>
-                            <p className="mt-1.5 text-xs font-bold text-ink">{n.judul}</p>
+                            <p className="mt-1.5 text-xs font-semibold text-ink">{n.judul}</p>
                             <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{n.pesan}</p>
                           </button>
                         </li>
@@ -1006,7 +1006,7 @@ export default function AdminDashboard({
 
         <div className="min-w-0 flex-1 space-y-6 px-4 py-5 sm:px-6 lg:px-8 lg:py-7 print:p-0">
           {pesanError && (
-            <p className="rounded-panel bg-pink px-4 py-3 text-sm font-bold text-[#b4235a]" role="alert">
+            <p className="rounded-panel bg-pink px-4 py-3 text-sm font-semibold text-[#b4235a]" role="alert">
               {pesanError}
             </p>
           )}
@@ -1027,7 +1027,7 @@ export default function AdminDashboard({
                 <button
                   type="button"
                   onClick={() => pilihMenu("konsultasi")}
-                  className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-panel bg-lemon px-4 py-3 text-left text-sm font-bold text-ink hover:bg-lemon/70"
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-panel bg-lemon px-4 py-3 text-left text-sm font-semibold text-ink hover:bg-lemon/70"
                 >
                   {konsultasiMenunggu} pengajuan konsultasi orang tua perlu dijawab
                   <span className="shrink-0 text-violet">Buka ›</span>
@@ -1037,18 +1037,17 @@ export default function AdminDashboard({
                 <button
                   type="button"
                   onClick={() => pilihMenu("spp")}
-                  className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-panel bg-lemon px-4 py-3 text-left text-sm font-bold text-ink hover:bg-lemon/70"
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-panel bg-lemon px-4 py-3 text-left text-sm font-semibold text-ink hover:bg-lemon/70"
                 >
                   {sppMenunggu} bukti pembayaran SPP perlu dicek
                   <span className="shrink-0 text-violet">Buka ›</span>
                 </button>
               )}
-              <h2 className="font-display text-lg font-bold text-ink sm:text-xl">Pendaftaran</h2>
+              <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">Pendaftaran</h2>
               <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 <KartuAngka
                   label="Menunggu konfirmasi test"
                   nilai={hitungStatus.menunggu}
-                  titik="bg-[#e3a900]"
                   sorot={hitungStatus.menunggu > 0}
                   ket={hitungStatus.menunggu > 0 ? "Jadwalkan test lewat WhatsApp." : "Tidak ada pengajuan baru."}
                   onClick={() => pilihMenu("pendaftaran", "menunggu")}
@@ -1056,45 +1055,42 @@ export default function AdminDashboard({
                 <KartuAngka
                   label="Daftar tunggu"
                   nilai={hitungStatus.daftar_tunggu}
-                  titik="bg-violet"
                   ket="Tawarkan kursi saat ada yang kosong."
                   onClick={() => pilihMenu("pendaftaran", "daftar_tunggu")}
                 />
                 <KartuAngka
                   label="Sisa slot"
                   nilai={ringkas.kosong}
-                  titik="bg-ok"
                   ket="Kursi kosong di semua sesi."
                   onClick={() => pilihMenu(admin ? "atur-jadwal" : "kelas")}
                 />
                 <KartuAngka
                   label="Total pengajuan"
                   nilai={items.length}
-                  titik="bg-[#e08db3]"
                   ket={`${hitungStatus.mulai_belajar} sudah mulai belajar.`}
                   onClick={() => pilihMenu("pendaftaran", "semua")}
                 />
               </div>
 
               <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-                <section className="lapis min-w-0 rounded-card bg-white p-5 [--edge:#bba8f2] sm:p-6">
+                <section className="lapis min-w-0 rounded-card bg-white p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">Perlu ditindaklanjuti</h2>
+                      <h2 className="font-display text-lg font-semibold text-ink">Perlu ditindaklanjuti</h2>
                       <p className="text-xs text-muted sm:text-sm">Pengajuan baru dan daftar tunggu. Hubungi lewat WhatsApp lalu ubah statusnya.</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => pilihMenu("pendaftaran", "menunggu")}
-                      className="cursor-pointer rounded-full bg-lilac px-3.5 py-1.5 text-xs font-bold text-ink hover:bg-lemon"
+                      className="cursor-pointer rounded-full border border-garis px-3.5 py-1.5 text-xs font-semibold text-ink hover:bg-lilac-soft"
                     >
                       Lihat semua ({menungguItems.length})
                     </button>
                   </div>
 
                   {menungguItems.length === 0 ? (
-                    <div className="mt-5 rounded-panel bg-lilac-soft/75 p-6 text-center">
-                      <p className="font-display text-lg font-bold text-ink">Tidak ada antrean</p>
+                    <div className="mt-5 rounded-panel border border-dashed border-garis p-6 text-center">
+                      <p className="font-semibold text-ink">Tidak ada antrean</p>
                       <p className="mt-1 text-sm text-muted">Pengajuan baru dari halaman /daftar akan muncul di sini.</p>
                     </div>
                   ) : (
@@ -1102,17 +1098,17 @@ export default function AdminDashboard({
                       {menungguItems.slice(0, 6).map((item, idx) => (
                         <li
                           key={item.id}
-                          className="flex flex-col gap-3 rounded-panel bg-lilac-soft/80 p-4 sm:flex-row sm:items-center"
+                          className="flex flex-col gap-3 rounded-panel border border-garis p-3.5 sm:flex-row sm:items-center"
                         >
                           <div className="flex min-w-0 flex-1 items-start gap-3">
                             <span
-                              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold ${avatarWarna[idx % avatarWarna.length]}`}
+                              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-sm font-semibold ${avatarWarna[idx % avatarWarna.length]}`}
                             >
                               {inisialNama(item.namaAnak)}
                             </span>
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <p className="min-w-0 truncate font-bold text-ink">{item.namaAnak}</p>
+                                <p className="min-w-0 truncate font-semibold text-ink">{item.namaAnak}</p>
                                 <Lencana status={item.status} />
                               </div>
                               <p className="truncate text-xs text-muted">
@@ -1151,31 +1147,31 @@ export default function AdminDashboard({
                   )}
                 </section>
 
-                <section className="lapis min-w-0 rounded-card bg-white p-5 [--edge:#7fcfae] sm:p-6">
+                <section className="lapis min-w-0 rounded-card bg-white p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">Mulai belajar</h2>
+                      <h2 className="font-display text-lg font-semibold text-ink">Mulai belajar</h2>
                       <p className="text-xs text-muted sm:text-sm">Murid yang sudah aktif mulai belajar di sesi.</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => pilihMenu("pendaftaran", "mulai_belajar")}
-                      className="cursor-pointer rounded-full bg-mint px-3.5 py-1.5 text-xs font-bold text-ok hover:bg-lemon hover:text-ink"
+                      className="cursor-pointer rounded-full border border-garis px-3.5 py-1.5 text-xs font-semibold text-ink hover:bg-lilac-soft"
                     >
                       Lihat ({mulaiBelajarItems.length})
                     </button>
                   </div>
 
                   {mulaiBelajarItems.length === 0 ? (
-                    <div className="mt-5 rounded-panel bg-lilac-soft/75 p-6 text-center">
+                    <div className="mt-5 rounded-panel border border-dashed border-garis p-6 text-center">
                       <p className="text-sm text-muted">Belum ada murid yang mulai belajar.</p>
                     </div>
                   ) : (
                     <ul className="mt-4 space-y-3">
                       {mulaiBelajarItems.slice(0, 4).map((item) => (
-                        <li key={item.id} className="rounded-panel bg-mint/45 p-3.5">
+                        <li key={item.id} className="rounded-panel border border-garis p-3.5">
                           <div className="flex items-center justify-between gap-2">
-                            <p className="font-bold text-ink">{item.namaAnak}</p>
+                            <p className="font-semibold text-ink">{item.namaAnak}</p>
                             <Lencana status={item.status} />
                           </div>
                           <p className="mt-0.5 text-xs text-muted">
@@ -1188,7 +1184,7 @@ export default function AdminDashboard({
                 </section>
               </div>
 
-              <h2 className="mt-2 font-display text-lg font-bold text-ink sm:text-xl">Siswa &amp; rapot</h2>
+              <h2 className="mt-2 text-[13px] font-semibold uppercase tracking-wider text-muted">Siswa &amp; rapot</h2>
               <RingkasanRapotPanel data={ringkasanR} onBuka={(m) => pilihMenu(m)} />
             </>
           )}
@@ -1196,7 +1192,7 @@ export default function AdminDashboard({
           {/* VIEW 2: PENDAFTARAN */}
           {menuAktif === "pendaftaran" && (
             <div className={`grid min-w-0 gap-6 ${selectedItem ? "xl:grid-cols-[1fr_24rem]" : ""}`}>
-              <section className="lapis min-w-0 rounded-card bg-white p-4 [--edge:#bba8f2] sm:p-6">
+              <section className="lapis min-w-0 rounded-card bg-white p-4 sm:p-6">
                 <TabPil<TabPendaftaran>
                   label="Status pendaftaran"
                   nilai={tabPendaftaran}
@@ -1209,7 +1205,7 @@ export default function AdminDashboard({
 
                 {tabPendaftaran === "daftar_tunggu" && (
                   <div className="mt-3 rounded-panel bg-lemon/45 p-3.5 md:p-4">
-                    <p className="text-sm font-bold text-ink">Kursi yang bisa ditawarkan</p>
+                    <p className="text-sm font-semibold text-ink">Kursi yang bisa ditawarkan</p>
                     {tawaranKursi.length === 0 ? (
                       <p className="mt-1 text-xs text-muted">Belum ada yang menunggu di sesi mana pun.</p>
                     ) : (
@@ -1217,7 +1213,7 @@ export default function AdminDashboard({
                         {tawaranKursi.map((t) => (
                           <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 rounded-panel bg-white px-3 py-2.5">
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-bold text-ink">{t.label}</p>
+                              <p className="truncate text-sm font-semibold text-ink">{t.label}</p>
                               <p className="text-xs text-muted">
                                 {t.tunggu.length} menunggu
                                 {` · ${t.kursi} kursi longgar di kelas`}
@@ -1228,12 +1224,12 @@ export default function AdminDashboard({
                                 type="button"
                                 disabled={busyId === t.calon.id}
                                 onClick={() => tawarkanKursi(t.calon)}
-                                className="cursor-pointer rounded-full bg-mint px-3.5 py-1.5 text-xs font-bold text-ok hover:bg-lemon hover:text-ink disabled:opacity-60"
+                                className="cursor-pointer rounded-full bg-mint px-3.5 py-1.5 text-xs font-semibold text-ok hover:bg-lemon hover:text-ink disabled:opacity-60"
                               >
                                 Tawarkan ke {t.calon.namaAnak} (#{antreanPerId[t.calon.id]?.nomor ?? 1})
                               </button>
                             ) : (
-                              <span className="rounded-full bg-lilac px-3 py-1 text-xs font-bold text-muted">Belum ada kursi kosong</span>
+                              <span className="rounded-full bg-lilac px-3 py-1 text-xs font-semibold text-muted">Belum ada kursi kosong</span>
                             )}
                           </li>
                         ))}
@@ -1246,8 +1242,8 @@ export default function AdminDashboard({
                   </div>
                 )}
 
-                <div className="mt-3 grid grid-cols-2 gap-2 md:mt-4 md:flex md:flex-row md:items-center md:gap-3">
-                  <div className="col-span-2 min-w-0 flex-1">
+                <div className="mt-3 grid grid-cols-2 gap-2 md:mt-4 md:flex md:flex-wrap md:items-center md:gap-2">
+                  <div className="col-span-2 min-w-0 flex-1 md:min-w-48">
                     <label htmlFor="cari-pendaftaran" className="sr-only">
                       Cari pendaftar
                     </label>
@@ -1257,7 +1253,7 @@ export default function AdminDashboard({
                       placeholder="Cari nama, kode, HP..."
                       value={cari}
                       onChange={(e) => setCari(e.target.value)}
-                      className="w-full rounded-panel bg-lilac-soft/85 px-4 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:bg-white focus:outline-none focus:ring-3 focus:ring-violet/35"
+                      className="w-full rounded-panel border border-garis bg-white px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-violet focus:outline-none focus:ring-2 focus:ring-violet/25"
                     />
                   </div>
                   <div>
@@ -1268,7 +1264,7 @@ export default function AdminDashboard({
                       id="filter-sesi"
                       value={filterSesi}
                       onChange={(e) => setFilterSesi(e.target.value)}
-                      className="w-full rounded-panel bg-lilac-soft/85 px-3 py-2.5 text-sm font-medium text-ink focus:bg-white focus:outline-none focus:ring-3 focus:ring-violet/35 md:w-64"
+                      className="w-full rounded-panel border border-garis bg-white px-3 py-2 text-sm text-ink focus:border-violet focus:outline-none focus:ring-2 focus:ring-violet/25 md:w-52"
                     >
                       <option value="">Semua sesi</option>
                       {jadwalLive.map((d) => (
@@ -1290,7 +1286,7 @@ export default function AdminDashboard({
                       id="filter-sumber"
                       value={filterSumber}
                       onChange={(e) => setFilterSumber(e.target.value as "" | "form" | "manual")}
-                      className="w-full rounded-panel bg-lilac-soft/85 px-3 py-2.5 text-sm font-medium text-ink focus:bg-white focus:outline-none focus:ring-3 focus:ring-violet/35 md:w-44"
+                      className="w-full rounded-panel border border-garis bg-white px-3 py-2 text-sm text-ink focus:border-violet focus:outline-none focus:ring-2 focus:ring-violet/25 md:w-40"
                     >
                       <option value="">Semua sumber</option>
                       <option value="form">Formulir online</option>
@@ -1300,33 +1296,25 @@ export default function AdminDashboard({
                   <button
                     type="button"
                     onClick={() => setFormManualTerbuka(true)}
-                    className="chunky inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-violet px-4 py-2 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark md:px-5"
+                    className="col-span-2 inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full bg-violet px-4 py-2 text-[13px] font-semibold text-white hover:bg-violet-dark"
                   >
                     + Tambah manual
                   </button>
                   {admin && (
-                    <a
-                      href={urlCsv}
-                      download
-                      className="chunky inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-lemon px-5 py-2 text-sm font-bold text-ink [--edge:#cfa91c] hover:bg-paper"
-                    >
-                      Ekspor CSV
-                    </a>
-                  )}
-                  {admin && (
-                    <button
-                      type="button"
-                      onClick={() => pilihMenu("qr")}
-                      className="chunky inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-white px-5 py-2 text-sm font-bold text-ink [--edge:#bba8f2] hover:bg-lemon"
-                    >
-                      QR Pendaftaran
-                    </button>
+                    <div className="col-span-2 flex shrink-0 justify-end gap-1.5">
+                      <TombolIkon label="Ekspor CSV" href={urlCsv} unduh>
+                        <IkonUnduh />
+                      </TombolIkon>
+                      <TombolIkon label="QR Pendaftaran" onClick={() => pilihMenu("qr")}>
+                        <IkonQr />
+                      </TombolIkon>
+                    </div>
                   )}
                 </div>
 
                 {filteredItems.length === 0 ? (
-                  <div className="mt-6 rounded-panel bg-lilac-soft/70 p-8 text-center">
-                    <p className="font-display text-xl font-bold text-ink">
+                  <div className="mt-6 rounded-panel border border-dashed border-garis p-8 text-center">
+                    <p className="font-display text-lg font-semibold text-ink">
                       {items.length === 0 ? "Belum ada pendaftar masuk" : "Tidak ada data yang cocok"}
                     </p>
                     <p className="mt-1.5 text-sm text-muted">
@@ -1346,7 +1334,7 @@ export default function AdminDashboard({
                         <li key={item.id} className="rounded-xl bg-lilac-soft/70 p-3">
                           <button type="button" onClick={() => setSelectedId(item.id)} className="block w-full cursor-pointer text-left">
                             <div className="flex items-start justify-between gap-2">
-                              <p className="min-w-0 font-bold leading-tight text-ink">{item.namaAnak}</p>
+                              <p className="min-w-0 font-semibold leading-tight text-ink">{item.namaAnak}</p>
                               <Lencana status={item.status} className="shrink-0 whitespace-nowrap" />
                             </div>
                             <p className="mt-1 text-xs text-muted">
@@ -1357,7 +1345,7 @@ export default function AdminDashboard({
                             <p className="mt-0.5 text-xs font-medium text-violet">
                               {(item.sesiLabel || "Belum pilih sesi").replace(/\s*\(.*\)$/, "")}
                               {sesiInfo && sesiInfo.kosong === 0 ? " · Penuh" : ""}
-                              {antreanPerId[item.id] ? ` · Antrean #${antreanPerId[item.id].nomor}` : ""} · <span className="font-mono font-bold">{item.kode}</span>
+                              {antreanPerId[item.id] ? ` · Antrean #${antreanPerId[item.id].nomor}` : ""} · <span className="font-mono font-semibold">{item.kode}</span>
                             </p>
                           </button>
                           <div className="mt-2 flex justify-end gap-1">
@@ -1379,11 +1367,11 @@ export default function AdminDashboard({
                       );
                     })}
                   </ul>
-                  <div className="mt-5 hidden overflow-x-auto rounded-panel bg-lilac-soft/60 md:block">
+                  <div className="mt-5 hidden overflow-x-auto rounded-panel border border-garis md:block">
                     <table className="w-full min-w-[46rem] border-separate border-spacing-0 text-left text-sm">
                       <caption className="sr-only">Daftar pendaftar</caption>
                       <thead>
-                        <tr className="text-xs font-bold uppercase tracking-wide text-muted">
+                        <tr className="bg-lilac-soft text-[11px] font-semibold uppercase tracking-wider text-muted">
                           <th scope="col" className="px-4 py-3">Anak</th>
                           <th scope="col" className="px-4 py-3">Orang tua / wali</th>
                           <th scope="col" className="px-4 py-3">Sesi</th>
@@ -1401,17 +1389,17 @@ export default function AdminDashboard({
                             <tr
                               key={item.id}
                               onClick={() => setSelectedId(isSelected ? null : item.id)}
-                              className={`cursor-pointer transition-colors ${isSelected ? "bg-lilac" : "bg-white hover:bg-lemon/20"}`}
+                              className={`cursor-pointer transition-colors ${isSelected ? "bg-sorot" : "bg-white hover:bg-lilac-soft"}`}
                             >
                               <td className={sel}>
-                                <p className="font-bold text-ink">{item.namaAnak}</p>
+                                <p className="font-semibold text-ink">{item.namaAnak}</p>
                                 <p className="mt-0.5 text-xs text-muted">
-                                  <span className="font-mono font-bold tracking-wider">{item.kode}</span>
+                                  <span className="font-mono font-semibold tracking-wider">{item.kode}</span>
                                   {usia ? ` · ${usia}` : ""}
                                 </p>
                                 <span
-                                  className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                                    item.sumber === "manual" ? "bg-pink text-[#b4235a]" : "bg-lilac text-violet"
+                                  className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                    "bg-lilac text-muted"
                                   }`}
                                 >
                                   {item.sumber === "manual" ? "Manual" : "Formulir"}
@@ -1427,7 +1415,7 @@ export default function AdminDashboard({
                               <td className={sel}>
                                 <p className="font-medium text-ink">{(item.sesiLabel || "Belum pilih sesi").replace(/\s*\(.*\)$/, "")}</p>
                                 {sesiInfo && (
-                                  <p className={`mt-0.5 text-xs font-bold ${sesiInfo.kosong > 0 ? "text-ok" : "text-[#b4235a]"}`}>
+                                  <p className={`mt-0.5 text-xs font-semibold ${sesiInfo.kosong > 0 ? "text-ok" : "text-[#b4235a]"}`}>
                                     {sesiInfo.kosong > 0 ? `sisa ${sesiInfo.kosong} slot` : "Penuh"}
                                   </p>
                                 )}
@@ -1435,7 +1423,7 @@ export default function AdminDashboard({
                               <td className={sel}>
                                 <Lencana status={item.status} className="whitespace-nowrap" />
                                 {antreanPerId[item.id] && (
-                                  <p className="mt-1 text-[11px] font-bold text-violet">
+                                  <p className="mt-1 text-[11px] font-semibold text-violet">
                                     Antrean #{antreanPerId[item.id].nomor}
                                     {item.ditawariPada ? " · sudah ditawari" : ""}
                                   </p>
@@ -1448,9 +1436,11 @@ export default function AdminDashboard({
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onClick={(e) => e.stopPropagation()}
-                                    className="whitespace-nowrap rounded-full bg-mint px-3.5 py-1.5 text-xs font-bold text-ok hover:bg-lemon hover:text-ink"
+                                    title={labelWa(item.status)}
+                                    aria-label={`${labelWa(item.status)}: ${item.namaAnak}`}
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-mint text-ok hover:bg-[#d3eee1]"
                                   >
-                                    WhatsApp
+                                    <IkonWa />
                                   </a>
                                   <button
                                     type="button"
@@ -1458,7 +1448,7 @@ export default function AdminDashboard({
                                       e.stopPropagation();
                                       setSelectedId(isSelected ? null : item.id);
                                     }}
-                                    className="cursor-pointer rounded-full bg-lilac px-3.5 py-1.5 text-xs font-bold text-ink hover:bg-lemon"
+                                    className="cursor-pointer rounded-full border border-garis bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:bg-lilac-soft"
                                   >
                                     {isSelected ? "Tutup" : "Detail"}
                                   </button>
@@ -1483,17 +1473,17 @@ export default function AdminDashboard({
                     onClick={() => setSelectedId(null)}
                     className="fixed inset-0 xl:hidden"
                   />
-                  <aside className="lapis relative z-10 max-h-[88vh] w-full overflow-y-auto rounded-t-card rounded-b-none bg-white p-5 [--edge:#bba8f2] sm:max-w-lg sm:rounded-card xl:sticky xl:top-24 xl:max-h-none xl:w-auto xl:max-w-none">
+                  <aside className="lapis relative z-10 max-h-[88vh] w-full overflow-y-auto rounded-t-card rounded-b-none bg-white p-5 sm:max-w-lg sm:rounded-card xl:sticky xl:top-24 xl:max-h-none xl:w-auto xl:max-w-none">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <Lencana status={selectedItem.status} className="text-xs" />
-                        <h2 className="mt-3 font-display text-2xl font-bold leading-tight text-ink">{selectedItem.namaAnak}</h2>
-                        <p className="mt-1 font-mono text-sm font-bold tracking-wider text-muted">Kode {selectedItem.kode}</p>
+                        <h2 className="mt-3 font-display text-2xl font-semibold leading-tight text-ink">{selectedItem.namaAnak}</h2>
+                        <p className="mt-1 font-mono text-sm font-semibold tracking-wider text-muted">Kode {selectedItem.kode}</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => setSelectedId(null)}
-                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-lilac-soft text-ink hover:bg-lemon"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-lilac-soft hover:text-ink"
                         aria-label="Tutup detail"
                       >
                         <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
@@ -1502,8 +1492,8 @@ export default function AdminDashboard({
                       </button>
                     </div>
 
-                    <div className="mt-4 rounded-panel bg-lemon/40 p-3.5">
-                      <label htmlFor="detail-status" className="block text-xs font-bold text-ink">
+                    <div className="mt-4 rounded-panel border border-garis p-3.5">
+                      <label htmlFor="detail-status" className="block text-xs font-semibold text-ink">
                         Status pendaftaran
                       </label>
                       <select
@@ -1516,7 +1506,7 @@ export default function AdminDashboard({
                           if (berat) setKonfirmStatus({ id: selectedItem.id, status: baru, yakin: false });
                           else void updatePendaftarApi(selectedItem.id, { status: baru });
                         }}
-                        className="mt-1.5 w-full rounded-panel bg-white px-3 py-2.5 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet"
+                        className="mt-1.5 w-full rounded-panel border border-garis bg-white px-3 py-2.5 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-violet"
                       >
                         {STATUS_PENDAFTAR.map((s) => (
                           <option key={s} value={s}>
@@ -1526,7 +1516,7 @@ export default function AdminDashboard({
                       </select>
                       {konfirmStatus?.id === selectedItem.id && (
                         <div role="alertdialog" aria-labelledby="konfirm-status-judul" className="mt-2.5 rounded-panel border-2 border-violet bg-white p-3.5">
-                          <p id="konfirm-status-judul" className="text-sm font-bold text-ink">
+                          <p id="konfirm-status-judul" className="text-sm font-semibold text-ink">
                             Ubah status {selectedItem.namaAnak} menjadi &ldquo;{labelStatus[konfirmStatus.status]}&rdquo;?
                           </p>
                           <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-snug text-muted">
@@ -1542,10 +1532,10 @@ export default function AdminDashboard({
                             {konfirmStatus.status === "ditolak" && <li>Orang tua akan melihat status Ditolak saat cek status pendaftaran.</li>}
                             {konfirmStatus.status === "dibatalkan" && <li>Pengajuan ditandai batal dan keluar dari antrean.</li>}
                             {selectedItem.status === "mulai_belajar" && konfirmStatus.status !== "mulai_belajar" && (
-                              <li className="font-bold text-[#b4235a]">Anak dikeluarkan dari kelas dan akun orang tuanya dinonaktifkan.</li>
+                              <li className="font-semibold text-[#b4235a]">Anak dikeluarkan dari kelas dan akun orang tuanya dinonaktifkan.</li>
                             )}
                           </ul>
-                          <label className="mt-2.5 flex cursor-pointer items-start gap-2 text-xs font-bold text-ink">
+                          <label className="mt-2.5 flex cursor-pointer items-start gap-2 text-xs font-semibold text-ink">
                             <input
                               type="checkbox"
                               checked={konfirmStatus.yakin}
@@ -1563,14 +1553,14 @@ export default function AdminDashboard({
                                 setKonfirmStatus(null);
                                 void updatePendaftarApi(selectedItem.id, { status: st });
                               }}
-                              className="cursor-pointer rounded-full bg-violet px-4 py-2 text-xs font-bold text-white hover:bg-violet-dark disabled:cursor-not-allowed disabled:opacity-50"
+                              className="cursor-pointer rounded-full bg-violet px-4 py-2 text-xs font-semibold text-white hover:bg-violet-dark disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               Ya, ubah status
                             </button>
                             <button
                               type="button"
                               onClick={() => setKonfirmStatus(null)}
-                              className="cursor-pointer rounded-full bg-lilac-soft px-4 py-2 text-xs font-bold text-ink hover:bg-lemon"
+                              className="cursor-pointer rounded-full border border-garis bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-lilac-soft"
                             >
                               Batal
                             </button>
@@ -1584,8 +1574,8 @@ export default function AdminDashboard({
                     </div>
 
                     {selectedItem.status === "daftar_tunggu" && (
-                      <div className="mt-3 rounded-panel bg-lemon/45 p-3.5">
-                        <p className="text-xs font-bold text-ink">
+                      <div className="mt-3 rounded-panel border border-garis p-3.5">
+                        <p className="text-xs font-semibold text-ink">
                           Antrean #{antreanPerId[selectedItem.id]?.nomor ?? 1} dari {antreanPerId[selectedItem.id]?.total ?? 1} di sesi ini
                         </p>
                         <p className="mt-0.5 text-[11px] text-muted">
@@ -1597,15 +1587,15 @@ export default function AdminDashboard({
                           type="button"
                           disabled={busyId === selectedItem.id}
                           onClick={() => tawarkanKursi(selectedItem)}
-                          className="mt-2 w-full cursor-pointer rounded-full bg-mint px-3 py-2 text-xs font-bold text-ok hover:bg-lemon hover:text-ink disabled:opacity-60"
+                          className="mt-2 w-full cursor-pointer rounded-full bg-mint px-3 py-2 text-xs font-semibold text-ok hover:bg-[#d3eee1] disabled:opacity-60"
                         >
                           {selectedItem.ditawariPada ? "Tawarkan lagi via WhatsApp" : "Tawarkan kursi via WhatsApp"}
                         </button>
                       </div>
                     )}
 
-                    <div className="mt-3 rounded-panel bg-mint/45 p-3.5">
-                      <label htmlFor="detail-sesi" className="block text-xs font-bold text-ok">
+                    <div className="mt-3 rounded-panel border border-garis p-3.5">
+                      <label htmlFor="detail-sesi" className="block text-xs font-semibold text-ink">
                         Sesi kelas
                       </label>
                       <select
@@ -1613,7 +1603,7 @@ export default function AdminDashboard({
                         value={selectedItem.sesiId}
                         disabled={busyId === selectedItem.id}
                         onChange={(e) => void updatePendaftarApi(selectedItem.id, { sesiId: e.target.value })}
-                        className="mt-1.5 w-full rounded-panel bg-white px-3 py-2 text-xs font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet"
+                        className="mt-1.5 w-full rounded-panel border border-garis bg-white px-3 py-2 text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-violet"
                       >
                         {!cariSesiDiJadwal(jadwalLive, selectedItem.sesiId) && (
                           <option value={selectedItem.sesiId}>{selectedItem.sesiLabel || "Sesi sudah dihapus"} (sudah tidak ada)</option>
@@ -1633,21 +1623,21 @@ export default function AdminDashboard({
                     <dl className="mt-4 space-y-3 rounded-panel bg-lilac-soft/80 p-4 text-sm">
                       <div>
                         <dt className="text-xs font-medium text-muted">Tempat &amp; tanggal lahir</dt>
-                        <dd className="font-bold text-ink">
+                        <dd className="font-semibold text-ink">
                           {selectedItem.tempatLahir}, {formatTanggalIndo(selectedItem.tanggalLahir)}
                           {hitungUsiaRingkas(selectedItem.tanggalLahir) ? ` (${hitungUsiaRingkas(selectedItem.tanggalLahir)})` : ""}
                         </dd>
                       </div>
                       <div>
                         <dt className="text-xs font-medium text-muted">Orang tua / wali</dt>
-                        <dd className="font-bold text-ink">
+                        <dd className="font-semibold text-ink">
                           {selectedItem.namaOrtu}
                           {selectedItem.hubungan ? ` (${labelHubungan[selectedItem.hubungan]})` : ""}
                         </dd>
                       </div>
                       <div>
                         <dt className="text-xs font-medium text-muted">No. HP / WhatsApp</dt>
-                        <dd className="font-bold text-ink">{selectedItem.noHp}</dd>
+                        <dd className="font-semibold text-ink">{selectedItem.noHp}</dd>
                       </div>
                       <div>
                         <dt className="text-xs font-medium text-muted">Alamat</dt>
@@ -1664,7 +1654,7 @@ export default function AdminDashboard({
                     </dl>
 
                     <div className="mt-4">
-                      <label htmlFor="catatan-admin" className="block text-xs font-bold text-muted">
+                      <label htmlFor="catatan-admin" className="block text-xs font-semibold text-muted">
                         Catatan internal (hanya terlihat admin)
                       </label>
                       <textarea
@@ -1674,20 +1664,20 @@ export default function AdminDashboard({
                         value={catatan}
                         onChange={(e) => setCatatan(e.target.value)}
                         placeholder="Contoh: Sudah ditelepon, minta dihubungi sore."
-                        className="mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/65 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
+                        className="mt-1.5 w-full rounded-panel border border-garis bg-white px-3 py-2 text-sm text-ink placeholder:text-muted/65 focus:border-violet focus:outline-none focus:ring-2 focus:ring-violet/25"
                       />
                       <button
                         type="button"
                         disabled={busyId === selectedItem.id || catatan.trim() === (selectedItem.catatanAdmin ?? "")}
                         onClick={() => void updatePendaftarApi(selectedItem.id, { catatanAdmin: catatan.trim() })}
-                        className="mt-2 cursor-pointer rounded-full bg-lilac px-4 py-2 text-xs font-bold text-ink hover:bg-lemon disabled:cursor-default disabled:opacity-50"
+                        className="mt-2 cursor-pointer rounded-full border border-garis bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-lilac-soft disabled:cursor-default disabled:opacity-50"
                       >
                         {busyId === selectedItem.id ? "Menyimpan..." : "Simpan catatan"}
                       </button>
                     </div>
 
                     <div className="mt-4">
-                      <label htmlFor="pesan-ortu" className="block text-xs font-bold text-muted">
+                      <label htmlFor="pesan-ortu" className="block text-xs font-semibold text-muted">
                         Pesan untuk orang tua (tampil di Cek Status)
                       </label>
                       <textarea
@@ -1697,13 +1687,13 @@ export default function AdminDashboard({
                         value={pesanOrtu}
                         onChange={(e) => setPesanOrtu(e.target.value)}
                         placeholder="Contoh: Test class dijadwalkan Selasa pukul 10.00."
-                        className="mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/65 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet"
+                        className="mt-1.5 w-full rounded-panel border border-garis bg-white px-3 py-2 text-sm text-ink placeholder:text-muted/65 focus:border-violet focus:outline-none focus:ring-2 focus:ring-violet/25"
                       />
                       <button
                         type="button"
                         disabled={busyId === selectedItem.id || pesanOrtu.trim() === (selectedItem.pesanOrtu ?? "")}
                         onClick={() => void updatePendaftarApi(selectedItem.id, { pesanOrtu: pesanOrtu.trim() })}
-                        className="mt-2 cursor-pointer rounded-full bg-lilac px-4 py-2 text-xs font-bold text-ink hover:bg-lemon disabled:cursor-default disabled:opacity-50"
+                        className="mt-2 cursor-pointer rounded-full border border-garis bg-white px-4 py-2 text-xs font-semibold text-ink hover:bg-lilac-soft disabled:cursor-default disabled:opacity-50"
                       >
                         {busyId === selectedItem.id ? "Menyimpan..." : "Simpan pesan"}
                       </button>
@@ -1725,14 +1715,14 @@ export default function AdminDashboard({
                             type="button"
                             disabled={busyId === selectedItem.id}
                             onClick={() => void hapusItem(selectedItem.id)}
-                            className="flex-1 cursor-pointer rounded-full bg-[#b4235a] px-3 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                            className="flex-1 cursor-pointer rounded-full bg-[#b4235a] px-3 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
                           >
                             Ya, hapus
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="flex-1 cursor-pointer rounded-full bg-lilac-soft px-3 py-2 text-xs font-bold text-ink hover:bg-lemon"
+                            className="flex-1 cursor-pointer rounded-full border border-garis bg-white px-3 py-2 text-xs font-semibold text-ink hover:bg-lilac-soft"
                           >
                             Batal
                           </button>
@@ -1741,7 +1731,7 @@ export default function AdminDashboard({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(selectedItem.id)}
-                          className="w-full cursor-pointer rounded-full px-3 py-2 text-xs font-bold text-muted transition-colors hover:bg-pink/50 hover:text-[#b4235a]"
+                          className="w-full cursor-pointer rounded-full px-3 py-2 text-xs font-semibold text-muted transition-colors hover:bg-pink/50 hover:text-[#b4235a]"
                         >
                           Hapus data pendaftar
                         </button>
@@ -1869,7 +1859,7 @@ export default function AdminDashboard({
           {/* VIEW 5: QR PENDAFTARAN */}
           {admin && menuAktif === "qr" && (
             <>
-              <button type="button" onClick={() => pilihMenu("pendaftaran")} className="cursor-pointer text-sm font-bold text-violet hover:underline">
+              <button type="button" onClick={() => pilihMenu("pendaftaran")} className="cursor-pointer text-sm font-semibold text-violet hover:underline">
                 ‹ Kembali ke Pendaftaran
               </button>
               <QrPendaftaran konten={konten} />

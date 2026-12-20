@@ -250,7 +250,7 @@ export default function OrtuDashboard({
       grup: "belajar",
       label: "Absensi Anak",
       jumlah: data.absensi.persenHadir !== null ? `${data.absensi.persenHadir}%` : undefined,
-      badgeTone: "bg-mint text-ok",
+      badgeTone: "bg-lilac text-muted",
       ikon: (
         <svg viewBox="0 0 20 20" aria-hidden>
           <rect x="3.5" y="3" width="13" height="14.5" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -263,7 +263,7 @@ export default function OrtuDashboard({
       grup: "belajar",
       label: "Rapot Digital",
       jumlah: rapotBaru.length > 0 ? `${rapotBaru.length} baru` : data.rapot.length || undefined,
-      badgeTone: rapotBaru.length > 0 ? "bg-pink text-[#b4235a]" : "bg-lilac text-ink",
+      badgeTone: rapotBaru.length > 0 ? "bg-violet text-white" : "bg-lilac text-muted",
       ikon: (
         <svg viewBox="0 0 20 20" aria-hidden>
           <path
@@ -299,7 +299,7 @@ export default function OrtuDashboard({
       grup: "belajar",
       label: "Sertifikat",
       jumlah: data.sertifikat ? "Terbit" : undefined,
-      badgeTone: "bg-lemon text-ink",
+      badgeTone: "bg-lilac text-muted",
       ikon: (
         <svg viewBox="0 0 20 20" aria-hidden>
           <circle cx="10" cy="8" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -312,7 +312,7 @@ export default function OrtuDashboard({
       grup: "layanan",
       label: "Konsultasi",
       jumlah: perluJawab ? "Jawab" : undefined,
-      badgeTone: "bg-lemon text-ink",
+      badgeTone: "bg-violet text-white",
       ikon: (
         <svg viewBox="0 0 20 20" aria-hidden>
           <path d="M3 4.5h9v6.5H7L4.5 13v-2H3V4.5z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
@@ -325,7 +325,7 @@ export default function OrtuDashboard({
       grup: "layanan",
       label: "Pembayaran SPP",
       jumlah: sppTelat.length > 0 ? "Telat" : sppBelum.length || undefined,
-      badgeTone: sppTelat.length > 0 ? "bg-pink text-[#b4235a]" : "bg-lemon text-ink",
+      badgeTone: sppTelat.length > 0 ? "bg-violet text-white" : "bg-lilac text-muted",
       ikon: (
         <svg viewBox="0 0 20 20" aria-hidden>
           <rect x="2.5" y="4.5" width="15" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -392,23 +392,23 @@ export default function OrtuDashboard({
 
   function renderSidebarContent() {
     const itemKelas = (aktif: boolean) =>
-      `flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] font-bold transition-colors [&_svg]:h-4 [&_svg]:w-4 ${
-        aktif ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]" : "text-muted hover:bg-lilac-soft hover:text-ink"
+      `flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-medium transition-colors [&_svg]:h-4 [&_svg]:w-4 ${
+        aktif ? "bg-sorot font-semibold text-violet" : "text-muted hover:bg-lilac-soft hover:text-ink"
       }`;
 
     return (
       <div className="flex h-full flex-col overflow-y-auto overscroll-contain px-3 py-4" data-lenis-prevent>
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet text-white shadow-[0_3px_0_0_#3b2594]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet text-white">
               <Logo className="h-5 w-5" />
             </span>
-            <p className="font-display text-lg font-bold leading-none text-ink">Lensa Baca</p>
+            <p className="font-display text-base font-semibold leading-none text-ink">Lensa Baca</p>
           </div>
           <button
             type="button"
             onClick={tutupSidebar}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-lilac-soft text-ink transition-colors hover:bg-lemon"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-lilac-soft hover:text-ink"
             aria-label="Tutup sidebar"
             title="Tutup sidebar"
           >
@@ -418,7 +418,7 @@ export default function OrtuDashboard({
           </button>
         </div>
 
-        <nav className="mt-5 space-y-1" aria-label="Navigasi Orang Tua">
+        <nav className="mt-5 space-y-0.5" aria-label="Navigasi Orang Tua">
           {kelompokMenu.map((k) => {
             if (!k.judul) {
               return k.menu.map((nav) => (
@@ -438,7 +438,7 @@ export default function OrtuDashboard({
                   type="button"
                   onClick={() => setGrupTerbuka((g) => ({ ...g, [k.id]: !terbuka }))}
                   aria-expanded={terbuka}
-                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-[11px] font-bold uppercase tracking-wider transition-colors hover:bg-lilac-soft ${
+                  className={`mt-3 flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wider transition-colors hover:bg-lilac-soft ${
                     adaAktif && !terbuka ? "text-violet" : "text-muted"
                   }`}
                 >
@@ -459,8 +459,8 @@ export default function OrtuDashboard({
                           </span>
                           {nav.jumlah !== undefined && (
                             <span
-                              className={`min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-bold ${
-                                aktif ? "bg-white/20 text-white" : nav.badgeTone
+                              className={`min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-semibold ${
+                                nav.badgeTone
                               }`}
                             >
                               {nav.jumlah}
@@ -480,7 +480,7 @@ export default function OrtuDashboard({
               type="button"
               onClick={() => setGrupTerbuka((g) => ({ ...g, tautan: !g.tautan }))}
               aria-expanded={Boolean(grupTerbuka.tautan)}
-              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-[11px] font-bold uppercase tracking-wider text-muted transition-colors hover:bg-lilac-soft"
+              className="mt-3 flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wider text-muted transition-colors hover:bg-lilac-soft"
             >
               <span>Tautan cepat</span>
               <svg viewBox="0 0 20 20" className={`h-3.5 w-3.5 transition-transform ${grupTerbuka.tautan ? "rotate-180" : ""}`} aria-hidden>
@@ -513,18 +513,18 @@ export default function OrtuDashboard({
         </nav>
 
         <div className="mt-auto pt-4">
-          <div className="flex items-center gap-2.5 rounded-xl bg-lilac-soft p-2.5">
+          <div className="flex items-center gap-2.5 rounded-lg border border-garis p-2">
             <button
               type="button"
               onClick={() => pilihMenu("akun")}
               title="Buka Akun & Kata Sandi"
               className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg text-left hover:opacity-80"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet font-display text-xs font-bold text-white">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet font-display text-xs font-semibold text-white">
                 {inisialNama(data.namaAnak)}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-bold text-ink">{sesi.nama}</span>
+                <span className="block truncate text-[13px] font-semibold text-ink">{sesi.nama}</span>
                 <span className="block truncate text-[11px] text-muted">Orang Tua · {sesi.username}</span>
               </span>
             </button>
@@ -534,7 +534,7 @@ export default function OrtuDashboard({
               disabled={keluarSibuk}
               title="Keluar dari akun"
               aria-label="Keluar dari akun"
-              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-pink text-ink transition-colors hover:bg-lemon disabled:opacity-60"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-pink hover:text-[#b4235a] disabled:opacity-60"
             >
               <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
                 <path d="M8 4H4v12h4M12 6l4 4-4 4M16 10H8" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
@@ -559,11 +559,11 @@ export default function OrtuDashboard({
 
       {/* Sidebar Mobile Drawer & Desktop Sidebar (bisa ditutup/buka) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-white shadow-card transition-transform duration-200 print:hidden ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-garis bg-white transition-transform duration-200 print:hidden ${
           sidebarMobile ? "translate-x-0" : "-translate-x-full"
         } ${
           sidebarDesktop
-            ? "lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0 lg:shadow-[4px_0_24px_-12px_rgb(43_35_80/0.15)]"
+            ? "lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0"
             : "lg:hidden"
         }`}
       >
@@ -572,12 +572,12 @@ export default function OrtuDashboard({
 
       <div className="flex min-w-0 flex-col">
         {/* Topbar Workspace */}
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-paper/90 px-3 py-3 backdrop-blur-sm sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8 print:hidden">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-garis bg-paper/90 px-3 py-2.5 backdrop-blur-sm sm:gap-3 sm:px-6 lg:px-8 print:hidden">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setSidebarMobile(true)}
-              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-card hover:bg-lemon lg:hidden"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-garis bg-white text-ink hover:bg-lilac-soft lg:hidden"
               aria-label="Buka sidebar"
             >
               <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
@@ -588,7 +588,7 @@ export default function OrtuDashboard({
               <button
                 type="button"
                 onClick={() => setSidebarDesktop(true)}
-                className="hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-card hover:bg-lemon lg:flex"
+                className="hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-garis bg-white text-ink hover:bg-lilac-soft lg:flex"
                 aria-label="Buka sidebar"
                 title="Buka sidebar"
               >
@@ -598,7 +598,7 @@ export default function OrtuDashboard({
               </button>
             )}
             <div className="min-w-0">
-              <h1 className="truncate font-display text-xl font-bold leading-tight text-ink sm:text-2xl md:text-3xl">
+              <h1 className="truncate font-display text-lg font-semibold leading-tight text-ink sm:text-xl md:text-2xl">
                 {judulHalaman[menuAktif].judul}
               </h1>
               <p className="hidden truncate text-xs text-muted md:block md:text-sm">{judulHalaman[menuAktif].subjudul}</p>
@@ -609,7 +609,7 @@ export default function OrtuDashboard({
             <button
               type="button"
               onClick={() => setNotifDropdown((prev) => !prev)}
-              className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-card transition-colors hover:bg-lemon"
+              className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-garis bg-white text-ink transition-colors hover:bg-lilac-soft"
               aria-label={`Pemberitahuan (${infoNotif.length})`}
               aria-expanded={notifDropdown}
             >
@@ -630,7 +630,7 @@ export default function OrtuDashboard({
                 />
               </svg>
               {infoNotif.length > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#b4235a] px-1 text-[11px] font-bold text-white">
+                <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-violet px-1 text-[10px] font-semibold text-white">
                   {infoNotif.length > 9 ? "9+" : infoNotif.length}
                 </span>
               )}
@@ -644,9 +644,9 @@ export default function OrtuDashboard({
                   onClick={() => setNotifDropdown(false)}
                   className="fixed inset-0 z-40 bg-ink/20 sm:bg-transparent"
                 />
-                <div className="lapis fixed inset-x-3 top-16 z-50 rounded-card bg-white p-4 [--edge:#bba8f2] sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-3 sm:w-96">
+                <div className="lapis fixed inset-x-3 top-16 z-50 rounded-card bg-white p-4 sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-3 sm:w-96">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-display text-lg font-bold text-ink">Pemberitahuan ({infoNotif.length})</p>
+                    <p className="font-display text-lg font-semibold text-ink">Pemberitahuan ({infoNotif.length})</p>
                   </div>
 
                   {infoNotif.length === 0 ? (
@@ -662,10 +662,10 @@ export default function OrtuDashboard({
                             onClick={() => pilihMenu(n.tujuan)}
                             className="w-full cursor-pointer rounded-panel bg-lemon/35 p-3 text-left transition-colors hover:bg-lemon/55"
                           >
-                            <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${n.badgeTone}`}>
+                            <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${n.badgeTone}`}>
                               {n.badge}
                             </span>
-                            <p className="mt-1.5 text-xs font-bold text-ink">{n.judul}</p>
+                            <p className="mt-1.5 text-xs font-semibold text-ink">{n.judul}</p>
                             <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{n.pesan}</p>
                           </button>
                         </li>
@@ -681,7 +681,7 @@ export default function OrtuDashboard({
               onClick={() => void muatUlang()}
               disabled={refreshing}
               aria-label="Muat ulang data"
-              className="chunky inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-white px-3 py-2 text-xs font-bold text-ink [--edge:#bba8f2] hover:bg-lemon disabled:opacity-60 sm:px-4 sm:text-sm"
+              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-garis bg-white px-2.5 text-xs font-medium text-ink hover:bg-lilac-soft disabled:opacity-60 sm:px-3 sm:text-sm"
             >
               <svg viewBox="0 0 20 20" className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} aria-hidden>
                 <path
@@ -702,7 +702,7 @@ export default function OrtuDashboard({
           )}
 
           {data.sisaHariAkses !== null && data.sisaHariAkses <= 30 && data.aksesSampai && (
-            <p className="rounded-panel bg-lemon px-4 py-3 text-sm font-bold text-ink" role="status">
+            <p className="rounded-panel bg-lemon px-4 py-3 text-sm font-semibold text-ink" role="status">
               Akses akun ini berakhir pada {tgl(data.aksesSampai)}. Simpan rapot yang dibutuhkan sebelum tanggal itu, atau{" "}
               <a href={linkWaLembaga()} target="_blank" rel="noopener noreferrer" className="text-violet underline">
                 hubungi admin
@@ -715,7 +715,7 @@ export default function OrtuDashboard({
             <button
               type="button"
               onClick={() => pilihMenu("spp")}
-              className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-panel px-4 py-3 text-left text-sm font-bold ${sppTelat.length > 0 ? "bg-pink text-[#8f1a46]" : "bg-lemon text-ink"}`}
+              className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-panel px-4 py-3 text-left text-sm font-semibold ${sppTelat.length > 0 ? "bg-pink text-[#8f1a46]" : "bg-lemon text-ink"}`}
             >
               <span>{pengingatSpp}</span>
               <span className="shrink-0 underline underline-offset-2">Bayar</span>
@@ -725,26 +725,26 @@ export default function OrtuDashboard({
           {/* VIEW 1: RINGKASAN */}
           {menuAktif === "ringkasan" && (
             <>
-              <section className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
-                <p className="text-sm font-bold text-muted">Data siswa</p>
-                <h2 className="font-display text-3xl font-bold leading-tight text-violet sm:text-4xl">{data.namaAnak}</h2>
+              <section className="lapis rounded-card bg-white p-6 sm:p-8">
+                <p className="text-sm font-semibold text-muted">Data siswa</p>
+                <h2 className="font-display text-3xl font-semibold leading-tight text-violet sm:text-4xl">{data.namaAnak}</h2>
                 <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
                   <div className="rounded-panel bg-lilac-soft px-3 py-2">
-                    <dt className="text-xs font-bold text-muted">Status</dt>
-                    <dd className="font-bold text-ink">{labelStatusAnak(data.status)}</dd>
+                    <dt className="text-xs font-semibold text-muted">Status</dt>
+                    <dd className="font-semibold text-ink">{labelStatusAnak(data.status)}</dd>
                   </div>
                   {data.kelas && (
                     <div className="rounded-panel bg-lilac-soft px-3 py-2">
-                      <dt className="text-xs font-bold text-muted">Kelas</dt>
-                      <dd className="font-bold text-ink">
+                      <dt className="text-xs font-semibold text-muted">Kelas</dt>
+                      <dd className="font-semibold text-ink">
                         {data.kelas} · {data.jam}
                         <span className="block text-xs font-medium text-muted">bersama {data.pengajar}</span>
                       </dd>
                     </div>
                   )}
                   <div className="rounded-panel bg-lilac-soft px-3 py-2">
-                    <dt className="text-xs font-bold text-muted">Mulai belajar</dt>
-                    <dd className="font-bold text-ink">{tgl(data.tanggalMasuk)}</dd>
+                    <dt className="text-xs font-semibold text-muted">Mulai belajar</dt>
+                    <dd className="font-semibold text-ink">{tgl(data.tanggalMasuk)}</dd>
                   </div>
                 </dl>
               </section>
@@ -754,14 +754,12 @@ export default function OrtuDashboard({
                   label="Kehadiran"
                   nilai={data.absensi.persenHadir !== null ? `${data.absensi.persenHadir}%` : "–"}
                   ket={data.absensi.total > 0 ? `${data.absensi.hadir} hadir dari ${data.absensi.total} hari` : "Belum ada catatan absensi"}
-                  titik="bg-ok"
                   onClick={() => pilihMenu("absensi")}
                 />
                 <KartuAngka
                   label="Rapot terbit"
                   nilai={data.rapot.length}
                   ket={rapotBaru.length > 0 ? `${rapotBaru.length} rapot baru belum dibaca` : "Lihat riwayat rapot"}
-                  titik="bg-violet"
                   sorot={rapotBaru.length > 0}
                   onClick={() => pilihMenu("rapot")}
                 />
@@ -770,14 +768,12 @@ export default function OrtuDashboard({
                   nilai={terbaru ? jumlahTercapaiAkhir : "–"}
                   tambahan={terbaru ? `/${jumlahTotalAkhir}` : undefined}
                   ket={terbaru ? `Periode ${terbaru.periode}` : "Belum ada rapot terbit"}
-                  titik="bg-ok"
                   onClick={() => pilihMenu("perkembangan")}
                 />
                 <KartuAngka
                   label="Sertifikat kelulusan"
                   nilai={data.sertifikat ? "Terbit" : "Belum"}
                   ket={data.sertifikat ? `Nomor ${data.sertifikat.nomor}` : "Terbit setelah Ananda lulus"}
-                  titik="bg-[#e0b400]"
                   sorot={Boolean(data.sertifikat)}
                   onClick={() => pilihMenu("sertifikat")}
                 />
@@ -787,23 +783,23 @@ export default function OrtuDashboard({
                 <section
                   className={`lapis rounded-card p-6 sm:p-7 ${
                     sppBelum.length > 0
-                      ? "border-2 border-[#e55b88] bg-[#fff5f8] [--edge:#d93b6e]"
+                      ? "border-2 border-[#e55b88] bg-[#fff5f8]"
                       : sppMenunggu.length > 0
-                        ? "bg-white [--edge:#bba8f2]"
-                        : "bg-white [--edge:#b8ebd0]"
+                        ? "bg-white"
+                        : "bg-white"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <p
-                        className={`text-xs font-bold uppercase tracking-wide ${
+                        className={`text-xs font-semibold uppercase tracking-wide ${
                           sppBelum.length > 0 ? "text-[#b4235a]" : "text-muted"
                         }`}
                       >
                         Tagihan SPP Bulan Ini
                       </p>
                       <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                           sppBelum.length > 0
                             ? "bg-[#b4235a] text-white"
                             : sppMenunggu.length > 0
@@ -824,7 +820,7 @@ export default function OrtuDashboard({
                     <button
                       type="button"
                       onClick={() => pilihMenu("spp")}
-                      className={`shrink-0 cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                      className={`shrink-0 cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                         sppBelum.length > 0
                           ? "bg-[#b4235a] text-white hover:bg-[#8f1a46]"
                           : "bg-lilac-soft text-violet hover:bg-lemon"
@@ -871,7 +867,7 @@ export default function OrtuDashboard({
 
               {!terbaru && !data.sertifikat && (
                 <section className={kartu}>
-                  <h2 className="font-display text-xl font-bold text-ink">Rapot belum tersedia</h2>
+                  <h2 className="font-display text-xl font-semibold text-ink">Rapot belum tersedia</h2>
                   <p className="mt-2 text-sm leading-relaxed text-muted">
                     Rapot {data.namaPanggilan} akan muncul di sini setelah guru menerbitkannya di akhir periode belajar (setiap 3 bulan).
                   </p>
@@ -890,8 +886,8 @@ export default function OrtuDashboard({
             <>
               {terbaru && <KartuRapotTerbaru namaPanggilan={data.namaPanggilan} rapot={terbaru} />}
 
-              <section className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
-                <h2 className="font-display text-2xl font-bold text-ink">{data.rapot.length ? "Riwayat rapot" : "Rapot"}</h2>
+              <section className="lapis rounded-card bg-white p-6 sm:p-8">
+                <h2 className="font-display text-2xl font-semibold text-ink">{data.rapot.length ? "Riwayat rapot" : "Rapot"}</h2>
                 {data.rapot.length === 0 ? (
                   <p className="mt-2 text-sm leading-relaxed text-muted">
                     Belum ada rapot. Rapot {data.namaPanggilan} akan muncul di sini setelah guru menerbitkannya di akhir periode belajar
@@ -903,16 +899,16 @@ export default function OrtuDashboard({
                       <li key={r.id}>
                         <Link href={`/ortu/rapot/${r.id}`} className="flex items-center justify-between gap-3 py-3 hover:text-violet">
                           <span>
-                            <span className="block font-bold text-ink">
+                            <span className="block font-semibold text-ink">
                               {r.periode}
-                              {r.baru && <span className="ml-2 rounded-full bg-pink px-2 py-0.5 text-[10px] font-bold text-[#b4235a]">Baru</span>}
+                              {r.baru && <span className="ml-2 rounded-full bg-pink px-2 py-0.5 text-[10px] font-semibold text-[#b4235a]">Baru</span>}
                             </span>
                             <span className="text-xs text-muted">
                               {r.ringkas.tercapai} dari {r.ringkas.total} tercapai
                               {r.diperbaruiPada && " · diperbarui"}
                             </span>
                           </span>
-                          <span className="text-sm font-bold text-violet">Lihat ›</span>
+                          <span className="text-sm font-semibold text-violet">Lihat ›</span>
                         </Link>
                       </li>
                     ))}
@@ -925,8 +921,8 @@ export default function OrtuDashboard({
           {/* VIEW 3: PERKEMBANGAN ANAK */}
           {menuAktif === "perkembangan" && (
             <>
-              <section className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
-                <h2 className="font-display text-2xl font-bold text-ink">Grafik Perkembangan {data.namaPanggilan}</h2>
+              <section className="lapis rounded-card bg-white p-6 sm:p-8">
+                <h2 className="font-display text-2xl font-semibold text-ink">Grafik Perkembangan {data.namaPanggilan}</h2>
                 <p className="mt-1 text-sm text-muted">Jumlah kemampuan yang tercapai di setiap periode rapot.</p>
                 {data.grafik.length === 0 ? (
                   <p className="mt-4 rounded-panel bg-lilac-soft p-4 text-sm text-muted">
@@ -950,8 +946,8 @@ export default function OrtuDashboard({
             data.sertifikat ? (
               <KartuSertifikat namaPanggilan={data.namaPanggilan} sertifikat={data.sertifikat} />
             ) : (
-              <section className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
-                <h2 className="font-display text-2xl font-bold text-ink">Belum ada sertifikat kelulusan</h2>
+              <section className="lapis rounded-card bg-white p-6 sm:p-8">
+                <h2 className="font-display text-2xl font-semibold text-ink">Belum ada sertifikat kelulusan</h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
                   Sertifikat digital dan ringkasan belajar akan muncul di menu ini setelah {data.namaPanggilan} dinyatakan lulus oleh guru
                   dan sertifikatnya diterbitkan.
@@ -978,31 +974,31 @@ export default function OrtuDashboard({
           {menuAktif === "akun" && (
             <div className="grid gap-6 lg:grid-cols-2">
               <section className={kartu}>
-                <h2 className="font-display text-xl font-bold text-ink">Informasi Akun</h2>
+                <h2 className="font-display text-xl font-semibold text-ink">Informasi Akun</h2>
                 <dl className="mt-4 space-y-3 text-sm">
                   <div className="rounded-panel bg-lilac-soft px-3.5 py-2.5">
-                    <dt className="text-xs font-bold text-muted">Nama Akun</dt>
-                    <dd className="font-bold text-ink">{sesi.nama}</dd>
+                    <dt className="text-xs font-semibold text-muted">Nama Akun</dt>
+                    <dd className="font-semibold text-ink">{sesi.nama}</dd>
                   </div>
                   <div className="rounded-panel bg-lilac-soft px-3.5 py-2.5">
-                    <dt className="text-xs font-bold text-muted">Username</dt>
-                    <dd className="font-bold text-ink">{sesi.username}</dd>
+                    <dt className="text-xs font-semibold text-muted">Username</dt>
+                    <dd className="font-semibold text-ink">{sesi.username}</dd>
                   </div>
                   <div className="rounded-panel bg-lilac-soft px-3.5 py-2.5">
-                    <dt className="text-xs font-bold text-muted">Nama Ananda</dt>
-                    <dd className="font-bold text-ink">{data.namaAnak}</dd>
+                    <dt className="text-xs font-semibold text-muted">Nama Ananda</dt>
+                    <dd className="font-semibold text-ink">{data.namaAnak}</dd>
                   </div>
                   {data.aksesSampai && (
                     <div className="rounded-panel bg-lemon/60 px-3.5 py-2.5">
-                      <dt className="text-xs font-bold text-ink/70">Masa akses alumni hingga</dt>
-                      <dd className="font-bold text-ink">{tgl(data.aksesSampai)}</dd>
+                      <dt className="text-xs font-semibold text-ink/70">Masa akses alumni hingga</dt>
+                      <dd className="font-semibold text-ink">{tgl(data.aksesSampai)}</dd>
                     </div>
                   )}
                 </dl>
               </section>
 
               <section className={kartu}>
-                <h2 className="font-display text-xl font-bold text-ink">Ganti Kata Sandi</h2>
+                <h2 className="font-display text-xl font-semibold text-ink">Ganti Kata Sandi</h2>
                 <p className="mt-1 mb-4 text-xs text-muted">Gunakan kata sandi baru minimal 8 karakter.</p>
                 <GantiSandiForm untuk="ortu" wajib={false} />
               </section>
@@ -1022,9 +1018,9 @@ function KartuSertifikat({
   sertifikat: NonNullable<BerandaOrtu["sertifikat"]>;
 }) {
   return (
-    <section className="lapis rounded-card bg-lemon p-6 [--edge:#e0b400] sm:p-8">
-      <p className="text-xs font-bold uppercase tracking-wide text-ink/70">Selamat!</p>
-      <h2 className="font-display text-2xl font-bold text-ink">{namaPanggilan} sudah lulus</h2>
+    <section className="lapis rounded-card bg-lemon p-6 sm:p-8">
+      <p className="text-xs font-semibold uppercase tracking-wide text-ink/70">Selamat!</p>
+      <h2 className="font-display text-2xl font-semibold text-ink">{namaPanggilan} sudah lulus</h2>
       <p className="mt-1 text-sm text-ink">
         Lulus pada {tgl(sertifikat.tanggalLulus)} · Sertifikat nomor <b>{sertifikat.nomor}</b>. Sertifikat dan ringkasan belajar bisa
         diunduh dalam bentuk PDF.
@@ -1033,7 +1029,7 @@ function KartuSertifikat({
         <TombolUnduhSertifikat
           dataUrl="/api/ortu/sertifikat"
           ttdUrl="/api/ortu/sertifikat/ttd"
-          className="chunky inline-flex cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:opacity-60"
+          className="inline-flex cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-dark disabled:opacity-60"
         />
       </div>
     </section>
@@ -1048,35 +1044,35 @@ function KartuRapotTerbaru({
   rapot: BerandaOrtu["rapot"][number];
 }) {
   return (
-    <section className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
+    <section className="lapis rounded-card bg-white p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-muted">Rapot terbaru</p>
-          <h2 className="font-display text-2xl font-bold text-ink">{rapot.periode}</h2>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Rapot terbaru</p>
+          <h2 className="font-display text-2xl font-semibold text-ink">{rapot.periode}</h2>
         </div>
-        {rapot.baru && <span className="rounded-full bg-pink px-3 py-1 text-xs font-bold text-[#b4235a]">Baru</span>}
+        {rapot.baru && <span className="rounded-full bg-violet px-3 py-1 text-xs font-semibold text-white">Baru</span>}
       </div>
       <div className="mt-4 flex items-center gap-4">
-        <div className="rounded-2xl bg-mint px-4 py-3 text-center">
-          <p className="font-display text-3xl font-bold text-ok">
+        <div className="rounded-panel border border-garis px-4 py-3 text-center">
+          <p className="font-display text-3xl font-semibold text-ok">
             {rapot.ringkas.tercapai}
             <span className="text-lg text-ok/70">/{rapot.ringkas.total}</span>
           </p>
-          <p className="text-[11px] font-bold text-ok">tercapai</p>
+          <p className="text-[11px] font-semibold text-ok">tercapai</p>
         </div>
         <p className="text-sm leading-relaxed text-ink">
           {namaPanggilan} sudah menguasai <b>{rapot.ringkas.tercapai}</b> dari {rapot.ringkas.total} kemampuan yang dinilai di periode ini.
         </p>
       </div>
       {rapot.catatanGuru && (
-        <blockquote className="mt-4 rounded-2xl bg-lilac-soft p-4 text-sm leading-relaxed text-ink">
+        <blockquote className="mt-4 rounded-card bg-lilac-soft p-4 text-sm leading-relaxed text-ink">
           <p className="whitespace-pre-line">&ldquo;{rapot.catatanGuru}&rdquo;</p>
-          <footer className="mt-1 text-xs font-bold text-muted">— {rapot.guru}</footer>
+          <footer className="mt-1 text-xs font-semibold text-muted">— {rapot.guru}</footer>
         </blockquote>
       )}
       <Link
         href={`/ortu/rapot/${rapot.id}`}
-        className="chunky mt-5 inline-flex rounded-full bg-violet px-5 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark"
+        className="mt-5 inline-flex rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-dark"
       >
         Lihat rapot lengkap
       </Link>
@@ -1126,15 +1122,15 @@ function TrackKemampuan({
   }, [tersaring, linimasa]);
 
   const tabKelas = (aktif: boolean) =>
-    `cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-      aktif ? "bg-violet text-white" : "text-muted hover:text-ink"
+    `cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+      aktif ? "bg-white font-semibold text-violet shadow-[0_1px_2px_rgb(29_27_38/0.08)]" : "text-muted hover:text-ink"
     }`;
 
   return (
-    <section className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
+    <section className="lapis rounded-card bg-white p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-bold text-ink">Catatan Kemampuan {namaPanggilan}</h2>
+          <h2 className="font-display text-2xl font-semibold text-ink">Catatan Kemampuan {namaPanggilan}</h2>
           <p className="mt-1 text-sm text-muted">
             <b>{dikuasai}</b> dari {total} kemampuan sudah dikuasai ({persen}%).
           </p>
@@ -1167,10 +1163,10 @@ function TrackKemampuan({
           {perKelompok.map((g) => {
             const p = g.total ? Math.round((g.tercapai / g.total) * 100) : 0;
             return (
-              <div key={g.nama} className="rounded-2xl border border-lilac bg-lilac-soft/35 p-4">
+              <div key={g.nama} className="rounded-card border border-lilac bg-lilac-soft/35 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-base font-bold text-ink">{g.nama}</h3>
-                  <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-violet">
+                  <h3 className="font-display text-base font-semibold text-ink">{g.nama}</h3>
+                  <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-violet">
                     {g.tercapai}/{g.total}
                   </span>
                 </div>
@@ -1182,7 +1178,7 @@ function TrackKemampuan({
                     <li key={n.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
                       <span className="flex min-w-0 flex-1 items-start gap-2">
                         <span
-                          className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-bold ${
+                          className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${
                             n.sejak ? "bg-mint text-ok" : "bg-white text-muted"
                           }`}
                           aria-hidden
@@ -1193,7 +1189,7 @@ function TrackKemampuan({
                       </span>
                       <span
                         title={n.sejak ? `Tercapai sejak ${n.sejak}` : "Masih berlatih"}
-                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                           n.sejak ? "bg-mint text-ok" : "bg-white text-muted"
                         }`}
                       >
@@ -1314,45 +1310,45 @@ function PanelAbsensiOrtu({
   );
 
   const tabKelas = (aktif: boolean) =>
-    `cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-      aktif ? "bg-violet text-white" : "text-muted hover:text-ink"
+    `cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+      aktif ? "bg-white font-semibold text-violet shadow-[0_1px_2px_rgb(29_27_38/0.08)]" : "text-muted hover:text-ink"
     }`;
 
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="lapis rounded-card bg-white p-4 [--edge:#d9ccff]">
-          <p className="text-xs font-bold text-muted">Kehadiran</p>
-          <p className="mt-1 font-display text-2xl font-bold text-violet">{ringkas.persen !== null ? `${ringkas.persen}%` : "–"}</p>
+        <div className="lapis rounded-card bg-white p-4">
+          <p className="text-xs font-semibold text-muted">Kehadiran</p>
+          <p className="mt-1 font-display text-2xl font-semibold text-violet">{ringkas.persen !== null ? `${ringkas.persen}%` : "–"}</p>
           <p className="mt-0.5 text-[11px] text-muted">{ringkas.total} hari tercatat</p>
         </div>
-        <div className="lapis rounded-card bg-white p-4 [--edge:#b8ebd0]">
-          <p className="text-xs font-bold text-ok">Hadir</p>
-          <p className="mt-1 font-display text-2xl font-bold text-ok">{ringkas.hadir}</p>
+        <div className="lapis rounded-card bg-white p-4">
+          <p className="text-xs font-semibold text-ok">Hadir</p>
+          <p className="mt-1 font-display text-2xl font-semibold text-ok">{ringkas.hadir}</p>
         </div>
-        <div className="lapis rounded-card bg-white p-4 [--edge:#f5bfd6]">
-          <p className="text-xs font-bold text-[#b4235a]">Tidak Hadir</p>
-          <p className="mt-1 font-display text-2xl font-bold text-[#b4235a]">{ringkas.tidakHadir}</p>
+        <div className="lapis rounded-card bg-white p-4">
+          <p className="text-xs font-semibold text-[#b4235a]">Tidak Hadir</p>
+          <p className="mt-1 font-display text-2xl font-semibold text-[#b4235a]">{ringkas.tidakHadir}</p>
         </div>
-        <div className="lapis rounded-card bg-white p-4 [--edge:#f3da72]">
-          <p className="text-xs font-bold text-ink">Izin</p>
-          <p className="mt-1 font-display text-2xl font-bold text-ink">{ringkas.izin}</p>
+        <div className="lapis rounded-card bg-white p-4">
+          <p className="text-xs font-semibold text-ink">Izin</p>
+          <p className="mt-1 font-display text-2xl font-semibold text-ink">{ringkas.izin}</p>
         </div>
       </div>
 
-      <section className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
+      <section className="lapis rounded-card bg-white p-6 sm:p-8">
         {/* Mobile: Rentang & Status sejajar 2 kolom, Dari & Sampai sejajar 2 kolom */}
         <div className="space-y-3 md:hidden">
           <div className="grid grid-cols-2 items-end gap-3">
             <div className="min-w-0">
-              <label htmlFor="ortu-absensi-rentang-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+              <label htmlFor="ortu-absensi-rentang-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                 Rentang
               </label>
               <select
                 id="ortu-absensi-rentang-mobile"
                 value={rentang}
                 onChange={(e) => pilihRentang(e.target.value as RentangRekap)}
-                className="mt-1.5 h-[42px] w-full cursor-pointer rounded-xl border border-lilac bg-lilac-soft/60 px-3 text-sm font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                className="mt-1.5 h-[42px] w-full cursor-pointer rounded-xl border border-lilac bg-lilac-soft/60 px-3 text-sm font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
               >
                 {PILIHAN_RENTANG_ABSENSI.map((r) => (
                   <option key={r.nilai} value={r.nilai}>
@@ -1362,14 +1358,14 @@ function PanelAbsensiOrtu({
               </select>
             </div>
             <div className="min-w-0">
-              <label htmlFor="ortu-absensi-status-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+              <label htmlFor="ortu-absensi-status-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                 Status
               </label>
               <select
                 id="ortu-absensi-status-mobile"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as FilterStatusAbsensi)}
-                className="mt-1.5 h-[42px] w-full cursor-pointer rounded-xl border border-lilac bg-lilac-soft/60 px-3 text-sm font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                className="mt-1.5 h-[42px] w-full cursor-pointer rounded-xl border border-lilac bg-lilac-soft/60 px-3 text-sm font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
               >
                 <option value="semua">Semua ({ringkas.total})</option>
                 <option value="hadir">Hadir ({ringkas.hadir})</option>
@@ -1382,7 +1378,7 @@ function PanelAbsensiOrtu({
           {rentang === "minggu" ? (
             <div className="grid grid-cols-2 items-end gap-3">
               <div className="min-w-0">
-                <label htmlFor="ortu-absensi-minggu-bulan-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+                <label htmlFor="ortu-absensi-minggu-bulan-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                   Bulan
                 </label>
                 <input
@@ -1394,14 +1390,14 @@ function PanelAbsensiOrtu({
                 />
               </div>
               <div className="min-w-0">
-                <label htmlFor="ortu-absensi-minggu-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+                <label htmlFor="ortu-absensi-minggu-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                   Minggu
                 </label>
                 <select
                   id="ortu-absensi-minggu-mobile"
                   value={mingguAktif}
                   onChange={(e) => ubahMinggu(Number(e.target.value))}
-                  className="mt-1.5 h-[42px] w-full cursor-pointer rounded-xl border border-lilac bg-lilac-soft/60 px-3 text-sm font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                  className="mt-1.5 h-[42px] w-full cursor-pointer rounded-xl border border-lilac bg-lilac-soft/60 px-3 text-sm font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
                 >
                   {daftarMinggu.map((m) => (
                     <option key={m.ke} value={m.ke}>
@@ -1413,7 +1409,7 @@ function PanelAbsensiOrtu({
             </div>
           ) : rentang === "bulan" ? (
             <div>
-              <label htmlFor="ortu-absensi-bulan-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+              <label htmlFor="ortu-absensi-bulan-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                 Pilih Bulan
               </label>
               <input
@@ -1427,7 +1423,7 @@ function PanelAbsensiOrtu({
           ) : (
             <div className="grid grid-cols-2 items-end gap-3">
               <div className="min-w-0">
-                <label htmlFor="ortu-absensi-dari-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+                <label htmlFor="ortu-absensi-dari-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                   Dari Tanggal
                 </label>
                 <input
@@ -1439,7 +1435,7 @@ function PanelAbsensiOrtu({
                 />
               </div>
               <div className="min-w-0">
-                <label htmlFor="ortu-absensi-sampai-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+                <label htmlFor="ortu-absensi-sampai-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                   Sampai Tanggal
                 </label>
                 <input
@@ -1459,14 +1455,14 @@ function PanelAbsensiOrtu({
         <div className="hidden md:flex md:flex-wrap md:items-center md:justify-between md:gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex shrink-0 items-center gap-2">
-              <label htmlFor="ortu-absensi-status-desktop" className="text-xs font-bold text-muted">
+              <label htmlFor="ortu-absensi-status-desktop" className="text-xs font-semibold text-muted">
                 Status
               </label>
               <select
                 id="ortu-absensi-status-desktop"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as FilterStatusAbsensi)}
-                className="h-[38px] cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                className="h-[38px] cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
               >
                 <option value="semua">Semua ({ringkas.total})</option>
                 <option value="hadir">Hadir ({ringkas.hadir})</option>
@@ -1475,7 +1471,7 @@ function PanelAbsensiOrtu({
               </select>
             </div>
 
-            <div className="flex shrink-0 flex-wrap gap-1 rounded-full bg-lilac-soft p-1" role="tablist" aria-label="Rentang waktu absensi">
+            <div className="flex shrink-0 flex-wrap gap-1 rounded-lg bg-lilac p-1" role="tablist" aria-label="Rentang waktu absensi">
               {PILIHAN_RENTANG_ABSENSI.map((r) => (
                 <button
                   key={r.nilai}
@@ -1493,7 +1489,7 @@ function PanelAbsensiOrtu({
 
           {rentang === "minggu" ? (
             <div className="flex shrink-0 items-center gap-2">
-              <label htmlFor="ortu-absensi-minggu-bulan-desktop" className="shrink-0 text-xs font-bold text-muted">
+              <label htmlFor="ortu-absensi-minggu-bulan-desktop" className="shrink-0 text-xs font-semibold text-muted">
                 Bulan
               </label>
               <input
@@ -1501,16 +1497,16 @@ function PanelAbsensiOrtu({
                 type="month"
                 value={dari.slice(0, 7)}
                 onChange={(e) => ubahBulanMingguan(e.target.value)}
-                className="min-h-0! h-[38px] w-auto! cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                className="min-h-0! h-[38px] w-auto! cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
               />
-              <label htmlFor="ortu-absensi-minggu-desktop" className="shrink-0 text-xs font-bold text-muted">
+              <label htmlFor="ortu-absensi-minggu-desktop" className="shrink-0 text-xs font-semibold text-muted">
                 Minggu
               </label>
               <select
                 id="ortu-absensi-minggu-desktop"
                 value={mingguAktif}
                 onChange={(e) => ubahMinggu(Number(e.target.value))}
-                className="h-[38px] cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                className="h-[38px] cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
               >
                 {daftarMinggu.map((m) => (
                   <option key={m.ke} value={m.ke}>
@@ -1521,7 +1517,7 @@ function PanelAbsensiOrtu({
             </div>
           ) : rentang === "bulan" ? (
             <div className="flex shrink-0 items-center gap-2">
-              <label htmlFor="ortu-absensi-bulan-desktop" className="shrink-0 text-xs font-bold text-muted">
+              <label htmlFor="ortu-absensi-bulan-desktop" className="shrink-0 text-xs font-semibold text-muted">
                 Bulan
               </label>
               <input
@@ -1529,12 +1525,12 @@ function PanelAbsensiOrtu({
                 type="month"
                 value={dari.slice(0, 7)}
                 onChange={(e) => ubahBulan(e.target.value)}
-                className="min-h-0! h-[38px] w-auto! cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                className="min-h-0! h-[38px] w-auto! cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
               />
             </div>
           ) : (
             <div className="flex shrink-0 items-center gap-2">
-              <label htmlFor="ortu-absensi-dari-desktop" className="shrink-0 text-xs font-bold text-muted">
+              <label htmlFor="ortu-absensi-dari-desktop" className="shrink-0 text-xs font-semibold text-muted">
                 Dari
               </label>
               <input
@@ -1542,9 +1538,9 @@ function PanelAbsensiOrtu({
                 type="date"
                 value={dari}
                 onChange={(e) => ubahDari(e.target.value)}
-                className="min-h-0! h-[38px] w-auto! rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                className="min-h-0! h-[38px] w-auto! rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
               />
-              <label htmlFor="ortu-absensi-sampai-desktop" className="shrink-0 text-xs font-bold text-muted">
+              <label htmlFor="ortu-absensi-sampai-desktop" className="shrink-0 text-xs font-semibold text-muted">
                 s.d.
               </label>
               <input
@@ -1553,7 +1549,7 @@ function PanelAbsensiOrtu({
                 value={sampai}
                 min={dari}
                 onChange={(e) => ubahSampai(e.target.value)}
-                className="min-h-0! h-[38px] w-auto! rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                className="min-h-0! h-[38px] w-auto! rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
               />
             </div>
           )}
@@ -1566,7 +1562,7 @@ function PanelAbsensiOrtu({
               : "Tidak ada catatan kehadiran pada filter yang dipilih."}
           </p>
         ) : (
-          <ul className="mt-5 divide-y divide-lilac/70 rounded-2xl border border-lilac bg-lilac-soft/20">
+          <ul className="mt-5 divide-y divide-lilac/70 rounded-card border border-lilac bg-lilac-soft/20">
             {tersaring.map((r) => {
               const info = labelStatusAbsensi(r.status);
               return (
@@ -1577,7 +1573,7 @@ function PanelAbsensiOrtu({
                       <p className="mt-0.5 text-xs text-muted">Catatan izin: {r.catatan}</p>
                     )}
                   </div>
-                  <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${info.warna}`}>{info.teks}</span>
+                  <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${info.warna}`}>{info.teks}</span>
                 </li>
               );
             })}

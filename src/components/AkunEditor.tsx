@@ -232,10 +232,10 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
   function selStatus(a: Akun) {
     return (
       <div className="flex flex-wrap items-center gap-1">
-        <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${a.aktif ? "bg-mint text-ok" : "bg-pink text-[#b4235a]"}`}>
+        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${a.aktif ? "bg-mint text-ok" : "bg-pink text-[#b4235a]"}`}>
           {a.aktif ? "Aktif" : "Nonaktif"}
         </span>
-        {a.wajibGantiSandi && <span className="rounded-full bg-lemon px-2 py-0.5 text-[11px] font-bold text-ink">Belum ganti sandi</span>}
+        {a.wajibGantiSandi && <span className="rounded-full bg-lemon px-2 py-0.5 text-[11px] font-semibold text-ink">Belum ganti sandi</span>}
       </div>
     );
   }
@@ -243,7 +243,7 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
   const akunUbah = formUbah ? items?.find((a) => a.id === formUbah.id) : null;
   const akunSandi = formSandi ? items?.find((a) => a.id === formSandi.id) : null;
   const akunTtd = ttdId ? items?.find((a) => a.id === ttdId) : null;
-  const kepala = "px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-muted";
+  const kepala = "px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted";
 
   return (
     <div className="space-y-5">
@@ -253,7 +253,7 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
       <section className={kartu}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold text-ink">Master dan guru</h2>
+            <h2 className="font-display text-lg font-semibold text-ink">Master dan guru</h2>
             <p className="mt-0.5 max-w-2xl text-xs text-muted">
               Master memegang semua menu. Guru membuka Pendaftaran, Siswa, dan Rapot. Saat ini{" "}
               <b className="text-ink">{jumlahGuru} akun guru</b>.
@@ -266,7 +266,7 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
 
         {pengajarTanpaAkun.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-lemon/40 px-3 py-2 text-xs text-ink">
-            <span className="font-bold">Pengajar di jadwal yang belum punya akun:</span>
+            <span className="font-semibold">Pengajar di jadwal yang belum punya akun:</span>
             {pengajarTanpaAkun.map((p) => (
               <button key={p} type="button" className={`${tombolKecil} !py-1`} onClick={() => bukaTambah(p)}>
                 + {p}
@@ -296,21 +296,21 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
                 staf.map((a) => (
                   <tr key={a.id} className="border-t border-lilac/60 align-middle">
                     <td className="px-3 py-2.5">
-                      <p className="font-bold text-ink">
+                      <p className="font-semibold text-ink">
                         {a.nama}
                         {a.id === akunSaya && <span className="ml-1.5 text-[11px] font-medium text-muted">(Anda)</span>}
                       </p>
                       <p className="font-mono text-xs text-muted">{a.username}</p>
                     </td>
                     <td className="px-3 py-2.5 text-xs">
-                      <span className={`rounded-full px-2 py-0.5 font-bold ${a.peran === "admin" ? "bg-violet text-white" : "bg-lilac text-violet"}`}>
+                      <span className={`rounded-full px-2 py-0.5 font-semibold ${a.peran === "admin" ? "bg-violet text-white" : "bg-lilac text-violet"}`}>
                         {labelPeran(a.peran)}
                       </span>
                       {a.namaPengajar && <span className="mt-1 block text-muted">Jadwal: {a.namaPengajar}</span>}
                     </td>
                     <td className="px-3 py-2.5">{selStatus(a)}</td>
                     <td className="px-3 py-2.5 text-xs">
-                      {a.punyaTandaTangan ? <span className="font-bold text-ok">Sudah ada</span> : <span className="text-muted">Belum ada</span>}
+                      {a.punyaTandaTangan ? <span className="font-semibold text-ok">Sudah ada</span> : <span className="text-muted">Belum ada</span>}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-xs text-muted">{waktu(a.loginTerakhir)}</td>
                     <td className="px-3 py-2.5">{tombolBaris(a)}</td>
@@ -326,11 +326,11 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
       {formStaf && (
         <ModalAdmin judul="Tambah akun guru" subjudul="Kata sandi sementara dibuat otomatis dan wajib diganti saat masuk pertama." onTutup={() => setFormStaf(null)}>
           <form onSubmit={simpanStaf} className="space-y-3">
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Nama lengkap
               <input className={inputIsi} value={formStaf.nama} onChange={(e) => setFormStaf({ ...formStaf, nama: e.target.value })} required autoFocus />
             </label>
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Username untuk masuk
               <input
                 className={`${inputIsi} font-mono`}
@@ -342,14 +342,14 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
               <span className="mt-1 block font-medium text-muted">4–30 karakter: huruf kecil, angka, titik, garis bawah, atau minus.</span>
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-xs font-bold text-ink">
+              <label className="block text-xs font-semibold text-ink">
                 Peran
                 <select className={inputIsi} value={formStaf.peran} onChange={(e) => setFormStaf({ ...formStaf, peran: e.target.value as "guru" | "admin" })}>
                   <option value="guru">Guru</option>
                   <option value="admin">Master (semua akses)</option>
                 </select>
               </label>
-              <label className="block text-xs font-bold text-ink">
+              <label className="block text-xs font-semibold text-ink">
                 Pengajar di jadwal
                 <select className={inputIsi} value={formStaf.namaPengajar} onChange={(e) => setFormStaf({ ...formStaf, namaPengajar: e.target.value })}>
                   <option value="">Tidak ditautkan</option>
@@ -359,7 +359,7 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
             </div>
             {galatModal && <p className={pesanGalat} role="alert">{galatModal}</p>}
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setFormStaf(null)} className={`${tombolKecil} !bg-lilac-soft`}>Batal</button>
+              <button type="button" onClick={() => setFormStaf(null)} className={`${tombolKecil}`}>Batal</button>
               <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>{sibuk ? "Menyimpan..." : "Buat akun"}</button>
             </div>
           </form>
@@ -370,11 +370,11 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
       {formUbah && akunUbah && (
         <ModalAdmin judul={`Ubah akun ${akunUbah.username}`} subjudul={labelPeran(akunUbah.peran)} onTutup={() => setFormUbah(null)}>
           <form onSubmit={simpanUbah} className="space-y-3">
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               {akunUbah.peran === "ortu" ? "Nama orang tua (tampilan)" : "Nama tampilan"}
               <input className={inputIsi} value={formUbah.nama} onChange={(e) => setFormUbah({ ...formUbah, nama: e.target.value })} required />
             </label>
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Username
               <input
                 className={`${inputIsi} font-mono`}
@@ -390,7 +390,7 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
               </span>
             </label>
             {akunUbah.peran !== "ortu" && (
-              <label className="block text-xs font-bold text-ink">
+              <label className="block text-xs font-semibold text-ink">
                 Pengajar di jadwal
                 <select className={inputIsi} value={formUbah.namaPengajar} onChange={(e) => setFormUbah({ ...formUbah, namaPengajar: e.target.value })}>
                   <option value="">Tidak ditautkan</option>
@@ -400,7 +400,7 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
             )}
             {galatModal && <p className={pesanGalat} role="alert">{galatModal}</p>}
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setFormUbah(null)} className={`${tombolKecil} !bg-lilac-soft`}>Batal</button>
+              <button type="button" onClick={() => setFormUbah(null)} className={`${tombolKecil}`}>Batal</button>
               <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>{sibuk ? "Menyimpan..." : "Simpan"}</button>
             </div>
           </form>
@@ -424,7 +424,7 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
 
             {formSandi.mode === "atur" ? (
               <>
-                <label className="block text-xs font-bold text-ink">
+                <label className="block text-xs font-semibold text-ink">
                   Kata sandi baru (minimal 8 karakter)
                   <input
                     type={formSandi.lihat ? "text" : "password"}
@@ -436,7 +436,7 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
                     minLength={8}
                   />
                 </label>
-                <label className="block text-xs font-bold text-ink">
+                <label className="block text-xs font-semibold text-ink">
                   Ulangi kata sandi baru
                   <input
                     type={formSandi.lihat ? "text" : "password"}
@@ -470,7 +470,7 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
             <p className="text-[11px] text-muted">Kata sandi lama langsung tidak berlaku dan perangkat yang sedang masuk akan keluar.</p>
             {galatModal && <p className={pesanGalat} role="alert">{galatModal}</p>}
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setFormSandi(null)} className={`${tombolKecil} !bg-lilac-soft`}>Batal</button>
+              <button type="button" onClick={() => setFormSandi(null)} className={`${tombolKecil}`}>Batal</button>
               <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>
                 {sibuk ? "Menyimpan..." : formSandi.mode === "atur" ? "Simpan kata sandi" : "Buat sandi sementara"}
               </button>
@@ -504,12 +504,12 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
           <div className="space-y-3">
             <dl className="grid grid-cols-2 gap-2">
               <div className="rounded-xl bg-lilac-soft p-3">
-                <dt className="text-[11px] font-bold text-muted">Username</dt>
-                <dd className="font-mono text-base font-bold text-ink">{hasilStaf.username}</dd>
+                <dt className="text-[11px] font-semibold text-muted">Username</dt>
+                <dd className="font-mono text-base font-semibold text-ink">{hasilStaf.username}</dd>
               </div>
               <div className="rounded-xl bg-lilac-soft p-3">
-                <dt className="text-[11px] font-bold text-muted">Kata sandi</dt>
-                <dd className="break-all font-mono text-base font-bold text-ink">{hasilStaf.sandi}</dd>
+                <dt className="text-[11px] font-semibold text-muted">Kata sandi</dt>
+                <dd className="break-all font-mono text-base font-semibold text-ink">{hasilStaf.sandi}</dd>
               </div>
             </dl>
             <p className="text-xs text-muted">
@@ -520,7 +520,7 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
             <div className="flex justify-end gap-2">
               <button
                 type="button"
-                className={`${tombolKecil} !bg-lilac-soft`}
+                className={`${tombolKecil}`}
                 onClick={() => void salin(`Username: ${hasilStaf.username}\nKata sandi: ${hasilStaf.sandi}`)}
               >
                 {disalin ? "Tersalin" : "Salin"}

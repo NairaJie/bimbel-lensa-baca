@@ -77,8 +77,8 @@ export default function ProfilEditor({ nama, username, peran }: { nama: string; 
   const baris = (label: string, nilai: React.ReactNode, jenis?: "nama" | "username") => (
     <div className="flex items-center justify-between gap-3 border-b border-lilac/70 py-2.5 last:border-0">
       <div className="min-w-0">
-        <p className="text-[11px] font-bold uppercase tracking-wide text-muted">{label}</p>
-        <div className="truncate text-sm font-bold text-ink">{nilai}</div>
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</p>
+        <div className="truncate text-sm font-semibold text-ink">{nilai}</div>
       </div>
       {jenis && ubah !== jenis && (
         <TombolIkon label={`Ubah ${label.toLowerCase()}`} warna="lembut" onClick={() => mulai(jenis)}>
@@ -92,11 +92,11 @@ export default function ProfilEditor({ nama, username, peran }: { nama: string; 
     <div className="grid items-start gap-4 lg:grid-cols-2">
       <section className={kartu} aria-labelledby="profil-identitas">
         <div className="flex items-center gap-3">
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-violet font-display text-xl font-bold text-white" aria-hidden>
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-violet font-display text-xl font-semibold text-white" aria-hidden>
             {inisial(namaKini)}
           </span>
           <div className="min-w-0">
-            <h2 id="profil-identitas" className="truncate font-display text-xl font-bold text-ink">{namaKini}</h2>
+            <h2 id="profil-identitas" className="truncate font-display text-xl font-semibold text-ink">{namaKini}</h2>
             <p className="text-xs text-muted">{labelPeran(peran)}{akun?.namaPengajar ? ` · pengajar ${akun.namaPengajar}` : ""}</p>
           </div>
         </div>
@@ -107,7 +107,7 @@ export default function ProfilEditor({ nama, username, peran }: { nama: string; 
           {baris("Nama tampilan", namaKini, "nama")}
           {ubah === "nama" && (
             <form onSubmit={simpan} className="space-y-2 rounded-panel bg-lilac-soft/60 p-3">
-              <label className="block text-xs font-bold text-ink">
+              <label className="block text-xs font-semibold text-ink">
                 Nama tampilan
                 <input className={inputIsi} value={isi} maxLength={100} onChange={(e) => setIsi(e.target.value)} required autoFocus />
               </label>
@@ -115,18 +115,18 @@ export default function ProfilEditor({ nama, username, peran }: { nama: string; 
               {galat && <p className={pesanGalat} role="alert">{galat}</p>}
               <div className="flex gap-2">
                 <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>Simpan</button>
-                <button type="button" className={`${tombolKecil} !bg-white`} onClick={() => setUbah(null)}>Batal</button>
+                <button type="button" className={`${tombolKecil}`} onClick={() => setUbah(null)}>Batal</button>
               </div>
             </form>
           )}
           {baris("Username", <span className="font-mono">{usernameKini}</span>, "username")}
           {ubah === "username" && (
             <form onSubmit={simpan} className="space-y-2 rounded-panel bg-lilac-soft/60 p-3">
-              <label className="block text-xs font-bold text-ink">
+              <label className="block text-xs font-semibold text-ink">
                 Username baru
                 <input className={`${inputIsi} font-mono`} value={isi} maxLength={30} onChange={(e) => setIsi(e.target.value.toLowerCase())} required autoFocus autoCapitalize="none" />
               </label>
-              <label className="block text-xs font-bold text-ink">
+              <label className="block text-xs font-semibold text-ink">
                 Kata sandi saat ini
                 <InputSandi jarakAtas="mt-1" className={inputIsi} value={sandi} onChange={(e) => setSandi(e.target.value)} required autoComplete="current-password" />
               </label>
@@ -134,7 +134,7 @@ export default function ProfilEditor({ nama, username, peran }: { nama: string; 
               {galat && <p className={pesanGalat} role="alert">{galat}</p>}
               <div className="flex gap-2">
                 <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>Simpan</button>
-                <button type="button" className={`${tombolKecil} !bg-white`} onClick={() => setUbah(null)}>Batal</button>
+                <button type="button" className={`${tombolKecil}`} onClick={() => setUbah(null)}>Batal</button>
               </div>
             </form>
           )}
@@ -152,7 +152,7 @@ export default function ProfilEditor({ nama, username, peran }: { nama: string; 
           <TandaTanganPad url="/api/admin/profil/tanda-tangan" />
         </section>
         <section className={kartu} aria-labelledby="profil-sandi">
-          <h2 id="profil-sandi" className="mb-3 font-display text-lg font-bold text-ink">Ganti kata sandi</h2>
+          <h2 id="profil-sandi" className="mb-3 font-display text-lg font-semibold text-ink">Ganti kata sandi</h2>
           <GantiSandiForm untuk="staf" wajib={false} />
         </section>
       </div>

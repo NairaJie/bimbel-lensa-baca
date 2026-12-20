@@ -45,8 +45,8 @@ type GaleriLokal = {
 const MAKS_BYTE_MENTAH = 15 * 1024 * 1024;
 const EKSTENSI_ALLOWED = new Set(["jpg", "jpeg", "png", "webp", "gif", "bmp", "avif"]);
 
-const kartu = "lapis rounded-card bg-white p-5 [--edge:#bba8f2] sm:p-6";
-const labelKelas = "block text-xs font-bold text-muted";
+const kartu = "lapis rounded-card bg-white p-5 sm:p-6";
+const labelKelas = "block text-xs font-semibold text-muted";
 const inputKelas =
   "mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-muted/65 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet";
 
@@ -296,10 +296,10 @@ function ModalFormBerita({
 
       <form
         onSubmit={submit}
-        className="lapis relative z-10 max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-card bg-white p-5 [--edge:#bba8f2] sm:p-7"
+        className="lapis relative z-10 max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-card bg-white p-5 sm:p-7"
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 id="modal-berita-judul" className="font-display text-xl font-bold text-ink sm:text-2xl">
+          <h2 id="modal-berita-judul" className="font-display text-xl font-semibold text-ink sm:text-2xl">
             {isUbah ? "Ubah Artikel Berita" : "Tambah Berita Baru"}
           </h2>
           <button
@@ -404,7 +404,7 @@ function ModalFormBerita({
                   <button
                     type="button"
                     onClick={() => sampulInputRef.current?.click()}
-                    className="cursor-pointer text-[11px] font-bold text-violet hover:underline"
+                    className="cursor-pointer text-[11px] font-semibold text-violet hover:underline"
                   >
                     Ganti file foto
                   </button>
@@ -417,7 +417,7 @@ function ModalFormBerita({
                       });
                       setCropSampulState(null);
                     }}
-                    className="cursor-pointer text-[11px] font-bold text-[#b4235a] hover:underline"
+                    className="cursor-pointer text-[11px] font-semibold text-[#b4235a] hover:underline"
                   >
                     Batalkan pilih
                   </button>
@@ -448,12 +448,12 @@ function ModalFormBerita({
               </div>
             ) : previewTersimpan ? (
               <div className="mt-2 flex flex-wrap items-center gap-4 rounded-panel border border-lilac bg-lilac-soft/45 p-3.5">
-                <div className="aspect-[3/2] w-32 shrink-0 overflow-hidden rounded-2xl bg-[#f7f7fb] ring-2 ring-white">
+                <div className="aspect-[3/2] w-32 shrink-0 overflow-hidden rounded-card bg-[#f7f7fb] ring-2 ring-white">
                   {/* eslint-disable-next-line @next/next/no-img-element -- pratinjau sampul rasio 3:2 tersimpan */}
                   <img src={previewTersimpan} alt={judul || "Sampul berita"} className="h-full w-full object-cover" />
                 </div>
                 <div className="min-w-0 flex-1 space-y-2">
-                  <p className="text-xs font-bold text-ok">Foto Sampul Aktif (Rasio 3:2)</p>
+                  <p className="text-xs font-semibold text-ok">Foto Sampul Aktif (Rasio 3:2)</p>
                   <div className="flex flex-wrap items-center gap-2.5">
                     <button
                       type="button"
@@ -461,21 +461,21 @@ function ModalFormBerita({
                         setCropSampul({ src: previewTersimpan, namaFile: "sampul-berita", objekLokal: false });
                         setCropSampulState(null);
                       }}
-                      className="cursor-pointer rounded-full bg-lilac px-3 py-1 text-[11px] font-bold text-violet hover:bg-lemon hover:text-ink"
+                      className="cursor-pointer rounded-full bg-lilac px-3 py-1 text-[11px] font-semibold text-violet hover:bg-lemon hover:text-ink"
                     >
                       Crop / Atur posisi foto ini
                     </button>
                     <button
                       type="button"
                       onClick={() => sampulInputRef.current?.click()}
-                      className="cursor-pointer text-[11px] font-bold text-violet hover:underline"
+                      className="cursor-pointer text-[11px] font-semibold text-violet hover:underline"
                     >
                       Ganti foto
                     </button>
                     <button
                       type="button"
                       onClick={() => setHapusFoto(true)}
-                      className="cursor-pointer text-[11px] font-bold text-[#b4235a] hover:underline"
+                      className="cursor-pointer text-[11px] font-semibold text-[#b4235a] hover:underline"
                     >
                       Hapus foto
                     </button>
@@ -486,7 +486,7 @@ function ModalFormBerita({
               <button
                 type="button"
                 onClick={() => sampulInputRef.current?.click()}
-                className="mt-1.5 flex w-full cursor-pointer items-center justify-center rounded-panel border-2 border-dashed border-violet/35 bg-lilac-soft/45 px-4 py-5 text-sm font-bold text-ink transition-colors hover:border-violet hover:bg-lilac-soft"
+                className="mt-1.5 flex w-full cursor-pointer items-center justify-center rounded-panel border-2 border-dashed border-violet/35 bg-lilac-soft/45 px-4 py-5 text-sm font-semibold text-ink transition-colors hover:border-violet hover:bg-lilac-soft"
               >
                 + Pilih Foto Sampul Berita (Rasio 3:2)
               </button>
@@ -503,7 +503,7 @@ function ModalFormBerita({
                 <button
                   type="button"
                   onClick={() => galeriInputRef.current?.click()}
-                  className="cursor-pointer rounded-full bg-lilac px-3 py-1 text-[11px] font-bold text-violet hover:bg-lemon hover:text-ink"
+                  className="cursor-pointer rounded-full bg-lilac px-3 py-1 text-[11px] font-semibold text-violet hover:bg-lemon hover:text-ink"
                 >
                   + Tambah Foto
                 </button>
@@ -525,7 +525,7 @@ function ModalFormBerita({
             {cropGaleriAktif && (
               <div className="mt-2.5 space-y-2.5 rounded-panel border-2 border-violet/40 bg-white p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-violet">
+                  <span className="text-xs font-semibold text-violet">
                     Crop Foto Dokumentasi ({antreanCropGaleri.length > 1 ? `sisa ${antreanCropGaleri.length} foto` : "1 foto"})
                   </span>
                   <div className="flex items-center gap-2">
@@ -533,7 +533,7 @@ function ModalFormBerita({
                       type="button"
                       disabled={busy}
                       onClick={lewatiCropGaleriAktif}
-                      className="cursor-pointer rounded-full bg-lilac-soft px-3 py-1 text-[11px] font-bold text-muted hover:bg-pink hover:text-[#b4235a]"
+                      className="cursor-pointer rounded-full bg-lilac-soft px-3 py-1 text-[11px] font-semibold text-muted hover:bg-pink hover:text-[#b4235a]"
                     >
                       Batal foto ini
                     </button>
@@ -541,7 +541,7 @@ function ModalFormBerita({
                       type="button"
                       disabled={busy}
                       onClick={() => void terapkanCropGaleriAktif()}
-                      className="cursor-pointer rounded-full bg-violet px-3.5 py-1 text-[11px] font-bold text-white hover:bg-violet-dark"
+                      className="cursor-pointer rounded-full bg-violet px-3.5 py-1 text-[11px] font-semibold text-white hover:bg-violet-dark"
                     >
                       {memprosesCrop ? "Memproses..." : "Terapkan Crop"}
                     </button>
@@ -560,14 +560,14 @@ function ModalFormBerita({
             {totalGaleri > 0 && (
               <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 {galeriLama.map((src) => (
-                  <div key={src} className="group relative aspect-[3/2] overflow-hidden rounded-2xl border border-lilac bg-lilac-soft">
+                  <div key={src} className="group relative aspect-[3/2] overflow-hidden rounded-card border border-lilac bg-lilac-soft">
                     {/* eslint-disable-next-line @next/next/no-img-element -- foto dokumentasi rasio 3:2 */}
                     <img src={src} alt="Dokumentasi berita" className="h-full w-full object-cover" />
                     <div className="absolute inset-x-1.5 bottom-1.5 flex justify-between gap-1">
                       <button
                         type="button"
                         onClick={() => mulaiCropGaleriLama(src)}
-                        className="cursor-pointer rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-violet shadow hover:bg-lemon hover:text-ink"
+                        className="cursor-pointer rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-violet shadow hover:bg-lemon hover:text-ink"
                       >
                         Crop
                       </button>
@@ -577,7 +577,7 @@ function ModalFormBerita({
                           setGaleriLama((prev) => prev.filter((x) => x !== src));
                           setHapusGaleriSrcs((prev) => (prev.includes(src) ? prev : [...prev, src]));
                         }}
-                        className="cursor-pointer rounded-full bg-[#b4235a] px-2 py-0.5 text-[10px] font-bold text-white shadow"
+                        className="cursor-pointer rounded-full bg-[#b4235a] px-2 py-0.5 text-[10px] font-semibold text-white shadow"
                       >
                         Hapus
                       </button>
@@ -585,7 +585,7 @@ function ModalFormBerita({
                   </div>
                 ))}
                 {galeriBaru.map((item) => (
-                  <div key={item.id} className="group relative aspect-[3/2] overflow-hidden rounded-2xl border border-lilac bg-lilac-soft">
+                  <div key={item.id} className="group relative aspect-[3/2] overflow-hidden rounded-card border border-lilac bg-lilac-soft">
                     {/* eslint-disable-next-line @next/next/no-img-element -- pratinjau dokumentasi baru hasil crop */}
                     <img src={item.preview} alt="Dokumentasi baru" className="h-full w-full object-cover" />
                     <button
@@ -594,7 +594,7 @@ function ModalFormBerita({
                         URL.revokeObjectURL(item.preview);
                         setGaleriBaru((prev) => prev.filter((x) => x.id !== item.id));
                       }}
-                      className="absolute right-1.5 top-1.5 cursor-pointer rounded-full bg-[#b4235a] px-2 py-0.5 text-[10px] font-bold text-white shadow"
+                      className="absolute right-1.5 top-1.5 cursor-pointer rounded-full bg-[#b4235a] px-2 py-0.5 text-[10px] font-semibold text-white shadow"
                     >
                       Batal
                     </button>
@@ -606,7 +606,7 @@ function ModalFormBerita({
         </div>
 
         {errLokal && (
-          <p className="mt-4 rounded-panel bg-pink px-4 py-2.5 text-sm font-bold text-[#b4235a]" role="alert">
+          <p className="mt-4 rounded-panel bg-pink px-4 py-2.5 text-sm font-semibold text-[#b4235a]" role="alert">
             {errLokal}
           </p>
         )}
@@ -619,14 +619,14 @@ function ModalFormBerita({
                   type="button"
                   disabled={busy}
                   onClick={() => void onHapus(awal.id)}
-                  className="cursor-pointer rounded-full bg-[#b4235a] px-3.5 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                  className="cursor-pointer rounded-full bg-[#b4235a] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
                 >
                   Ya, hapus
                 </button>
                 <button
                   type="button"
                   onClick={() => setKonfirmHapus(false)}
-                  className="cursor-pointer rounded-full bg-lilac-soft px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon"
+                  className="cursor-pointer rounded-full bg-lilac-soft px-3.5 py-2 text-xs font-semibold text-ink hover:bg-lemon"
                 >
                   Batal
                 </button>
@@ -636,7 +636,7 @@ function ModalFormBerita({
                 type="button"
                 disabled={busy}
                 onClick={() => setKonfirmHapus(true)}
-                className="cursor-pointer rounded-full px-3.5 py-2 text-xs font-bold text-muted transition-colors hover:bg-pink/60 hover:text-[#b4235a]"
+                className="cursor-pointer rounded-full px-3.5 py-2 text-xs font-semibold text-muted transition-colors hover:bg-pink/60 hover:text-[#b4235a]"
               >
                 Hapus berita
               </button>
@@ -650,7 +650,7 @@ function ModalFormBerita({
               type="button"
               disabled={busy}
               onClick={onTutup}
-              className="cursor-pointer rounded-full bg-lilac-soft px-5 py-2.5 text-sm font-bold text-ink hover:bg-lemon disabled:opacity-50"
+              className="cursor-pointer rounded-full bg-lilac-soft px-5 py-2.5 text-sm font-semibold text-ink hover:bg-lemon disabled:opacity-50"
             >
               Kembali
             </button>
@@ -739,10 +739,10 @@ export default function BeritaEditor({ konten, onChange, onTidakSah }: Props) {
       <section className={kartu}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-xl font-bold text-ink">Berita &amp; Update</h2>
+            <h2 className="font-display text-xl font-semibold text-ink">Berita &amp; Update</h2>
             <p className="mt-1 text-sm text-muted">
               3 berita terbaru yang tayang otomatis tampil di halaman utama; seluruh berita tersedia di halaman{" "}
-              <Link href="/berita" target="_blank" className="font-bold text-violet underline">
+              <Link href="/berita" target="_blank" className="font-semibold text-violet underline">
                 /berita
               </Link>
               .
@@ -764,15 +764,15 @@ export default function BeritaEditor({ konten, onChange, onTidakSah }: Props) {
         </div>
 
         {error && (
-          <p className="mt-4 rounded-panel bg-pink px-4 py-2.5 text-sm font-bold text-[#b4235a]" role="alert">
+          <p className="mt-4 rounded-panel bg-pink px-4 py-2.5 text-sm font-semibold text-[#b4235a]" role="alert">
             {error}
           </p>
         )}
-        {ok && <p className="mt-4 rounded-panel bg-mint px-4 py-2.5 text-sm font-bold text-ok">{ok}</p>}
+        {ok && <p className="mt-4 rounded-panel bg-mint px-4 py-2.5 text-sm font-semibold text-ok">{ok}</p>}
 
         {daftarBerita.length === 0 ? (
           <div className="mt-6 rounded-panel bg-lilac-soft p-8 text-center">
-            <p className="font-display text-base font-bold text-ink">Belum ada berita</p>
+            <p className="font-display text-base font-semibold text-ink">Belum ada berita</p>
             <p className="mt-1 text-sm text-muted">Klik tombol + Tambah Berita untuk menerbitkan kabar pertama.</p>
           </div>
         ) : (
@@ -787,17 +787,17 @@ export default function BeritaEditor({ konten, onChange, onTidakSah }: Props) {
                     // eslint-disable-next-line @next/next/no-img-element -- pratinjau kartu berita admin rasio 3:2
                     <img src={b.fotoSrc} alt={b.judul} className="absolute inset-0 h-full w-full object-cover" />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-xs font-bold text-muted">
+                    <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-muted">
                       Tanpa foto sampul
                     </div>
                   )}
                   <span
-                    className={`absolute right-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-sm ${warnaKategori(b.kategori)}`}
+                    className={`absolute right-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-sm ${warnaKategori(b.kategori)}`}
                   >
                     {b.kategori}
                   </span>
                   <span
-                    className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-sm ${
+                    className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-sm ${
                       b.terbit ? "bg-mint text-ok" : "bg-white text-muted"
                     }`}
                   >
@@ -806,11 +806,11 @@ export default function BeritaEditor({ konten, onChange, onTidakSah }: Props) {
                 </div>
 
                 <div className="flex flex-1 flex-col p-4">
-                  <p className="text-[11px] font-bold text-muted">
+                  <p className="text-[11px] font-semibold text-muted">
                     {formatTanggalBerita(b.tanggal)}
                     {b.galeriFoto.length > 0 ? ` · ${b.galeriFoto.length} foto dokumentasi` : ""}
                   </p>
-                  <h3 className="mt-1 line-clamp-2 font-display text-base font-bold text-ink">{b.judul}</h3>
+                  <h3 className="mt-1 line-clamp-2 font-display text-base font-semibold text-ink">{b.judul}</h3>
                   <p className="mb-4 mt-1.5 line-clamp-3 text-xs leading-relaxed text-muted">{b.ringkasan}</p>
 
                   <div className="mt-auto flex flex-wrap items-center gap-1 border-t border-lilac pt-3">

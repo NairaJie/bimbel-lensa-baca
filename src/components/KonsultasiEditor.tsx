@@ -149,13 +149,13 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
     return galat ? (
       <p className={pesanGalat} role="alert">{galat}</p>
     ) : (
-      <div className="lapis h-44 animate-pulse rounded-card bg-white/70 [--edge:#d9ccff]" aria-label="Memuat konsultasi" />
+      <div className="lapis h-44 animate-pulse rounded-card bg-white/70" aria-label="Memuat konsultasi" />
     );
   }
 
   if (data.belumTerhubung) {
     return (
-      <p className="rounded-panel bg-lemon px-4 py-3 text-sm font-bold text-ink">
+      <p className="rounded-panel bg-lemon px-4 py-3 text-sm font-semibold text-ink">
         Akunmu belum dihubungkan ke jadwal pengajar, jadi konsultasi belum bisa ditampilkan. Minta Master mengaturnya di Pengaturan › Akun Staf.
       </p>
     );
@@ -183,7 +183,7 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
 
       {/* Info masa pengajuan cukup satu baris: pelengkap, bukan isi utama halaman. */}
       <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-1 text-sm text-ink">
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${j?.terbuka ? "bg-ok text-white" : "bg-lemon text-ink"}`}>
+        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${j?.terbuka ? "bg-ok text-white" : "bg-lemon text-ink"}`}>
           {j?.terbuka ? "Dibuka" : "Belum dibuka"}
         </span>
         <span>
@@ -200,7 +200,7 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
           )}
         </span>
         {admin ? (
-          <button type="button" onClick={onAturPembagian} className="cursor-pointer font-bold text-violet-dark underline underline-offset-2 hover:text-ink">
+          <button type="button" onClick={onAturPembagian} className="cursor-pointer font-semibold text-violet-dark underline underline-offset-2 hover:text-ink">
             {j ? "Ubah tanggal" : "Atur tanggal"}
           </button>
         ) : (
@@ -235,7 +235,7 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
           <div className="@container">
             <table className="mt-4 block w-full text-left text-sm @2xl:table">
               <thead className="hidden @2xl:table-header-group">
-                <tr className="bg-lilac text-xs font-bold text-ink">
+                <tr className="bg-lilac text-xs font-semibold text-ink">
                   <th className="rounded-l-xl px-2.5 py-2.5">Anak</th>
                   <th className="px-2.5 py-2.5">Jadwal</th>
                   <th className="px-2.5 py-2.5">Hal yang dibahas</th>
@@ -254,16 +254,16 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
                       }`}
                     >
                       <td className={`${sel} @2xl:w-[17%]`}>
-                        <p className="text-base font-bold leading-snug text-ink @2xl:text-sm">{k.namaAnak}</p>
+                        <p className="text-base font-semibold leading-snug text-ink @2xl:text-sm">{k.namaAnak}</p>
                         <p className="text-xs text-muted">{k.pengajar}</p>
                       </td>
                       <td className={`${sel} @2xl:w-[17%]`}>
-                        <p className="whitespace-nowrap font-bold text-ink">{tglKonsultasi(k.tanggal, true)}</p>
-                        <p className="font-bold text-violet-dark">
+                        <p className="whitespace-nowrap font-semibold text-ink">{tglKonsultasi(k.tanggal, true)}</p>
+                        <p className="font-semibold text-violet-dark">
                           {k.jam}–{jamSelesai(k.jam)}
                         </p>
                         {k.status === "menunggu_guru" && (k.lewat || k.bentrok) && (
-                          <p className="mt-1 text-xs font-bold text-[#b4235a]">
+                          <p className="mt-1 text-xs font-semibold text-[#b4235a]">
                             {k.lewat ? "Jam ini sudah lewat." : "Jam ini sudah terisi."} Usulkan jam lain.
                           </p>
                         )}
@@ -283,7 +283,7 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
                         )}
                       </td>
                       <td className={sel}>
-                        <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${STATUS[k.status].warna}`}>
+                        <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS[k.status].warna}`}>
                           {STATUS[k.status].label}
                         </span>
                         <p className="mt-1 text-xs text-ink">Dari {k.pengaju === "ortu" ? "orang tua" : "guru"}</p>
@@ -343,7 +343,7 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
       {form && (
         <ModalAdmin judul="Ajukan konsultasi" subjudul="Orang tua mengonfirmasi atau meminta jam lain dari akunnya." onTutup={() => setForm(null)}>
           <form onSubmit={simpanPengajuan} className="space-y-3">
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Anak
               <select
                 className={inputIsi}
@@ -373,7 +373,7 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
             )}
             {galatModal && <p className={pesanGalat} role="alert">{galatModal}</p>}
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setForm(null)} className={`${tombolKecil} !bg-lilac-soft`}>Batal</button>
+              <button type="button" onClick={() => setForm(null)} className={`${tombolKecil}`}>Batal</button>
               <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>{sibuk ? "Mengirim..." : "Kirim pengajuan"}</button>
             </div>
           </form>
@@ -392,7 +392,7 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
                 onUbah={(waktu) => setAksi({ ...aksi, waktu })}
               />
             ) : (
-              <label className="block text-xs font-bold text-ink">
+              <label className="block text-xs font-semibold text-ink">
                 {aksi.jenis === "selesai" ? "Catatan hasil (opsional, terlihat orang tua)" : "Alasan (terlihat orang tua)"}
                 <textarea
                   className={`${inputIsi} min-h-24`}
@@ -407,7 +407,7 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
             )}
             {galatModal && <p className={pesanGalat} role="alert">{galatModal}</p>}
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setAksi(null)} className={`${tombolKecil} !bg-lilac-soft`}>Kembali</button>
+              <button type="button" onClick={() => setAksi(null)} className={`${tombolKecil}`}>Kembali</button>
               <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>
                 {sibuk ? "Menyimpan..." : aksi.jenis === "usul" ? "Kirim usulan" : aksi.jenis === "selesai" ? "Simpan" : JUDUL_AKSI[aksi.jenis]}
               </button>

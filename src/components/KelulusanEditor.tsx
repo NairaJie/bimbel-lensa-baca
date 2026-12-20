@@ -117,10 +117,10 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
           />
         </div>
         <div className="rounded-xl bg-lilac-soft px-3 py-2 text-xs text-ink">
-          <span className="font-bold text-muted">Kalimat kelulusan di sertifikat: </span>
+          <span className="font-semibold text-muted">Kalimat kelulusan di sertifikat: </span>
           &ldquo;… {teks} &rdquo;
           {admin && onAturTeks && (
-            <button type="button" className="ml-2 font-bold text-violet underline" onClick={onAturTeks}>
+            <button type="button" className="ml-2 font-semibold text-violet underline" onClick={onAturTeks}>
               ⚙ Atur di Pengaturan
             </button>
           )}
@@ -151,7 +151,7 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
                 return (
                   <tr key={b.siswaId} className="border-t border-lilac/60 align-top">
                     <td className="px-3 py-2.5">
-                      <p className="font-bold text-ink">{b.namaAnak}</p>
+                      <p className="font-semibold text-ink">{b.namaAnak}</p>
                       <p className="text-xs text-muted">Masuk {tgl(b.tanggalMasuk)}</p>
                     </td>
                     <td className="px-3 py-2.5 text-xs text-ink">
@@ -159,7 +159,7 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
                         labelSesi(b.sesiId)
                       ) : (
                         <>
-                          <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${b.status === "lulus" ? "bg-mint text-ok" : "bg-lilac text-muted"}`}>
+                          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${b.status === "lulus" ? "bg-mint text-ok" : "bg-lilac text-muted"}`}>
                             {b.status === "lulus" ? "Lulus" : "Keluar"}
                           </span>
                           <span className="mt-1 block text-muted">{tgl(b.tanggalSelesai)}</span>
@@ -180,7 +180,7 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
                       {tab === "alumni" &&
                         (b.aksesSampai ? (
                           <>
-                            <span className={hampirHabis ? "font-bold text-[#b4235a]" : "text-ink"}>
+                            <span className={hampirHabis ? "font-semibold text-[#b4235a]" : "text-ink"}>
                               {b.sisaHariAkses !== null && b.sisaHariAkses < 0 ? "Berakhir" : "Sampai"} {tgl(b.aksesSampai)}
                             </span>
                             {hampirHabis && b.sisaHariAkses! >= 0 && b.punyaAkun && b.noHp && (
@@ -196,7 +196,7 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
                                 )}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="mt-1 block font-bold text-[#1f9d55] underline"
+                                className="mt-1 block font-semibold text-[#1f9d55] underline"
                               >
                                 Kirim pengingat WA
                               </a>
@@ -215,11 +215,11 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
                         )}
                         {b.sertifikat ? (
                           <>
-                            <span className="text-[11px] font-bold text-ok">Sertifikat {b.sertifikat.nomor}</span>
+                            <span className="text-[11px] font-semibold text-ok">Sertifikat {b.sertifikat.nomor}</span>
                             <TombolUnduhSertifikat
                               dataUrl={`/api/admin/sertifikat/${b.siswaId}`}
                               ttdUrl={`/api/admin/sertifikat/${b.siswaId}/ttd`}
-                              className={`${tombolKecil} !bg-lilac-soft`}
+                              className={`${tombolKecil}`}
                               label="Unduh PDF"
                             />
                           </>
@@ -327,16 +327,16 @@ function FormLulus({
     >
       <div className="space-y-3">
         {mode === "luluskan" && belum > 0 && (
-          <p className="rounded-xl bg-lemon px-3 py-2 text-xs font-bold text-ink" role="alert">
+          <p className="rounded-xl bg-lemon px-3 py-2 text-xs font-semibold text-ink" role="alert">
             Masih ada {belum} kemampuan Belum Tercapai di rapot terakhir ({anak.rapotTerakhir?.periode}). Tetap bisa diluluskan bila
             menurut guru sudah siap.
           </p>
         )}
         {mode === "luluskan" && !anak.rapotTerakhir && (
-          <p className="rounded-xl bg-lemon px-3 py-2 text-xs font-bold text-ink">Anak ini belum punya rapot terbit. Linimasa di ringkasan belajar akan kosong.</p>
+          <p className="rounded-xl bg-lemon px-3 py-2 text-xs font-semibold text-ink">Anak ini belum punya rapot terbit. Linimasa di ringkasan belajar akan kosong.</p>
         )}
         {mode === "luluskan" && (
-          <label className="block text-xs font-bold text-muted">
+          <label className="block text-xs font-semibold text-muted">
             Tanggal lulus
             <input type="date" value={tanggal} max={hariIni()} min={anak.tanggalMasuk} onChange={(e) => setTanggal(e.target.value)} className={inputIsi} />
           </label>
@@ -351,7 +351,7 @@ function FormLulus({
           </label>
         )}
         {(mode === "terbitkan" || terbitkan) && (
-          <label className="block text-xs font-bold text-muted">
+          <label className="block text-xs font-semibold text-muted">
             Catatan penutup guru (ikut di halaman ringkasan belajar)
             <textarea
               value={catatan}
@@ -375,7 +375,7 @@ function FormLulus({
           </p>
         )}
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={onTutup} disabled={sibuk}>
+          <button type="button" className={`${tombolKecil}`} onClick={onTutup} disabled={sibuk}>
             Batal
           </button>
           <button type="button" className={tombolUtamaKecil} onClick={() => void kirim()} disabled={sibuk}>

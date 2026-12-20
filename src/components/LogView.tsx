@@ -194,7 +194,7 @@ export default function LogView() {
               items.map((l) => (
                 <tr key={l.id} className="border-t border-lilac/60 align-top">
                   <td className="whitespace-nowrap px-3 py-2 text-xs text-muted">{waktu(l.dibuatPada)}</td>
-                  <td className="px-3 py-2 font-bold text-ink">{l.namaAkun ?? <span className="text-muted">Sistem</span>}</td>
+                  <td className="px-3 py-2 font-semibold text-ink">{l.namaAkun ?? <span className="text-muted">Sistem</span>}</td>
                   <td className="px-3 py-2 text-ink">{LABEL_AKSI[l.aksi] ?? l.aksi}</td>
                   <td className="px-3 py-2 text-ink">
                     {l.namaObjek ?? (typeof l.detail?.nama === "string" && l.aksi === "pendaftar.hapus" ? l.detail.nama : null) ?? (
@@ -209,7 +209,7 @@ export default function LogView() {
         </table>
       </div>
       {items && items.length > 0 && !habis && (
-        <button type="button" className={`${tombolKecil} mt-3 !bg-lilac-soft`} onClick={() => void muat(items[items.length - 1].id)}>
+        <button type="button" className={`${tombolKecil} mt-3`} onClick={() => void muat(items[items.length - 1].id)}>
           Muat lebih banyak
         </button>
       )}

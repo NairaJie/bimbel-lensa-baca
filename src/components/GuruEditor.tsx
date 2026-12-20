@@ -29,10 +29,10 @@ type ItemAntreanBatch = {
 const MAKS_MENTAH_BYTE = 15 * 1024 * 1024; // 15 MB sebelum di-crop di browser
 const EKSTENSI_GAMBAR = /\.(jpe?g|png|webp|gif|bmp|avif|svg)$/i;
 
-const kartu = "lapis rounded-card bg-white p-5 [--edge:#bba8f2] sm:p-6";
+const kartu = "lapis rounded-card bg-white p-5 sm:p-6";
 const inputKelas =
   "mt-1.5 w-full rounded-panel bg-lilac-soft px-4 py-3 text-sm font-medium text-ink placeholder:text-muted/65 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet";
-const labelKelas = "block text-xs font-bold text-ink";
+const labelKelas = "block text-xs font-semibold text-ink";
 
 function inisial(nama: string): string {
   const bagian = nama.trim().split(/\s+/);
@@ -192,10 +192,10 @@ function ModalFormGuru({
 
       <form
         onSubmit={submit}
-        className="lapis relative z-10 max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-card bg-white p-5 [--edge:#bba8f2] sm:p-7"
+        className="lapis relative z-10 max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-card bg-white p-5 sm:p-7"
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 id="modal-guru-judul" className="font-display text-xl font-bold text-ink sm:text-2xl">
+          <h2 id="modal-guru-judul" className="font-display text-xl font-semibold text-ink sm:text-2xl">
             {isUbah ? "Ubah Data Profil Guru" : "Tambah Profil Guru Baru"}
           </h2>
           <button
@@ -252,7 +252,7 @@ function ModalFormGuru({
               </label>
               <div className="mt-1.5 flex gap-1.5">
                 <div className="relative min-w-0 flex-1">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 select-none text-sm font-bold text-muted">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 select-none text-sm font-semibold text-muted">
                     @
                   </span>
                   <input
@@ -269,7 +269,7 @@ function ModalFormGuru({
                   <button
                     type="button"
                     onClick={() => void salinTeks("ig", urlInstagram(instagram) || instagram)}
-                    className="shrink-0 cursor-pointer rounded-panel bg-lilac px-3 text-xs font-bold text-ink hover:bg-lemon"
+                    className="shrink-0 cursor-pointer rounded-panel bg-lilac px-3 text-xs font-semibold text-ink hover:bg-lemon"
                   >
                     {tersalin === "ig" ? "Tersalin" : "Salin"}
                   </button>
@@ -295,7 +295,7 @@ function ModalFormGuru({
                   <button
                     type="button"
                     onClick={() => void salinTeks("email", email)}
-                    className="shrink-0 cursor-pointer rounded-panel bg-lilac px-3 text-xs font-bold text-ink hover:bg-lemon"
+                    className="shrink-0 cursor-pointer rounded-panel bg-lilac px-3 text-xs font-semibold text-ink hover:bg-lemon"
                   >
                     {tersalin === "email" ? "Tersalin" : "Salin"}
                   </button>
@@ -313,7 +313,7 @@ function ModalFormGuru({
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
-                    className="cursor-pointer text-[11px] font-bold text-violet hover:underline"
+                    className="cursor-pointer text-[11px] font-semibold text-violet hover:underline"
                   >
                     Ganti file foto
                   </button>
@@ -326,7 +326,7 @@ function ModalFormGuru({
                       });
                       setCropState(null);
                     }}
-                    className="cursor-pointer text-[11px] font-bold text-[#b4235a] hover:underline"
+                    className="cursor-pointer text-[11px] font-semibold text-[#b4235a] hover:underline"
                   >
                     Batalkan pilih
                   </button>
@@ -382,10 +382,10 @@ function ModalFormGuru({
                       <img
                         src={previewTersimpan}
                         alt={nama || "Foto profil guru"}
-                        className="h-20 w-22 shrink-0 rounded-2xl bg-[#f7f7fb] object-cover object-[50%_32%] ring-2 ring-white"
+                        className="h-20 w-22 shrink-0 rounded-card bg-[#f7f7fb] object-cover object-[50%_32%] ring-2 ring-white"
                       />
                       <div className="min-w-0 text-left">
-                        <p className="text-xs font-bold text-ok">Foto Profil Aktif</p>
+                        <p className="text-xs font-semibold text-ok">Foto Profil Aktif</p>
                         <p className="mt-0.5 text-[11px] text-muted">Klik atau tarik foto baru ke sini untuk mengganti</p>
                       </div>
                     </>
@@ -405,7 +405,7 @@ function ModalFormGuru({
                         <path d="M8.5 10.5L12 7l3.5 3.5" />
                         <path d="M20 16.5A4.5 4.5 0 0 0 17.5 8h-1.2A7 7 0 1 0 4 14.9" />
                       </svg>
-                      <p className="mt-1 text-xs font-bold text-ink">
+                      <p className="mt-1 text-xs font-semibold text-ink">
                         {isUbah ? "Klik atau Tarik file foto ke sini" : "Klik atau Tarik 1 / beberapa foto staff ke sini"}
                       </p>
                       <p className="mt-0.5 text-[11px] text-muted">
@@ -423,14 +423,14 @@ function ModalFormGuru({
                         setCropSumber({ src: previewTersimpan, namaFile: nama || "foto-guru", objekLokal: false });
                         setCropState(null);
                       }}
-                      className="cursor-pointer rounded-full bg-lilac px-3 py-1 text-[11px] font-bold text-violet hover:bg-lemon hover:text-ink"
+                      className="cursor-pointer rounded-full bg-lilac px-3 py-1 text-[11px] font-semibold text-violet hover:bg-lemon hover:text-ink"
                     >
                       Crop / Atur posisi foto ini
                     </button>
                     <button
                       type="button"
                       onClick={() => setHapusFoto(true)}
-                      className="cursor-pointer text-[11px] font-bold text-[#b4235a] hover:underline"
+                      className="cursor-pointer text-[11px] font-semibold text-[#b4235a] hover:underline"
                     >
                       Hapus foto
                     </button>
@@ -442,7 +442,7 @@ function ModalFormGuru({
         </div>
 
         {errLokal && (
-          <p className="mt-4 rounded-panel bg-pink px-4 py-2.5 text-sm font-bold text-[#b4235a]" role="alert">
+          <p className="mt-4 rounded-panel bg-pink px-4 py-2.5 text-sm font-semibold text-[#b4235a]" role="alert">
             {errLokal}
           </p>
         )}
@@ -455,14 +455,14 @@ function ModalFormGuru({
                   type="button"
                   disabled={busy}
                   onClick={() => void onHapus(guruAwal.id)}
-                  className="cursor-pointer rounded-full bg-[#b4235a] px-3.5 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                  className="cursor-pointer rounded-full bg-[#b4235a] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
                 >
                   Ya, hapus
                 </button>
                 <button
                   type="button"
                   onClick={() => setKonfirmHapus(false)}
-                  className="cursor-pointer rounded-full bg-lilac-soft px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon"
+                  className="cursor-pointer rounded-full bg-lilac-soft px-3.5 py-2 text-xs font-semibold text-ink hover:bg-lemon"
                 >
                   Batal
                 </button>
@@ -472,7 +472,7 @@ function ModalFormGuru({
                 type="button"
                 disabled={busy}
                 onClick={() => setKonfirmHapus(true)}
-                className="cursor-pointer rounded-full px-3.5 py-2 text-xs font-bold text-muted transition-colors hover:bg-pink/60 hover:text-[#b4235a]"
+                className="cursor-pointer rounded-full px-3.5 py-2 text-xs font-semibold text-muted transition-colors hover:bg-pink/60 hover:text-[#b4235a]"
               >
                 Hapus guru
               </button>
@@ -496,7 +496,7 @@ function ModalFormGuru({
                 type="button"
                 disabled={busy}
                 onClick={() => banyakFileRef.current?.click()}
-                className="chunky cursor-pointer rounded-full bg-lemon px-4 py-2 text-xs font-bold text-ink [--edge:#cfa91c] hover:bg-paper disabled:opacity-50 sm:text-sm"
+                className="cursor-pointer rounded-full bg-lemon px-4 py-2 text-xs font-semibold text-ink hover:bg-paper disabled:opacity-50 sm:text-sm"
               >
                 + Upload Banyak Foto
               </button>
@@ -510,7 +510,7 @@ function ModalFormGuru({
               type="button"
               disabled={busy}
               onClick={onTutup}
-              className="cursor-pointer rounded-full bg-lilac-soft px-5 py-2.5 text-sm font-bold text-ink hover:bg-lemon disabled:opacity-50"
+              className="cursor-pointer rounded-full bg-lilac-soft px-5 py-2.5 text-sm font-semibold text-ink hover:bg-lemon disabled:opacity-50"
             >
               Kembali
             </button>
@@ -678,10 +678,10 @@ function ModalBatchGuru({
     >
       <button type="button" aria-label="Tutup jendela" disabled={sibuk} onClick={onTutup} className="fixed inset-0" />
 
-      <div className="lapis relative z-10 max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-card bg-white p-5 [--edge:#bba8f2] sm:p-7">
+      <div className="lapis relative z-10 max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-card bg-white p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="modal-batch-guru" className="font-display text-xl font-bold text-ink sm:text-2xl">
+            <h2 id="modal-batch-guru" className="font-display text-xl font-semibold text-ink sm:text-2xl">
               Upload &amp; Sesuaikan Beberapa Foto Staff ({antrean.length})
             </h2>
             <p className="mt-1 text-xs text-muted">
@@ -717,13 +717,13 @@ function ModalBatchGuru({
           {/* Daftar antrean file foto */}
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-ink">Antrean foto ({antrean.length}/{sisaSlot})</span>
+              <span className="text-xs font-semibold text-ink">Antrean foto ({antrean.length}/{sisaSlot})</span>
               {antrean.length < sisaSlot && (
                 <button
                   type="button"
                   disabled={sibuk}
                   onClick={() => fileRef.current?.click()}
-                  className="cursor-pointer rounded-full bg-lilac px-2.5 py-1 text-[11px] font-bold text-violet hover:bg-lemon hover:text-ink"
+                  className="cursor-pointer rounded-full bg-lilac px-2.5 py-1 text-[11px] font-semibold text-violet hover:bg-lemon hover:text-ink"
                 >
                   + Tambah file
                 </button>
@@ -736,7 +736,7 @@ function ModalBatchGuru({
                 onClick={() => fileRef.current?.click()}
                 className="flex w-full cursor-pointer flex-col items-center justify-center rounded-panel border-2 border-dashed border-violet/35 bg-lilac-soft/50 p-6 text-center hover:border-violet hover:bg-lilac-soft"
               >
-                <span className="text-xs font-bold text-ink">Klik untuk pilih beberapa foto</span>
+                <span className="text-xs font-semibold text-ink">Klik untuk pilih beberapa foto</span>
                 <span className="mt-1 text-[11px] text-muted">JPG, PNG, WebP, AVIF, GIF, BMP</span>
               </button>
             ) : (
@@ -760,7 +760,7 @@ function ModalBatchGuru({
                           className="h-10 w-11 shrink-0 rounded-lg bg-white object-cover"
                         />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-bold">
+                          <p className="truncate text-xs font-semibold">
                             #{idx + 1} {it.nama || "Tanpa nama"}
                           </p>
                           <p className={`text-[10px] ${dipilih ? "text-white/80" : "text-muted"}`}>
@@ -773,7 +773,7 @@ function ModalBatchGuru({
                         disabled={sibuk}
                         onClick={() => hapusItem(it.id)}
                         aria-label={`Hapus ${it.nama} dari antrean`}
-                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-lilac-soft text-xs font-bold text-muted hover:bg-pink hover:text-[#b4235a] disabled:opacity-40"
+                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-lilac-soft text-xs font-semibold text-muted hover:bg-pink hover:text-[#b4235a] disabled:opacity-40"
                       >
                         ×
                       </button>
@@ -827,7 +827,7 @@ function ModalBatchGuru({
                     Nama Instagram (opsional)
                   </label>
                   <div className="relative mt-1.5">
-                    <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 select-none text-sm font-bold text-muted">
+                    <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 select-none text-sm font-semibold text-muted">
                       @
                     </span>
                     <input
@@ -865,7 +865,7 @@ function ModalBatchGuru({
         </div>
 
         {error && (
-          <p className="mt-4 rounded-panel bg-pink px-4 py-2.5 text-sm font-bold text-[#b4235a]" role="alert">
+          <p className="mt-4 rounded-panel bg-pink px-4 py-2.5 text-sm font-semibold text-[#b4235a]" role="alert">
             {error}
           </p>
         )}
@@ -875,7 +875,7 @@ function ModalBatchGuru({
             type="button"
             disabled={sibuk}
             onClick={onTutup}
-            className="cursor-pointer rounded-full bg-lilac-soft px-5 py-2.5 text-sm font-bold text-ink hover:bg-lemon disabled:opacity-50"
+            className="cursor-pointer rounded-full bg-lilac-soft px-5 py-2.5 text-sm font-semibold text-ink hover:bg-lemon disabled:opacity-50"
           >
             Kembali
           </button>
@@ -991,7 +991,7 @@ export default function GuruEditor({ konten, onChange, onTidakSah }: Props) {
     <div className="space-y-5">
       <section className={kartu}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-xl font-bold text-ink">Profil Guru &amp; Staff</h2>
+          <h2 className="font-display text-xl font-semibold text-ink">Profil Guru &amp; Staff</h2>
 
           <button
             type="button"
@@ -1013,15 +1013,15 @@ export default function GuruEditor({ konten, onChange, onTidakSah }: Props) {
         </p>
 
         {error && (
-          <p className="mt-4 rounded-panel bg-pink px-4 py-2.5 text-sm font-bold text-[#b4235a]" role="alert">
+          <p className="mt-4 rounded-panel bg-pink px-4 py-2.5 text-sm font-semibold text-[#b4235a]" role="alert">
             {error}
           </p>
         )}
-        {ok && <p className="mt-4 rounded-panel bg-mint px-4 py-2.5 text-sm font-bold text-ok">{ok}</p>}
+        {ok && <p className="mt-4 rounded-panel bg-mint px-4 py-2.5 text-sm font-semibold text-ok">{ok}</p>}
 
         {konten.guru.length === 0 ? (
           <div className="mt-5 rounded-panel bg-lilac-soft/75 p-8 text-center">
-            <p className="font-display text-lg font-bold text-ink">Belum ada profil guru</p>
+            <p className="font-display text-lg font-semibold text-ink">Belum ada profil guru</p>
             <p className="mt-1 text-sm text-muted">
               Klik <strong>+ Tambah Guru</strong> atau <strong>+ Upload Banyak Foto</strong> di kanan atas untuk menambahkan pengajar.
             </p>
@@ -1050,29 +1050,29 @@ export default function GuruEditor({ konten, onChange, onTidakSah }: Props) {
                           className="h-full w-full object-cover object-[50%_32%] transition-transform duration-200 group-hover:scale-[1.03]"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-pink/75 font-display text-4xl font-bold text-violet">
+                        <div className="flex h-full w-full items-center justify-center bg-pink/75 font-display text-4xl font-semibold text-violet">
                           {inisial(g.nama)}
                         </div>
                       )}
-                      <span className="absolute left-2.5 top-2.5 rounded-full bg-ink/80 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                      <span className="absolute left-2.5 top-2.5 rounded-full bg-ink/80 px-2.5 py-0.5 text-[11px] font-semibold text-white">
                         #{i + 1}
                       </span>
                     </div>
 
                     <div className="flex flex-1 flex-col justify-center p-4 text-center">
-                      <p className="font-display text-base font-bold leading-snug text-ink">{g.nama}</p>
+                      <p className="font-display text-base font-semibold leading-snug text-ink">{g.nama}</p>
                       <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
                         {deskripsi || "Klik untuk tambah deskripsi guru"}
                       </p>
                       {(g.instagram || g.email) && (
                         <div className="mt-2.5 flex items-center justify-center gap-2 text-muted">
                           {g.instagram && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-pink/70 px-2 py-0.5 text-[10px] font-bold text-[#b4235a]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-pink/70 px-2 py-0.5 text-[10px] font-semibold text-[#b4235a]">
                               IG
                             </span>
                           )}
                           {g.email && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-lilac px-2 py-0.5 text-[10px] font-bold text-violet">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-lilac px-2 py-0.5 text-[10px] font-semibold text-violet">
                               Email
                             </span>
                           )}

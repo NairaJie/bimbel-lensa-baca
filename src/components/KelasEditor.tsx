@@ -154,13 +154,13 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBukaSi
       <div className={kartu}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="font-display text-lg font-bold text-ink md:text-xl">Isi kelas per pengajar dan sesi</p>
+            <p className="font-display text-lg font-semibold text-ink md:text-xl">Isi kelas per pengajar dan sesi</p>
             <p className="mt-0.5 text-xs text-muted md:text-sm">
               {daftar === null ? "Memuat..." : `${total} anak aktif dari ${kapasitasTotal} kursi.`} Data anak diambil dari Data Siswa.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={() => onBukaSiswa(null)}>
+            <button type="button" className={`${tombolKecil}`} onClick={() => onBukaSiswa(null)}>
               + Tambah anak di Data Siswa
             </button>
             <button type="button" disabled={sibuk || !daftar} className={tombolUtamaKecil} onClick={() => void unduhJadwal()}>
@@ -174,7 +174,7 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBukaSi
           {onAturSesi && (
             <>
               {" "}Mengubah jam, nama, atau kapasitas sesi:{" "}
-              <button type="button" onClick={() => onAturSesi(pengajar)} className="cursor-pointer font-bold text-violet underline">
+              <button type="button" onClick={() => onAturSesi(pengajar)} className="cursor-pointer font-semibold text-violet underline">
                 ⚙ Pengaturan › Pengajar &amp; Jadwal
               </button>
               .
@@ -216,13 +216,13 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBukaSi
             <section key={s.id} className={kartu}>
               <header className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-display text-base font-bold text-ink">{s.kelas}</p>
+                  <p className="font-display text-base font-semibold text-ink">{s.kelas}</p>
                   <p className="text-xs font-medium text-muted">
                     {jam(s)}
                     {s.usia && ` · ${s.usia}`}
                   </p>
                 </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-bold ${penuh ? "bg-lilac text-muted" : "bg-mint text-ok"}`}>
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${penuh ? "bg-lilac text-muted" : "bg-mint text-ok"}`}>
                   {anak.length}/{s.kapasitas}
                   {penuh ? " penuh" : ""}
                 </span>
@@ -231,11 +231,11 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBukaSi
                 {anak.map((x, i) => (
                   <li key={x.id} className="rounded-xl bg-lilac-soft/60 px-2.5 py-1.5">
                     <div className="flex items-center gap-2">
-                      <span className="w-5 shrink-0 text-right text-xs font-bold text-muted">{i + 1}.</span>
+                      <span className="w-5 shrink-0 text-right text-xs font-semibold text-muted">{i + 1}.</span>
                       <button
                         type="button"
                         onClick={() => onBukaSiswa(x.id)}
-                        className="min-w-0 flex-1 cursor-pointer truncate text-left text-sm font-bold text-ink hover:text-violet"
+                        className="min-w-0 flex-1 cursor-pointer truncate text-left text-sm font-semibold text-ink hover:text-violet"
                         title="Buka di Data Siswa"
                       >
                         {x.namaAnak}
@@ -273,7 +273,7 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBukaSi
                     </div>
                     {nonaktifId === x.id && (
                       <div className="mt-2 space-y-1.5 rounded-xl border-2 border-pink bg-white p-2.5 pl-3" role="alertdialog" aria-label={`Nonaktifkan ${x.namaAnak}`}>
-                        <p className="text-xs font-bold text-ink">Nonaktifkan {x.namaAnak}?</p>
+                        <p className="text-xs font-semibold text-ink">Nonaktifkan {x.namaAnak}?</p>
                         <p className="text-[11px] leading-snug text-muted">
                           Anak keluar dari kelas ini dan kursinya terbuka. Data, rapot, dan akun orang tua tetap tersimpan; bisa diaktifkan lagi di Data Siswa.
                         </p>
@@ -286,10 +286,10 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBukaSi
                           aria-label="Alasan nonaktif"
                         />
                         <div className="flex flex-wrap gap-1.5">
-                          <button type="button" disabled={sibuk || !alasan.trim()} className={`${tombolKecil} !bg-pink !py-1.5 disabled:opacity-50`} onClick={() => void nonaktifkan(x)}>
+                          <button type="button" disabled={sibuk || !alasan.trim()} className={`${tombolKecil} !text-[#b4235a] hover:!bg-pink !py-1.5 disabled:opacity-50`} onClick={() => void nonaktifkan(x)}>
                             Ya, nonaktifkan
                           </button>
-                          <button type="button" className={`${tombolKecil} !bg-lilac-soft !py-1.5`} onClick={() => setNonaktifId(null)}>
+                          <button type="button" className={`${tombolKecil} !py-1.5`} onClick={() => setNonaktifId(null)}>
                             Batal
                           </button>
                         </div>
@@ -317,7 +317,7 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBukaSi
                         <button type="button" disabled={sibuk || sesiTujuan === x.sesiId} className={`${tombolUtamaKecil} !py-1.5`} onClick={() => void pindah(x)}>
                           Pindahkan
                         </button>
-                        <button type="button" className={`${tombolKecil} !bg-white !py-1.5`} onClick={() => setPindahId(null)}>
+                        <button type="button" className={`${tombolKecil} !py-1.5`} onClick={() => setPindahId(null)}>
                           Batal
                         </button>
                       </div>

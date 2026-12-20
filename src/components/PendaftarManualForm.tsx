@@ -24,7 +24,7 @@ type Props = {
 
 const input =
   "mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/65 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet";
-const label = "block text-xs font-bold text-muted";
+const label = "block text-xs font-semibold text-muted";
 
 // Formulir input manual oleh admin. Kolomnya sama dengan formulir pendaftaran online.
 export default function PendaftarManualForm({ jadwal, onSukses, onTutup, onTidakSah }: Props) {
@@ -92,11 +92,11 @@ export default function PendaftarManualForm({ jadwal, onSukses, onTutup, onTidak
       <form
         onSubmit={kirim}
         noValidate
-        className="lapis relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-card rounded-b-none bg-white p-5 [--edge:#bba8f2] sm:max-w-2xl sm:rounded-card sm:p-7"
+        className="lapis relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-card rounded-b-none bg-white p-5 sm:max-w-2xl sm:rounded-card sm:p-7"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 id="judul-manual" className="font-display text-2xl font-bold text-ink">
+            <h2 id="judul-manual" className="font-display text-2xl font-semibold text-ink">
               Tambah pendaftar manual
             </h2>
             <p className="mt-1 text-sm text-muted">
@@ -139,7 +139,7 @@ export default function PendaftarManualForm({ jadwal, onSukses, onTutup, onTidak
               {HUBUNGAN.map((h) => (
                 <label
                   key={h}
-                  className={`cursor-pointer rounded-full px-4 py-2 text-sm font-bold ${
+                  className={`cursor-pointer rounded-full px-4 py-2 text-sm font-semibold ${
                     f.hubungan === h ? "bg-violet text-white" : "bg-lilac-soft text-ink hover:bg-lemon"
                   } has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink`}
                 >
@@ -206,7 +206,7 @@ export default function PendaftarManualForm({ jadwal, onSukses, onTutup, onTidak
         </label>
 
         {error && (
-          <p className="mt-4 rounded-panel bg-pink/70 px-4 py-3 text-sm font-bold text-[#b4235a]" role="alert">
+          <p className="mt-4 rounded-panel bg-pink/70 px-4 py-3 text-sm font-semibold text-[#b4235a]" role="alert">
             {error}
           </p>
         )}
@@ -218,7 +218,7 @@ export default function PendaftarManualForm({ jadwal, onSukses, onTutup, onTidak
           <button
             type="button"
             onClick={onTutup}
-            className="cursor-pointer rounded-full bg-lilac px-6 py-2.5 text-sm font-bold text-ink hover:bg-lemon"
+            className="cursor-pointer rounded-full bg-lilac px-6 py-2.5 text-sm font-semibold text-ink hover:bg-lemon"
           >
             Batal
           </button>

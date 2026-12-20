@@ -171,7 +171,7 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
   if (periodeList && periodeList.length === 0) {
     return (
       <div className={`${kartu} text-center`}>
-        <p className="font-display text-lg font-bold text-ink">Belum ada periode rapot</p>
+        <p className="font-display text-lg font-semibold text-ink">Belum ada periode rapot</p>
         <p className="mt-1 text-sm text-muted">
           {admin ? "Buat periode pertama di Pengaturan › Rapot." : "Minta Master membuat periode rapot terlebih dahulu."}
         </p>
@@ -185,7 +185,7 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
     <div className="space-y-4">
       <div className={`${kartu} space-y-3`}>
         <div className="grid gap-2 md:grid-cols-[14rem_12rem_minmax(0,1fr)]">
-          <select value={periodeId} onChange={(e) => setPeriodeId(e.target.value)} className={`${inputIsi} !mt-0 font-bold`} aria-label="Periode">
+          <select value={periodeId} onChange={(e) => setPeriodeId(e.target.value)} className={`${inputIsi} !mt-0 font-semibold`} aria-label="Periode">
             {(periodeList ?? []).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.nama}
@@ -216,17 +216,17 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
         </div>
 
         {periode?.ditutup && (
-          <p className="rounded-xl bg-lilac px-3 py-2 text-xs font-bold text-ink">
+          <p className="rounded-xl bg-lilac px-3 py-2 text-xs font-semibold text-ink">
             Periode ini sudah ditutup. {admin ? "Sebagai Master, Anda masih bisa mengoreksi." : "Rapot hanya bisa dilihat."}
           </p>
         )}
 
         {/* Progres (UC-R09) */}
         <div>
-          <div className="flex h-2.5 overflow-hidden rounded-full bg-lilac-soft">
-            <div className="bg-ok" style={{ width: `${(hitung.terbit / totalKelas) * 100}%` }} />
-            <div className="bg-[#e7c33f]" style={{ width: `${(hitung.draf / totalKelas) * 100}%` }} />
-            <div className="bg-lilac" style={{ width: `${(hitung.dilewati / totalKelas) * 100}%` }} />
+          <div className="flex h-2 overflow-hidden rounded-full bg-lilac">
+            <div className="bg-violet" style={{ width: `${(hitung.terbit / totalKelas) * 100}%` }} />
+            <div className="bg-violet/35" style={{ width: `${(hitung.draf / totalKelas) * 100}%` }} />
+            <div className="bg-muted/30" style={{ width: `${(hitung.dilewati / totalKelas) * 100}%` }} />
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <TabPil
@@ -245,7 +245,7 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
                   periodeId={periodeId}
                   sesiId={filterSesi}
                   namaBerkas={`rapot-${filterSesi}-${periode.nama.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.pdf`}
-                  className={`${tombolKecil} !bg-lilac-soft`}
+                  className={`${tombolKecil}`}
                 />
               )}
               <button type="button" disabled={sibuk || siapTerbit === 0} onClick={() => void terbitMassal()} className={tombolUtamaKecil}>
@@ -280,7 +280,7 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
           ]}
         />
         {mode === "grid" && filterSesi && (
-          <span className="flex items-center gap-1.5 rounded-full bg-lilac-soft py-1 pl-3 pr-1 text-xs font-bold text-ink">
+          <span className="flex items-center gap-1.5 rounded-full bg-lilac-soft py-1 pl-3 pr-1 text-xs font-semibold text-ink">
             {labelSesi(filterSesi)}
             <button
               type="button"
@@ -305,7 +305,7 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
           />
         ) : (
           <div className={kartu}>
-            <p className="font-display text-lg font-bold text-ink">Pilih sesi yang mau dinilai</p>
+            <p className="font-display text-lg font-semibold text-ink">Pilih sesi yang mau dinilai</p>
             <p className="mb-3 text-xs text-muted">Grid menampilkan semua anak di satu sesi sekaligus. Klik salah satu sesi.</p>
             {sesiBerisi.length === 0 ? (
               <p className="text-sm text-muted">Belum ada anak di sesi mana pun untuk saringan ini.</p>
@@ -322,12 +322,12 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
                       className="flex cursor-pointer items-center justify-between gap-3 rounded-panel bg-lilac-soft/70 px-3.5 py-3 text-left hover:bg-lemon"
                     >
                       <span className="min-w-0">
-                        <span className="block truncate text-sm font-bold text-ink">{x.kelas}</span>
+                        <span className="block truncate text-sm font-semibold text-ink">{x.kelas}</span>
                         <span className="block text-xs text-muted">
                           {x.pengajar} · {x.mulai}–{x.selesai}
                         </span>
                       </span>
-                      <span className="shrink-0 text-right text-xs font-bold">
+                      <span className="shrink-0 text-right text-xs font-semibold">
                         <span className="block text-ink">{anak.length} anak</span>
                         <span className={draf ? "text-[#a87a00]" : "text-ok"}>{draf ? `${draf} belum terbit` : "semua terbit"}</span>
                       </span>
@@ -367,7 +367,7 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
                 return (
                   <tr key={b.siswaId} onClick={() => setBukaSiswa(b.siswaId)} className="cursor-pointer border-t border-lilac/60 hover:bg-lilac-soft">
                     <td className="px-3 py-2.5">
-                      <p className="font-bold text-ink">{b.namaAnak}</p>
+                      <p className="font-semibold text-ink">{b.namaAnak}</p>
                       <p className="text-xs text-muted">
                         {b.namaOrtu || "-"}
                         {b.statusSiswa !== "aktif" && <> · {b.statusSiswa}</>}
@@ -375,7 +375,7 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
                     </td>
                     <td className="px-3 py-2.5 text-xs text-ink">{labelSesi(b.sesiId)}</td>
                     <td className="px-3 py-2.5">
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${WARNA_STATUS[st]}`}>{LABEL_STATUS[st]}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${WARNA_STATUS[st]}`}>{LABEL_STATUS[st]}</span>
                       {b.diperbaruiSetelahTerbit && <span className="mt-1 block text-[11px] text-muted">Diperbarui {waktu(b.diperbaruiSetelahTerbit)}</span>}
                     </td>
                     <td className="px-3 py-2.5 text-xs text-ink">
@@ -391,7 +391,7 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
                     <td className="px-3 py-2.5 text-xs">
                       {b.status === "terbit" ? (
                         b.dilihatOrtuPada ? (
-                          <span className="font-bold text-ok">Dilihat {waktu(b.dilihatOrtuPada)}</span>
+                          <span className="font-semibold text-ok">Dilihat {waktu(b.dilihatOrtuPada)}</span>
                         ) : (
                           <span className="text-muted">Belum dilihat</span>
                         )
@@ -402,7 +402,7 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
                         (b.waDikirimPada ? (
                           <span className="block text-[11px] text-muted">WA {waktu(b.waDikirimPada)}</span>
                         ) : (
-                          <span className="block text-[11px] font-bold text-[#b4235a]">Belum dikabari</span>
+                          <span className="block text-[11px] font-semibold text-[#b4235a]">Belum dikabari</span>
                         ))}
                     </td>
                     <td className="px-3 py-2.5 text-right">
@@ -452,9 +452,9 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
 // ---------------------------------------------------------------------------------------------------------------
 
 const PILIHAN: { v: StatusNilai; label: string; aktif: string }[] = [
-  { v: "tercapai", label: "Tercapai", aktif: "bg-ok text-white shadow-[0_3px_0_0_#1f7a4f]" },
-  { v: "belum_tercapai", label: "Belum", aktif: "bg-[#e7c33f] text-ink shadow-[0_3px_0_0_#b8961c]" },
-  { v: "belum_dinilai", label: "–", aktif: "bg-muted text-white shadow-[0_3px_0_0_#4b4470]" },
+  { v: "tercapai", label: "Tercapai", aktif: "bg-ok text-white" },
+  { v: "belum_tercapai", label: "Belum", aktif: "bg-[#e7c33f] text-ink" },
+  { v: "belum_dinilai", label: "–", aktif: "bg-muted text-white" },
 ];
 
 function PanelRapot({
@@ -668,7 +668,7 @@ function PanelRapot({
             <span>{rapot.periode.nama}</span>
             <span>·</span>
             <span>{labelSesi(rapot.siswa.sesiId)}</span>
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${WARNA_STATUS[rapot.status]}`}>{LABEL_STATUS[rapot.status]}</span>
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${WARNA_STATUS[rapot.status]}`}>{LABEL_STATUS[rapot.status]}</span>
           </span>
         )
       }
@@ -677,7 +677,7 @@ function PanelRapot({
         galat ? <p className={pesanGalat}>{galat}</p> : <p className="py-10 text-center text-sm text-muted">Memuat rapot...</p>
       ) : pratinjau && snapshot ? (
         <div className="space-y-3">
-          <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={() => setPratinjau(false)}>
+          <button type="button" className={`${tombolKecil}`} onClick={() => setPratinjau(false)}>
             ‹ Kembali ke penilaian
           </button>
           <div className="rounded-card border border-lilac">
@@ -692,7 +692,7 @@ function PanelRapot({
               {rapot.diperbaruiSetelahTerbit && <> · diperbarui {waktu(rapot.diperbaruiSetelahTerbit)}</>} ·{" "}
               {rapot.dilihatOrtuPada ? <b className="text-ok">dilihat orang tua {waktu(rapot.dilihatOrtuPada)}</b> : "belum dilihat orang tua"}
               {snapshot && (
-                <button type="button" className="ml-2 font-bold text-violet underline" onClick={() => setPratinjau(true)}>
+                <button type="button" className="ml-2 font-semibold text-violet underline" onClick={() => setPratinjau(true)}>
                   Lihat seperti orang tua
                 </button>
               )}
@@ -718,7 +718,7 @@ function PanelRapot({
               )}
             </div>
           )}
-          {rapot.alasanTerkunci && <p className="rounded-xl bg-lilac px-3 py-2 text-xs font-bold text-ink">{rapot.alasanTerkunci}</p>}
+          {rapot.alasanTerkunci && <p className="rounded-xl bg-lilac px-3 py-2 text-xs font-semibold text-ink">{rapot.alasanTerkunci}</p>}
 
           {ringkas && (
             <p className="text-xs text-muted">
@@ -731,15 +731,15 @@ function PanelRapot({
             {rapot.nilai.map((n, i) => {
               const v = nilai[n.indikatorId] ?? n.status;
               return (
-                <li key={n.indikatorId} className="rounded-2xl border border-lilac/80 p-3">
+                <li key={n.indikatorId} className="rounded-card border border-lilac/80 p-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-bold leading-snug text-ink">
+                      <p className="text-sm font-semibold leading-snug text-ink">
                         <span className="mr-1 text-muted">{i + 1}.</span>
                         {n.judul}
                       </p>
                       {n.rincian && <p className="text-xs leading-snug text-muted">{n.rincian}</p>}
-                      {n.statusLalu === "tercapai" && <p className="mt-0.5 text-[11px] font-bold text-ok">Sudah tercapai di periode lalu</p>}
+                      {n.statusLalu === "tercapai" && <p className="mt-0.5 text-[11px] font-semibold text-ok">Sudah tercapai di periode lalu</p>}
                     </div>
                     <div className="flex shrink-0 gap-1" role="radiogroup" aria-label={n.judul}>
                       {PILIHAN.map((p) => (
@@ -751,7 +751,7 @@ function PanelRapot({
                           disabled={!bolehUbah || sibuk}
                           onClick={() => pilihNilai(n.indikatorId, p.v, n.statusLalu, n.judul)}
                           title={LABEL_NILAI[p.v]}
-                          className={`min-w-11 cursor-pointer rounded-xl px-3 py-2 text-xs font-bold transition-colors disabled:cursor-default ${
+                          className={`min-w-11 cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold transition-colors disabled:cursor-default ${
                             v === p.v ? p.aktif : "bg-lilac-soft text-muted hover:bg-lilac"
                           } ${!bolehUbah && v !== p.v ? "opacity-40" : ""}`}
                         >
@@ -765,7 +765,7 @@ function PanelRapot({
             })}
           </ol>
 
-          <label className="block text-xs font-bold text-ink">
+          <label className="block text-xs font-semibold text-ink">
             Catatan guru untuk orang tua
             <textarea
               className={`${inputIsi} min-h-24`}
@@ -779,16 +779,16 @@ function PanelRapot({
           </label>
 
           {tarik !== null && (
-            <div className="space-y-2 rounded-2xl bg-pink/50 p-3">
-              <label className="block text-xs font-bold text-ink">
+            <div className="space-y-2 rounded-card bg-pink/50 p-3">
+              <label className="block text-xs font-semibold text-ink">
                 Alasan menarik rapot (wajib, tercatat di log)
                 <input className={inputIsi} value={tarik} maxLength={200} onChange={(e) => setTarik(e.target.value)} placeholder="Contoh: salah memasukkan nilai anak lain" autoFocus />
               </label>
               <div className="flex gap-2">
-                <button type="button" disabled={sibuk} className={`${tombolKecil} !bg-pink`} onClick={() => void kirimTarik()}>
+                <button type="button" disabled={sibuk} className={`${tombolKecil} !text-[#b4235a] hover:!bg-pink`} onClick={() => void kirimTarik()}>
                   Tarik kembali
                 </button>
-                <button type="button" className={`${tombolKecil} !bg-white`} onClick={() => setTarik(null)}>
+                <button type="button" className={`${tombolKecil}`} onClick={() => setTarik(null)}>
                   Batal
                 </button>
               </div>
@@ -820,24 +820,24 @@ function PanelRapot({
           <div className="sticky bottom-0 -mx-5 flex flex-wrap items-center justify-between gap-2 border-t border-lilac/70 bg-white px-5 py-3">
             <div className="flex flex-wrap gap-1.5">
               {rapot.status === "draf" && bolehUbah && (
-                <button type="button" disabled={sibuk} className={`${tombolKecil} !bg-lilac-soft`} onClick={() => void aksi("lewati")}>
+                <button type="button" disabled={sibuk} className={`${tombolKecil}`} onClick={() => void aksi("lewati")}>
                   Lewati periode ini
                 </button>
               )}
               {rapot.status === "dilewati" && rapot.alasanTerkunci && !rapot.periode.ditutup && (
-                <button type="button" disabled={sibuk} className={`${tombolKecil} !bg-lilac-soft`} onClick={() => void aksi("batal_lewati")}>
+                <button type="button" disabled={sibuk} className={`${tombolKecil}`} onClick={() => void aksi("batal_lewati")}>
                   Batalkan Lewati
                 </button>
               )}
               {rapot.status === "terbit" && bolehUbah && tarik === null && (
-                <button type="button" disabled={sibuk} className={`${tombolKecil} !bg-lilac-soft hover:!bg-pink`} onClick={() => setTarik("")}>
+                <button type="button" disabled={sibuk} className={`${tombolKecil} hover:!bg-pink`} onClick={() => setTarik("")}>
                   Tarik kembali
                 </button>
               )}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {bolehUbah && (rapot.status !== "terbit" || berubah) && (
-                <button type="button" disabled={sibuk || !berubah} className={`${tombolKecil} !bg-lilac-soft`} onClick={() => void simpan()}>
+                <button type="button" disabled={sibuk || !berubah} className={`${tombolKecil}`} onClick={() => void simpan()}>
                   {rapot.status === "terbit" ? "Simpan perubahan" : berubah ? "Simpan draf" : "Tersimpan"}
                 </button>
               )}

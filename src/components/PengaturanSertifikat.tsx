@@ -61,14 +61,14 @@ export default function PengaturanSertifikat({ onTidakSah: onTidakSahProp }: { o
     return galat ? (
       <p className={pesanGalat} role="alert">{galat}</p>
     ) : (
-      <div className="lapis h-40 animate-pulse rounded-card bg-white/70 [--edge:#d9ccff]" aria-label="Memuat pengaturan sertifikat" />
+      <div className="lapis h-40 animate-pulse rounded-card bg-white/70" aria-label="Memuat pengaturan sertifikat" />
     );
   }
 
   return (
     <section className={`${kartu} space-y-3`}>
-      <h2 className="font-display text-xl font-bold text-ink">Kalimat kelulusan</h2>
-      <label className="block text-xs font-bold text-ink">
+      <h2 className="font-display text-xl font-semibold text-ink">Kalimat kelulusan</h2>
+      <label className="block text-xs font-semibold text-ink">
         Tampil di sertifikat setelah nama anak
         <textarea value={teks} onChange={(e) => setTeks(e.target.value)} maxLength={300} rows={3} className={inputIsi} />
       </label>

@@ -52,10 +52,10 @@ export default function KotakAkunOrtu({ info, onTutup }: { info: InfoAkunOrtu; o
   }
 
   return (
-    <div className="lapis rounded-2xl bg-mint p-4 [--edge:#5fbf8f] md:p-5" role="status" aria-live="polite">
+    <div className="lapis rounded-card bg-white p-4 md:p-5" role="status" aria-live="polite">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-display text-lg font-bold text-ink">{judul}</p>
+          <p className="font-display text-lg font-semibold text-ink">{judul}</p>
           <p className="text-xs text-muted">Akun untuk orang tua {info.namaAnak}.</p>
         </div>
         <button type="button" onClick={onTutup} className={tombolKecil} aria-label="Tutup kotak akun">
@@ -64,13 +64,13 @@ export default function KotakAkunOrtu({ info, onTutup }: { info: InfoAkunOrtu; o
       </div>
       <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
         <div className="rounded-panel bg-white px-3 py-2">
-          <dt className="text-xs font-bold text-muted">Username</dt>
-          <dd className="font-mono text-base font-bold text-ink">{info.username}</dd>
+          <dt className="text-xs font-semibold text-muted">Username</dt>
+          <dd className="font-mono text-base font-semibold text-ink">{info.username}</dd>
         </div>
         {info.sandiSementara && (
           <div className="rounded-panel bg-white px-3 py-2">
-            <dt className="text-xs font-bold text-muted">Kata sandi sementara</dt>
-            <dd className="font-mono text-base font-bold text-ink">{info.sandiSementara}</dd>
+            <dt className="text-xs font-semibold text-muted">Kata sandi sementara</dt>
+            <dd className="font-mono text-base font-semibold text-ink">{info.sandiSementara}</dd>
           </div>
         )}
       </dl>
@@ -81,7 +81,7 @@ export default function KotakAkunOrtu({ info, onTutup }: { info: InfoAkunOrtu; o
         </p>
       )}
       {info.perluCekUsername && (
-        <p className="mt-2 rounded-panel bg-lemon px-3 py-2 text-xs font-bold text-ink">
+        <p className="mt-2 rounded-panel bg-lemon px-3 py-2 text-xs font-semibold text-ink">
           Tanggal lahir anak belum tercatat, jadi username memakai angka acak. Isi tanggal lahir di Data Siswa, lalu admin bisa
           mengganti username di Pengaturan › Akun Staf bila perlu.
         </p>
@@ -101,7 +101,7 @@ export default function KotakAkunOrtu({ info, onTutup }: { info: InfoAkunOrtu; o
               Kirim via WhatsApp
             </a>
           ) : (
-            <span className="text-xs font-bold text-[#b4235a]">Nomor WA belum ada. Isi nomor di Data Siswa dulu.</span>
+            <span className="text-xs font-semibold text-[#b4235a]">Nomor WA belum ada. Isi nomor di Data Siswa dulu.</span>
           )}
           <button type="button" onClick={() => void salin()} className={tombolKecil}>
             {disalin ? "Tersalin" : "Salin pesan"}

@@ -17,6 +17,25 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 21 Desember 2026 — Tahap 5c rombak UI admin: rapikan halaman
+- Hanya komponen khusus admin dan orang tua yang diubah (43 file); komponen yang dipakai landing page, /daftar, /cek-status,
+  dan /masuk tidak disentuh (`inputLembut` di `gayaAdmin.ts` tetap).
+- **Gaya dasar**: kelas `chunky` dan `[--edge]` dihapus, `font-bold` jadi `font-semibold`, sudut besar memakai `rounded-card`.
+  Konstanta `gayaAdmin.ts` (tombol kecil, tombol utama, kartu, isian) datar dengan garis tipis. `TombolIkon` bergaris tipis,
+  ditambah `IkonQr`. Override warna `!bg-lilac-soft`/`!bg-lemon` pada tombol kecil dihapus; tombol bahaya jadi teks merah.
+- **Beranda**: kartu angka tanpa titik warna (yang perlu tindakan berlatar ungu muda), daftar bergaris tipis, avatar satu warna,
+  judul bagian kecil huruf kapital.
+- **Pendaftaran**: toolbar bisa turun baris (kotak cari tidak tertutup lagi), Ekspor CSV dan QR jadi tombol ikon, WhatsApp di
+  tiap baris jadi ikon, label sumber abu, panel detail tanpa kotak berwarna.
+- **Absensi, Penilaian, SPP**: tab mode dan saringan memakai gaya segmen; bilah progres ungu; tombol nilai tanpa bayangan 3D.
+- **Dashboard orang tua**: sidebar dan header disamakan dengan admin (5b); badge ungu hanya untuk yang perlu tindakan
+  (rapot baru, konsultasi perlu dijawab, SPP telat).
+- **Sapuan**: baris jadwal sesi putih bergaris (abu bila penuh), kotak warna hijau/kuning dekoratif jadi bergaris tipis,
+  isian putih tanpa garis diberi garis tipis. Pesan galat/berhasil dan label status tetap berwarna (semantik).
+- Dicek di browser (Master): Beranda, Pendaftaran (dengan panel detail), Data Siswa (detail anak), Absensi, Penilaian, SPP,
+  Konsultasi, Pengaturan › Pengajar & Jadwal di 1280px; Pendaftaran di HP 360px tanpa geser ke samping.
+  Dashboard orang tua belum dilihat langsung (perlu login orang tua). Lint, tsc, build lolos.
+
 ### Log 21 Desember 2026 — Tahap 5b rombak UI admin: kerangka (sidebar, header, tab)
 - **Sidebar**: putih dengan garis kanan tipis; menu aktif latar ungu sangat muda + teks ungu (tanpa tepi 3D); label grup kecil;
   logo dan tombol tutup datar; kartu profil bergaris tipis, tombol keluar netral (merah saat hover).

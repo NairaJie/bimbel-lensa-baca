@@ -18,7 +18,7 @@ type Props = {
 };
 
 const inputKecil =
-  "w-full rounded-panel bg-white px-3 py-2 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-violet";
+  "w-full rounded-panel border border-garis bg-white px-3 py-2 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-violet";
 
 function keTime(jam: string): string {
   return jam.replace(".", ":");
@@ -84,9 +84,9 @@ function BarisSesi({
   }
 
   return (
-    <li className={`rounded-xl p-3 md:rounded-panel md:p-4 ${penuh ? "bg-lilac/60" : "bg-mint/70"}`}>
+    <li className={`rounded-panel border border-garis p-3 md:p-4 ${penuh ? "bg-lilac-soft" : "bg-white"}`}>
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-[8.5rem_8.5rem_1fr] md:gap-3">
-        <label className="block text-xs font-bold text-muted">
+        <label className="block text-xs font-semibold text-muted">
           Mulai
           <input
             type="time"
@@ -95,7 +95,7 @@ function BarisSesi({
             className={`${inputKecil} mt-1`}
           />
         </label>
-        <label className="block text-xs font-bold text-muted">
+        <label className="block text-xs font-semibold text-muted">
           Selesai
           <input
             type="time"
@@ -105,7 +105,7 @@ function BarisSesi({
           />
         </label>
         <div className="col-span-2 grid gap-2.5 sm:grid-cols-2 md:col-span-1 md:gap-3">
-          <label className="block text-xs font-bold text-muted">
+          <label className="block text-xs font-semibold text-muted">
             Nama sesi
             <input
               type="text"
@@ -115,7 +115,7 @@ function BarisSesi({
               className={`${inputKecil} mt-1`}
             />
           </label>
-          <label className="block text-xs font-bold text-muted">
+          <label className="block text-xs font-semibold text-muted">
             Keterangan usia
             <input
               type="text"
@@ -131,11 +131,11 @@ function BarisSesi({
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-muted">Kapasitas</span>
+            <span className="text-xs font-semibold text-muted">Kapasitas</span>
             <select
               value={draft.kapasitas}
               onChange={(e) => ubah("kapasitas", Number(e.target.value))}
-              className="rounded-panel bg-white px-2.5 py-1.5 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet"
+              className="rounded-panel border border-garis bg-white px-2.5 py-1.5 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-violet"
               aria-label="Kapasitas sesi"
             >
               {Array.from({ length: KAPASITAS_MAKS }, (_, i) => i + 1).map((n) => (
@@ -161,16 +161,16 @@ function BarisSesi({
               type="button"
               onClick={onLihatKelas}
               title="Anak aktif di sesi ini, dihitung otomatis dari Data Siswa."
-              className="cursor-pointer rounded-full bg-white px-3 py-1 text-xs font-bold text-violet hover:bg-lemon"
+              className="cursor-pointer rounded-full bg-white px-3 py-1 text-xs font-semibold text-violet hover:bg-lemon"
             >
               {anak} anak di kelas →
             </button>
-            <span className={`text-sm font-bold ${penuh ? "text-muted" : "text-ok"}`}>
+            <span className={`text-sm font-semibold ${penuh ? "text-muted" : "text-ok"}`}>
               {draft.tutup ? "Pendaftaran ditutup" : penuh ? "Penuh di website" : `${kosong} slot kosong di website`}
             </span>
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-muted">
+          <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-muted">
             <input
               type="checkbox"
               checked={Boolean(draft.tutup)}
@@ -184,7 +184,7 @@ function BarisSesi({
             <button
               type="button"
               onClick={() => onLihatTunggu(sesi.id)}
-              className="cursor-pointer rounded-full bg-lemon px-3 py-1 text-xs font-bold text-ink hover:bg-white"
+              className="cursor-pointer rounded-full bg-lemon px-3 py-1 text-xs font-semibold text-ink hover:bg-white"
             >
               {tunggu} daftar tunggu →
             </button>
@@ -198,14 +198,14 @@ function BarisSesi({
                 type="button"
                 disabled={menyimpan}
                 onClick={simpan}
-                className="chunky cursor-pointer rounded-full bg-violet px-4 py-2 text-xs font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:opacity-60"
+                className="cursor-pointer rounded-full bg-violet px-4 py-2 text-xs font-semibold text-white hover:bg-violet-dark disabled:opacity-60"
               >
                 {menyimpan ? "Menyimpan..." : "Simpan"}
               </button>
               <button
                 type="button"
                 onClick={() => setDraft(sesi)}
-                className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon"
+                className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-lemon"
               >
                 Batal
               </button>
@@ -217,14 +217,14 @@ function BarisSesi({
                 type="button"
                 disabled={menyimpan}
                 onClick={() => onHapus(sesi.id)}
-                className="cursor-pointer rounded-full bg-[#b4235a] px-3.5 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                className="cursor-pointer rounded-full bg-[#b4235a] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
               >
                 Ya, hapus sesi
               </button>
               <button
                 type="button"
                 onClick={() => setKonfirmasiHapus(false)}
-                className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon"
+                className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-lemon"
               >
                 Batal
               </button>
@@ -238,7 +238,7 @@ function BarisSesi({
       </div>
 
       {konfirmasiHapus && aktif > 0 && (
-        <p className="mt-2 text-xs font-bold text-[#b4235a]">
+        <p className="mt-2 text-xs font-semibold text-[#b4235a]">
           Ada {aktif} pendaftar aktif yang memilih sesi ini. Data mereka tetap ada, tetapi sesinya tidak akan muncul lagi di website.
         </p>
       )}
@@ -366,10 +366,10 @@ export default function JadwalEditor({
 
   return (
     <div className="space-y-3 md:space-y-5">
-      <div className="lapis rounded-2xl bg-white p-4 [--edge:#bba8f2] md:rounded-card md:p-5">
+      <div className="lapis rounded-card bg-white p-4 md:rounded-card md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-display text-lg font-bold text-ink md:text-xl">Jadwal &amp; slot sesi per pengajar</p>
-          <span className="rounded-full bg-lilac px-3 py-1 text-xs font-bold text-violet">
+          <p className="font-display text-lg font-semibold text-ink md:text-xl">Jadwal &amp; slot sesi per pengajar</p>
+          <span className="rounded-full bg-lilac px-3 py-1 text-xs font-semibold text-violet">
             Total semua pengajar: {totalTerisiSemua}/{totalKapasitasSemua} murid ({Math.max(0, totalKapasitasSemua - totalTerisiSemua)} kosong)
           </span>
         </div>
@@ -377,11 +377,11 @@ export default function JadwalEditor({
           Murid belajar setiap <strong>{HARI_BELAJAR_TEKS}</strong> pada jam sesi &amp; bersama pengajar yang sama (maks. 6 murid per sesi). Slot kosong di website dihitung otomatis: kapasitas dikurangi anak aktif di Data Siswa dan anak di <strong>daftar tunggu</strong>.
         </p>
         <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 md:mt-2">
-          <p className="text-xs font-bold text-violet">Terakhir diperbarui: {formatTanggal(config.diperbarui)}</p>
+          <p className="text-xs font-semibold text-violet">Terakhir diperbarui: {formatTanggal(config.diperbarui)}</p>
           <button
             type="button"
             onClick={() => onLihatKelas(pengajar)}
-            className="cursor-pointer rounded-full bg-lilac px-3.5 py-1.5 text-xs font-bold text-violet hover:bg-lemon"
+            className="cursor-pointer rounded-full bg-lilac px-3.5 py-1.5 text-xs font-semibold text-violet hover:bg-lemon"
           >
             Lihat isi kelas {pengajar} →
           </button>
@@ -389,12 +389,12 @@ export default function JadwalEditor({
       </div>
 
       {error && (
-        <p className="rounded-panel bg-pink px-4 py-3 text-sm font-bold text-[#b4235a]" role="alert">
+        <p className="rounded-panel bg-pink px-4 py-3 text-sm font-semibold text-[#b4235a]" role="alert">
           {error}
         </p>
       )}
 
-      <div className="lapis rounded-2xl bg-white p-3 [--edge:#bba8f2] sm:p-6 md:rounded-card">
+      <div className="lapis rounded-card bg-white p-3 sm:p-6 md:rounded-card">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <TabPil
             label="Daftar pengajar"
@@ -412,7 +412,7 @@ export default function JadwalEditor({
           <button
             type="button"
             onClick={() => setFormPengajarTerbuka((v) => !v)}
-            className="shrink-0 cursor-pointer rounded-full bg-lemon px-4 py-2 text-xs font-bold text-ink hover:bg-lilac-soft"
+            className="shrink-0 cursor-pointer rounded-full bg-lemon px-4 py-2 text-xs font-semibold text-ink hover:bg-lilac-soft"
             aria-expanded={formPengajarTerbuka}
           >
             + Tambah pengajar
@@ -421,7 +421,7 @@ export default function JadwalEditor({
 
         {formPengajarTerbuka && (
           <div className="mt-4 flex flex-wrap items-end gap-3 rounded-panel bg-lilac-soft p-4">
-            <label className="block text-xs font-bold text-muted">
+            <label className="block text-xs font-semibold text-muted">
               Nama pengajar
               <input
                 type="text"
@@ -442,14 +442,14 @@ export default function JadwalEditor({
               type="button"
               disabled={menyimpan || pengajarBaru.trim().length < 2}
               onClick={() => void submitTambahPengajar()}
-              className="chunky cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:opacity-60"
+              className="cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-dark disabled:opacity-60"
             >
               {menyimpan ? "Menyimpan..." : "Tambah"}
             </button>
             <button
               type="button"
               onClick={() => setFormPengajarTerbuka(false)}
-              className="cursor-pointer rounded-full bg-white px-4 py-2.5 text-sm font-bold text-ink hover:bg-lemon"
+              className="cursor-pointer rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:bg-lemon"
             >
               Batal
             </button>
@@ -483,20 +483,20 @@ export default function JadwalEditor({
                     <button
                       type="submit"
                       disabled={menyimpan || gantiNama.teks.trim().length < 2 || gantiNama.teks.trim() === pengajar}
-                      className="cursor-pointer rounded-full bg-violet px-4 py-2 text-xs font-bold text-white hover:bg-violet-dark disabled:opacity-60"
+                      className="cursor-pointer rounded-full bg-violet px-4 py-2 text-xs font-semibold text-white hover:bg-violet-dark disabled:opacity-60"
                     >
                       {menyimpan ? "Menyimpan..." : "Simpan"}
                     </button>
                     <button
                       type="button"
                       onClick={() => setGantiNama(null)}
-                      className="cursor-pointer rounded-full bg-lilac px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon"
+                      className="cursor-pointer rounded-full bg-lilac px-3.5 py-2 text-xs font-semibold text-ink hover:bg-lemon"
                     >
                       Batal
                     </button>
                   </form>
                 ) : (
-                  <p className="flex flex-wrap items-center gap-2 font-display text-xl font-bold text-ink">
+                  <p className="flex flex-wrap items-center gap-2 font-display text-xl font-semibold text-ink">
                     {pengajar} <span className="text-sm font-semibold text-muted">({HARI_BELAJAR_TEKS})</span>
                     <TombolIkon label={`Ganti nama ${pengajar}`} onClick={() => setGantiNama({ pengajar, teks: pengajar })}>
                       <IkonUbah />
@@ -509,7 +509,7 @@ export default function JadwalEditor({
               </div>
               {konfirmasiHapusPengajar ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold text-[#b4235a]">
+                  <span className="text-xs font-semibold text-[#b4235a]">
                     Hapus {pengajar} beserta {sesiPengajar.length} sesinya?
                     {aktifDiPengajar > 0 ? ` ${aktifDiPengajar} pendaftar aktif memilih sesi pengajar ini.` : ""}
                   </span>
@@ -517,14 +517,14 @@ export default function JadwalEditor({
                     type="button"
                     disabled={menyimpan}
                     onClick={() => void submitHapusPengajar()}
-                    className="cursor-pointer rounded-full bg-[#b4235a] px-3.5 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                    className="cursor-pointer rounded-full bg-[#b4235a] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
                   >
                     Ya, hapus pengajar
                   </button>
                   <button
                     type="button"
                     onClick={() => setKonfirmasiHapusPengajar(false)}
-                    className="cursor-pointer rounded-full bg-lilac px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon"
+                    className="cursor-pointer rounded-full bg-lilac px-3.5 py-2 text-xs font-semibold text-ink hover:bg-lemon"
                   >
                     Batal
                   </button>
@@ -534,7 +534,7 @@ export default function JadwalEditor({
                   <button
                     type="button"
                     onClick={() => setKonfirmasiHapusPengajar(true)}
-                    className="cursor-pointer rounded-full px-3.5 py-2 text-xs font-bold text-muted hover:bg-pink/60 hover:text-[#b4235a]"
+                    className="cursor-pointer rounded-full px-3.5 py-2 text-xs font-semibold text-muted hover:bg-pink/60 hover:text-[#b4235a]"
                   >
                     Hapus jadwal {pengajar}
                   </button>
@@ -569,7 +569,7 @@ export default function JadwalEditor({
               type="button"
               disabled={menyimpan}
               onClick={() => void tambahSesi()}
-              className="chunky mt-4 cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:opacity-60"
+              className="mt-4 cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-dark disabled:opacity-60"
             >
               + Tambah sesi untuk {pengajar}
             </button>

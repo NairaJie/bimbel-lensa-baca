@@ -40,7 +40,7 @@ export function PengaturanSppHalaman({ onTidakSah: onTidakSahProp }: { onTidakSa
     return galat ? (
       <p className={pesanGalat} role="alert">{galat}</p>
     ) : (
-      <div className="lapis h-44 animate-pulse rounded-card bg-white/70 [--edge:#d9ccff]" aria-label="Memuat pengaturan SPP" />
+      <div className="lapis h-44 animate-pulse rounded-card bg-white/70" aria-label="Memuat pengaturan SPP" />
     );
   }
   return (
@@ -143,7 +143,7 @@ export default function PengaturanSpp({
       </ModalAdmin>
     ) : (
       <section className={kartu}>
-        <h2 className="mb-4 font-display text-xl font-bold text-ink">Pembayaran SPP</h2>
+        <h2 className="mb-4 font-display text-xl font-semibold text-ink">Pembayaran SPP</h2>
         {isi}
       </section>
     );
@@ -151,7 +151,7 @@ export default function PengaturanSpp({
   return bungkus(
       <form onSubmit={simpan} className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-xs font-bold text-ink">
+          <label className="block text-xs font-semibold text-ink">
             Jatuh tempo tiap tanggal
             <select className={inputIsi} value={tanggal} onChange={(e) => setTanggal(Number(e.target.value))}>
               {Array.from({ length: 28 }, (_, i) => i + 1).map((t) => (
@@ -159,7 +159,7 @@ export default function PengaturanSpp({
               ))}
             </select>
           </label>
-          <label className="block text-xs font-bold text-ink">
+          <label className="block text-xs font-semibold text-ink">
             Mulai ditagih bulan
             <select className={inputIsi} value={mulaiDipilih} disabled={terkunci} onChange={(e) => setMulai(e.target.value)}>
               {(terkunci ? [mulaiDipilih] : pilihan).map((b) => (
@@ -175,32 +175,32 @@ export default function PengaturanSpp({
 
         <fieldset className="space-y-2 border-t border-lilac/70 pt-4">
           <legend className="sr-only">Rekening transfer</legend>
-          <p className="text-sm font-bold text-ink">Rekening transfer</p>
+          <p className="text-sm font-semibold text-ink">Rekening transfer</p>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Bank
               <input className={inputIsi} maxLength={40} value={rek.bank} onChange={(e) => setRek({ ...rek, bank: e.target.value })} />
             </label>
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Nomor rekening
               <input className={inputIsi} inputMode="numeric" maxLength={30} value={rek.nomor} onChange={(e) => setRek({ ...rek, nomor: e.target.value })} />
             </label>
           </div>
-          <label className="block text-xs font-bold text-ink">
+          <label className="block text-xs font-semibold text-ink">
             Atas nama
             <input className={inputIsi} maxLength={60} value={rek.atasNama} onChange={(e) => setRek({ ...rek, atasNama: e.target.value })} />
           </label>
         </fieldset>
 
         <div className="border-t border-lilac/70 pt-4">
-          <p className="text-sm font-bold text-ink">Gambar QRIS</p>
+          <p className="text-sm font-semibold text-ink">Gambar QRIS</p>
           <div className="mt-2 flex items-center gap-4">
             {adaQris && (
               // eslint-disable-next-line @next/next/no-img-element -- gambar pribadi dari API, tidak lewat optimasi
               <img src={`/api/admin/spp/qris?v=${versiQris}`} alt="QRIS lembaga" className="h-28 w-28 rounded-xl border border-lilac object-contain" />
             )}
             <div className="flex flex-wrap items-center gap-2">
-              <label className={`${tombolKecil} !bg-lilac-soft focus-within:ring-2 focus-within:ring-violet`}>
+              <label className={`${tombolKecil} focus-within:ring-2 focus-within:ring-violet`}>
                 {adaQris ? "Ganti gambar" : "Unggah gambar"}
                 <input type="file" accept="image/*" className="sr-only" disabled={sibuk} onChange={unggahQris} />
               </label>
@@ -216,7 +216,7 @@ export default function PengaturanSpp({
 
         {galat && <p className={pesanGalat} role="alert">{galat}</p>}
         <div className="flex justify-end gap-2">
-          {onTutup && <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={onTutup}>Batal</button>}
+          {onTutup && <button type="button" className={`${tombolKecil}`} onClick={onTutup}>Batal</button>}
           <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>
             {sibuk ? "Menyimpan..." : p.mulai ? "Simpan" : "Simpan dan mulai penagihan"}
           </button>

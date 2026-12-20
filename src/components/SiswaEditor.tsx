@@ -405,7 +405,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
           </span>
           <button
             type="button"
-            className="cursor-pointer text-xs font-bold text-violet underline-offset-2 hover:underline"
+            className="cursor-pointer text-xs font-semibold text-violet underline-offset-2 hover:underline"
             onClick={() => setHanyaTanpaAkun((v) => !v)}
           >
             {hanyaTanpaAkun ? "Tampilkan semua" : "Lihat daftarnya"}
@@ -444,20 +444,20 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
                     className={`cursor-pointer border-t border-lilac/60 hover:bg-lilac-soft ${pilihId === s.id ? "bg-lilac-soft" : ""}`}
                   >
                     <td className="px-3 py-2.5">
-                      <button type="button" className="text-left font-bold text-ink" onClick={() => bukaDetail(s)}>
+                      <button type="button" className="text-left font-semibold text-ink" onClick={() => bukaDetail(s)}>
                         {s.namaAnak}
                       </button>
                       <p className="text-xs text-muted">{s.namaOrtu || "-"}</p>
                     </td>
                     <td className="px-3 py-2.5 text-xs text-ink">{labelSesi(s.sesiId)}</td>
                     <td className="px-3 py-2.5">
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${WARNA_STATUS[s.status]}`}>{LABEL_STATUS[s.status]}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${WARNA_STATUS[s.status]}`}>{LABEL_STATUS[s.status]}</span>
                     </td>
                     <td className="px-3 py-2.5 text-xs">
                       {s.akun ? (
-                        <span className={`font-mono font-bold ${s.akun.aktif ? "text-ink" : "text-muted line-through"}`}>{s.akun.username}</span>
+                        <span className={`font-mono font-semibold ${s.akun.aktif ? "text-ink" : "text-muted line-through"}`}>{s.akun.username}</span>
                       ) : (
-                        <span className="rounded-full bg-lemon px-2 py-0.5 font-bold text-ink">Belum ada</span>
+                        <span className="rounded-full bg-lemon px-2 py-0.5 font-semibold text-ink">Belum ada</span>
                       )}
                     </td>
                     <td className="px-3 py-2.5">
@@ -492,7 +492,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
           lebar="max-w-md"
           onTutup={() => setPilihId(null)}
           judul={pilih.namaAnak}
-          subjudul={<span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${WARNA_STATUS[pilih.status]}`}>{LABEL_STATUS[pilih.status]}</span>}
+          subjudul={<span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${WARNA_STATUS[pilih.status]}`}>{LABEL_STATUS[pilih.status]}</span>}
         >
           <div className="space-y-4">
             {galat && <p className={pesanGalat} role="alert">{galat}</p>}
@@ -500,34 +500,34 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
 
             {form ? (
               <form onSubmit={simpanData} className="space-y-2">
-                <label className="block text-xs font-bold text-ink">
+                <label className="block text-xs font-semibold text-ink">
                   Nama anak
                   <input className={inputIsi} required maxLength={100} value={form.namaAnak} onChange={(e) => setForm({ ...form, namaAnak: e.target.value })} />
                 </label>
-                <label className="block text-xs font-bold text-ink">
+                <label className="block text-xs font-semibold text-ink">
                   Nama orang tua/wali
                   <input className={inputIsi} value={form.namaOrtu} onChange={(e) => setForm({ ...form, namaOrtu: e.target.value })} />
                 </label>
-                <label className="block text-xs font-bold text-ink">
+                <label className="block text-xs font-semibold text-ink">
                   Nomor WhatsApp orang tua
                   <input className={inputIsi} inputMode="tel" value={form.noHp} onChange={(e) => setForm({ ...form, noHp: e.target.value })} />
                 </label>
-                <label className="block text-xs font-bold text-ink">
+                <label className="block text-xs font-semibold text-ink">
                   Tanggal lahir
                   <input type="date" className={inputIsi} value={form.tanggalLahir} onChange={(e) => setForm({ ...form, tanggalLahir: e.target.value })} />
                 </label>
-                <label className="block text-xs font-bold text-ink">
+                <label className="block text-xs font-semibold text-ink">
                   Tanggal masuk
                   <input type="date" className={inputIsi} value={form.tanggalMasuk} onChange={(e) => setForm({ ...form, tanggalMasuk: e.target.value })} required />
                 </label>
                 {admin && (pilih.status === "lulus" || pilih.status === "keluar") && (
-                  <label className="block text-xs font-bold text-ink">
+                  <label className="block text-xs font-semibold text-ink">
                     Akses orang tua sampai
                     <input type="date" className={inputIsi} value={form.aksesSampai} onChange={(e) => setForm({ ...form, aksesSampai: e.target.value })} />
                   </label>
                 )}
                 {pilih.status === "aktif" && (
-                  <label className="block text-xs font-bold text-ink">
+                  <label className="block text-xs font-semibold text-ink">
                     Sesi
                     <select className={inputIsi} value={form.sesiId} onChange={(e) => setForm({ ...form, sesiId: e.target.value })}>
                       {!sesiPerId.has(form.sesiId) && <option value={form.sesiId}>Sesi tidak ada lagi di jadwal</option>}
@@ -535,13 +535,13 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
                     </select>
                   </label>
                 )}
-                <label className="block text-xs font-bold text-ink">
+                <label className="block text-xs font-semibold text-ink">
                   Catatan (opsional)
                   <input className={inputIsi} maxLength={200} value={form.catatan} onChange={(e) => setForm({ ...form, catatan: e.target.value })} />
                 </label>
                 <div className="flex gap-2">
                   <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>Simpan</button>
-                  <button type="button" onClick={() => setForm(null)} className={`${tombolKecil} !bg-lilac-soft`}>Batal</button>
+                  <button type="button" onClick={() => setForm(null)} className={`${tombolKecil}`}>Batal</button>
                 </div>
               </form>
             ) : (
@@ -580,7 +580,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
                 </dl>
                 <button
                   type="button"
-                  className={`${tombolKecil} mt-3 !bg-lilac-soft`}
+                  className={`${tombolKecil} mt-3`}
                   onClick={() =>
                     setForm({
                       namaAnak: pilih.namaAnak,
@@ -600,12 +600,12 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
             )}
 
             <div className="border-t border-lilac pt-3">
-              <p className="font-display text-base font-bold text-ink">Akun orang tua</p>
+              <p className="font-display text-base font-semibold text-ink">Akun orang tua</p>
               {pilih.akun ? (
                 <div className="mt-1 text-sm">
                   <p>
-                    <span className="font-mono font-bold text-ink">{pilih.akun.username}</span>{" "}
-                    <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-bold ${pilih.akun.aktif ? "bg-mint text-ok" : "bg-pink text-[#b4235a]"}`}>
+                    <span className="font-mono font-semibold text-ink">{pilih.akun.username}</span>{" "}
+                    <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-semibold ${pilih.akun.aktif ? "bg-mint text-ok" : "bg-pink text-[#b4235a]"}`}>
                       {pilih.akun.aktif ? "Aktif" : "Nonaktif"}
                     </span>
                   </p>
@@ -617,7 +617,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
                   </p>
                   {usernameBaru !== null ? (
                     <form onSubmit={simpanUsername} className="mt-2 flex flex-wrap items-end gap-2">
-                      <label className="block min-w-0 flex-1 text-xs font-bold text-ink">
+                      <label className="block min-w-0 flex-1 text-xs font-semibold text-ink">
                         Username baru
                         <input
                           className={`${inputIsi} font-mono`}
@@ -627,7 +627,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
                           onChange={(e) => setUsernameBaru(e.target.value.toLowerCase())}
                         />
                       </label>
-                      <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={() => setUsernameBaru(null)}>
+                      <button type="button" className={`${tombolKecil}`} onClick={() => setUsernameBaru(null)}>
                         Batal
                       </button>
                       <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>
@@ -636,18 +636,18 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
                     </form>
                   ) : (
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <button type="button" disabled={sibuk} className={`${tombolKecil} !bg-lilac-soft`} onClick={() => void resetSandi()}>
+                      <button type="button" disabled={sibuk} className={`${tombolKecil}`} onClick={() => void resetSandi()}>
                         Reset kata sandi & kirim ulang
                       </button>
                       {admin && (
                         <>
-                          <button type="button" disabled={sibuk} className={`${tombolKecil} !bg-lilac-soft`} onClick={() => setUsernameBaru(pilih.akun?.username ?? "")}>
+                          <button type="button" disabled={sibuk} className={`${tombolKecil}`} onClick={() => setUsernameBaru(pilih.akun?.username ?? "")}>
                             Ubah username
                           </button>
                           <button
                             type="button"
                             disabled={sibuk}
-                            className={`${tombolKecil} !bg-lilac-soft ${pilih.akun.aktif ? "text-[#b4235a]" : ""}`}
+                            className={`${tombolKecil} ${pilih.akun.aktif ? "text-[#b4235a]" : ""}`}
                             onClick={() => void aturAktifAkun()}
                           >
                             {pilih.akun.aktif ? "Nonaktifkan akun" : "Aktifkan akun"}
@@ -671,15 +671,15 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
             </div>
 
             <div className="border-t border-lilac pt-3">
-              <p className="font-display text-base font-bold text-ink">Rapot</p>
+              <p className="font-display text-base font-semibold text-ink">Rapot</p>
               <p className="mt-1 text-xs text-muted">Nilai dan rapot diisi di menu Penilaian.</p>
             </div>
 
             <div className="border-t border-lilac pt-3">
               {alasanKeluar !== null ? (
                 <div className="space-y-2">
-                  <p className="text-sm font-bold text-ink">{jenisUbah === "nonaktif" ? `Nonaktifkan ${pilih.namaAnak}?` : `Tandai ${pilih.namaAnak} keluar?`}</p>
-                  <label className="block text-xs font-bold text-ink">
+                  <p className="text-sm font-semibold text-ink">{jenisUbah === "nonaktif" ? `Nonaktifkan ${pilih.namaAnak}?` : `Tandai ${pilih.namaAnak} keluar?`}</p>
+                  <label className="block text-xs font-semibold text-ink">
                     Alasan (singkat)
                     <input
                       className={inputIsi}
@@ -695,20 +695,20 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
                       : "Anak berhenti belajar dan keluar dari kelas (kursinya terbuka). Data dan rapot tetap tersimpan, orang tua masih bisa masuk selama 2 tahun."}
                   </p>
                   <div className="flex gap-2">
-                    <button type="button" disabled={sibuk} className={`${tombolKecil} !bg-pink`} onClick={() => void keluar()}>
+                    <button type="button" disabled={sibuk} className={`${tombolKecil} !text-[#b4235a] hover:!bg-pink`} onClick={() => void keluar()}>
                       {jenisUbah === "nonaktif" ? "Ya, nonaktifkan" : "Ya, tandai keluar"}
                     </button>
-                    <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={() => setAlasanKeluar(null)}>
+                    <button type="button" className={`${tombolKecil}`} onClick={() => setAlasanKeluar(null)}>
                       Batal
                     </button>
                   </div>
                 </div>
               ) : pilih.status === "aktif" ? (
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" className={`${tombolKecil} !bg-lemon`} onClick={() => { setJenisUbah("nonaktif"); setAlasanKeluar(""); }}>
+                  <button type="button" className={`${tombolKecil}`} onClick={() => { setJenisUbah("nonaktif"); setAlasanKeluar(""); }}>
                     Nonaktifkan sementara
                   </button>
-                  <button type="button" className={`${tombolKecil} !bg-pink`} onClick={() => { setJenisUbah("keluar"); setAlasanKeluar(""); }}>
+                  <button type="button" className={`${tombolKecil} !text-[#b4235a] hover:!bg-pink`} onClick={() => { setJenisUbah("keluar"); setAlasanKeluar(""); }}>
                     Tandai keluar
                   </button>
                 </div>
@@ -719,7 +719,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
                       Nonaktif sejak {tgl(pilih.tanggalSelesai)}{pilih.alasanKeluar ? ` · ${pilih.alasanKeluar}` : ""}.
                     </p>
                   )}
-                  <label className="block text-xs font-bold text-ink">
+                  <label className="block text-xs font-semibold text-ink">
                     Masuk lagi ke sesi
                     <select className={inputIsi} value={sesiAktifkan} onChange={(e) => setSesiAktifkan(e.target.value)}>
                       {!sesiPerId.has(sesiAktifkan) && <option value="">Pilih sesi</option>}
@@ -735,7 +735,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
                       Aktifkan lagi
                     </button>
                     {pilih.status === "nonaktif" && (
-                      <button type="button" className={`${tombolKecil} !bg-pink`} onClick={() => { setJenisUbah("keluar"); setAlasanKeluar(""); }}>
+                      <button type="button" className={`${tombolKecil} !text-[#b4235a] hover:!bg-pink`} onClick={() => { setJenisUbah("keluar"); setAlasanKeluar(""); }}>
                         Tandai keluar
                       </button>
                     )}
@@ -748,7 +748,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
 
             {admin && (
               <div className="border-t border-lilac pt-3">
-                <button type="button" disabled={sibuk} className="cursor-pointer text-xs font-bold text-[#b4235a] underline disabled:opacity-50" onClick={() => void hapusData()}>
+                <button type="button" disabled={sibuk} className="cursor-pointer text-xs font-semibold text-[#b4235a] underline disabled:opacity-50" onClick={() => void hapusData()}>
                   Hapus data anak (salah input)
                 </button>
                 <p className="mt-0.5 text-[11px] text-muted">Anak yang sudah punya akun orang tua atau rapot tidak bisa dihapus.</p>
@@ -761,36 +761,36 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
       {baru && (
         <ModalAdmin judul="Tambah anak" subjudul="Anak langsung masuk ke kelas di sesi yang dipilih." onTutup={() => setBaru(null)}>
           <form onSubmit={simpanBaru} className="space-y-2.5">
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Nama anak
               <input className={inputIsi} required autoFocus maxLength={100} value={baru.namaAnak} onChange={(e) => setBaru({ ...baru, namaAnak: e.target.value })} />
             </label>
             <div className="grid gap-2.5 sm:grid-cols-2">
-              <label className="block text-xs font-bold text-ink">
+              <label className="block text-xs font-semibold text-ink">
                 Nama orang tua/wali
                 <input className={inputIsi} maxLength={100} value={baru.namaOrtu} onChange={(e) => setBaru({ ...baru, namaOrtu: e.target.value })} />
               </label>
-              <label className="block text-xs font-bold text-ink">
+              <label className="block text-xs font-semibold text-ink">
                 Nomor WhatsApp orang tua
                 <input className={inputIsi} inputMode="tel" maxLength={30} value={baru.noHp} onChange={(e) => setBaru({ ...baru, noHp: e.target.value })} />
               </label>
-              <label className="block text-xs font-bold text-ink">
+              <label className="block text-xs font-semibold text-ink">
                 Tanggal lahir
                 <input type="date" className={inputIsi} value={baru.tanggalLahir} onChange={(e) => setBaru({ ...baru, tanggalLahir: e.target.value })} />
               </label>
-              <label className="block text-xs font-bold text-ink">
+              <label className="block text-xs font-semibold text-ink">
                 Tanggal masuk
                 <input type="date" className={inputIsi} value={baru.tanggalMasuk} onChange={(e) => setBaru({ ...baru, tanggalMasuk: e.target.value })} />
               </label>
             </div>
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Sesi
               <select className={inputIsi} required value={baru.sesiId} onChange={(e) => setBaru({ ...baru, sesiId: e.target.value })}>
                 <option value="">Pilih sesi</option>
                 {opsiSesi("")}
               </select>
             </label>
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Catatan (opsional)
               <input className={inputIsi} maxLength={200} value={baru.catatan} onChange={(e) => setBaru({ ...baru, catatan: e.target.value })} />
             </label>
@@ -799,7 +799,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
             </p>
             {galat && <p className={pesanGalat} role="alert">{galat}</p>}
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setBaru(null)} className={`${tombolKecil} !bg-lilac-soft`}>Batal</button>
+              <button type="button" onClick={() => setBaru(null)} className={`${tombolKecil}`}>Batal</button>
               <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>{sibuk ? "Menyimpan..." : "Simpan"}</button>
             </div>
           </form>

@@ -46,14 +46,14 @@ export default function HasilAkunMassal({ items, onTutup }: { items: HasilMassal
           {items.map((x) => (
             <li key={x.siswaId} className="flex items-center gap-3 py-2.5">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-ink">{x.namaAnak}</p>
+                <p className="truncate text-sm font-semibold text-ink">{x.namaAnak}</p>
                 <p className="text-xs text-muted">
-                  <span className="font-mono font-bold text-ink">{x.username}</span> · sandi{" "}
-                  <span className="font-mono font-bold text-ink">{x.sandiSementara}</span>
-                  {x.perluCekUsername && <span className="ml-1 rounded-full bg-lemon px-1.5 font-bold text-ink">cek username</span>}
+                  <span className="font-mono font-semibold text-ink">{x.username}</span> · sandi{" "}
+                  <span className="font-mono font-semibold text-ink">{x.sandiSementara}</span>
+                  {x.perluCekUsername && <span className="ml-1 rounded-full bg-lemon px-1.5 font-semibold text-ink">cek username</span>}
                 </p>
               </div>
-              {terkirim.has(x.siswaId) && <span className="text-[11px] font-bold text-ok">Dibuka</span>}
+              {terkirim.has(x.siswaId) && <span className="text-[11px] font-semibold text-ok">Dibuka</span>}
               <TombolIkon label={tersalin === x.siswaId ? "Tersalin" : "Salin pesan"} onClick={() => void salin(x)}>
                 <IkonSalin />
               </TombolIkon>
@@ -70,7 +70,7 @@ export default function HasilAkunMassal({ items, onTutup }: { items: HasilMassal
                   <IkonWa />
                 </a>
               ) : (
-                <span className="w-8 text-center text-[10px] font-bold leading-tight text-[#b4235a]" title="Nomor WA belum ada">
+                <span className="w-8 text-center text-[10px] font-semibold leading-tight text-[#b4235a]" title="Nomor WA belum ada">
                   no WA
                 </span>
               )}

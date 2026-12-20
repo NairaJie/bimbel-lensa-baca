@@ -12,20 +12,20 @@ type Props = {
 
 type Kirim = (url: string, init: RequestInit) => Promise<Konten | null>;
 
-const kartu = "lapis rounded-card bg-white p-5 [--edge:#bba8f2] sm:p-6";
+const kartu = "lapis rounded-card bg-white p-5 sm:p-6";
 const inputKelas =
   "w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-muted/65 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet";
 const tombolSimpan =
-  "chunky cursor-pointer rounded-full bg-violet px-5 py-2 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:cursor-default disabled:opacity-50";
+  "cursor-pointer rounded-full bg-violet px-5 py-2 text-sm font-semibold text-white hover:bg-violet-dark disabled:cursor-default disabled:opacity-50";
 
 function Pesan({ error, ok }: { error: string; ok: string }) {
   if (error)
     return (
-      <p className="mt-3 rounded-panel bg-pink px-4 py-2.5 text-sm font-bold text-[#b4235a]" role="alert">
+      <p className="mt-3 rounded-panel bg-pink px-4 py-2.5 text-sm font-semibold text-[#b4235a]" role="alert">
         {error}
       </p>
     );
-  if (ok) return <p className="mt-3 rounded-panel bg-mint px-4 py-2.5 text-sm font-bold text-ok">{ok}</p>;
+  if (ok) return <p className="mt-3 rounded-panel bg-mint px-4 py-2.5 text-sm font-semibold text-ok">{ok}</p>;
   return null;
 }
 
@@ -84,11 +84,11 @@ export function BiayaCard({ konten, onChange, onTidakSah }: Props) {
 
   return (
     <section className={kartu}>
-      <h2 className="font-display text-xl font-bold text-ink">Biaya</h2>
+      <h2 className="font-display text-xl font-semibold text-ink">Biaya</h2>
       <p className="mt-1 text-sm text-muted">SPP dan biaya pendaftaran yang tampil di bagian Kelas dan Tanya Jawab.</p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <label className="block text-xs font-bold text-muted">
+        <label className="block text-xs font-semibold text-muted">
           SPP per bulan (Rp)
           <input
             inputMode="numeric"
@@ -98,7 +98,7 @@ export function BiayaCard({ konten, onChange, onTidakSah }: Props) {
           />
           <span className="mt-1 block font-medium text-ok">Tampil: {formatRupiah(angka(spp))} / bulan</span>
         </label>
-        <label className="block text-xs font-bold text-muted">
+        <label className="block text-xs font-semibold text-muted">
           Biaya pendaftaran (Rp)
           <input
             inputMode="numeric"
@@ -108,7 +108,7 @@ export function BiayaCard({ konten, onChange, onTidakSah }: Props) {
           />
           <span className="mt-1 block font-medium text-ok">Tampil: {formatRupiah(angka(daftar))}</span>
         </label>
-        <label className="block text-xs font-bold text-muted sm:col-span-2">
+        <label className="block text-xs font-semibold text-muted sm:col-span-2">
           Catatan SPP (opsional)
           <input
             className={`${inputKelas} mt-1`}
@@ -173,7 +173,7 @@ function DaftarCard({
 
   return (
     <section className={kartu}>
-      <h2 className="font-display text-xl font-bold text-ink">{judul}</h2>
+      <h2 className="font-display text-xl font-semibold text-ink">{judul}</h2>
       <p className="mt-1 text-sm text-muted">{keterangan}</p>
 
       <ul className="mt-4 space-y-2.5">
@@ -211,7 +211,7 @@ function DaftarCard({
           type="button"
           disabled={baris.length >= MAKS_BARIS_DAFTAR}
           onClick={() => setBaris((p) => [...p, ""])}
-          className="cursor-pointer rounded-full bg-lemon px-4 py-2 text-sm font-bold text-ink hover:bg-paper disabled:cursor-default disabled:opacity-50"
+          className="cursor-pointer rounded-full bg-lemon px-4 py-2 text-sm font-semibold text-ink hover:bg-paper disabled:cursor-default disabled:opacity-50"
         >
           + Tambah baris
         </button>
@@ -250,14 +250,14 @@ function BarisFoto({
 }) {
   const [ket, setKet] = useState(foto.keterangan);
   const [hapus, setHapus] = useState(false);
-  const aksi = "cursor-pointer rounded-full bg-lilac px-3 py-1.5 text-xs font-bold text-ink hover:bg-lemon disabled:cursor-default disabled:opacity-40";
+  const aksi = "cursor-pointer rounded-full bg-lilac px-3 py-1.5 text-xs font-semibold text-ink hover:bg-lemon disabled:cursor-default disabled:opacity-40";
 
   return (
     <li className="overflow-hidden rounded-panel bg-lilac-soft">
       <div className="relative aspect-[4/3] bg-lilac">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={foto.src} alt={foto.keterangan} className="h-full w-full object-cover" loading="lazy" />
-        <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-bold text-violet">{indeks + 1}</span>
+        <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-violet">{indeks + 1}</span>
       </div>
       <div className="space-y-2.5 p-3">
         <input
@@ -286,7 +286,7 @@ function BarisFoto({
             <>
               <button
                 type="button"
-                className="cursor-pointer rounded-full bg-[#b4235a] px-3 py-1.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                className="cursor-pointer rounded-full bg-[#b4235a] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
                 disabled={sibuk}
                 onClick={() => void kirim("/api/admin/galeri", json("DELETE", { id: foto.id }))}
               >
@@ -349,10 +349,10 @@ function GaleriCard({ konten, onChange, onTidakSah }: Props) {
     <section className={kartu}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-display text-xl font-bold text-ink">Foto galeri</h2>
+          <h2 className="font-display text-xl font-semibold text-ink">Foto galeri</h2>
           <p className="mt-1 text-sm text-muted">Bagian &quot;Suasana belajar&quot; di website. Urutan di sini sama dengan urutan di website.</p>
         </div>
-        <span className={`rounded-full px-3 py-1 text-sm font-bold ${penuh ? "bg-pink text-[#b4235a]" : "bg-mint text-ok"}`}>
+        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${penuh ? "bg-pink text-[#b4235a]" : "bg-mint text-ok"}`}>
           {konten.galeri.length} dari {MAKS_FOTO} foto
         </span>
       </div>
@@ -364,9 +364,9 @@ function GaleriCard({ konten, onChange, onTidakSah }: Props) {
       </ul>
 
       <div className="mt-5 rounded-panel bg-lemon/30 p-4">
-        <p className="text-sm font-bold text-ink">{penuh ? `Sudah ${MAKS_FOTO} foto (maksimal). Hapus salah satu untuk menambah.` : "Tambah foto baru"}</p>
+        <p className="text-sm font-semibold text-ink">{penuh ? `Sudah ${MAKS_FOTO} foto (maksimal). Hapus salah satu untuk menambah.` : "Tambah foto baru"}</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-          <label className="block text-xs font-bold text-muted">
+          <label className="block text-xs font-semibold text-muted">
             File foto (JPG, PNG, WebP, maks. 4 MB)
             <input
               key={kunciInput}
@@ -374,10 +374,10 @@ function GaleriCard({ konten, onChange, onTidakSah }: Props) {
               accept="image/jpeg,image/png,image/webp"
               disabled={penuh || menyimpan}
               onChange={(e) => pilih(e.target.files?.[0] ?? null)}
-              className="mt-1 block w-full cursor-pointer rounded-panel bg-white px-3 py-2 text-sm file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-violet file:px-3.5 file:py-1.5 file:text-xs file:font-bold file:text-white disabled:opacity-50"
+              className="mt-1 block w-full cursor-pointer rounded-panel bg-white px-3 py-2 text-sm file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-violet file:px-3.5 file:py-1.5 file:text-xs file:font-semibold file:text-white disabled:opacity-50"
             />
           </label>
-          <label className="block text-xs font-bold text-muted">
+          <label className="block text-xs font-semibold text-muted">
             Keterangan foto
             <input className={`${inputKelas} mt-1 bg-white`} maxLength={60} value={ket} placeholder="Contoh: Belajar menulis" disabled={penuh} onChange={(e) => setKet(e.target.value)} />
           </label>

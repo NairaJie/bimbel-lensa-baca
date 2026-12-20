@@ -16,7 +16,6 @@ export function KartuAngka({
   nilai,
   tambahan,
   ket,
-  titik,
   sorot = false,
   onClick,
 }: {
@@ -24,25 +23,21 @@ export function KartuAngka({
   nilai: ReactNode;
   tambahan?: ReactNode;
   ket?: ReactNode;
-  titik: string;
-  sorot?: boolean;
+  sorot?: boolean; // ungu muda: ada yang perlu ditindaklanjuti
   onClick?: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`lapis flex h-full min-w-0 cursor-pointer flex-col rounded-card p-4 text-left transition-transform [--edge:#d9ccff] hover:-translate-y-0.5 sm:p-5 ${
-        sorot ? "bg-lemon/70 [--edge:#e3c44a]" : "bg-white"
+      className={`lapis flex h-full min-w-0 cursor-pointer flex-col rounded-card p-4 text-left transition-colors sm:p-5 ${
+        sorot ? "bg-sorot hover:bg-lemon" : "bg-white hover:bg-lilac-soft"
       }`}
     >
-      <span className="flex items-start gap-2 text-xs font-bold leading-snug text-muted sm:text-sm">
-        <span className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${titik}`} aria-hidden />
-        {label}
-      </span>
-      <span className="mt-2 font-display text-3xl font-bold leading-none text-ink sm:text-4xl">
+      <span className={`text-xs font-medium leading-snug sm:text-[13px] ${sorot ? "text-violet" : "text-muted"}`}>{label}</span>
+      <span className="mt-2 font-display text-2xl font-semibold leading-none text-ink sm:text-3xl">
         {nilai}
-        {tambahan && <span className="text-base font-bold text-muted sm:text-lg">{tambahan}</span>}
+        {tambahan && <span className="text-base font-semibold text-muted sm:text-lg">{tambahan}</span>}
       </span>
       {ket && <span className="mt-2 text-xs leading-snug text-muted">{ket}</span>}
     </button>
@@ -52,7 +47,7 @@ export function KartuAngka({
 // Bagian Ringkasan untuk siswa, rapot periode berjalan, dan kelulusan.
 export default function RingkasanRapotPanel({ data, onBuka }: { data: RingkasanRapot | null; onBuka: (m: Tujuan) => void }) {
   if (!data) {
-    return <div className="lapis h-44 animate-pulse rounded-card bg-white/70 [--edge:#d9ccff]" aria-label="Memuat ringkasan rapot" />;
+    return <div className="lapis h-44 animate-pulse rounded-card bg-white/70" aria-label="Memuat ringkasan rapot" />;
   }
   const p = data.periode;
   const total = p ? p.belumDimulai + p.draf + p.terbit + p.dilewati : 0;
@@ -63,15 +58,14 @@ export default function RingkasanRapotPanel({ data, onBuka }: { data: RingkasanR
       <button
         type="button"
         onClick={() => onBuka("penilaian")}
-        className="lapis col-span-2 row-span-2 flex cursor-pointer flex-col rounded-card bg-white p-4 text-left transition-transform [--edge:#d9ccff] hover:-translate-y-0.5 sm:p-5"
+        className="lapis col-span-2 row-span-2 flex cursor-pointer flex-col rounded-card bg-white p-4 text-left transition-colors hover:bg-lilac-soft sm:p-5"
       >
         <span className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-2 text-xs font-bold text-muted sm:text-sm">
-            <span className="h-2.5 w-2.5 rounded-full bg-violet" aria-hidden />
+          <span className="text-xs font-medium text-muted sm:text-[13px]">
             Rapot {p ? p.nama : ""}
           </span>
           {p && (
-            <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${p.ditutup ? "bg-lilac text-muted" : "bg-mint text-ok"}`}>
+            <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${p.ditutup ? "bg-lilac text-muted" : "bg-mint text-ok"}`}>
               {p.ditutup ? "Ditutup" : "Berjalan"}
             </span>
           )}
@@ -80,11 +74,11 @@ export default function RingkasanRapotPanel({ data, onBuka }: { data: RingkasanR
           <span className="mt-3 text-sm text-muted">Belum ada periode rapot. Buat dulu di Pengaturan › Rapot.</span>
         ) : (
           <>
-            <span className="mt-3 font-display text-4xl font-bold leading-none text-ink">
+            <span className="mt-3 font-display text-3xl font-semibold leading-none text-ink">
               {p.terbit}
-              <span className="text-lg text-muted"> dari {total} rapot terbit</span>
+              <span className="text-base font-medium text-muted"> dari {total} rapot terbit</span>
             </span>
-            <span className="mt-3 block h-2.5 overflow-hidden rounded-full bg-lilac-soft" role="progressbar" aria-valuenow={persen} aria-valuemin={0} aria-valuemax={100} aria-label="Rapot selesai">
+            <span className="mt-3 block h-2 overflow-hidden rounded-full bg-lilac" role="progressbar" aria-valuenow={persen} aria-valuemin={0} aria-valuemax={100} aria-label="Rapot selesai">
               <span className="block h-full rounded-full bg-violet" style={{ width: `${persen}%` }} />
             </span>
             <span className="mt-3 grid grid-cols-3 gap-2">
@@ -93,9 +87,9 @@ export default function RingkasanRapotPanel({ data, onBuka }: { data: RingkasanR
                 { l: "Masih draf", v: p.draf },
                 { l: "Dilewati", v: p.dilewati },
               ].map((x) => (
-                <span key={x.l} className="rounded-panel bg-lilac-soft/70 px-2 py-2 text-center">
-                  <span className="block text-[11px] font-bold text-muted">{x.l}</span>
-                  <span className="block font-display text-xl font-bold text-ink">{x.v}</span>
+                <span key={x.l} className="rounded-panel border border-garis px-2 py-2 text-center">
+                  <span className="block text-[11px] font-semibold text-muted">{x.l}</span>
+                  <span className="block font-display text-lg font-semibold text-ink">{x.v}</span>
                 </span>
               ))}
             </span>
@@ -114,14 +108,12 @@ export default function RingkasanRapotPanel({ data, onBuka }: { data: RingkasanR
       <KartuAngka
         label="Siswa aktif"
         nilai={data.siswa.aktif}
-        titik="bg-ok"
         ket={`${data.siswa.nonaktif} nonaktif · ${data.siswa.alumni} alumni · ${data.siswa.keluar} keluar`}
         onClick={() => onBuka("siswa")}
       />
       <KartuAngka
         label="Rapot terbit belum dikabari WA"
         nilai={p ? p.belumDikabari : 0}
-        titik="bg-[#e3a900]"
         sorot={Boolean(p && p.belumDikabari > 0)}
         ket={p && p.belumDikabari > 0 ? "Kirim kartu rapot dari menu Penilaian." : "Semua sudah dikabari."}
         onClick={() => onBuka("penilaian")}
@@ -129,7 +121,6 @@ export default function RingkasanRapotPanel({ data, onBuka }: { data: RingkasanR
       <KartuAngka
         label="Alumni belum dapat sertifikat"
         nilai={data.kelulusan.tanpaSertifikat}
-        titik="bg-[#e08db3]"
         ket={data.kelulusan.aksesHampirHabis > 0 ? `${data.kelulusan.aksesHampirHabis} akses alumni habis ≤30 hari.` : "Buka menu Kelulusan."}
         onClick={() => onBuka("kelulusan")}
       />
@@ -137,7 +128,6 @@ export default function RingkasanRapotPanel({ data, onBuka }: { data: RingkasanR
         label="Akun orang tua belum pernah masuk"
         nilai={data.akunOrtu.belumMasuk}
         tambahan={` / ${data.akunOrtu.total}`}
-        titik="bg-violet"
         ket="Ingatkan lewat WhatsApp supaya bisa melihat rapot."
         onClick={() => onBuka("siswa")}
       />
