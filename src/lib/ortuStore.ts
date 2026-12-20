@@ -1,5 +1,5 @@
 import { sql } from "@/lib/db";
-import type { ItemLinimasa, TitikGrafik } from "@/lib/perkembangan";
+import type { ItemLinimasa, RingkasTerbaru, TitikGrafik } from "@/lib/perkembangan";
 import { listRapotOrtu, perkembanganSiswa, type RingkasRapotOrtu } from "@/lib/rapotStore";
 import { sertifikatOrtu, type RingkasSertifikat } from "@/lib/sertifikatStore";
 import { bangunJadwal, cariSesiDiJadwal } from "@/lib/slotHelper";
@@ -36,6 +36,7 @@ export type BerandaOrtu = {
   rapot: RingkasRapotOrtu[]; // rapot terbit saja, terbaru dulu
   grafik: TitikGrafik[];
   linimasa: ItemLinimasa[];
+  terbaru: RingkasTerbaru | null; // capaian per aspek dan status kemampuan di rapot terbit terakhir
   sertifikat: RingkasSertifikat | null;
   absensi: RingkasAbsensiOrtu;
 };

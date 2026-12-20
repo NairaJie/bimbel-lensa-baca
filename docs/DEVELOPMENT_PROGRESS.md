@@ -17,6 +17,13 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 21 Desember 2026 — Grafik perkembangan orang tua dipecah tiga (UC-M03)
+- `ringkasTerbaru()` di `lib/perkembangan.ts`: capaian per kelompok dan jumlah status dari snapshot rapot terbit terakhir; ikut
+  dikirim di data `/ortu` (`terbaru`). Tanpa perubahan skema.
+- Komponen baru `GrafikAspek.tsx` (bar per aspek + donat status). `GrafikProgres` (garis) hanya tampil bila ≥2 periode; kotak angka di atasnya dihapus.
+- Hitungan dicek dengan data asli (rapot Okt–Des 2026: Menulis 2/2, Membaca 6/6, Berhitung 2/2, Persiapan SD 2/2). Lint, tsc, build lolos.
+  Dicek di browser (login orang tua Aisyah) 1280px dan 360px. Grafik garis ≥2 periode belum bisa dilihat dengan data asli (baru 1 periode terbit).
+
 ### Log 21 Desember 2026 — Tahap 5e tampilan HP SPP dan Konsultasi, Dibebaskan dihapus
 - SPP dan Konsultasi di HP: baris kartu bertumpuk diganti daftar ringkas bergaris (grid 3 kolom: anak | nominal/jadwal, lalu status | aksi),
   teks 11–13px, tombol lebih pendek, tahun disembunyikan di tanggal konsultasi. Desktop tetap tabel.

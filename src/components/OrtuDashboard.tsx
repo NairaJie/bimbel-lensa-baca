@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { Logo } from "@/components/BrandMark";
 import GantiSandiForm from "@/components/GantiSandiForm";
+import { CapaianPerAspek, DonatStatus } from "@/components/GrafikAspek";
 import GrafikProgres from "@/components/GrafikProgres";
 import KonsultasiOrtu from "@/components/KonsultasiOrtu";
 import { KartuAngka } from "@/components/RingkasanRapot";
@@ -921,16 +922,33 @@ export default function OrtuDashboard({
           {/* VIEW 3: PERKEMBANGAN ANAK */}
           {menuAktif === "perkembangan" && (
             <>
-              <section className="lapis rounded-card bg-white p-6 sm:p-8">
-                <h2 className="font-display text-2xl font-semibold text-ink">Grafik Perkembangan {data.namaPanggilan}</h2>
-                <p className="mt-1 text-sm text-muted">Jumlah kemampuan yang tercapai di setiap periode rapot.</p>
-                {data.grafik.length === 0 ? (
+              <section className="lapis rounded-card bg-white p-4 sm:p-8">
+                <h2 className="font-display text-xl font-semibold text-ink sm:text-2xl">Grafik Perkembangan {data.namaPanggilan}</h2>
+                {!data.terbaru ? (
                   <p className="mt-4 rounded-panel bg-lilac-soft p-4 text-sm text-muted">
                     Grafik perkembangan akan tampil setelah rapot periode pertama diterbitkan oleh guru.
                   </p>
                 ) : (
-                  <div className="mt-4">
-                    <GrafikProgres titik={[...data.grafik]} />
+                  <div className="mt-4 space-y-4">
+                    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+                      <CapaianPerAspek data={data.terbaru} />
+                      <DonatStatus data={data.terbaru} />
+                    </div>
+                    <div className="rounded-panel border border-garis p-3.5 sm:p-5">
+                      <h3 className="text-sm font-semibold text-ink sm:text-[15px]">Naik-turun antarperiode</h3>
+                      <p className="mt-0.5 text-xs text-muted">
+                        Garis menunjukkan jumlah kemampuan yang tercapai (dari {data.terbaru.total}) di setiap rapot.
+                      </p>
+                      {data.grafik.length < 2 ? (
+                        <p className="mt-3 rounded-panel bg-lilac-soft px-3 py-2.5 text-[13px] text-muted sm:text-sm">
+                          Grafik naik-turun tampil setelah rapot periode berikutnya terbit.
+                        </p>
+                      ) : (
+                        <div className="mt-3">
+                          <GrafikProgres titik={[...data.grafik]} />
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
               </section>

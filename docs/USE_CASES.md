@@ -234,6 +234,10 @@ flowchart LR
 
 ### UC-M03 Grafik perkembangan — Should
 - Garis/batang "jumlah indikator tercapai per periode". Plus **linimasa kemampuan**: "Mengenal huruf kecil a–z, tercapai sejak Apr–Jun 2027". Mudah dibaca orang tua awam.
+- [KEPUTUSAN 21 Des] Grafik dibuat tiga (pilihan user A+B+C) karena satu grafik garis membingungkan:
+  A. **Capaian per aspek** (bar mendatar per kelompok indikator, rapot terbaru; tanpa kelompok = "Lainnya").
+  B. **Donat status** semua kemampuan di rapot terbaru: Tercapai, Belum tercapai, Belum dinilai, dengan persen di tengah.
+  C. **Garis antarperiode** tetap, tapi baru tampil bila rapot terbit ≥2 periode; sebelumnya muncul kalimat penjelas. Tiga kotak angka di atas garis dihapus.
 
 ### UC-M04 Unduh PDF — Must
 - Orang tua unduh rapot PDF tiap periode dan sertifikat (bila lulus).

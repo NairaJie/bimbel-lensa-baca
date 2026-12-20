@@ -1,5 +1,5 @@
 import { type SesiStaf } from "@/lib/auth";
-import { linimasa, titikGrafik, type ItemLinimasa, type TitikGrafik } from "@/lib/perkembangan";
+import { linimasa, ringkasTerbaru, titikGrafik, type ItemLinimasa, type RingkasTerbaru, type TitikGrafik } from "@/lib/perkembangan";
 import { sql } from "@/lib/db";
 import { catatLog } from "@/lib/logStore";
 import { bangunJadwal, cariSesiDiJadwal } from "@/lib/slotHelper";
@@ -593,13 +593,15 @@ export async function listRapotOrtu(siswaId: string): Promise<RingkasRapotOrtu[]
 }
 
 // Grafik dan linimasa (UC-M03) dari snapshot rapot terbit, urut dari periode paling awal.
-export async function perkembanganSiswa(siswaId: string): Promise<{ grafik: TitikGrafik[]; linimasa: ItemLinimasa[] }> {
+export async function perkembanganSiswa(
+  siswaId: string,
+): Promise<{ grafik: TitikGrafik[]; linimasa: ItemLinimasa[]; terbaru: RingkasTerbaru | null }> {
   const rows = await sql()<{ snapshot: Snapshot }[]>`
     select r.snapshot from rapot r join periode p on p.id = r.periode_id
     where r.siswa_id = ${siswaId} and r.status = 'terbit' and r.snapshot is not null
     order by p.mulai`;
   const daftar = rows.map((r) => r.snapshot);
-  return { grafik: titikGrafik(daftar), linimasa: linimasa(daftar) };
+  return { grafik: titikGrafik(daftar), linimasa: linimasa(daftar), terbaru: ringkasTerbaru(daftar) };
 }
 
 export async function bacaRapotOrtu(rapotId: string, siswaId: string): Promise<Snapshot | null> {
