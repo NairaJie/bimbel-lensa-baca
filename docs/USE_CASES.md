@@ -407,6 +407,9 @@ Admin dirapikan karena terlalu banyak menu dan pengaturan tersebar. **Alur dulu,
 
 ### UC-U03 Pengajar dan akun jadi satu data — Must
 - Pengajar (nama di jadwal) dan akun login guru disatukan di Pengaturan › Pengajar & Jadwal; tidak lagi ditautkan lewat ketik nama yang sama.
+- Pengajar adalah data sendiri (tabel `pengajar`). Sesi, akun guru, dan konsultasi menunjuk lewat id, jadi nama pengajar bisa diganti
+  (ikon pensil di Pengaturan › Pengajar & Jadwal) tanpa memutus akses guru atau riwayat konsultasi. Satu pengajar maksimal satu akun.
+  Pengajar boleh tanpa akun (cocok dengan aturan satu akun Master, UC-U02). [Selesai 20 Des]
 - Profil guru di website (foto, deskripsi) **tetap terpisah** di menu Website. [KEPUTUSAN]
 
 ### UC-U04 Slot terisi dihitung otomatis — Must

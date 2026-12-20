@@ -1,7 +1,7 @@
 "use client";
 
 import TabPil from "@/components/TabPil";
-import TombolIkon, { IkonHapus } from "@/components/TombolIkon";
+import TombolIkon, { IkonHapus, IkonUbah } from "@/components/TombolIkon";
 import { useState } from "react";
 import { HARI_BELAJAR_TEKS, KAPASITAS_MAKS } from "@/lib/hari";
 import { hitungKursi, type JadwalConfig, type SlotConfigShape } from "@/lib/slotHelper";
@@ -263,6 +263,8 @@ export default function JadwalEditor({
   const [pengajarBaru, setPengajarBaru] = useState("");
   const [salin, setSalin] = useState(true);
   const [konfirmasiHapusPengajar, setKonfirmasiHapusPengajar] = useState(false);
+  // Form ganti nama: disimpan bersama nama pengajarnya, supaya pindah tab otomatis menutup form.
+  const [gantiNama, setGantiNama] = useState<{ pengajar: string; teks: string } | null>(null);
 
   const pengajar = config.pengajar.includes(pengajarAktif) ? pengajarAktif : (config.pengajar[0] ?? "");
   const sesiPengajar = config.sesi.filter((s) => s.pengajar === pengajar).sort((a, b) => a.mulai.localeCompare(b.mulai));
@@ -319,6 +321,20 @@ export default function JadwalEditor({
       setPengajarAktif(nama);
       setFormPengajarTerbuka(false);
       setPengajarBaru("");
+    }
+  }
+
+  async function submitGantiNama() {
+    if (!gantiNama) return;
+    const baru = gantiNama.teks.replace(/\s+/g, " ").trim();
+    if (baru.length < 2) {
+      setError("Nama pengajar minimal 2 karakter.");
+      return;
+    }
+    const hasil = await kirim({ aksi: "ganti_nama_pengajar", pengajar: gantiNama.pengajar, namaBaru: baru });
+    if (hasil) {
+      setPengajarAktif(baru);
+      setGantiNama(null);
     }
   }
 
@@ -444,9 +460,49 @@ export default function JadwalEditor({
           <div className="mt-4 md:mt-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="font-display text-xl font-bold text-ink">
-                  {pengajar} <span className="text-sm font-semibold text-muted">({HARI_BELAJAR_TEKS})</span>
-                </p>
+                {gantiNama?.pengajar === pengajar ? (
+                  <form
+                    className="flex flex-wrap items-center gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void submitGantiNama();
+                    }}
+                  >
+                    <label className="sr-only" htmlFor="ganti-nama-pengajar">
+                      Nama baru {pengajar}
+                    </label>
+                    <input
+                      id="ganti-nama-pengajar"
+                      type="text"
+                      maxLength={50}
+                      autoFocus
+                      value={gantiNama.teks}
+                      onChange={(e) => setGantiNama({ pengajar, teks: e.target.value })}
+                      className={`${inputKecil} w-48`}
+                    />
+                    <button
+                      type="submit"
+                      disabled={menyimpan || gantiNama.teks.trim().length < 2 || gantiNama.teks.trim() === pengajar}
+                      className="cursor-pointer rounded-full bg-violet px-4 py-2 text-xs font-bold text-white hover:bg-violet-dark disabled:opacity-60"
+                    >
+                      {menyimpan ? "Menyimpan..." : "Simpan"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setGantiNama(null)}
+                      className="cursor-pointer rounded-full bg-lilac px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon"
+                    >
+                      Batal
+                    </button>
+                  </form>
+                ) : (
+                  <p className="flex flex-wrap items-center gap-2 font-display text-xl font-bold text-ink">
+                    {pengajar} <span className="text-sm font-semibold text-muted">({HARI_BELAJAR_TEKS})</span>
+                    <TombolIkon label={`Ganti nama ${pengajar}`} onClick={() => setGantiNama({ pengajar, teks: pengajar })}>
+                      <IkonUbah />
+                    </TombolIkon>
+                  </p>
+                )}
                 <p className="text-xs font-medium text-muted">
                   Terisi {statAktif.terisi} dari {statAktif.kapasitas} murid ({sesiPengajar.length} sesi)
                 </p>

@@ -24,7 +24,9 @@ import { getJadwalConfig } from "@/lib/slotStore";
 // Konsultasi orang tua dan guru (UC-K).
 // - Orang tua mengajukan maks. 7 hari sejak tanggal pembagian rapot, bila rapot anaknya di periode itu sudah terbit.
 // - Guru (pengajar sesi anak) atau Master boleh mengundang kapan saja; orang tua mengonfirmasi atau meminta jam lain.
-// - siswaId orang tua selalu dari sesi. Guru hanya melihat konsultasi dengan pengajar = akun.nama_pengajar miliknya.
+// - siswaId orang tua selalu dari sesi. Guru hanya melihat konsultasi pengajar yang ditautkan ke akunnya (akun.pengajar_id).
+// - Nama pengajar konsultasi dibaca lewat konsultasi.pengajar_id → nama terbaru di tabel pengajar (T12), jadi tetap cocok walau
+//   pengajar ganti nama. Kolom konsultasi.pengajar hanya catatan nama saat dibuat (dipakai bila pengajarnya sudah dihapus).
 
 export class KonsultasiError extends Error {
   status: number;
@@ -49,7 +51,8 @@ type Baris = {
   versi: number;
 };
 
-const KOLOM = `k.id, k.siswa_id, k.pengajar, k.pengaju, k.topik, k.tanggal::text as tanggal, k.jam, k.status, k.alasan,
+const NAMA_PENGAJAR = `coalesce((select p.nama from pengajar p where p.id = k.pengajar_id), k.pengajar)`;
+const KOLOM = `k.id, k.siswa_id, ${NAMA_PENGAJAR} as pengajar, k.pengaju, k.topik, k.tanggal::text as tanggal, k.jam, k.status, k.alasan,
   k.dibatalkan_oleh, k.catatan_hasil, k.versi`;
 
 function dariBaris(r: Baris): Konsultasi {
@@ -150,9 +153,10 @@ export async function jendelaPengajuan(): Promise<JendelaPengajuan | null> {
 
 async function slotTerisi(pengajar: string[] | null): Promise<SlotTerisi[]> {
   const rows = await sql()<{ id: string; pengajar: string; tanggal: string; jam: string }[]>`
-    select id, pengajar, tanggal::text as tanggal, jam from konsultasi
-    where status in ('menunggu_ortu', 'disetujui') and tanggal >= ${sekarangWib().tanggal}::date
-      and (${pengajar === null} or pengajar = any(${pengajar ?? []}::text[]))`;
+    select id, pengajar, tanggal, jam from (
+      select k.id, coalesce((select p.nama from pengajar p where p.id = k.pengajar_id), k.pengajar) as pengajar, k.tanggal::text as tanggal, k.jam from konsultasi k
+      where k.status in ('menunggu_ortu', 'disetujui') and k.tanggal >= ${sekarangWib().tanggal}::date) x
+    where ${pengajar === null} or pengajar = any(${pengajar ?? []}::text[])`;
   return rows.map((r) => ({ konsultasiId: r.id, pengajar: r.pengajar, tanggal: r.tanggal, jam: r.jam }));
 }
 
@@ -212,8 +216,8 @@ export async function dataKonsultasiOrtu(siswaId: string): Promise<DataKonsultas
 
 async function pastikanSlotKosong(pengajar: string, tanggal: string, jam: string, kecuali: string | null) {
   const [t] = await sql()`
-    select 1 from konsultasi where pengajar = ${pengajar} and tanggal = ${tanggal}::date and jam = ${jam}
-      and status in ('menunggu_ortu', 'disetujui') and (${kecuali}::uuid is null or id <> ${kecuali}::uuid)`;
+    select 1 from konsultasi k where coalesce((select p.nama from pengajar p where p.id = k.pengajar_id), k.pengajar) = ${pengajar} and k.tanggal = ${tanggal}::date and k.jam = ${jam}
+      and k.status in ('menunggu_ortu', 'disetujui') and (${kecuali}::uuid is null or k.id <> ${kecuali}::uuid)`;
   if (t) throw new KonsultasiError("Jam itu sudah terisi. Pilih jam lain.", 409);
 }
 
@@ -232,8 +236,8 @@ export async function ajukanOrtu(sesi: { akunId: string; siswaId: string }, inpu
   await pastikanSlotKosong(s.pengajar, w.tanggal, w.jam, null);
   try {
     await sql()`
-      insert into konsultasi (siswa_id, pengajar, periode_id, pengaju, topik, tanggal, jam, status, dibuat_oleh, diubah_oleh)
-      values (${sesi.siswaId}, ${s.pengajar}, ${jendela.periodeId}, 'ortu', ${topik}, ${w.tanggal}, ${w.jam}, 'menunggu_guru',
+      insert into konsultasi (siswa_id, pengajar, pengajar_id, periode_id, pengaju, topik, tanggal, jam, status, dibuat_oleh, diubah_oleh)
+      values (${sesi.siswaId}, ${s.pengajar}, (select id from pengajar where lower(nama) = lower(${s.pengajar})), ${jendela.periodeId}, 'ortu', ${topik}, ${w.tanggal}, ${w.jam}, 'menunggu_guru',
         ${sesi.akunId}, ${sesi.akunId})`;
   } catch (e) {
     terjemahkanUnik(e);
@@ -331,7 +335,7 @@ export async function dataKonsultasiStaf(sesi: SesiStaf): Promise<DataKonsultasi
   const rows = await sql().unsafe<(Baris & { nama_anak: string; nama_ortu: string | null; no_hp: string | null })[]>(
     `select ${KOLOM}, s.nama_anak, s.nama_ortu, s.no_hp
      from konsultasi k join siswa s on s.id = k.siswa_id
-     where $1::boolean or k.pengajar = any($2::text[])
+     where $1::boolean or ${NAMA_PENGAJAR} = any($2::text[])
      order by (k.status in ('menunggu_guru', 'menunggu_ortu', 'disetujui')) desc, k.tanggal desc, k.jam desc limit 300`,
     [boleh === null, boleh ?? []],
   );
@@ -377,8 +381,8 @@ export async function dataKonsultasiStaf(sesi: SesiStaf): Promise<DataKonsultasi
 export async function hitungMenungguGuru(sesi: SesiStaf): Promise<number> {
   const boleh = cakupan(sesi);
   const [r] = await sql()<{ n: number }[]>`
-    select count(*)::int as n from konsultasi
-    where status = 'menunggu_guru' and (${boleh === null} or pengajar = any(${boleh ?? []}::text[]))`;
+    select count(*)::int as n from konsultasi k
+    where k.status = 'menunggu_guru' and (${boleh === null} or coalesce((select p.nama from pengajar p where p.id = k.pengajar_id), k.pengajar) = any(${boleh ?? []}::text[]))`;
   return Number(r.n);
 }
 
@@ -396,8 +400,8 @@ export async function undangOrtu(sesi: SesiStaf, siswaId: string, input: Record<
   const w = periksaWaktu(input.tanggal, input.jam, s.pengajar, config, batasGuru());
   try {
     await sql()`
-      insert into konsultasi (siswa_id, pengajar, pengaju, topik, tanggal, jam, status, dibuat_oleh, diubah_oleh)
-      values (${siswaId}, ${s.pengajar}, 'guru', ${topik}, ${w.tanggal}, ${w.jam}, 'menunggu_ortu', ${sesi.akunId}, ${sesi.akunId})`;
+      insert into konsultasi (siswa_id, pengajar, pengajar_id, pengaju, topik, tanggal, jam, status, dibuat_oleh, diubah_oleh)
+      values (${siswaId}, ${s.pengajar}, (select id from pengajar where lower(nama) = lower(${s.pengajar})), 'guru', ${topik}, ${w.tanggal}, ${w.jam}, 'menunggu_ortu', ${sesi.akunId}, ${sesi.akunId})`;
   } catch (e) {
     terjemahkanUnik(e);
   }

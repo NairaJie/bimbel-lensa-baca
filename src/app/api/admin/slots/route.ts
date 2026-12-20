@@ -4,6 +4,7 @@ import { hitungSiswaPerSesi } from "@/lib/siswaStore";
 import { PERAN_ADMIN, PERAN_STAF, wajibStaf } from "@/lib/auth";
 import { addNotifikasi } from "@/lib/notifStore";
 import {
+  gantiNamaPengajar,
   getJadwalConfig,
   hapusPengajar,
   hapusSesi,
@@ -60,7 +61,7 @@ export async function GET() {
 }
 
 // Satu pintu untuk semua perubahan jadwal:
-// { aksi: "tambah_pengajar" | "hapus_pengajar" | "tambah_sesi" | "ubah_sesi" | "hapus_sesi", ... }
+// { aksi: "tambah_pengajar" | "ganti_nama_pengajar" | "hapus_pengajar" | "tambah_sesi" | "ubah_sesi" | "hapus_sesi", ... }
 export async function POST(request: Request) {
   const cek = await wajibStaf(PERAN_ADMIN);
   if (!cek.ok) return cek.res;
@@ -85,6 +86,17 @@ export async function POST(request: Request) {
           jenis: "status",
           judul: `Pengajar ditambahkan: ${pengajar.trim()}`,
           pesan: "Jadwal pengajar & slot sesi diperbarui.",
+        });
+        return NextResponse.json({ config });
+      }
+      case "ganti_nama_pengajar": {
+        const lama = typeof r.pengajar === "string" ? r.pengajar : "";
+        const baru = typeof r.namaBaru === "string" ? r.namaBaru : "";
+        const config = await gantiNamaPengajar(lama, baru);
+        await addNotifikasi({
+          jenis: "status",
+          judul: `Nama pengajar diganti: ${lama} → ${baru.replace(/\s+/g, " ").trim()}`,
+          pesan: "Sesi, akun guru, dan konsultasi ikut memakai nama baru.",
         });
         return NextResponse.json({ config });
       }

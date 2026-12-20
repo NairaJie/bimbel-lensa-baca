@@ -428,3 +428,74 @@ begin
     revoke all on absensi from authenticated;
   end if;
 end $$;
+
+-- =====================================================================================================================
+-- Pengajar sebagai data sendiri (UC-U03, RAPOT_SPEC T12, 20 Des 2026).
+-- Dulu pengajar hanya teks nama di dokumen jadwal, dan akun guru/konsultasi dicocokkan lewat nama. Sekarang:
+-- - tabel pengajar (nama unik tanpa membedakan huruf besar-kecil, urutan tampil);
+-- - sesi di dokumen jadwal menyimpan pengajarId (nama di sesi tetap ditulis selama masa peralihan);
+-- - akun.pengajar_id menggantikan akun.nama_pengajar (kolom lama dibiarkan, tidak dipakai kode lagi);
+-- - konsultasi.pengajar_id menentukan guru yang berwenang dan jam yang terkunci; konsultasi.pengajar tetap sebagai catatan nama.
+-- Pengajar boleh tanpa akun. Profil guru di website tetap terpisah.
+-- =====================================================================================================================
+create table if not exists pengajar (
+  id uuid primary key default gen_random_uuid(),
+  nama text not null check (char_length(nama) between 2 and 50),
+  urutan int not null default 0,
+  dibuat_pada timestamptz not null default now()
+);
+create unique index if not exists pengajar_nama_idx on pengajar (lower(nama));
+
+alter table pengajar enable row level security;
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke all on pengajar from anon;
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    revoke all on pengajar from authenticated;
+  end if;
+end $$;
+
+alter table akun add column if not exists pengajar_id uuid references pengajar(id) on delete set null;
+create unique index if not exists akun_pengajar_idx on akun (pengajar_id) where pengajar_id is not null;
+
+alter table konsultasi add column if not exists pengajar_id uuid references pengajar(id) on delete set null;
+create index if not exists konsultasi_pengajar_id_idx on konsultasi (pengajar_id, tanggal);
+create unique index if not exists konsultasi_slot_pengajar_idx on konsultasi (pengajar_id, tanggal, jam)
+  where status in ('menunggu_ortu', 'disetujui') and pengajar_id is not null;
+
+-- Isi data dari jadwal lama (aman diulang: hanya mengisi yang masih kosong).
+do $$
+declare
+  doc jsonb;
+begin
+  select value into doc from app_settings where key = 'jadwal';
+  if doc is not null and jsonb_typeof(doc->'pengajar') = 'array' then
+    insert into pengajar (nama, urutan)
+    select trim(e.nama), e.ord::int
+    from jsonb_array_elements_text(doc->'pengajar') with ordinality as e(nama, ord)
+    where char_length(trim(e.nama)) between 2 and 50
+    on conflict ((lower(nama))) do nothing;
+  end if;
+
+  if doc is not null and jsonb_typeof(doc->'sesi') = 'array' then
+    update app_settings set value = jsonb_set(
+      value, '{sesi}',
+      (select coalesce(jsonb_agg(
+          case when p.id is null or e.s ? 'pengajarId' then e.s else e.s || jsonb_build_object('pengajarId', p.id::text) end
+          order by e.ord), '[]'::jsonb)
+       from jsonb_array_elements(value->'sesi') with ordinality as e(s, ord)
+       left join pengajar p on lower(p.nama) = lower(trim(e.s->>'pengajar'))))
+    where key = 'jadwal';
+  end if;
+
+  update akun a set pengajar_id = p.id
+  from pengajar p
+  where a.pengajar_id is null and a.nama_pengajar is not null and lower(trim(a.nama_pengajar)) = lower(p.nama)
+    and not exists (select 1 from akun b where b.pengajar_id = p.id);
+
+  update konsultasi k set pengajar_id = p.id
+  from pengajar p
+  where k.pengajar_id is null and lower(trim(k.pengajar)) = lower(p.nama);
+end $$;

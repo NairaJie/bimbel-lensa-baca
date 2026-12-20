@@ -17,6 +17,20 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 20 Desember 2026 — Tahap 4 rapikan admin: pengajar sebagai data sendiri (UC-U03, T12)
+- **Skema** (migrasi aman diulang di akhir `supabase/schema.sql`, disetujui user): tabel `pengajar` (nama unik tanpa beda huruf besar-kecil,
+  urutan), `akun.pengajar_id` (unik, `on delete set null`), `konsultasi.pengajar_id` + indeks kunci jam per pengajar_id.
+  Sesi di dokumen jadwal menyimpan `pengajarId`; nama pengajar tetap ditulis di dokumen selama masa peralihan agar versi live lama tetap jalan.
+- **Kode**: jadwal membaca nama dan urutan pengajar dari tabel (`slotStore`); login guru dan Akun Staf membaca nama lewat `pengajar_id`;
+  konsultasi menentukan guru berwenang dan jam terkunci lewat nama terbaru dari `pengajar_id`. API slot punya aksi baru
+  `ganti_nama_pengajar`; UI ikon pensil di Pengaturan › Pengajar & Jadwal. Satu pengajar ditautkan ke dua akun ditolak dengan pesan jelas.
+- **Migrasi produksi** dijalankan 20 Des setelah uji coba dalam transaksi yang di-rollback: 3 pengajar, 15 sesi dapat id,
+  akun guru tertaut ke Miss Julia, 4 konsultasi dapat pengajar_id.
+- **Diuji di browser (Master)**: ganti nama Miss Rina → "Miss Rina Uji" (tab, website, dan 4 konsultasi ikut berubah) lalu dikembalikan;
+  nama dobel ditolak; Akun Staf menampilkan pengajar dari tabel. Tanpa galat konsol. Belum diuji: login sebagai guru.
+- **Catatan deploy**: website live masih versi lama. Setelah deploy, jalankan `npm run db:setup` sekali lagi (lihat SUPABASE_SETUP).
+  Kolom `akun.nama_pengajar` dan indeks lama `konsultasi_slot_idx` (berbasis nama) dihapus nanti setelah stabil.
+
 ### Log 20 Desember 2026 — Tahap 3 rapikan admin: slot terisi otomatis (UC-U04, T11)
 - Angka slot di website dihitung server dari anak aktif di Data Siswa dan pendaftar daftar tunggu per sesi
   (`hitungKursi` di `slotHelper.ts`, `hitungTungguPerSesi` di `slotStore.ts`). Tidak ada perubahan skema.

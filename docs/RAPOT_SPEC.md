@@ -23,7 +23,7 @@
 | T9 | Notifikasi = tombol WA (Web Share API untuk gambar di HP, fallback unduh gambar + `wa.me`). **Tanpa email** | Tanpa biaya API WA; keputusan user 10 Des |
 | T10 | Tanda tangan digital guru disimpan sebagai PNG (bytea) di akun, dibuat dengan kanvas gambar atau unggah | Sertifikat digital, keputusan user 10 Des |
 | T11 | Angka **terisi** slot dihitung dari jumlah siswa `aktif` per sesi, bukan kolom manual. Sisa di website = kapasitas − aktif − daftar tunggu; 0 bila sesi `tutup`. Kapasitas dan "tutup pendaftaran" tetap diatur admin. Rumus di `hitungKursi` (`src/lib/slotHelper.ts`); kolom `terisi` lama di dokumen jadwal hanya cadangan bila hitungan gagal | UC-U04, keputusan user 20 Des. **Selesai 20 Des (tahap 3)** |
-| T12 | Pengajar jadi data sendiri (bukan teks bebas di jadwal); akun guru menunjuk ke pengajar, bukan lewat kecocokan `nama_pengajar`. Pengajar boleh tanpa akun. Profil guru website tetap terpisah | UC-U02/U03, keputusan user 20 Des. Detail skema dan migrasi diusulkan saat dikerjakan |
+| T12 | Pengajar jadi data sendiri (bukan teks bebas di jadwal); akun guru menunjuk ke pengajar, bukan lewat kecocokan `nama_pengajar`. Pengajar boleh tanpa akun. Profil guru website tetap terpisah | UC-U02/U03, keputusan user 20 Des. **Selesai 20 Des (tahap 4)**: tabel `pengajar`, `akun.pengajar_id` (unik), `konsultasi.pengajar_id`, `pengajarId` di sesi dokumen jadwal; nama selalu dibaca dari tabel. Migrasi di akhir `supabase/schema.sql` |
 | T13 | Admin memakai URL per menu (`/admin/<menu>`, `/admin/pengaturan/<bagian>`); hak akses tetap dicek di server per rute API | UC-U01 |
 
 ---

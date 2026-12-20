@@ -15,10 +15,14 @@ export type SlotConfigShape = {
   kapasitas: number;
   terisi: number;
   tutup?: boolean;
+  // Id di tabel pengajar (T12). `pengajar` (nama) selalu diisi ulang dari tabel saat dibaca, jadi ganti nama cukup di satu tempat.
+  pengajarId?: string;
 };
 
 export type JadwalConfig = {
   pengajar: string[];
+  // Pengajar beserta id-nya, urut seperti `pengajar`. Diisi server saat dibaca, tidak disimpan di dokumen.
+  pengajarData?: { id: string; nama: string }[];
   sesi: SlotConfigShape[];
   diperbarui: string; // ISO
   // Jumlah anak aktif dan pendaftar daftar tunggu per id sesi, dihitung server saat jadwal dibaca.
