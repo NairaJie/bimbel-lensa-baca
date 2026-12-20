@@ -12,6 +12,10 @@
   --lemon: #ffe66d;
   --ok: #0c7a52;
   --lilac-soft: #f0ebfe;
+  --r-panel: 20px;
+  --r-card: 28px;
+  --bayang-pop: 0 8px 18px -6px rgb(106 75 224 / 0.55);
+  --bayang-kartu: 0 8px 24px -8px rgb(43 35 80 / 0.28);
 }
 
 @theme inline {
@@ -28,10 +32,11 @@
   --color-lilac-soft: var(--lilac-soft);
   --font-sans: var(--font-body), system-ui, sans-serif;
   --font-display: var(--font-heading), system-ui, sans-serif;
-  --radius-panel: 20px;
-  --radius-card: 28px;
-  --shadow-pop: 0 8px 18px -6px rgb(106 75 224 / 0.55);
-  --shadow-card: 0 8px 24px -8px rgb(43 35 80 / 0.28);
+  /* Lewat variabel supaya tema admin (.tema-admin) bisa menggantinya. */
+  --radius-panel: var(--r-panel);
+  --radius-card: var(--r-card);
+  --shadow-pop: var(--bayang-pop);
+  --shadow-card: var(--bayang-kartu);
 }
 
 body {
@@ -245,4 +250,59 @@ input[type="time"]::-webkit-date-and-time-value {
     margin: 0;
     padding: 0;
   }
+}
+
+/* =====================================================================================================================
+   Tema admin dan dashboard orang tua (tahap 5, 21 Des 2026): bersih dan tenang, ungu satu-satunya warna utama.
+   Dipasang lewat layout /admin dan /ortu, jadi landing page tidak berubah. Variabel warna lama dipetakan ulang:
+   lilac/lilac-soft/paper jadi abu netral, lemon jadi ungu sangat muda (sorotan), mint/pink tetap untuk status berhasil/bahaya.
+   ===================================================================================================================== */
+.tema-admin {
+  --paper: #f6f6f9;
+  --lilac: #eeedf3;
+  --lilac-soft: #f4f4f7;
+  --ink: #1d1b26;
+  --muted: #5d5b6a;
+  --violet: #6a4be0;
+  --violet-dark: #5536c8;
+  --lemon: #efeafd;
+  --mint: #e6f5ee;
+  --pink: #fdecee;
+  --ok: #0c7a52;
+  --garis: #e4e3ea;
+  --r-panel: 10px;
+  --r-card: 14px;
+  --bayang-pop: 0 1px 2px rgb(29 27 38 / 0.08);
+  --bayang-kartu: 0 1px 2px rgb(29 27 38 / 0.05), 0 4px 12px -6px rgb(29 27 38 / 0.08);
+  --font-body: var(--font-geist);
+  --font-heading: var(--font-geist);
+  font-family: var(--font-geist), system-ui, sans-serif;
+  font-feature-settings: "tnum" 1;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Judul tidak lagi pakai Baloo: sedikit lebih rapat dan tegas. */
+.tema-admin .font-display {
+  letter-spacing: -0.01em;
+}
+
+/* Tombol 3D jadi datar. */
+.tema-admin .chunky,
+.tema-admin .chunky:hover,
+.tema-admin .chunky:active {
+  box-shadow: none;
+  transform: none;
+}
+
+/* Kartu berlapis jadi kartu putih bergaris tipis. */
+.tema-admin .lapis {
+  box-shadow:
+    0 0 0 1px var(--garis),
+    0 1px 2px rgb(29 27 38 / 0.04);
+}
+
+.tema-admin :focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
 }
