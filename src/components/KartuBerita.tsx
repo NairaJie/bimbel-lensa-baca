@@ -17,9 +17,9 @@ export default function KartuBerita({ berita }: { berita: Berita }) {
   return (
     <Link
       href={`/berita/${berita.slug}`}
-      className="lapis group flex h-full flex-col overflow-hidden rounded-card bg-white text-left [--edge:#bba8f2] transition-transform duration-150 hover:-translate-y-1"
+      className="@container lapis group flex h-full flex-col overflow-hidden rounded-2xl bg-white md:rounded-card text-left [--edge:#bba8f2] transition-transform duration-150 hover:-translate-y-1"
     >
-      <div className="relative aspect-[3/2] w-full shrink-0 bg-lilac-soft">
+      <div className="relative aspect-[16/10] w-full shrink-0 bg-lilac-soft md:aspect-[3/2]">
         <div className="absolute inset-0 overflow-hidden">
           {berita.fotoSrc ? (
             // eslint-disable-next-line @next/next/no-img-element -- mendukung file statis dan gambar unggahan /api/galeri
@@ -31,34 +31,37 @@ export default function KartuBerita({ berita }: { berita: Berita }) {
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-lilac/45">
-              <Logo className="h-14 w-14 opacity-85" />
+              <Logo className="h-10 w-10 opacity-85 md:h-14 md:w-14" />
             </div>
           )}
         </div>
 
         <span
-          className={`absolute right-3.5 top-3.5 rounded-full px-3 py-1 text-xs font-bold shadow-sm ${warnaKategoriBerita(berita.kategori)}`}
+          className={`absolute right-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-sm md:right-3.5 md:top-3.5 md:px-3 md:py-1 md:text-xs ${warnaKategoriBerita(berita.kategori)}`}
         >
           {berita.kategori}
         </span>
 
         <span
-          className="absolute -bottom-5 left-5 flex h-11 w-11 items-center justify-center rounded-full bg-violet shadow-sm ring-4 ring-white"
+          className="absolute -bottom-4 left-4 flex h-8 w-8 items-center justify-center rounded-full bg-violet shadow-sm ring-[3px] ring-white md:-bottom-5 md:left-5 md:h-11 md:w-11 md:ring-4"
           aria-hidden
         >
-          <Logo className="h-7 w-7" />
+          <Logo className="h-5 w-5 md:h-7 md:w-7" />
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col px-5 pb-5 pt-8">
-        <h3 className="font-display text-lg font-bold leading-snug text-ink transition-colors group-hover:text-violet sm:text-xl">
+      <div className="flex flex-1 flex-col px-3.5 pb-3.5 pt-6 md:px-5 md:pb-5 md:pt-8">
+        <h3 className="line-clamp-2 font-display text-[15px] font-bold leading-snug text-ink transition-colors group-hover:text-violet md:line-clamp-none md:text-xl">
           {berita.judul}
         </h3>
-        <p className="mb-5 mt-2.5 line-clamp-3 text-sm leading-relaxed text-muted">{berita.ringkasan}</p>
+        <p className="mb-3 mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted md:mb-5 md:mt-2.5 md:line-clamp-3 md:text-sm">{berita.ringkasan}</p>
 
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-lilac pt-3.5 text-xs font-semibold text-muted">
-          <time dateTime={berita.tanggal}>{formatTanggalBerita(berita.tanggal)}</time>
-          <span className="font-bold text-violet group-hover:underline">Baca selengkapnya →</span>
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-lilac pt-2.5 text-[11px] font-semibold text-muted md:pt-3.5 md:text-xs">
+          <time dateTime={berita.tanggal} className="whitespace-nowrap">{formatTanggalBerita(berita.tanggal)}</time>
+          <span className="whitespace-nowrap font-bold text-violet group-hover:underline">
+            <span className="@max-[13rem]:hidden md:hidden">Baca </span>
+            <span className="max-md:hidden">Baca selengkapnya </span>→
+          </span>
         </div>
       </div>
     </Link>

@@ -3,6 +3,7 @@ import { Logo, SosialIkonBar } from "@/components/BrandMark";
 import Link from "next/link";
 import FaqTabs from "@/components/FaqTabs";
 import GuruSlider from "@/components/GuruSlider";
+import GeserSamping from "@/components/GeserSamping";
 import TestimoniSection from "@/components/TestimoniSection";
 import { linkWaLembaga } from "@/lib/pesanWa";
 import KartuBerita from "@/components/KartuBerita";
@@ -310,7 +311,11 @@ export default async function Home() {
           <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
             <h2 className={judul}>Tiga kemampuan dasar</h2>
             {/* Mobile: kartu bisa digeser menyamping. Desktop: tiga kolom. */}
-            <div className="-mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 pt-2 [scrollbar-width:none] md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
+            <GeserSamping
+              label="Kemampuan"
+              jumlah={aspek.length}
+              className="-mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 pt-2 [scrollbar-width:none] md:mx-0 md:mt-12 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
+            >
               {aspek.map((a, i) => {
                 const k = kartuKemampuan[i % kartuKemampuan.length];
                 return (
@@ -323,7 +328,7 @@ export default async function Home() {
                   </article>
                 );
               })}
-            </div>
+            </GeserSamping>
           </div>
         </section>
 
@@ -553,7 +558,12 @@ export default async function Home() {
                 Sekilas keseruan anak-anak belajar membaca, menulis, dan berhitung bersama pengajar di Lensa Baca.
               </p>
             </div>
-            <ul className="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 pt-3 [scrollbar-width:none] md:mx-0 md:mt-12 md:flex-wrap md:justify-center md:gap-x-5 md:gap-y-9 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
+            <GeserSamping
+              as="ul"
+              label="Foto suasana belajar"
+              jumlah={konten.galeri.length}
+              className="-mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 pt-3 [scrollbar-width:none] md:mx-0 md:mt-12 md:flex-wrap md:justify-center md:gap-x-5 md:gap-y-9 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
+            >
               {konten.galeri.map((g, i) => {
                 const miring = ["-rotate-2", "rotate-1", "rotate-2", "-rotate-1"][i % 4];
                 const selotip = ["bg-lemon/85", "bg-pink/90", "bg-mint/90", "bg-lilac"][i % 4];
@@ -581,7 +591,7 @@ export default async function Home() {
                   </li>
                 );
               })}
-            </ul>
+            </GeserSamping>
           </div>
         </section>
 
@@ -699,13 +709,18 @@ export default async function Home() {
                 </p>
               </div>
 
-              <div className="mt-6 grid gap-6 md:mt-10 md:grid-cols-2 lg:grid-cols-3">
+              {/* Mobile: kartu ringkas digeser menyamping. Tablet/desktop: grid. */}
+              <GeserSamping
+                label="Berita"
+                jumlah={beritaBeranda.length}
+                className="-mx-4 mt-5 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 pt-1 [scrollbar-width:none] md:mx-0 md:mt-10 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden [&>*]:w-[70%] [&>*]:shrink-0 [&>*]:snap-start sm:[&>*]:w-[45%] md:[&>*]:w-auto"
+              >
                 {beritaBeranda.map((item) => (
                   <KartuBerita key={item.id} berita={item} />
                 ))}
-              </div>
+              </GeserSamping>
 
-              <div className="mt-8 text-center md:mt-10">
+              <div className="mt-5 text-center md:mt-10">
                 <Link href="/berita" className={tombolTerang}>
                   Lihat semua berita
                 </Link>

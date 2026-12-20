@@ -17,6 +17,15 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 21 Desember 2026 — Landing page di HP: Berita digeser, Guru lebih kecil, titik penanda geser
+- Komponen baru `GeserSamping.tsx` (`useTitikGeser`, `TitikGeser`): titik di bawah daftar yang bisa digeser menyamping, hanya
+  muncul bila isinya memang lebih lebar dari layar. Dipasang di Kemampuan, Galeri, Testimoni, Berita, dan deret pengajar di papan Slot.
+  Guru sudah punya titik sendiri.
+- Berita di beranda: di HP jadi kartu ringkas yang digeser (lebar 70%, foto 16:10, judul dan ringkasan 2 baris). Halaman `/berita`
+  dan berita lain di halaman detail memakai 2 kolom di HP. Footer kartu menyesuaikan lebar (sempit: tanggal + →).
+- Kartu Guru di HP lebih kecil (lebar 74%, foto persegi, teks lebih kecil) sehingga kartu berikutnya terlihat mengintip.
+- Dicek di 375px dan 1280px (tanpa scroll horizontal halaman; desktop tidak berubah). Lint dan build lolos.
+
 ### Log 21 Desember 2026 — Skenario uji RAPOT_SPEC bagian 10 dijalankan ulang
 - Skrip baru `scripts/uji-skenario.mjs` (pengganti harness lama yang tidak tersimpan di repo). Jalan lewat API ke build `next start`
   dengan Postgres lokal sementara; akun dan anak sintetis dengan sandi acak. Skrip menolak jalan bila database atau server bukan localhost.
