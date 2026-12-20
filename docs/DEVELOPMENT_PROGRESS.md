@@ -17,6 +17,17 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 21 Desember 2026 — Tahap 5b rombak UI admin: kerangka (sidebar, header, tab)
+- **Sidebar**: putih dengan garis kanan tipis; menu aktif latar ungu sangat muda + teks ungu (tanpa tepi 3D); label grup kecil;
+  logo dan tombol tutup datar; kartu profil bergaris tipis, tombol keluar netral (merah saat hover).
+- **Badge menu**: ungu hanya untuk yang perlu tindakan (pendaftar menunggu, konsultasi menunggu, bukti SPP menunggu); jumlah biasa abu.
+- **Header**: lebih tipis dengan garis bawah, judul 18–24px semibold; tombol notifikasi/muat ulang kotak bergaris tipis, titik notifikasi ungu.
+- **TabPil** jadi segmen: wadah abu, pilihan aktif putih dengan teks ungu (varian `latar="putih"`: aktif ungu muda).
+- Token baru `sorot` (ungu sangat muda) dan `garis` (garis tepi) di `globals.css`, bisa dipakai sebagai kelas `bg-sorot`, `border-garis`.
+- Catatan dev: dev server di lingkungan ini tidak memuat ulang `globals.css` otomatis; setelah mengubah CSS global, restart dev
+  server (hapus `.next/dev/cache`) agar perubahan terlihat. Build produksi tidak terpengaruh.
+- Dicek di browser (Master): Pengaturan › Pengajar & Jadwal di 1280px, Data Siswa dan sidebar terbuka di HP 360px tanpa geser ke samping.
+
 ### Log 21 Desember 2026 — Tahap 5a rombak UI admin: tema baru (Geist, palet netral, ungu satu warna utama)
 - Arah desain disetujui user dari 5 referensi (Jira-like, minimalis, ungu sebagai warna utama, tidak banyak warna).
   Dashboard orang tua (`/ortu`) ikut gaya admin (keputusan user 21 Des). Landing page tidak berubah.

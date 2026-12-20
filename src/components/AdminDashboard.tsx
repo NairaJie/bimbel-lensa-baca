@@ -445,7 +445,7 @@ export default function AdminDashboard({
     id: MenuAdmin;
     label: string;
     jumlah?: number;
-    badgeTone?: string;
+    badgeTone?: string; // ungu = perlu tindakan (menunggu), abu = sekadar jumlah
     ikon: React.ReactNode;
   }[] = [
     {
@@ -464,7 +464,7 @@ export default function AdminDashboard({
       id: "pendaftaran",
       label: "Pendaftaran",
       jumlah: menungguItems.length > 0 ? menungguItems.length : items.length,
-      badgeTone: menungguItems.length > 0 ? "bg-lemon text-ink" : "bg-lilac text-ink",
+      badgeTone: menungguItems.length > 0 ? "bg-violet text-white" : "bg-lilac text-muted",
       ikon: (
         <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
           <circle cx="8" cy="7" r="3" fill="currentColor" />
@@ -510,7 +510,7 @@ export default function AdminDashboard({
       id: "guru",
       label: "Profil Guru",
       jumlah: konten.guru.length,
-      badgeTone: "bg-pink text-ink",
+      badgeTone: "bg-lilac text-muted",
       ikon: (
         <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
           <circle cx="10" cy="6.8" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.9" />
@@ -522,7 +522,7 @@ export default function AdminDashboard({
       id: "berita",
       label: "Berita & Update",
       jumlah: konten.berita.length,
-      badgeTone: "bg-lilac text-violet",
+      badgeTone: "bg-lilac text-muted",
       ikon: (
         <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
           <rect x="3" y="4" width="14" height="12" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -534,7 +534,7 @@ export default function AdminDashboard({
       id: "testimoni",
       label: "Testimoni",
       jumlah: konten.testimoni.length || undefined,
-      badgeTone: "bg-lilac text-ink",
+      badgeTone: "bg-lilac text-muted",
       ikon: (
         <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
           <path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H4A1.5 1.5 0 0 1 2.5 12V6A1.5 1.5 0 0 1 4 4.5z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
@@ -556,7 +556,7 @@ export default function AdminDashboard({
       id: "konsultasi",
       label: "Konsultasi",
       jumlah: konsultasiMenunggu || undefined,
-      badgeTone: "bg-lemon text-ink",
+      badgeTone: "bg-violet text-white",
       ikon: (
         <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
           <path d="M3.5 3.5h8A1.5 1.5 0 0 1 13 5v4a1.5 1.5 0 0 1-1.5 1.5H7L4.5 13v-2.5h-1A1.5 1.5 0 0 1 2 9V5a1.5 1.5 0 0 1 1.5-1.5z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
@@ -568,7 +568,7 @@ export default function AdminDashboard({
       id: "spp",
       label: "Pembayaran SPP",
       jumlah: sppMenunggu || undefined,
-      badgeTone: "bg-lemon text-ink",
+      badgeTone: "bg-violet text-white",
       ikon: (
         <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
           <rect x="2.5" y="5" width="15" height="11" rx="2.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -692,8 +692,8 @@ export default function AdminDashboard({
 
   function renderSidebarContent() {
     const itemKelas = (aktif: boolean) =>
-      `flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] font-bold transition-colors [&_svg]:h-4 [&_svg]:w-4 ${
-        aktif ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]" : "text-muted hover:bg-lilac-soft hover:text-ink"
+      `flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-medium transition-colors [&_svg]:h-4 [&_svg]:w-4 ${
+        aktif ? "bg-sorot font-semibold text-violet" : "text-muted hover:bg-lilac-soft hover:text-ink"
       }`;
     const itemMenu = (nav: (typeof navMenu)[number]) => {
       // Halaman turunan ikut menyorot menu induknya: Per kelas → Data Siswa, QR → Pendaftaran, semua Pengaturan → Pengaturan.
@@ -717,7 +717,7 @@ export default function AdminDashboard({
           </span>
           {typeof nav.jumlah === "number" && (
             <span
-              className={`min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-bold ${aktif ? "bg-white/20 text-white" : nav.badgeTone}`}
+              className={`min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-semibold ${nav.badgeTone}`}
             >
               {nav.jumlah}
             </span>
@@ -729,15 +729,15 @@ export default function AdminDashboard({
       <div className="flex h-full flex-col overflow-y-auto overscroll-contain px-3 py-4" data-lenis-prevent>
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet text-white shadow-[0_3px_0_0_#3b2594]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet text-white">
               <Logo className="h-5 w-5" />
             </span>
-            <p className="font-display text-lg font-bold leading-none text-ink">Lensa Baca</p>
+            <p className="font-display text-base font-semibold leading-none text-ink">Lensa Baca</p>
           </div>
           <button
             type="button"
             onClick={tutupSidebar}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-lilac-soft text-ink transition-colors hover:bg-lemon"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-lilac-soft hover:text-ink"
             aria-label="Tutup sidebar"
             title="Tutup sidebar"
           >
@@ -747,7 +747,7 @@ export default function AdminDashboard({
           </button>
         </div>
 
-        <nav className="mt-5 space-y-1" aria-label="Navigasi Admin">
+        <nav className="mt-5 space-y-0.5" aria-label="Navigasi Admin">
           {kelompokMenu.map((k) => {
             if (!k.judul) return k.menu.map(itemMenu);
             const adaAktif = k.menu.some((m) => m.id === menuAktif || (m.id === "siswa" && menuAktif === "kelas"));
@@ -758,7 +758,7 @@ export default function AdminDashboard({
                   type="button"
                   onClick={() => setGrupTerbuka((g) => ({ ...g, [k.id]: !terbuka }))}
                   aria-expanded={terbuka}
-                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-[11px] font-bold uppercase tracking-wider transition-colors hover:bg-lilac-soft ${
+                  className={`mt-3 flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wider transition-colors hover:bg-lilac-soft ${
                     adaAktif && !terbuka ? "text-violet" : "text-muted"
                   }`}
                 >
@@ -781,7 +781,7 @@ export default function AdminDashboard({
               type="button"
               onClick={() => setGrupTerbuka((g) => ({ ...g, tautan: !g.tautan }))}
               aria-expanded={Boolean(grupTerbuka.tautan)}
-              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-[11px] font-bold uppercase tracking-wider text-muted transition-colors hover:bg-lilac-soft"
+              className="mt-3 flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wider text-muted transition-colors hover:bg-lilac-soft"
             >
               <span>Tautan cepat</span>
               <svg viewBox="0 0 20 20" className={`h-3.5 w-3.5 transition-transform ${grupTerbuka.tautan ? "rotate-180" : ""}`} aria-hidden>
@@ -808,7 +808,7 @@ export default function AdminDashboard({
         </nav>
 
         <div className="mt-auto pt-4">
-          <div className="flex items-center gap-2.5 rounded-xl bg-lilac-soft p-2.5">
+          <div className="flex items-center gap-2.5 rounded-lg border border-garis p-2">
             <button
               type="button"
               onClick={() => pilihMenu("profil")}
@@ -819,7 +819,7 @@ export default function AdminDashboard({
                 {inisialNama(sesi.nama)}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-bold text-ink">{sesi.nama}</span>
+                <span className="block truncate text-[13px] font-semibold text-ink">{sesi.nama}</span>
                 <span className="block truncate text-[11px] text-muted">{labelPeran(sesi.peran)} · {sesi.username}</span>
               </span>
             </button>
@@ -828,7 +828,7 @@ export default function AdminDashboard({
               onClick={logout}
               title="Keluar dari akun"
               aria-label="Keluar dari akun"
-              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-pink text-ink transition-colors hover:bg-lemon"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-pink hover:text-[#b4235a]"
             >
               <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
                 <path d="M8 4H4v12h4M12 6l4 4-4 4M16 10H8" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
@@ -853,11 +853,11 @@ export default function AdminDashboard({
 
       {/* Sidebar Mobile Drawer & Desktop Sidebar (bisa ditutup/buka) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-white shadow-card transition-transform duration-200 print:hidden ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-garis bg-white transition-transform duration-200 print:hidden ${
           sidebarMobile ? "translate-x-0" : "-translate-x-full"
         } ${
           sidebarDesktop
-            ? "lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0 lg:shadow-[4px_0_24px_-12px_rgb(43_35_80/0.15)]"
+            ? "lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0"
             : "lg:hidden"
         }`}
       >
@@ -866,12 +866,12 @@ export default function AdminDashboard({
 
       <div className="flex min-w-0 flex-col">
         {/* Topbar Workspace */}
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 bg-paper/90 px-3 py-3 backdrop-blur-sm sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8 print:hidden">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-garis bg-paper/90 px-3 py-2.5 backdrop-blur-sm sm:gap-3 sm:px-6 lg:px-8 print:hidden">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setSidebarMobile(true)}
-              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-card hover:bg-lemon lg:hidden"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-garis bg-white text-ink hover:bg-lilac-soft lg:hidden"
               aria-label="Buka sidebar"
             >
               <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
@@ -882,7 +882,7 @@ export default function AdminDashboard({
               <button
                 type="button"
                 onClick={() => setSidebarDesktop(true)}
-                className="hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-card hover:bg-lemon lg:flex"
+                className="hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-garis bg-white text-ink hover:bg-lilac-soft lg:flex"
                 aria-label="Buka sidebar"
                 title="Buka sidebar"
               >
@@ -892,7 +892,7 @@ export default function AdminDashboard({
               </button>
             )}
             <div className="min-w-0">
-              <h1 className="truncate font-display text-xl font-bold leading-tight text-ink sm:text-2xl md:text-3xl">
+              <h1 className="truncate font-display text-lg font-semibold leading-tight text-ink sm:text-xl md:text-2xl">
                 {judulHalaman[menuAktif]}
               </h1>
             </div>
@@ -903,7 +903,7 @@ export default function AdminDashboard({
             <button
               type="button"
               onClick={() => setNotifDropdown((prev) => !prev)}
-              className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-card transition-colors hover:bg-lemon"
+              className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-garis bg-white text-ink transition-colors hover:bg-lilac-soft"
               aria-label={`Notifikasi (${unreadCount} belum dibaca)`}
               aria-expanded={notifDropdown}
             >
@@ -924,7 +924,7 @@ export default function AdminDashboard({
                 />
               </svg>
               {unreadCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#b4235a] px-1 text-[11px] font-bold text-white">
+                <span className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-violet px-1 text-[10px] font-semibold text-white">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}
@@ -991,7 +991,7 @@ export default function AdminDashboard({
               onClick={() => void syncData(false)}
               disabled={refreshing}
               aria-label="Muat ulang data"
-              className="chunky inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-white px-3 py-2 text-xs font-bold text-ink [--edge:#bba8f2] hover:bg-lemon disabled:opacity-60 sm:px-4 sm:text-sm"
+              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-garis bg-white px-2.5 text-xs font-medium text-ink hover:bg-lilac-soft disabled:opacity-60 sm:px-3 sm:text-sm"
             >
               <svg viewBox="0 0 20 20" className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} aria-hidden>
                 <path

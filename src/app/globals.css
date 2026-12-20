@@ -12,6 +12,8 @@
   --lemon: #ffe66d;
   --ok: #0c7a52;
   --lilac-soft: #f0ebfe;
+  --sorot: #f0ebfe;
+  --garis: #e7e0fb;
   --r-panel: 20px;
   --r-card: 28px;
   --bayang-pop: 0 8px 18px -6px rgb(106 75 224 / 0.55);
@@ -30,6 +32,8 @@
   --color-lemon: var(--lemon);
   --color-ok: var(--ok);
   --color-lilac-soft: var(--lilac-soft);
+  --color-sorot: var(--sorot);
+  --color-garis: var(--garis);
   --font-sans: var(--font-body), system-ui, sans-serif;
   --font-display: var(--font-heading), system-ui, sans-serif;
   /* Lewat variabel supaya tema admin (.tema-admin) bisa menggantinya. */
@@ -270,6 +274,7 @@ input[type="time"]::-webkit-date-and-time-value {
   --pink: #fdecee;
   --ok: #0c7a52;
   --garis: #e4e3ea;
+  --sorot: #efeafd;
   --r-panel: 10px;
   --r-card: 14px;
   --bayang-pop: 0 1px 2px rgb(29 27 38 / 0.08);
