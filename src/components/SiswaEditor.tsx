@@ -262,7 +262,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
 
   async function aktifkan() {
     if (!pilih) return;
-    if (!window.confirm(`Aktifkan lagi ${pilih.namaAnak}? Anak masuk lagi ke Isi Kelas di sesi yang dipilih dan akun orang tuanya aktif.`)) return;
+    if (!window.confirm(`Aktifkan lagi ${pilih.namaAnak}? Anak masuk lagi ke kelas di sesi yang dipilih dan akun orang tuanya aktif.`)) return;
     if (await panggil(`/api/admin/siswa/${pilih.id}`, "PATCH", { aksi: "aktifkan", sesiId: sesiAktifkan })) onBerubah();
   }
 
@@ -286,6 +286,30 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
         perluCekUsername: a.perluCekUsername,
       });
     }
+  }
+
+  // Akun orang tua dikelola dari detail anak (UC-U01), bukan dari Akun Staf. Ubah username dan aktif/nonaktif: Master saja.
+  const [ubahUsername, setUbahUsername] = useState<{ akunId: string; teks: string } | null>(null);
+  const usernameBaru = ubahUsername && ubahUsername.akunId === pilih?.akun?.id ? ubahUsername.teks : null;
+  const setUsernameBaru = (teks: string | null) =>
+    setUbahUsername(teks === null || !pilih?.akun ? null : { akunId: pilih.akun.id, teks });
+
+  async function simpanUsername(e: FormEvent) {
+    e.preventDefault();
+    if (!pilih?.akun || usernameBaru === null) return;
+    const username = usernameBaru.trim().toLowerCase();
+    if (username === pilih.akun.username) return setUsernameBaru(null);
+    if (await panggil("/api/admin/akun", "PATCH", { id: pilih.akun.id, aksi: "ubah", username })) setUsernameBaru(null);
+  }
+
+  async function aturAktifAkun() {
+    if (!pilih?.akun) return;
+    const a = pilih.akun;
+    const pesan = a.aktif
+      ? `Nonaktifkan akun ${a.username}? Orang tua tidak bisa masuk sampai diaktifkan lagi.`
+      : `Aktifkan lagi akun ${a.username}?`;
+    if (!window.confirm(pesan)) return;
+    await panggil("/api/admin/akun", "PATCH", { id: a.id, aksi: "ubah", aktif: !a.aktif });
   }
 
   async function resetSandi() {
@@ -591,9 +615,47 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
                       ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" }).format(new Date(pilih.akun.loginTerakhir))
                       : "belum pernah"}
                   </p>
-                  <button type="button" disabled={sibuk} className={`${tombolKecil} mt-2 !bg-lilac-soft`} onClick={() => void resetSandi()}>
-                    Reset kata sandi & kirim ulang
-                  </button>
+                  {usernameBaru !== null ? (
+                    <form onSubmit={simpanUsername} className="mt-2 flex flex-wrap items-end gap-2">
+                      <label className="block min-w-0 flex-1 text-xs font-bold text-ink">
+                        Username baru
+                        <input
+                          className={`${inputIsi} font-mono`}
+                          value={usernameBaru}
+                          autoCapitalize="none"
+                          autoFocus
+                          onChange={(e) => setUsernameBaru(e.target.value.toLowerCase())}
+                        />
+                      </label>
+                      <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={() => setUsernameBaru(null)}>
+                        Batal
+                      </button>
+                      <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>
+                        Simpan
+                      </button>
+                    </form>
+                  ) : (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <button type="button" disabled={sibuk} className={`${tombolKecil} !bg-lilac-soft`} onClick={() => void resetSandi()}>
+                        Reset kata sandi & kirim ulang
+                      </button>
+                      {admin && (
+                        <>
+                          <button type="button" disabled={sibuk} className={`${tombolKecil} !bg-lilac-soft`} onClick={() => setUsernameBaru(pilih.akun?.username ?? "")}>
+                            Ubah username
+                          </button>
+                          <button
+                            type="button"
+                            disabled={sibuk}
+                            className={`${tombolKecil} !bg-lilac-soft ${pilih.akun.aktif ? "text-[#b4235a]" : ""}`}
+                            onClick={() => void aturAktifAkun()}
+                          >
+                            {pilih.akun.aktif ? "Nonaktifkan akun" : "Aktifkan akun"}
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="mt-1 text-sm text-muted">
@@ -629,8 +691,8 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
                   </label>
                   <p className="text-xs text-muted">
                     {jenisUbah === "nonaktif"
-                      ? "Anak keluar dari Isi Kelas untuk sementara (kursinya terbuka). Data, rapot, dan akun orang tua tetap aktif. Bisa diaktifkan lagi kapan saja."
-                      : "Anak berhenti belajar dan keluar dari Isi Kelas (kursinya terbuka). Data dan rapot tetap tersimpan, orang tua masih bisa masuk selama 2 tahun."}
+                      ? "Anak keluar dari kelas untuk sementara (kursinya terbuka). Data, rapot, dan akun orang tua tetap aktif. Bisa diaktifkan lagi kapan saja."
+                      : "Anak berhenti belajar dan keluar dari kelas (kursinya terbuka). Data dan rapot tetap tersimpan, orang tua masih bisa masuk selama 2 tahun."}
                   </p>
                   <div className="flex gap-2">
                     <button type="button" disabled={sibuk} className={`${tombolKecil} !bg-pink`} onClick={() => void keluar()}>
@@ -697,7 +759,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
       )}
 
       {baru && (
-        <ModalAdmin judul="Tambah anak" subjudul="Anak langsung masuk ke sesi yang dipilih (Isi Kelas)." onTutup={() => setBaru(null)}>
+        <ModalAdmin judul="Tambah anak" subjudul="Anak langsung masuk ke kelas di sesi yang dipilih." onTutup={() => setBaru(null)}>
           <form onSubmit={simpanBaru} className="space-y-2.5">
             <label className="block text-xs font-bold text-ink">
               Nama anak

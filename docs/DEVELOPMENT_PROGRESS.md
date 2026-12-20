@@ -17,6 +17,17 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 20 Desember 2026 — Tahap 2 rapikan admin: Data Siswa satu menu, akun orang tua di detail anak, QR jadi tombol
+- **Isi Kelas digabung ke Data Siswa**: satu menu dengan tab "Semua anak" (`/admin/siswa`) dan "Per kelas" (`/admin/siswa/kelas`); sidebar Siswa jadi
+  Data Siswa, Absensi, Kelulusan.
+- **Akun orang tua dikelola di detail anak**: selain buat akun dan reset sandi (sudah ada), Master kini bisa ubah username dan nonaktifkan/aktifkan
+  akun dari detail anak. Bagian "Akun orang tua" dihapus dari Pengaturan › Akun Staf (isinya tinggal Master dan guru).
+  Atur sandi manual untuk akun orang tua tidak dipindah; cukup reset sandi sementara.
+- **QR Pendaftaran jadi tombol** di toolbar Pendaftaran (Master), halamannya tetap `/admin/pendaftaran/qr` dengan tautan kembali.
+- Sidebar menyorot menu induk untuk halaman turunan (Per kelas → Data Siswa, QR → Pendaftaran).
+- Teks yang menyebut "Isi Kelas" diganti ("kelas" atau "Data Siswa"), termasuk pesan galat API slot.
+- Diuji di browser sebagai Master: tab Data Siswa, form ubah username (dibatalkan, tidak disimpan), tombol QR dan kembali, Akun Staf. Tanpa galat konsol.
+
 ### Log 20 Desember 2026 — Tahap 1 rapikan admin: menu baru, URL per menu, satu menu Pengaturan
 - Rute admin jadi `src/app/admin/[[...menu]]/page.tsx`; peta menu dan alamatnya di `src/lib/menuAdmin.ts` (alamat tak dikenal = 404).
   Pindah menu memakai `history.pushState`, jadi refresh dan tombol Back tetap di menu yang sama; item sidebar berupa tautan (bisa dibuka di tab baru).

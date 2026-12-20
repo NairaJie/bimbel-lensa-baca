@@ -68,7 +68,7 @@ export default function ImporSiswa({ onTutup, onTersimpan, onTidakSah }: { onTut
     <ModalAdmin judul="Impor data siswa" subjudul="Tambah banyak anak sekaligus dari file CSV (bisa dibuat di Excel atau Google Sheets)." onTutup={onTutup} lebar="max-w-2xl">
       {selesai > 0 ? (
         <div className="space-y-3">
-          <p className={pesanOk} role="status">{selesai} anak berhasil ditambahkan ke Data Siswa dan Isi Kelas.</p>
+          <p className={pesanOk} role="status">{selesai} anak berhasil ditambahkan ke Data Siswa.</p>
           <p className="text-xs text-muted">
             Akun orang tua belum dibuat otomatis untuk anak hasil impor. Buat per anak lewat tombol &ldquo;Buat akun orang tua&rdquo; di detail anak.
           </p>

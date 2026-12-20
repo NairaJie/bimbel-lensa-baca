@@ -32,7 +32,7 @@ function usernameDariNama(nama: string): string {
   return dasar ? `${dasar}.guru`.slice(0, 30) : "";
 }
 
-// Menu Akun Pengguna (Master saja): akun Master/guru dan akun orang tua. UC-A04, A05, A06 + tanda tangan guru mana pun.
+// Pengaturan › Akun Staf (Master saja): akun Master dan guru; akun orang tua dikelola di detail anak (Data Siswa). UC-A04, A05, A06 + tanda tangan guru mana pun.
 // Akun guru tidak ditanam di kode: Master membuatnya di sini, boleh ditautkan ke nama pengajar di Jadwal & Slot.
 export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Props) {
   const [items, setItems] = useState<Akun[] | null>(null);
@@ -46,7 +46,6 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
   const [hasilOrtu, setHasilOrtu] = useState<InfoAkunOrtu | null>(null);
   const [hasilStaf, setHasilStaf] = useState<HasilStaf | null>(null);
   const [disalin, setDisalin] = useState(false);
-  const [cari, setCari] = useState("");
 
   const muat = useCallback(async () => {
     try {
@@ -100,14 +99,8 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
     () => (items ?? []).filter((a) => a.peran !== "ortu").sort((a, b) => (a.peran === b.peran ? a.nama.localeCompare(b.nama) : a.peran === "admin" ? -1 : 1)),
     [items],
   );
-  const ortu = useMemo(() => {
-    const q = cari.trim().toLowerCase();
-    return (items ?? []).filter(
-      (a) => a.peran === "ortu" && (!q || a.username.includes(q) || (a.namaAnak ?? "").toLowerCase().includes(q)),
-    );
-  }, [items, cari]);
   const jumlahGuru = staf.filter((a) => a.peran === "guru").length;
-  // Pengajar di Jadwal & Slot yang belum punya akun: tampil sebagai pintasan "Buat akun".
+  // Pengajar di Pengaturan › Pengajar & Jadwal yang belum punya akun: tampil sebagai pintasan "Buat akun".
   const pengajarTanpaAkun = useMemo(
     () => (items === null ? [] : daftarPengajar.filter((p) => !staf.some((a) => a.namaPengajar === p))),
     [items, daftarPengajar, staf],
@@ -262,7 +255,7 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
           <div className="min-w-0">
             <h2 className="font-display text-lg font-bold text-ink">Master dan guru</h2>
             <p className="mt-0.5 max-w-2xl text-xs text-muted">
-              Master memegang semua menu. Guru membuka Pendaftaran, Isi Kelas, Data Siswa, dan (nanti) Penilaian. Saat ini{" "}
+              Master memegang semua menu. Guru membuka Pendaftaran, Siswa, dan Rapot. Saat ini{" "}
               <b className="text-ink">{jumlahGuru} akun guru</b>.
             </p>
           </div>
@@ -319,59 +312,6 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
                     <td className="px-3 py-2.5 text-xs">
                       {a.punyaTandaTangan ? <span className="font-bold text-ok">Sudah ada</span> : <span className="text-muted">Belum ada</span>}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-xs text-muted">{waktu(a.loginTerakhir)}</td>
-                    <td className="px-3 py-2.5">{tombolBaris(a)}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* ORANG TUA */}
-      <section className={kartu}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold text-ink">Akun orang tua</h2>
-            <p className="mt-0.5 text-xs text-muted">Satu akun per anak, dibuat otomatis saat status pendaftar menjadi Mulai belajar. Anak dari data lama atau impor: buatkan akunnya di Data Siswa.</p>
-          </div>
-          <input
-            type="search"
-            placeholder="Cari nama anak atau username"
-            value={cari}
-            onChange={(e) => setCari(e.target.value)}
-            className={`${inputIsi} !mt-0 sm:max-w-xs`}
-          />
-        </div>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead>
-              <tr>
-                <th className={kepala}>Anak</th>
-                <th className={kepala}>Username</th>
-                <th className={kepala}>Status</th>
-                <th className={kepala}>Masuk terakhir</th>
-                <th className={kepala} />
-              </tr>
-            </thead>
-            <tbody>
-              {items === null ? (
-                <tr><td colSpan={5} className="px-3 py-6 text-center text-muted">Memuat...</td></tr>
-              ) : ortu.length === 0 ? (
-                <tr><td colSpan={5} className="px-3 py-6 text-center text-muted">{cari ? "Tidak ada yang cocok." : "Belum ada akun orang tua."}</td></tr>
-              ) : (
-                ortu.map((a) => (
-                  <tr key={a.id} className="border-t border-lilac/60 align-middle">
-                    <td className="px-3 py-2.5">
-                      <p className="font-bold text-ink">{a.namaAnak}</p>
-                      <p className="text-xs text-muted">
-                        {a.namaOrtu || "-"}
-                        {a.statusSiswa && a.statusSiswa !== "aktif" && <> · anak {a.statusSiswa}</>}
-                      </p>
-                    </td>
-                    <td className="px-3 py-2.5 font-mono text-xs font-bold text-ink">{a.username}</td>
-                    <td className="px-3 py-2.5">{selStatus(a)}</td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-xs text-muted">{waktu(a.loginTerakhir)}</td>
                     <td className="px-3 py-2.5">{tombolBaris(a)}</td>
                   </tr>

@@ -96,7 +96,7 @@ export async function POST(request: Request) {
         const anak = sekarang.sesi.filter((s) => s.pengajar === pengajar).reduce((n, s) => n + (perSesi[s.id] ?? 0), 0);
         if (anak > 0) {
           return NextResponse.json(
-            { error: `${pengajar} masih punya ${anak} anak di menu Isi Kelas. Pindahkan atau hapus anaknya dulu.` },
+            { error: `${pengajar} masih punya ${anak} anak di Data Siswa. Pindahkan atau hapus anaknya dulu.` },
             { status: 409 },
           );
         }
@@ -133,7 +133,7 @@ export async function POST(request: Request) {
         const anak = (await hitungSiswaPerSesi().catch(() => ({}) as Record<string, number>))[id] ?? 0;
         if (anak > 0) {
           return NextResponse.json(
-            { error: `Sesi ini masih berisi ${anak} anak di menu Isi Kelas. Pindahkan atau hapus anaknya dulu.` },
+            { error: `Sesi ini masih berisi ${anak} anak di Data Siswa. Pindahkan atau hapus anaknya dulu.` },
             { status: 409 },
           );
         }

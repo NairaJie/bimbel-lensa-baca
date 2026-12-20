@@ -189,12 +189,12 @@ function BarisSesi({
               <button
                 type="button"
                 onClick={onLihatKelas}
-                title="Jumlah anak yang tercatat di menu Isi Kelas. Angka Terisi di atas diatur manual dan tidak ikut berubah."
+                title="Jumlah anak aktif di sesi ini (Data Siswa › Per kelas). Angka Terisi di atas diatur manual dan tidak ikut berubah."
                 className={`cursor-pointer rounded-full px-3 py-1 text-xs font-bold hover:bg-lemon ${
                   anakKelas < draft.terisi ? "bg-lemon text-ink" : "bg-white text-violet"
                 }`}
               >
-                Isi Kelas: {anakKelas} anak
+                Di kelas: {anakKelas} anak
                 {anakKelas < draft.terisi ? ` · ${draft.terisi - anakKelas} kursi lebih longgar` : ""} →
               </button>
             )}
@@ -263,10 +263,10 @@ function BarisSesi({
       {konfirmasiBuka && perluKonfirmasi && kosongNyata !== null && (
         <div role="alertdialog" aria-label="Konfirmasi buka slot" className="mt-3 rounded-panel border-2 border-[#e3a900] bg-white p-3.5">
           <p className="text-sm font-bold text-ink">
-            {kosongNyata === 0 ? "Isi Kelas sesi ini masih penuh." : `Isi Kelas sesi ini hanya punya ${kosongNyata} kursi kosong.`} Tetap buka slot?
+            {kosongNyata === 0 ? "Kelas sesi ini masih penuh." : `Kelas sesi ini hanya punya ${kosongNyata} kursi kosong.`} Tetap buka slot?
           </p>
           <p className="mt-1 text-xs leading-snug text-muted">
-            Website akan menampilkan <b className="text-ink">{kosong} slot kosong</b>, padahal di Isi Kelas tercatat {anakKelas} dari {draft.kapasitas} anak.
+            Website akan menampilkan <b className="text-ink">{kosong} slot kosong</b>, padahal di kelas tercatat {anakKelas} dari {draft.kapasitas} anak.
             Pastikan ada anak yang akan keluar atau anak daftar tunggu sudah diperhitungkan.
           </p>
           <div className="mt-2.5 flex flex-wrap gap-2">
@@ -279,7 +279,7 @@ function BarisSesi({
               Ya, tetap buka slot
             </button>
             <button type="button" onClick={onLihatKelas} className="cursor-pointer rounded-full bg-lilac-soft px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon">
-              Cek Isi Kelas
+              Lihat kelas
             </button>
             <button
               type="button"

@@ -479,17 +479,6 @@ export default function AdminDashboard({
       ),
     },
     {
-      id: "kelas",
-      label: "Isi Kelas",
-      ikon: (
-        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-          <circle cx="7" cy="7" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
-          <circle cx="14" cy="8" r="2.1" fill="none" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M2.5 16c.3-2.8 2.3-4.2 4.5-4.2s4.2 1.4 4.5 4.2M12.5 12.3c2.2-.3 4.4.8 5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-      ),
-    },
-    {
       id: "siswa",
       label: "Data Siswa",
       ikon: (
@@ -553,20 +542,6 @@ export default function AdminDashboard({
       ikon: (
         <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
           <path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H4A1.5 1.5 0 0 1 2.5 12V6A1.5 1.5 0 0 1 4 4.5z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-        </svg>
-      ),
-    },
-    {
-      id: "qr",
-      label: "QR Pendaftaran",
-      ikon: (
-        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-          <rect x="3" y="3" width="5.5" height="5.5" rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-          <rect x="11.5" y="3" width="5.5" height="5.5" rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-          <rect x="3" y="11.5" width="5.5" height="5.5" rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-          <rect x="11.5" y="11.5" width="2.5" height="2.5" fill="currentColor" />
-          <rect x="15" y="11.5" width="2" height="2.5" fill="currentColor" />
-          <rect x="11.5" y="15" width="5.5" height="2" fill="currentColor" />
         </svg>
       ),
     },
@@ -636,8 +611,8 @@ export default function AdminDashboard({
   const ambilMenu = (ids: MenuAdmin[]) => ids.flatMap((id) => navMenu.filter((m) => m.id === id));
   const kelompokMenu: { id: string; judul: string | null; menu: typeof navMenu }[] = [
     { id: "utama", judul: null, menu: ambilMenu(["ringkasan"]) },
-    { id: "pendaftaran", judul: "Pendaftaran", menu: ambilMenu(["pendaftaran", "qr"]) },
-    { id: "siswa", judul: "Siswa", menu: ambilMenu(["siswa", "kelas", "absensi", "kelulusan"]) },
+    { id: "pendaftaran", judul: null, menu: ambilMenu(["pendaftaran"]) },
+    { id: "siswa", judul: "Siswa", menu: ambilMenu(["siswa", "absensi", "kelulusan"]) },
     { id: "rapot", judul: "Rapot", menu: ambilMenu(["penilaian", "konsultasi"]) },
     { id: "spp", judul: null, menu: ambilMenu(["spp"]) },
     { id: "website", judul: "Website", menu: ambilMenu(["konten", "guru", "berita", "testimoni"]) },
@@ -651,7 +626,7 @@ export default function AdminDashboard({
     pendaftaran: "Pendaftaran",
     qr: "QR Pendaftaran",
     siswa: "Data Siswa",
-    kelas: "Isi Kelas",
+    kelas: "Data Siswa",
     absensi: "Absensi",
     kelulusan: "Kelulusan",
     penilaian: "Penilaian",
@@ -725,7 +700,9 @@ export default function AdminDashboard({
         aktif ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]" : "text-muted hover:bg-lilac-soft hover:text-ink"
       }`;
     const itemMenu = (nav: (typeof navMenu)[number]) => {
-      const aktif = nav.id === "atur-lembaga" ? menuPengaturan(menuAktif) : menuAktif === nav.id;
+      // Halaman turunan ikut menyorot menu induknya: Per kelas → Data Siswa, QR → Pendaftaran, semua Pengaturan → Pengaturan.
+      const induk: MenuAdmin = menuPengaturan(menuAktif) ? "atur-lembaga" : menuAktif === "kelas" ? "siswa" : menuAktif === "qr" ? "pendaftaran" : menuAktif;
+      const aktif = nav.id === induk;
       return (
         <a
           key={nav.id}
@@ -777,7 +754,7 @@ export default function AdminDashboard({
         <nav className="mt-5 space-y-1" aria-label="Navigasi Admin">
           {kelompokMenu.map((k) => {
             if (!k.judul) return k.menu.map(itemMenu);
-            const adaAktif = k.menu.some((m) => m.id === menuAktif);
+            const adaAktif = k.menu.some((m) => m.id === menuAktif || (m.id === "siswa" && menuAktif === "kelas"));
             const terbuka = grupTerbuka[k.id] ?? (adaAktif || k.id === "pendaftaran");
             return (
               <div key={k.id} className="pt-1">
@@ -1247,7 +1224,7 @@ export default function AdminDashboard({
                               <p className="truncate text-sm font-bold text-ink">{t.label}</p>
                               <p className="text-xs text-muted">
                                 {t.tunggu.length} menunggu
-                                {t.longgarKelas !== null && ` · ${t.longgarKelas} kursi longgar di Isi Kelas`}
+                                {t.longgarKelas !== null && ` · ${t.longgarKelas} kursi longgar di kelas`}
                                 {` · ${t.kosongWebsite} kosong di website`}
                               </p>
                             </div>
@@ -1269,7 +1246,7 @@ export default function AdminDashboard({
                     )}
                     <p className="mt-2 text-[11px] text-muted">
                       Menawarkan kursi tidak mengubah angka slot di website. Setelah orang tua setuju, ubah statusnya menjadi Mulai
-                      belajar; anak langsung masuk ke Isi Kelas.
+                      belajar; anak langsung masuk ke kelas.
                     </p>
                   </div>
                 )}
@@ -1340,6 +1317,15 @@ export default function AdminDashboard({
                     >
                       Ekspor CSV
                     </a>
+                  )}
+                  {admin && (
+                    <button
+                      type="button"
+                      onClick={() => pilihMenu("qr")}
+                      className="chunky inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-white px-5 py-2 text-sm font-bold text-ink [--edge:#bba8f2] hover:bg-lemon"
+                    >
+                      QR Pendaftaran
+                    </button>
                   )}
                 </div>
 
@@ -1552,7 +1538,7 @@ export default function AdminDashboard({
                             {konfirmStatus.status === "mulai_belajar" && (
                               <>
                                 <li>
-                                  Anak masuk Data Siswa dan Isi Kelas di sesi <b className="text-ink">{selectedItem.sesiLabel || "yang dipilih"}</b>.
+                                  Anak masuk Data Siswa di sesi <b className="text-ink">{selectedItem.sesiLabel || "yang dipilih"}</b>.
                                 </li>
                                 <li>Akun orang tua dibuat otomatis; username dan sandi awal hanya tampil sekali.</li>
                                 <li>Pastikan anak sudah ikut test dan sesinya sudah benar.</li>
@@ -1561,7 +1547,7 @@ export default function AdminDashboard({
                             {konfirmStatus.status === "ditolak" && <li>Orang tua akan melihat status Ditolak saat cek status pendaftaran.</li>}
                             {konfirmStatus.status === "dibatalkan" && <li>Pengajuan ditandai batal dan keluar dari antrean.</li>}
                             {selectedItem.status === "mulai_belajar" && konfirmStatus.status !== "mulai_belajar" && (
-                              <li className="font-bold text-[#b4235a]">Anak dikeluarkan dari Isi Kelas dan akun orang tuanya dinonaktifkan.</li>
+                              <li className="font-bold text-[#b4235a]">Anak dikeluarkan dari kelas dan akun orang tuanya dinonaktifkan.</li>
                             )}
                           </ul>
                           <label className="mt-2.5 flex cursor-pointer items-start gap-2 text-xs font-bold text-ink">
@@ -1809,7 +1795,19 @@ export default function AdminDashboard({
             <TestimoniEditor konten={konten} onChange={(k) => setKonten(k)} onTidakSah={() => router.refresh()} />
           )}
 
-          {/* VIEW: ISI KELAS */}
+          {/* DATA SISWA (UC-U01): satu menu dengan dua tampilan, Semua anak dan Per kelas (dulu menu Isi Kelas). */}
+          {(menuAktif === "siswa" || menuAktif === "kelas") && (
+            <TabPil
+              label="Tampilan data siswa"
+              latar="putih"
+              nilai={menuAktif}
+              onPilih={(id) => pilihMenu(id)}
+              opsi={[
+                { id: "siswa", label: "Semua anak" },
+                { id: "kelas", label: "Per kelas" },
+              ]}
+            />
+          )}
           {menuAktif === "kelas" && (
             <KelasEditor
               key={`kelas-${fokusPengajar?.n ?? 0}`}
@@ -1874,7 +1872,14 @@ export default function AdminDashboard({
           )}
 
           {/* VIEW 5: QR PENDAFTARAN */}
-          {admin && menuAktif === "qr" && <QrPendaftaran konten={konten} />}
+          {admin && menuAktif === "qr" && (
+            <>
+              <button type="button" onClick={() => pilihMenu("pendaftaran")} className="cursor-pointer text-sm font-bold text-violet hover:underline">
+                ‹ Kembali ke Pendaftaran
+              </button>
+              <QrPendaftaran konten={konten} />
+            </>
+          )}
 
           {/* PENGATURAN (Master saja, UC-U01): aturan yang jarang diubah, terpisah dari menu kerja. */}
           {admin && menuPengaturan(menuAktif) && (

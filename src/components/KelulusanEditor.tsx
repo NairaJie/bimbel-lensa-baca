@@ -290,7 +290,7 @@ function FormLulus({
   const belum = anak.rapotTerakhir?.belumTercapai ?? 0;
 
   async function kirim() {
-    if (mode === "luluskan" && !window.confirm(`Luluskan ${anak.namaAnak}? Anak ini akan keluar dari Isi Kelas dan kursinya terbuka.`)) return;
+    if (mode === "luluskan" && !window.confirm(`Luluskan ${anak.namaAnak}? Anak ini akan keluar dari kelas dan kursinya terbuka.`)) return;
     setSibuk(true);
     setGalat("");
     setTanpaTtd(false);
