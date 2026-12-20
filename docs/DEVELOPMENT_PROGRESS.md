@@ -17,6 +17,17 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 21 Desember 2026 — Tahap 5d Beranda disusun ulang (UC-U01)
+- Beranda staf jadi komponen sendiri `src/components/BerandaAdmin.tsx`: kartu angka (Siswa, SPP, Rapot, Pendaftaran) paling atas,
+  lalu **Perlu tindakan**, lalu **Absensi hari ini** dan **Konsultasi 7 hari ke depan**. Rincian di USE_CASES UC-U01 [KEPUTUSAN 21 Des].
+- API `/api/admin/ringkasan` ditambah `absensi` (`absensiHariIni` di absensiStore), `konsultasi` (`konsultasiTerjadwal` di
+  konsultasiStore), dan `spp` (`ringkasSppBulanIni` di sppStore, hanya Master; guru null). Cakupan guru dicek di server. Tanpa perubahan skema.
+- Panel lama `RingkasanRapotPanel` dihapus (KartuAngka tetap dipakai dashboard orang tua).
+- Data Siswa: catatan baru "N akun orang tua belum pernah masuk" dengan saringan, menggantikan kartu di Beranda.
+- Tampilan HP dirapatkan: teks kartu dan daftar lebih kecil, judul kartu terpotong rapi, angka SPP ringkas ("Rp 250 rb"), jam absensi di baris sendiri.
+- Dicek di browser (Master) 1280px dan 360px; klik tugas membuka menu yang benar. Belum diuji sebagai guru. Lint, tsc, build lolos.
+- Catatan: `/api/admin/ringkasan` di dev sekitar 3 detik karena ikut memanggil `dataSppStaf`; pantau setelah deploy.
+
 ### Log 21 Desember 2026 — Tahap 5c rombak UI admin: rapikan halaman
 - Hanya komponen khusus admin dan orang tua yang diubah (43 file); komponen yang dipakai landing page, /daftar, /cek-status,
   dan /masuk tidak disentuh (`inputLembut` di `gayaAdmin.ts` tetap).

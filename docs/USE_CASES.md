@@ -399,6 +399,18 @@ Admin dirapikan karena terlalu banyak menu dan pengaturan tersebar. **Alur dulu,
 - Guru hanya melihat Beranda, Pendaftaran, Siswa, Rapot, dan Profil Saya. Pengaturan, Website, dan SPP disembunyikan dan ditolak server (403).
 - Tiap menu punya URL sendiri (misalnya `/admin/siswa`, `/admin/pengaturan/rapot`) supaya refresh dan tombol Back tidak kembali ke Beranda. [DEFAULT]
 - Tidak memakai kalimat penjelas "Di sini kamu bisa…" di bawah judul halaman. [KEPUTUSAN]
+- [KEPUTUSAN 21 Des] **Isi Beranda** (staf), dari atas ke bawah:
+  1. Empat kartu angka (bisa diklik ke menunya): Siswa aktif + sisa kursi, SPP bulan berjalan (terkumpul dari ditagih, hanya Master),
+     Rapot periode berjalan (terbit dari total), Pendaftaran (menunggu test + daftar tunggu). Kartu angka paling atas atas permintaan user.
+  2. **Perlu tindakan**: daftar tugas yang angkanya lebih dari nol saja — sesi hari ini yang sudah mulai tapi belum selesai diabsen,
+     konsultasi perlu dijawab, bukti SPP perlu dicek (Master), pendaftar menunggu test, sesi yang punya kursi untuk daftar tunggu,
+     tagihan SPP telat (Master), rapot belum terbit bila periode berakhir ≤14 hari, rapot terbit belum dikabari WA, alumni tanpa sertifikat.
+     Bila kosong: "Semua beres".
+  3. **Absensi hari ini** per jam sesi (chip per pengajar: selesai / belum lengkap / belum mulai) dan **Konsultasi 7 hari ke depan** (yang disetujui).
+  - Guru: tanpa SPP; absensi dan konsultasi hanya kelasnya sendiri (disaring di server). Angka rapot dan kelulusan masih tingkat lembaga.
+  - Daftar "Mulai belajar" dan kartu "Total pengajuan" dihapus dari Beranda. "Akun orang tua belum pernah masuk" pindah ke Data Siswa
+    (catatan + saringan "Lihat daftarnya").
+  - [DEFAULT] Hari belajar dianggap Senin–Jumat (sama seperti konsultasi); Sabtu/Minggu Beranda menulis "bukan hari belajar".
 
 ### UC-U02 Sistem harus jalan dengan satu akun Master — Must
 - Lembaga bisa saja hanya memakai **satu akun Master** tanpa akun per guru. Semua alur (penilaian, terbit rapot, sertifikat, absensi, konsultasi)

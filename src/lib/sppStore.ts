@@ -694,3 +694,22 @@ export async function rekapSpp(dari: unknown, sampai: unknown): Promise<DataReka
     }),
   };
 }
+
+export type RingkasSpp = { bulan: string; terkumpul: number; ditagih: number; lunas: number; telat: number; belumDicatat: number } | null;
+
+export async function ringkasSppBulanIni(sesi: SesiStaf): Promise<RingkasSpp> {
+  if (sesi.peran !== "admin") return null;
+  const d = await dataSppStaf(null);
+  if (!d.bulan) return null; // Pengaturan SPP belum disimpan
+  const lunas = d.items.filter((t) => t.status === "lunas");
+  const ditagih = [...d.items.filter((t) => t.status !== "bebas"), ...(d.otomatis ? [] : d.belumDicatat)];
+  const jumlah = (xs: { nominal: number }[]) => xs.reduce((n, x) => n + x.nominal, 0);
+  return {
+    bulan: d.bulan,
+    terkumpul: jumlah(lunas),
+    ditagih: jumlah(ditagih),
+    lunas: lunas.length,
+    telat: d.items.filter((t) => t.telat).length,
+    belumDicatat: d.otomatis ? 0 : d.belumDicatat.length,
+  };
+}

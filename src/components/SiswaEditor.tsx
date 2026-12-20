@@ -50,6 +50,9 @@ function hariIniWibKlien(): string {
 
 // Data Siswa = data master anak (UC-S01, S02, S05, A06): tambah dan ubah data anak, sesi, akun orang tua, tandai keluar,
 // aktifkan lagi. Menu Isi Kelas dan Penilaian membaca data dari sini.
+// Akun orang tua aktif yang belum pernah dipakai masuk, untuk anak yang masih aktif.
+const belumMasuk = (s: SiswaLengkap) => s.status === "aktif" && Boolean(s.akun?.aktif) && !s.akun?.loginTerakhir;
+
 export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTidakSah }: Props) {
   const [items, setItems] = useState<SiswaLengkap[] | null>(null);
   const [galat, setGalat] = useState("");
@@ -65,7 +68,8 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
   const [sesiAktifkan, setSesiAktifkan] = useState("");
   const [kotak, setKotak] = useState<InfoAkunOrtu | null>(null);
   const [bukaImpor, setBukaImpor] = useState(false);
-  const [hanyaTanpaAkun, setHanyaTanpaAkun] = useState(false);
+  // Saringan akun orang tua: anak tanpa akun, atau akun aktif yang belum pernah dipakai masuk.
+  const [saringAkun, setSaringAkun] = useState<"" | "tanpa" | "belumMasuk">("");
   const [hasilMassal, setHasilMassal] = useState<HasilMassalOrtu[] | null>(null);
   const [sibukMassal, setSibukMassal] = useState(false);
 
@@ -108,7 +112,8 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
     const q = cari.trim().toLowerCase();
     return (items ?? []).filter((s) => {
       if (filterStatus && s.status !== filterStatus) return false;
-      if (hanyaTanpaAkun && (s.akun || (s.status !== "aktif" && s.status !== "nonaktif"))) return false;
+      if (saringAkun === "tanpa" && (s.akun || (s.status !== "aktif" && s.status !== "nonaktif"))) return false;
+      if (saringAkun === "belumMasuk" && !belumMasuk(s)) return false;
       if (filterPengajar && sesiPerId.get(s.sesiId)?.pengajar !== filterPengajar) return false;
       if (!q) return true;
       return (
@@ -118,9 +123,10 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
         (s.akun?.username ?? "").includes(q)
       );
     });
-  }, [items, filterStatus, filterPengajar, cari, sesiPerId, hanyaTanpaAkun]);
+  }, [items, filterStatus, filterPengajar, cari, sesiPerId, saringAkun]);
 
   // Anak aktif/nonaktif tanpa akun orang tua (data lama, impor, tambah manual).
+  const jumlahBelumMasuk = useMemo(() => (items ?? []).filter(belumMasuk).length, [items]);
   const tanpaAkun = useMemo(() => (items ?? []).filter((s) => !s.akun && (s.status === "aktif" || s.status === "nonaktif")).length, [items]);
 
   async function buatMassal() {
@@ -137,7 +143,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
       const d = (await res.json().catch(() => ({}))) as { items?: HasilMassalOrtu[]; error?: string };
       if (!res.ok || !d.items) throw new Error(d.error || "Gagal membuat akun.");
       setHasilMassal(d.items);
-      setHanyaTanpaAkun(false);
+      setSaringAkun("");
       void muat();
     } catch (e) {
       setGalat(e instanceof Error ? e.message : "Gagal membuat akun.");
@@ -398,7 +404,7 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
       {hasilMassal && <HasilAkunMassal items={hasilMassal} onTutup={() => setHasilMassal(null)} />}
 
       {tanpaAkun > 0 && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-panel bg-lemon/70 px-4 py-2.5 text-sm text-ink" role="note">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-panel bg-sorot px-4 py-2.5 text-sm text-ink" role="note">
           <span className="min-w-0 basis-full sm:flex-1">
             <b>{tanpaAkun} anak belum punya akun orang tua</b>
             <span className="text-muted"> · orang tuanya belum bisa melihat rapot.</span>
@@ -406,15 +412,31 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
           <button
             type="button"
             className="cursor-pointer text-xs font-semibold text-violet underline-offset-2 hover:underline"
-            onClick={() => setHanyaTanpaAkun((v) => !v)}
+            onClick={() => setSaringAkun((v) => (v === "tanpa" ? "" : "tanpa"))}
           >
-            {hanyaTanpaAkun ? "Tampilkan semua" : "Lihat daftarnya"}
+            {saringAkun === "tanpa" ? "Tampilkan semua" : "Lihat daftarnya"}
           </button>
           {admin && (
             <button type="button" disabled={sibukMassal} className={tombolUtamaKecil} onClick={() => void buatMassal()}>
               {sibukMassal ? "Membuat..." : "Buatkan semua akun"}
             </button>
           )}
+        </div>
+      )}
+
+      {jumlahBelumMasuk > 0 && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-panel border border-garis bg-white px-4 py-2.5 text-sm text-ink" role="note">
+          <span className="min-w-0 basis-full sm:flex-1">
+            <b>{jumlahBelumMasuk} akun orang tua belum pernah masuk</b>
+            <span className="text-muted"> · ingatkan lewat WhatsApp supaya bisa melihat rapot.</span>
+          </span>
+          <button
+            type="button"
+            className="cursor-pointer text-xs font-semibold text-violet underline-offset-2 hover:underline"
+            onClick={() => setSaringAkun((v) => (v === "belumMasuk" ? "" : "belumMasuk"))}
+          >
+            {saringAkun === "belumMasuk" ? "Tampilkan semua" : "Lihat daftarnya"}
+          </button>
         </div>
       )}
 

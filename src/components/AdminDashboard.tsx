@@ -24,8 +24,11 @@ import KelulusanEditor from "@/components/KelulusanEditor";
 import LogView from "@/components/LogView";
 import PenilaianEditor from "@/components/PenilaianEditor";
 import ProfilEditor from "@/components/ProfilEditor";
-import RingkasanRapotPanel, { KartuAngka } from "@/components/RingkasanRapot";
+import BerandaAdmin, { type DataBeranda } from "@/components/BerandaAdmin";
+import type { AbsensiHariIni } from "@/lib/absensiStore";
+import type { KonsultasiTerjadwal } from "@/lib/konsultasiStore";
 import type { RingkasanRapot } from "@/lib/ringkasanStore";
+import type { RingkasSpp } from "@/lib/sppStore";
 import SiswaEditor from "@/components/SiswaEditor";
 import type { HasilAkunOrtu } from "@/lib/akunStore";
 import TestimoniEditor from "@/components/TestimoniEditor";
@@ -48,10 +51,17 @@ import {
   warnaStatus,
 } from "@/lib/statusPendaftar";
 
+type DataRingkasanApi = {
+  ringkasan: RingkasanRapot;
+  konsultasiMenunggu: number;
+  sppMenunggu: number;
+  absensi: AbsensiHariIni;
+  konsultasi: KonsultasiTerjadwal[];
+  spp: RingkasSpp;
+};
+
 export type SesiDashboard = { akunId: string; nama: string; username: string; peran: "admin" | "guru"; namaPengajar: string | null };
 type TabPendaftaran = "semua" | StatusPendaftar;
-
-const avatarWarna = ["bg-sorot text-violet"]; // satu warna: ungu muda
 
 function inisialNama(nama: string): string {
   const bagian = nama.trim().split(/\s+/);
@@ -120,6 +130,11 @@ export default function AdminDashboard({
   const [ringkasanR, setRingkasanR] = useState<RingkasanRapot | null>(null);
   const [konsultasiMenunggu, setKonsultasiMenunggu] = useState(0);
   const [sppMenunggu, setSppMenunggu] = useState(0);
+  const [berandaHariIni, setBerandaHariIni] = useState<Pick<DataBeranda, "absensi" | "konsultasi" | "spp">>({
+    absensi: null,
+    konsultasi: null,
+    spp: undefined,
+  });
   const [notifs, setNotifs] = useState<NotifikasiAdmin[]>(initialNotifs);
   const [config, setConfig] = useState<JadwalConfig>(initialConfig);
   const [konten, setKonten] = useState<Konten>(initialKonten);
@@ -184,10 +199,6 @@ export default function AdminDashboard({
   // Pendaftar yang perlu ditindaklanjuti admin: baru masuk atau di daftar tunggu.
   const menungguItems = useMemo(
     () => items.filter((p) => p.status === "menunggu" || p.status === "daftar_tunggu"),
-    [items],
-  );
-  const mulaiBelajarItems = useMemo(
-    () => items.filter((p) => p.status === "mulai_belajar"),
     [items],
   );
   const hitungStatus = useMemo(() => {
@@ -293,6 +304,13 @@ export default function AdminDashboard({
     return `/api/admin/pendaftar/export${s ? `?${s}` : ""}`;
   }, [tabPendaftaran, filterSesi]);
 
+  const terapkanRingkasan = useCallback((d: DataRingkasanApi) => {
+    setRingkasanR(d.ringkasan);
+    setKonsultasiMenunggu(d.konsultasiMenunggu);
+    setSppMenunggu(d.sppMenunggu);
+    setBerandaHariIni({ absensi: d.absensi, konsultasi: d.konsultasi, spp: d.spp });
+  }, []);
+
   const syncData = useCallback(
     async (silent = false) => {
       if (!silent) {
@@ -314,10 +332,7 @@ export default function AdminDashboard({
         if (resN.ok) setNotifs(((await resN.json()) as { items: NotifikasiAdmin[] }).items);
         if (resS.ok) setConfig(((await resS.json()) as { config: JadwalConfig }).config);
         if (resR.ok) {
-          const d = (await resR.json()) as { ringkasan: RingkasanRapot; konsultasiMenunggu: number; sppMenunggu: number };
-          setRingkasanR(d.ringkasan);
-          setKonsultasiMenunggu(d.konsultasiMenunggu);
-          setSppMenunggu(d.sppMenunggu);
+          terapkanRingkasan((await resR.json()) as DataRingkasanApi);
         }
       } catch {
         if (!silent) setPesanError("Gagal memuat ulang data dari server.");
@@ -325,7 +340,7 @@ export default function AdminDashboard({
         if (!silent) setRefreshing(false);
       }
     },
-    [router],
+    [router, terapkanRingkasan],
   );
 
   // Angka ringkasan rapot dimuat saat dasbor dibuka (sisanya ikut sinkron berkala).
@@ -333,17 +348,15 @@ export default function AdminDashboard({
     let batal = false;
     fetch("/api/admin/ringkasan", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { ringkasan: RingkasanRapot; konsultasiMenunggu: number; sppMenunggu: number } | null) => {
+      .then((d: DataRingkasanApi | null) => {
         if (batal || !d) return;
-        setRingkasanR(d.ringkasan);
-        setKonsultasiMenunggu(d.konsultasiMenunggu);
-        setSppMenunggu(d.sppMenunggu);
+        terapkanRingkasan(d);
       })
       .catch(() => {});
     return () => {
       batal = true;
     };
-  }, []);
+  }, [terapkanRingkasan]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -1020,173 +1033,16 @@ export default function AdminDashboard({
             </div>
           )}
 
-          {/* VIEW 1: RINGKASAN */}
+          {/* VIEW 1: BERANDA */}
           {menuAktif === "ringkasan" && (
-            <>
-              {konsultasiMenunggu > 0 && (
-                <button
-                  type="button"
-                  onClick={() => pilihMenu("konsultasi")}
-                  className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-panel bg-lemon px-4 py-3 text-left text-sm font-semibold text-ink hover:bg-lemon/70"
-                >
-                  {konsultasiMenunggu} pengajuan konsultasi orang tua perlu dijawab
-                  <span className="shrink-0 text-violet">Buka ›</span>
-                </button>
-              )}
-              {sppMenunggu > 0 && (
-                <button
-                  type="button"
-                  onClick={() => pilihMenu("spp")}
-                  className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-panel bg-lemon px-4 py-3 text-left text-sm font-semibold text-ink hover:bg-lemon/70"
-                >
-                  {sppMenunggu} bukti pembayaran SPP perlu dicek
-                  <span className="shrink-0 text-violet">Buka ›</span>
-                </button>
-              )}
-              <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted">Pendaftaran</h2>
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                <KartuAngka
-                  label="Menunggu konfirmasi test"
-                  nilai={hitungStatus.menunggu}
-                  sorot={hitungStatus.menunggu > 0}
-                  ket={hitungStatus.menunggu > 0 ? "Jadwalkan test lewat WhatsApp." : "Tidak ada pengajuan baru."}
-                  onClick={() => pilihMenu("pendaftaran", "menunggu")}
-                />
-                <KartuAngka
-                  label="Daftar tunggu"
-                  nilai={hitungStatus.daftar_tunggu}
-                  ket="Tawarkan kursi saat ada yang kosong."
-                  onClick={() => pilihMenu("pendaftaran", "daftar_tunggu")}
-                />
-                <KartuAngka
-                  label="Sisa slot"
-                  nilai={ringkas.kosong}
-                  ket="Kursi kosong di semua sesi."
-                  onClick={() => pilihMenu(admin ? "atur-jadwal" : "kelas")}
-                />
-                <KartuAngka
-                  label="Total pengajuan"
-                  nilai={items.length}
-                  ket={`${hitungStatus.mulai_belajar} sudah mulai belajar.`}
-                  onClick={() => pilihMenu("pendaftaran", "semua")}
-                />
-              </div>
-
-              <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-                <section className="lapis min-w-0 rounded-card bg-white p-5 sm:p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h2 className="font-display text-lg font-semibold text-ink">Perlu ditindaklanjuti</h2>
-                      <p className="text-xs text-muted sm:text-sm">Pengajuan baru dan daftar tunggu. Hubungi lewat WhatsApp lalu ubah statusnya.</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => pilihMenu("pendaftaran", "menunggu")}
-                      className="cursor-pointer rounded-full border border-garis px-3.5 py-1.5 text-xs font-semibold text-ink hover:bg-lilac-soft"
-                    >
-                      Lihat semua ({menungguItems.length})
-                    </button>
-                  </div>
-
-                  {menungguItems.length === 0 ? (
-                    <div className="mt-5 rounded-panel border border-dashed border-garis p-6 text-center">
-                      <p className="font-semibold text-ink">Tidak ada antrean</p>
-                      <p className="mt-1 text-sm text-muted">Pengajuan baru dari halaman /daftar akan muncul di sini.</p>
-                    </div>
-                  ) : (
-                    <ul className="mt-4 space-y-3">
-                      {menungguItems.slice(0, 6).map((item, idx) => (
-                        <li
-                          key={item.id}
-                          className="flex flex-col gap-3 rounded-panel border border-garis p-3.5 sm:flex-row sm:items-center"
-                        >
-                          <div className="flex min-w-0 flex-1 items-start gap-3">
-                            <span
-                              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-sm font-semibold ${avatarWarna[idx % avatarWarna.length]}`}
-                            >
-                              {inisialNama(item.namaAnak)}
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <p className="min-w-0 truncate font-semibold text-ink">{item.namaAnak}</p>
-                                <Lencana status={item.status} />
-                              </div>
-                              <p className="truncate text-xs text-muted">
-                                {item.namaOrtu}
-                                {item.hubungan ? ` (${labelHubungan[item.hubungan]})` : ""} · {item.noHp}
-                              </p>
-                              <p className="mt-1 truncate text-xs font-medium text-violet">
-                                {item.sesiLabel || "Belum pilih sesi"} · kode {item.kode}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex shrink-0 gap-1 pl-13 sm:pl-0">
-                            <a
-                              href={waUrl(item)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title={labelWa(item.status)}
-                              aria-label={`${labelWa(item.status)}: ${item.namaAnak}`}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-mint text-ok hover:bg-lemon hover:text-ink"
-                            >
-                              <IkonWa />
-                            </a>
-                            <TombolIkon
-                              label="Lihat detail"
-                              onClick={() => {
-                                pilihMenu("pendaftaran", "semua");
-                                setSelectedId(item.id);
-                              }}
-                            >
-                              <IkonBuka />
-                            </TombolIkon>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-
-                <section className="lapis min-w-0 rounded-card bg-white p-5 sm:p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h2 className="font-display text-lg font-semibold text-ink">Mulai belajar</h2>
-                      <p className="text-xs text-muted sm:text-sm">Murid yang sudah aktif mulai belajar di sesi.</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => pilihMenu("pendaftaran", "mulai_belajar")}
-                      className="cursor-pointer rounded-full border border-garis px-3.5 py-1.5 text-xs font-semibold text-ink hover:bg-lilac-soft"
-                    >
-                      Lihat ({mulaiBelajarItems.length})
-                    </button>
-                  </div>
-
-                  {mulaiBelajarItems.length === 0 ? (
-                    <div className="mt-5 rounded-panel border border-dashed border-garis p-6 text-center">
-                      <p className="text-sm text-muted">Belum ada murid yang mulai belajar.</p>
-                    </div>
-                  ) : (
-                    <ul className="mt-4 space-y-3">
-                      {mulaiBelajarItems.slice(0, 4).map((item) => (
-                        <li key={item.id} className="rounded-panel border border-garis p-3.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="font-semibold text-ink">{item.namaAnak}</p>
-                            <Lencana status={item.status} />
-                          </div>
-                          <p className="mt-0.5 text-xs text-muted">
-                            {item.namaOrtu} · {item.sesiLabel}
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              </div>
-
-              <h2 className="mt-2 text-[13px] font-semibold uppercase tracking-wider text-muted">Siswa &amp; rapot</h2>
-              <RingkasanRapotPanel data={ringkasanR} onBuka={(m) => pilihMenu(m)} />
-            </>
+            <BerandaAdmin
+              admin={admin}
+              data={{ ringkasan: ringkasanR, konsultasiMenunggu, sppMenunggu, ...berandaHariIni }}
+              hitungStatus={hitungStatus}
+              kursiUntukTunggu={tawaranKursi.filter((t) => t.kursi > 0).length}
+              sisaSlot={ringkas.kosong}
+              onBuka={(m, tab) => pilihMenu(m, tab)}
+            />
           )}
 
           {/* VIEW 2: PENDAFTARAN */}

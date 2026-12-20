@@ -378,6 +378,24 @@ export async function dataKonsultasiStaf(sesi: SesiStaf): Promise<DataKonsultasi
   };
 }
 
+// Beranda: konsultasi yang sudah disetujui, hari ini sampai 6 hari ke depan. Guru hanya kelasnya sendiri.
+export type KonsultasiTerjadwal = { id: string; namaAnak: string; pengajar: string; tanggal: string; jam: string; topik: string };
+export async function konsultasiTerjadwal(sesi: SesiStaf): Promise<KonsultasiTerjadwal[]> {
+  const boleh = cakupan(sesi);
+  const { tanggal, jam } = sekarangWib();
+  const rows = await sql().unsafe<{ id: string; nama_anak: string; pengajar: string; tanggal: string; jam: string; topik: string }[]>(
+    `select k.id, s.nama_anak, ${NAMA_PENGAJAR} as pengajar, k.tanggal::text as tanggal, k.jam, k.topik
+     from konsultasi k join siswa s on s.id = k.siswa_id
+     where k.status = 'disetujui' and k.tanggal between $3::date and $3::date + 6
+       and ($1::boolean or ${NAMA_PENGAJAR} = any($2::text[]))
+     order by k.tanggal, k.jam limit 8`,
+    [boleh === null, boleh ?? [], tanggal],
+  );
+  return rows
+    .filter((r) => !(r.tanggal === tanggal && r.jam < jam))
+    .map((r) => ({ id: r.id, namaAnak: r.nama_anak, pengajar: r.pengajar, tanggal: r.tanggal, jam: r.jam, topik: r.topik }));
+}
+
 export async function hitungMenungguGuru(sesi: SesiStaf): Promise<number> {
   const boleh = cakupan(sesi);
   const [r] = await sql()<{ n: number }[]>`

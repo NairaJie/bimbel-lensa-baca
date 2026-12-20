@@ -2,6 +2,7 @@ import { hariIniWib, RENTANG_REKAP, type RentangRekap } from "@/lib/absensiTangg
 import { type SesiStaf } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { catatLog } from "@/lib/logStore";
+import { hariKerja, sekarangWib } from "@/lib/konsultasi";
 import { bacaJadwalConfig } from "@/lib/slotStore";
 
 export const STATUS_ABSENSI = ["hadir", "tidak_hadir", "izin"] as const;
@@ -448,4 +449,66 @@ export async function ambilRekapAbsensi(
     terkunciPengajar: terkunci,
     items,
   };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Beranda: absensi hari ini per sesi
+// ---------------------------------------------------------------------------------------------------------------
+
+export type SesiHariIni = {
+  sesiId: string;
+  pengajar: string;
+  kelas: string;
+  mulai: string;
+  selesai: string;
+  jumlahAnak: number;
+  tercatat: number; // anak aktif yang sudah punya catatan hari ini
+  hadir: number;
+  tidakHadir: number;
+  izin: number;
+  sudahMulai: boolean; // jam mulai sudah lewat (WIB)
+};
+export type AbsensiHariIni = { tanggal: string; hariKerja: boolean; sesi: SesiHariIni[] };
+
+// Guru hanya melihat sesi kelasnya sendiri; Master semua sesi. Sesi tanpa anak aktif tidak ditampilkan.
+export async function absensiHariIni(oleh: SesiStaf): Promise<AbsensiHariIni> {
+  const { tanggal, jam } = sekarangWib();
+  const config = await bacaJadwalConfig();
+  const pengajarGuru = oleh.peran === "guru" ? oleh.namaPengajar?.trim() || null : undefined;
+  const sesiBoleh = config.sesi
+    .filter((s) => pengajarGuru === undefined || s.pengajar === pengajarGuru)
+    .sort((a, b) => a.mulai.localeCompare(b.mulai) || a.pengajar.localeCompare(b.pengajar, "id"));
+  const ids = sesiBoleh.map((s) => s.id);
+  if (ids.length === 0) return { tanggal, hariKerja: hariKerja(tanggal), sesi: [] };
+
+  const rows = await sql()<{ sesi_id: string; anak: number; tercatat: number; hadir: number; tidak_hadir: number; izin: number }[]>`
+    select s.sesi_id, count(*)::int as anak, count(a.status)::int as tercatat,
+      count(*) filter (where a.status = 'hadir')::int as hadir,
+      count(*) filter (where a.status = 'tidak_hadir')::int as tidak_hadir,
+      count(*) filter (where a.status = 'izin')::int as izin
+    from siswa s
+    left join absensi a on a.siswa_id = s.id and a.tanggal = ${tanggal}::date
+    where s.status = 'aktif' and s.sesi_id = any(${ids})
+    group by s.sesi_id`;
+  const per = new Map(rows.map((r) => [r.sesi_id, r]));
+
+  const sesi: SesiHariIni[] = [];
+  for (const s of sesiBoleh) {
+    const r = per.get(s.id);
+    if (!r) continue;
+    sesi.push({
+      sesiId: s.id,
+      pengajar: s.pengajar,
+      kelas: s.kelas,
+      mulai: s.mulai,
+      selesai: s.selesai,
+      jumlahAnak: Number(r.anak),
+      tercatat: Number(r.tercatat),
+      hadir: Number(r.hadir),
+      tidakHadir: Number(r.tidak_hadir),
+      izin: Number(r.izin),
+      sudahMulai: s.mulai <= jam,
+    });
+  }
+  return { tanggal, hariKerja: hariKerja(tanggal), sesi };
 }
