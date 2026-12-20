@@ -17,6 +17,25 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 21 Desember 2026 — Skenario uji RAPOT_SPEC bagian 10 dijalankan ulang
+- Skrip baru `scripts/uji-skenario.mjs` (pengganti harness lama yang tidak tersimpan di repo). Jalan lewat API ke build `next start`
+  dengan Postgres lokal sementara; akun dan anak sintetis dengan sandi acak. Skrip menolak jalan bila database atau server bukan localhost.
+  Cara pakai ada di komentar atas skrip. Konfigurasi (pengajar, indikator, periode, jadwal, konten) disalin dari produksi secara baca saja.
+- Hasil: **77/77 lulus**. Akun 14 (username nama+tanggal lahir, duplikat, kakak-adik, huruf besar, wajib ganti sandi, reset menggugurkan
+  sesi, nonaktif, blokir 11x salah), Akses 11 (guru ke konten/SPP/akun 403, tanpa login 401, IDOR rapot dan tanda tangan 404, draf
+  tidak terlihat, beranda tanpa catatan admin, nomor HP, anak lain), Rapot 19 (422 tanpa tanda tangan, PNG tidak sah ditolak, snapshot,
+  409 simpan bersamaan, ubah indikator tidak mengubah rapot terbit, label Diperbarui, tarik, terbit ulang, periode tumpang tindih,
+  periode ditutup, Tercapai terbawa), Konsultasi 15, SPP 11 (guru 403, IDOR bukti 404, bukan gambar 400, >2 MB 413, terima bersamaan
+  409, tagihan tidak dobel, mulai bulan setelah masuk, aksi `bebas` sudah tidak ada), Kelulusan 4 (nomor sertifikat unik, akses alumni
+  berakhir), Siswa 2.
+- Tidak ada perbaikan kode. Ekspektasi skrip yang disesuaikan dengan keputusan yang ada:
+  - Guru boleh membuka rapot anak kelas lain: rapot tingkat lembaga, hanya absensi dan konsultasi yang dibatasi kelas (USE_CASES baris 415).
+  - Pengajuan konsultasi "menunggu guru" belum mengunci jam. Yang mengunci adalah yang disetujui atau menunggu orang tua. Dua pengajuan di jam
+    sama boleh menunggu; dua persetujuan bersamaan → satu 409, dan yang kalah ditandai bentrok untuk guru.
+  - Orang tua tidak bisa memilih tanggal hari ini, jadi "jam lewat" tertolak sebagai tanggal di luar pilihan (400).
+- Belum tercakup skrip: isi PDF (tanda tangan di PDF dibuat di browser), kirim WA, anak nonaktif tidak ditagih.
+- Jawaban user: pencatatan SPP bukan tambahan di luar scope (USE_CASES bagian 11, [KEPUTUSAN 21 Des]).
+
 ### Log 21 Desember 2026 — Grafik perkembangan orang tua dipecah tiga (UC-M03)
 - `ringkasTerbaru()` di `lib/perkembangan.ts`: capaian per kelompok dan jumlah status dari snapshot rapot terbit terakhir; ikut
   dikirim di data `/ortu` (`terbaru`). Tanpa perubahan skema.

@@ -466,4 +466,4 @@ Yang masih bisa dikonfirmasi ke Miss Rina tanpa menahan development: teks kelulu
 Semua [DEFAULT] dipakai bila tidak ada keberatan.
 
 [TANYA] Miss Rina untuk SPP (15 Des): tanggal jatuh tempo tiap bulan, nomor rekening dan atas nama, gambar QRIS, bulan pertama yang ditagih.
-[TANYA] Bu Fara: pencatatan pembayaran SPP adalah tambahan di luar scope revisi 10 Des.
+Pencatatan pembayaran SPP (UC-B) **bukan** tambahan di luar scope; tidak perlu dilaporkan terpisah ke Bu Fara. [KEPUTUSAN 21 Des]
