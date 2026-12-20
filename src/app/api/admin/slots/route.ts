@@ -39,7 +39,7 @@ function cekSesi(r: Record<string, unknown>, pengajarAda: string[]): Cek {
   const kelas = teks(r.kelas, 2, 60);
   const usia = teks(r.usia, 2, 30);
   const kapasitas = Number(r.kapasitas);
-  const terisi = Number(r.terisi);
+  const tutup = r.tutup === true;
 
   if (!pengajar || !pengajarAda.includes(pengajar)) return { ok: false, error: "Pengajar tidak valid." };
   if (!mulai || !selesai) return { ok: false, error: "Jam mulai dan selesai harus berformat jam, mis. 08.00." };
@@ -49,10 +49,8 @@ function cekSesi(r: Record<string, unknown>, pengajarAda: string[]): Cek {
   if (!Number.isInteger(kapasitas) || kapasitas < 1 || kapasitas > KAPASITAS_MAKS) {
     return { ok: false, error: `Kapasitas 1–${KAPASITAS_MAKS} murid.` };
   }
-  if (!Number.isInteger(terisi) || terisi < 0 || terisi > kapasitas) {
-    return { ok: false, error: "Jumlah terisi tidak boleh melebihi kapasitas." };
-  }
-  return { ok: true, data: { pengajar, mulai, selesai, kelas, usia, kapasitas, terisi } };
+  // `terisi` tidak lagi diterima dari admin (UC-U04): angka slot dihitung dari Data Siswa. Disimpan 0 untuk dokumen lama.
+  return { ok: true, data: { pengajar, mulai, selesai, kelas, usia, kapasitas, terisi: 0, tutup } };
 }
 
 export async function GET() {

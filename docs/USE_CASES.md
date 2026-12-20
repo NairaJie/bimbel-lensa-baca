@@ -411,8 +411,12 @@ Admin dirapikan karena terlalu banyak menu dan pengaturan tersebar. **Alur dulu,
 
 ### UC-U04 Slot terisi dihitung otomatis — Must
 - Kapasitas tiap sesi diatur di Pengaturan › Pengajar & Jadwal. Angka **terisi = jumlah anak aktif di sesi itu** dari Data Siswa; tidak diisi manual lagi.
-- Sisa slot di website = kapasitas − terisi. Pindah, nonaktif, keluar, atau lulus di Data Siswa langsung mengubah angka slot.
-- Admin bisa menutup pendaftaran satu sesi secara manual (misalnya sesi khusus), terpisah dari angka.
+- Sisa slot di website = kapasitas − anak aktif − pendaftar di daftar tunggu sesi itu. Kursi lepas disimpan dulu untuk daftar tunggu
+  (admin menawarkannya dari Pendaftaran › Daftar tunggu), baru dibuka untuk pendaftar baru bila daftar tunggu kosong. [KEPUTUSAN 20 Des]
+- Pindah, nonaktif, keluar, atau lulus di Data Siswa, serta perubahan status daftar tunggu, langsung mengubah angka slot.
+- Admin bisa menutup pendaftaran satu sesi secara manual (centang "Tutup pendaftaran sesi ini"); website menampilkannya penuh dan
+  pendaftar baru masuk daftar tunggu. [DEFAULT 20 Des]
+- Pendaftar berstatus "Menunggu konfirmasi test" belum mengurangi slot (sama seperti sebelumnya). [TANYA: perlu ikut dihitung?]
 
 ### UC-U05 Tanda tangan — Must
 - Rapot dan sertifikat tetap memakai **tanda tangan penerbit** (akun yang menerbitkan), sesuai keputusan 10 Des. [KEPUTUSAN 20 Des]

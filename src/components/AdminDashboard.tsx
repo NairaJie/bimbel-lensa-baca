@@ -38,7 +38,7 @@ import { MENU_GURU, MENU_PENGATURAN, type MenuAdmin, menuDariPath, menuPengatura
 import { formatTanggalIndo, formatWaktuIndo, hitungUsiaRingkas, keNomorWa } from "@/lib/formatPendaftar";
 import type { NotifikasiAdmin } from "@/lib/notifStore";
 import type { Pendaftar } from "@/lib/pendaftarStore";
-import { bangunJadwal, cariSesiDiJadwal, type JadwalConfig } from "@/lib/slotHelper";
+import { bangunJadwal, cariSesiDiJadwal, hitungKursi, type JadwalConfig } from "@/lib/slotHelper";
 import {
   labelHubungan,
   labelStatus,
@@ -215,15 +215,13 @@ export default function AdminDashboard({
   }, [items]);
   const waUrl = (p: Pendaftar) => urlWa(p, antreanPerId[p.id]);
 
-  // Sesi yang punya orang menunggu, diurutkan dari yang kursinya paling longgar. "Kursi longgar" = kosong di Isi Kelas atau
-  // di angka slot website; admin yang memutuskan kapan kursi benar-benar ditawarkan.
+  // Sesi yang punya orang menunggu, diurutkan dari yang kursinya paling longgar. Kursi longgar = kapasitas − anak aktif;
+  // kursi ini tidak dibuka di website selama masih ada daftar tunggu (UC-U04), jadi admin menawarkannya lebih dulu.
   const tawaranKursi = useMemo(() => {
     const hasil: {
       id: string;
       label: string;
       kursi: number;
-      longgarKelas: number | null;
-      kosongWebsite: number;
       tunggu: Pendaftar[];
       calon: Pendaftar;
     }[] = [];
@@ -233,21 +231,19 @@ export default function AdminDashboard({
           .filter((p) => p.status === "daftar_tunggu" && p.sesiId === s.id)
           .sort((a, b) => a.dibuatPada.localeCompare(b.dibuatPada));
         if (tunggu.length === 0) continue;
-        const anak = config.anakPerSesi?.[s.id];
-        const longgarKelas = anak === undefined ? null : Math.max(0, s.kapasitas - anak);
+        const sesiConfig = config.sesi.find((x) => x.id === s.id);
+        const kursi = sesiConfig ? hitungKursi(sesiConfig, config).longgar : s.kosong;
         hasil.push({
           id: s.id,
           label: `${d.pengajar} · ${s.kelas} (${s.mulai}–${s.selesai})`,
-          kursi: Math.max(s.kosong, longgarKelas ?? 0),
-          longgarKelas,
-          kosongWebsite: s.kosong,
+          kursi,
           tunggu,
           calon: tunggu.find((p) => !p.ditawariPada) ?? tunggu[0],
         });
       }
     }
     return hasil.sort((a, b) => b.kursi - a.kursi);
-  }, [items, jadwalLive, config.anakPerSesi]);
+  }, [items, jadwalLive, config]);
 
   // Tawarkan kursi: buka WhatsApp dulu (agar tidak diblokir browser), lalu catat bahwa kursi sudah ditawarkan.
   function tawarkanKursi(p: Pendaftar) {
@@ -1224,8 +1220,7 @@ export default function AdminDashboard({
                               <p className="truncate text-sm font-bold text-ink">{t.label}</p>
                               <p className="text-xs text-muted">
                                 {t.tunggu.length} menunggu
-                                {t.longgarKelas !== null && ` · ${t.longgarKelas} kursi longgar di kelas`}
-                                {` · ${t.kosongWebsite} kosong di website`}
+                                {` · ${t.kursi} kursi longgar di kelas`}
                               </p>
                             </div>
                             {t.kursi > 0 ? (
@@ -1245,8 +1240,8 @@ export default function AdminDashboard({
                       </ul>
                     )}
                     <p className="mt-2 text-[11px] text-muted">
-                      Menawarkan kursi tidak mengubah angka slot di website. Setelah orang tua setuju, ubah statusnya menjadi Mulai
-                      belajar; anak langsung masuk ke kelas.
+                      Kursi longgar disimpan untuk daftar tunggu dan belum dibuka di website. Setelah orang tua setuju, ubah statusnya
+                      menjadi Mulai belajar; anak langsung masuk ke kelas.
                     </p>
                   </div>
                 )}

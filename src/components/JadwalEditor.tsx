@@ -4,7 +4,7 @@ import TabPil from "@/components/TabPil";
 import TombolIkon, { IkonHapus } from "@/components/TombolIkon";
 import { useState } from "react";
 import { HARI_BELAJAR_TEKS, KAPASITAS_MAKS } from "@/lib/hari";
-import type { JadwalConfig, SlotConfigShape } from "@/lib/slotHelper";
+import { hitungKursi, type JadwalConfig, type SlotConfigShape } from "@/lib/slotHelper";
 
 type Props = {
   config: JadwalConfig;
@@ -45,7 +45,7 @@ function formatTanggal(iso: string): string {
 
 function BarisSesi({
   sesi,
-  anakKelas,
+  config,
   onLihatKelas,
   menyimpan,
   aktif,
@@ -55,7 +55,7 @@ function BarisSesi({
   onHapus,
 }: {
   sesi: SlotConfigShape;
-  anakKelas?: number; // jumlah anak di Isi Kelas (hanya petunjuk, tidak mengubah angka terisi)
+  config: JadwalConfig;
   onLihatKelas: () => void;
   menyimpan: boolean;
   aktif: number;
@@ -66,28 +66,20 @@ function BarisSesi({
 }) {
   const [draft, setDraft] = useState<SlotConfigShape>(sesi);
   const [konfirmasiHapus, setKonfirmasiHapus] = useState(false);
-  const [konfirmasiBuka, setKonfirmasiBuka] = useState(false);
 
   const berubah = JSON.stringify(draft) !== JSON.stringify(sesi);
-  const kosong = Math.max(0, draft.kapasitas - draft.terisi);
+  // Angka slot dihitung otomatis (UC-U04): anak aktif di Data Siswa + daftar tunggu. Admin hanya mengatur kapasitas
+  // dan bisa menutup pendaftaran sesi.
+  const { anak, tunggu: tungguKursi, kosong } = hitungKursi(draft, config);
   const penuh = kosong === 0;
-  // Slot di website diatur manual dari sini; Isi Kelas hanya pembanding. Bila admin membuka slot (kosong bertambah)
-  // padahal kursi nyata di Isi Kelas lebih sedikit, minta konfirmasi dulu supaya tidak menerima pendaftar melebihi kelas.
-  const kosongLama = Math.max(0, sesi.kapasitas - sesi.terisi);
-  const kosongNyata = anakKelas === undefined ? null : Math.max(0, draft.kapasitas - anakKelas);
-  const perluKonfirmasi = kosong > kosongLama && kosongNyata !== null && kosong > kosongNyata;
 
   function simpan() {
-    if (perluKonfirmasi && !konfirmasiBuka) return setKonfirmasiBuka(true);
-    setKonfirmasiBuka(false);
     onSimpan(draft);
   }
 
   function ubah<K extends keyof SlotConfigShape>(k: K, v: SlotConfigShape[K]) {
     setDraft((d) => {
-      const baru = { ...d, [k]: v };
-      if (baru.terisi > baru.kapasitas) baru.terisi = baru.kapasitas;
-      return baru;
+      return { ...d, [k]: v };
     });
   }
 
@@ -155,50 +147,38 @@ function BarisSesi({
           </div>
 
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            <span className="text-xs font-bold text-muted">Terisi</span>
-            <button
-              type="button"
-              onClick={() => ubah("terisi", Math.max(0, draft.terisi - 1))}
-              disabled={draft.terisi <= 0}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-lg font-bold text-ink hover:bg-lemon disabled:opacity-40"
-              aria-label="Kurangi murid terisi"
-            >
-              −
-            </button>
             <div className="flex gap-1.5" aria-hidden>
               {Array.from({ length: draft.kapasitas }, (_, i) => (
                 <span
                   key={i}
-                  className={`h-4 w-4 rounded-full border-2 ${i < draft.terisi ? "border-violet bg-violet" : "border-ink bg-lemon"}`}
+                  className={`h-4 w-4 rounded-full border-2 ${
+                    i < anak ? "border-violet bg-violet" : i < anak + tungguKursi ? "border-violet bg-lilac" : "border-ink bg-lemon"
+                  }`}
                 />
               ))}
             </div>
             <button
               type="button"
-              onClick={() => ubah("terisi", Math.min(draft.kapasitas, draft.terisi + 1))}
-              disabled={draft.terisi >= draft.kapasitas}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-lg font-bold text-ink hover:bg-lemon disabled:opacity-40"
-              aria-label="Tambah murid terisi"
+              onClick={onLihatKelas}
+              title="Anak aktif di sesi ini, dihitung otomatis dari Data Siswa."
+              className="cursor-pointer rounded-full bg-white px-3 py-1 text-xs font-bold text-violet hover:bg-lemon"
             >
-              +
+              {anak} anak di kelas →
             </button>
-            <span className={`text-sm font-bold md:min-w-24 ${penuh ? "text-muted" : "text-ok"}`}>
-              {penuh ? "Penuh" : `${kosong} slot kosong`}
+            <span className={`text-sm font-bold ${penuh ? "text-muted" : "text-ok"}`}>
+              {draft.tutup ? "Pendaftaran ditutup" : penuh ? "Penuh di website" : `${kosong} slot kosong di website`}
             </span>
-            {anakKelas !== undefined && (
-              <button
-                type="button"
-                onClick={onLihatKelas}
-                title="Jumlah anak aktif di sesi ini (Data Siswa › Per kelas). Angka Terisi di atas diatur manual dan tidak ikut berubah."
-                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-bold hover:bg-lemon ${
-                  anakKelas < draft.terisi ? "bg-lemon text-ink" : "bg-white text-violet"
-                }`}
-              >
-                Di kelas: {anakKelas} anak
-                {anakKelas < draft.terisi ? ` · ${draft.terisi - anakKelas} kursi lebih longgar` : ""} →
-              </button>
-            )}
           </div>
+
+          <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-muted">
+            <input
+              type="checkbox"
+              checked={Boolean(draft.tutup)}
+              onChange={(e) => ubah("tutup", e.target.checked)}
+              className="h-4 w-4 accent-violet"
+            />
+            Tutup pendaftaran sesi ini
+          </label>
 
           {tunggu > 0 && (
             <button
@@ -224,10 +204,7 @@ function BarisSesi({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setDraft(sesi);
-                  setKonfirmasiBuka(false);
-                }}
+                onClick={() => setDraft(sesi)}
                 className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon"
               >
                 Batal
@@ -259,38 +236,6 @@ function BarisSesi({
           )}
         </div>
       </div>
-
-      {konfirmasiBuka && perluKonfirmasi && kosongNyata !== null && (
-        <div role="alertdialog" aria-label="Konfirmasi buka slot" className="mt-3 rounded-panel border-2 border-[#e3a900] bg-white p-3.5">
-          <p className="text-sm font-bold text-ink">
-            {kosongNyata === 0 ? "Kelas sesi ini masih penuh." : `Kelas sesi ini hanya punya ${kosongNyata} kursi kosong.`} Tetap buka slot?
-          </p>
-          <p className="mt-1 text-xs leading-snug text-muted">
-            Website akan menampilkan <b className="text-ink">{kosong} slot kosong</b>, padahal di kelas tercatat {anakKelas} dari {draft.kapasitas} anak.
-            Pastikan ada anak yang akan keluar atau anak daftar tunggu sudah diperhitungkan.
-          </p>
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            <button
-              type="button"
-              disabled={menyimpan}
-              onClick={simpan}
-              className="cursor-pointer rounded-full bg-violet px-4 py-2 text-xs font-bold text-white hover:bg-violet-dark disabled:opacity-60"
-            >
-              Ya, tetap buka slot
-            </button>
-            <button type="button" onClick={onLihatKelas} className="cursor-pointer rounded-full bg-lilac-soft px-3.5 py-2 text-xs font-bold text-ink hover:bg-lemon">
-              Lihat kelas
-            </button>
-            <button
-              type="button"
-              onClick={() => setKonfirmasiBuka(false)}
-              className="cursor-pointer rounded-full bg-white px-3.5 py-2 text-xs font-bold text-muted hover:bg-lemon"
-            >
-              Batal
-            </button>
-          </div>
-        </div>
-      )}
 
       {konfirmasiHapus && aktif > 0 && (
         <p className="mt-2 text-xs font-bold text-[#b4235a]">
@@ -324,12 +269,12 @@ export default function JadwalEditor({
   const statsPengajar = (nama: string) => {
     const daftar = config.sesi.filter((s) => s.pengajar === nama);
     const kapasitas = daftar.reduce((n, s) => n + s.kapasitas, 0);
-    const terisi = daftar.reduce((n, s) => n + Math.min(s.kapasitas, Math.max(0, s.terisi)), 0);
-    return { kapasitas, terisi, kosong: Math.max(0, kapasitas - terisi) };
+    const kosong = daftar.reduce((n, s) => n + hitungKursi(s, config).kosong, 0);
+    return { kapasitas, terisi: kapasitas - kosong, kosong };
   };
   const aktifDiPengajar = sesiPengajar.reduce((n, s) => n + (aktifPerSesi[s.id] ?? 0), 0);
   const totalKapasitasSemua = config.sesi.reduce((n, s) => n + s.kapasitas, 0);
-  const totalTerisiSemua = config.sesi.reduce((n, s) => n + Math.min(s.kapasitas, Math.max(0, s.terisi)), 0);
+  const totalTerisiSemua = config.sesi.reduce((n, s) => n + s.kapasitas - hitungKursi(s, config).kosong, 0);
 
   async function kirim(aksi: Record<string, unknown>): Promise<JadwalConfig | null> {
     setMenyimpan(true);
@@ -413,7 +358,7 @@ export default function JadwalEditor({
           </span>
         </div>
         <p className="mt-1.5 text-sm text-muted">
-          Murid belajar setiap <strong>{HARI_BELAJAR_TEKS}</strong> pada jam sesi &amp; bersama pengajar yang sama (maks. 6 murid per sesi). Jika suatu sesi ada kursi kosong, kurangi angka <strong>Terisi</strong> lalu tawarkan ke murid di <strong>daftar tunggu</strong>.
+          Murid belajar setiap <strong>{HARI_BELAJAR_TEKS}</strong> pada jam sesi &amp; bersama pengajar yang sama (maks. 6 murid per sesi). Slot kosong di website dihitung otomatis: kapasitas dikurangi anak aktif di Data Siswa dan anak di <strong>daftar tunggu</strong>.
         </p>
         <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 md:mt-2">
           <p className="text-xs font-bold text-violet">Terakhir diperbarui: {formatTanggal(config.diperbarui)}</p>
@@ -549,9 +494,9 @@ export default function JadwalEditor({
               <ul className="mt-3 space-y-2.5 md:mt-4 md:space-y-3">
                 {sesiPengajar.map((s) => (
                   <BarisSesi
-                    key={`${s.id}|${s.mulai}|${s.selesai}|${s.kelas}|${s.usia}|${s.kapasitas}|${s.terisi}`}
+                    key={`${s.id}|${s.mulai}|${s.selesai}|${s.kelas}|${s.usia}|${s.kapasitas}|${s.tutup ? 1 : 0}`}
                     sesi={s}
-                    anakKelas={config.anakPerSesi?.[s.id]}
+                    config={config}
                     onLihatKelas={() => onLihatKelas(pengajar)}
                     menyimpan={menyimpan}
                     aktif={aktifPerSesi[s.id] ?? 0}

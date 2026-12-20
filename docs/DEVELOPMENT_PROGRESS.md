@@ -17,6 +17,19 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 20 Desember 2026 — Tahap 3 rapikan admin: slot terisi otomatis (UC-U04, T11)
+- Angka slot di website dihitung server dari anak aktif di Data Siswa dan pendaftar daftar tunggu per sesi
+  (`hitungKursi` di `slotHelper.ts`, `hitungTungguPerSesi` di `slotStore.ts`). Tidak ada perubahan skema.
+- Pengaturan › Pengajar & Jadwal: tombol +/− Terisi dihapus; tiap sesi menampilkan titik kursi (ungu = anak, lila = daftar tunggu),
+  "N anak di kelas", sisa slot di website, dan centang "Tutup pendaftaran sesi ini" (field baru `tutup` di dokumen jadwal).
+  Konfirmasi "tetap buka slot" dihapus karena angka tidak bisa lagi berbeda dari kelas.
+- API `/api/admin/slots` tidak lagi menerima `terisi` (disimpan 0) dan menerima `tutup`.
+- Panel "Kursi yang bisa ditawarkan" di daftar tunggu memakai kursi longgar di kelas (kapasitas − anak aktif).
+- Dicek dengan data asli: angka `/api/slots` cocok dengan rumus di ke-15 sesi (sisa 4 dari 90). Dibanding angka manual lama,
+  3 sesi berubah: Miss Rina Sesi 3 (2 → 1 kosong), Miss Julia Sesi 5 (1 → 0), Miss Niki Sesi 1 (tetap 0, kini karena 1 daftar tunggu).
+- Belum diuji: menyimpan sesi dengan centang tutup (tidak disimpan, data asli).
+- [KEPUTUSAN 20 Des] daftar tunggu ikut mengurangi slot website (dikonfirmasi user). [TANYA] apakah status Menunggu konfirmasi test ikut dihitung: lihat UC-U04.
+
 ### Log 20 Desember 2026 — Tahap 2 rapikan admin: Data Siswa satu menu, akun orang tua di detail anak, QR jadi tombol
 - **Isi Kelas digabung ke Data Siswa**: satu menu dengan tab "Semua anak" (`/admin/siswa`) dan "Per kelas" (`/admin/siswa/kelas`); sidebar Siswa jadi
   Data Siswa, Absensi, Kelulusan.

@@ -56,11 +56,19 @@ function idBaru(config: JadwalConfig): string {
   return `s${randomBytes(6).toString("hex")}`;
 }
 
-// Menyertakan jumlah anak per sesi dari menu Isi Kelas sebagai petunjuk untuk admin. Angka `terisi` tidak diubah: kursi yang
-// kosong di kelas belum tentu langsung dibuka untuk pendaftar baru (daftar tunggu didahulukan), jadi admin yang memutuskan.
+// Jumlah pendaftar di daftar tunggu per sesi.
+async function hitungTungguPerSesi(): Promise<Record<string, number>> {
+  const rows = await sql()<{ sesi_id: string; n: number }[]>`
+    select sesi_id, count(*)::int as n from pendaftar where status = 'daftar_tunggu' group by sesi_id`;
+  return Object.fromEntries(rows.map((r) => [r.sesi_id, r.n]));
+}
+
+// Slot terisi dihitung otomatis (UC-U04): anak aktif di Data Siswa + daftar tunggu (lihat hitungKursi di slotHelper).
+// Bila penghitungan gagal, jadwal tetap dikembalikan dan angka `terisi` lama dipakai sebagai cadangan.
 async function sertakanJumlahAnak(config: JadwalConfig): Promise<JadwalConfig> {
   try {
-    return { ...config, anakPerSesi: await hitungSiswaPerSesi() };
+    const [anakPerSesi, tungguPerSesi] = await Promise.all([hitungSiswaPerSesi(), hitungTungguPerSesi()]);
+    return { ...config, anakPerSesi, tungguPerSesi };
   } catch {
     return config;
   }
