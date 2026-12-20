@@ -315,7 +315,7 @@ Hanya mencatat status. Uang tetap dibayar di luar sistem (cash, QRIS, atau trans
 - Nominal dan jatuh tempo disalin saat tagihan dibuat; perubahan pengaturan tidak mengubah tagihan lama.
 
 ### UC-B03 Lihat tagihan — Must (orang tua)
-- Beranda menampilkan nominal, jatuh tempo, status (Belum dibayar, Telat, Sedang dicek, Lunas, Dibebaskan), cara bayar, dan riwayat. Hanya anak sendiri.
+- Beranda menampilkan nominal, jatuh tempo, status (Belum dibayar, Telat, Sedang dicek, Lunas), cara bayar, dan riwayat. Hanya anak sendiri.
 
 ### UC-B04 Bayar dan kirim bukti — Must (orang tua)
 - Transfer/QRIS: pilih cara bayar, unggah foto bukti (wajib), status jadi Sedang dicek, lalu ada tombol WA ke Miss Rina. Bukti bisa diganti sebelum dicek.
@@ -327,7 +327,8 @@ Hanya mencatat status. Uang tetap dibayar di luar sistem (cash, QRIS, atau trans
 
 ### UC-B06 Cek dan catat pembayaran — Must (admin saja, guru tidak punya akses)
 - Terima bukti → Lunas; tolak dengan alasan → orang tua bisa kirim ulang. Catat cash/transfer/QRIS langsung jadi Lunas.
-- Ubah nominal per anak atau bebaskan satu bulan (dengan alasan), bisa diberlakukan untuk bulan berikutnya. Lunas bisa dibatalkan dengan alasan.
+- Ubah nominal per anak, bisa diberlakukan untuk bulan berikutnya. Lunas bisa dibatalkan dengan alasan.
+- [KEPUTUSAN 21 Des] Status **Dibebaskan dihapus** (belum pernah dipakai). Anak dengan keringanan cukup diubah nominalnya (minimal Rp 1.000).
 - Semua perubahan tercatat di log. Anak dengan riwayat pembayaran tidak bisa dihapus.
 
 ### UC-B07 Pilih bulan dan catat manual — Must (admin) [KEPUTUSAN 15 Des]
@@ -345,7 +346,7 @@ Hanya mencatat status. Uang tetap dibayar di luar sistem (cash, QRIS, atau trans
 - Bulan yang sudah dibayar di muka tidak ditagih lagi saat tagihan otomatis dibuat.
 
 ### UC-B09 Rekap SPP tahunan — Must (admin) [KEPUTUSAN 15 Des]
-- Tab Tahunan: satu baris per anak, satu kolom per bulan. Centang = sudah bayar, silang = belum bayar, jam = perlu dicek, garis = dibebaskan, kotak kosong = belum dicatat.
+- Tab Tahunan: satu baris per anak, satu kolom per bulan. Centang = sudah bayar, silang = belum bayar, jam = perlu dicek, kotak kosong = belum dicatat.
 - Jangka waktu satu tahun (Januari–Desember) atau rentang bulan pilihan, paling panjang 24 bulan.
 - Di ujung baris ada total yang sudah dibayar dan jumlah bulannya; di bawah ada total per bulan dan total semua. Hanya yang lunas dihitung.
 - Tanda silang dan kotak kosong bisa diklik untuk mencatat pembayaran; tanda lain membuka bulan itu di tab Bulanan.

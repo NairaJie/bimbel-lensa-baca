@@ -142,9 +142,8 @@ function periksaGambar(isi: Buffer): EkstensiGambar {
 async function buatTagihan(tx: Tx | ReturnType<typeof sql>, bulan: string, tanggal: number, sppBiasa: number) {
   const awal = `${bulan}-01`;
   await tx`
-    insert into tagihan_spp (siswa_id, bulan, nominal, jatuh_tempo, status, alasan)
-    select s.id, ${awal}::date, coalesce(s.spp_khusus, ${sppBiasa}::int), ${jatuhTempoBulan(bulan, tanggal)}::date,
-      case when s.spp_khusus = 0 then 'bebas' else 'belum' end, case when s.spp_khusus = 0 then 'Bebas SPP' end
+    insert into tagihan_spp (siswa_id, bulan, nominal, jatuh_tempo, status)
+    select s.id, ${awal}::date, coalesce(nullif(s.spp_khusus, 0), ${sppBiasa}::int), ${jatuhTempoBulan(bulan, tanggal)}::date, 'belum'
     from siswa s
     where s.status = 'aktif' and s.tanggal_masuk < ${awal}::date
       and not exists (select 1 from tagihan_spp t where t.siswa_id = s.id and t.bulan = ${awal}::date)
@@ -405,16 +404,15 @@ export async function catatManual(sesi: SesiStaf, input: Record<string, unknown>
       select id, nama_anak from siswa where id = any(${ids}::uuid[])
         and (status = 'aktif' or exists (select 1 from tagihan_spp t where t.siswa_id = siswa.id and t.bulan = ${awal[0]}::date and t.status = 'belum'))`;
     if (anak.length !== ids.length) throw new SppError("Ada anak yang sudah tidak aktif. Muat ulang datanya.", 409);
-    // Anak yang bebas SPP dicatat Dibebaskan, kecuali nominalnya diisi. Tagihan yang belum dibayar ikut dilunasi.
+    // Tagihan yang belum dibayar ikut dilunasi. (Status "Dibebaskan" dihapus 21 Des 2026.)
     const hasil = await tx<{ siswa_id: string; bulan: string }[]>`
       with a as materialized (
-        select s.id, coalesce(${nominal}::int, s.spp_khusus, ${biasa}::int) as n,
+        select s.id, coalesce(${nominal}::int, nullif(s.spp_khusus, 0), ${biasa}::int) as n,
           case when ${jumlah}::int > 1 and ${status}::text = 'lunas' then gen_random_uuid() end as k
         from siswa s where s.id = any(${ids}::uuid[]))
       insert into tagihan_spp as t (siswa_id, bulan, nominal, jatuh_tempo, status, metode, dibayar_pada, alasan, kelompok, diubah_oleh)
       select a.id, b.awal, a.n, b.awal + ${p.tanggal - 1}::int,
-        case when a.n = 0 then 'bebas' else ${status}::text end, case when a.n > 0 then ${metode}::text end,
-        case when a.n > 0 then ${dibayarPada}::date end, case when a.n = 0 then 'Bebas SPP' end, case when a.n > 0 then a.k end, ${sesi.akunId}::uuid
+        ${status}::text, ${metode}::text, ${dibayarPada}::date, null, a.k, ${sesi.akunId}::uuid
       from a cross join unnest(${awal}::date[]) as b(awal)
       order by a.id, b.awal
       on conflict (siswa_id, bulan) do update set status = excluded.status, metode = excluded.metode, dibayar_pada = excluded.dibayar_pada,
@@ -447,7 +445,7 @@ function periksaNominal(n: unknown): number {
   return n;
 }
 
-// aksi: terima | tolak (alasan) | lunas (metode, tanggal) | batal (alasan) | bebas (alasan, seterusnya) | nominal (nominal, seterusnya) | ingatkan | hapus (hanya catatan manual)
+// aksi: terima | tolak (alasan) | lunas (metode, tanggal) | batal (alasan) | nominal (nominal, seterusnya) | ingatkan | hapus (hanya catatan manual)
 export async function ubahTagihan(sesi: SesiStaf, id: string, input: Record<string, unknown>): Promise<string> {
   const t = await cariTagihan(id, null);
   const log = (aksi: string, detail: Record<string, unknown> = {}) =>
@@ -495,30 +493,21 @@ export async function ubahTagihan(sesi: SesiStaf, id: string, input: Record<stri
       break;
     }
     case "batal": {
-      wajibStatus(t, ["lunas", "bebas"]);
+      wajibStatus(t, ["lunas"]);
       const alasan = teks(input.alasan, 200, "Alasan", 5);
-      if (t.nominal === 0) throw new SppError("Anak ini bebas SPP. Atur dulu nominalnya.", 409);
       await terapkan(t, input.versi, sesi.akunId, { status: "belum", metode: null, dibayarPada: null, alasan, bukti: "hapus" });
       await log("batal", { alasan });
       break;
     }
-    case "bebas": {
-      wajibStatus(t, ["belum"]);
-      const alasan = teks(input.alasan, 200, "Alasan", 5);
-      const seterusnya = input.seterusnya === true;
-      await terapkan(t, input.versi, sesi.akunId, { status: "bebas", alasan, sppKhusus: seterusnya ? { nilai: 0 } : undefined });
-      await log("bebas", { alasan, seterusnya });
-      break;
-    }
     case "nominal": {
-      wajibStatus(t, ["belum", "bebas"]);
+      wajibStatus(t, ["belum"]);
       const n = periksaNominal(input.nominal);
       const seterusnya = input.seterusnya === true;
       const biasa = (await getKontenConfig()).biaya.sppRupiah;
       await terapkan(t, input.versi, sesi.akunId, {
         status: "belum",
         nominal: n,
-        alasan: t.status === "bebas" ? null : t.alasan,
+        alasan: t.alasan,
         sppKhusus: seterusnya ? { nilai: n === biasa ? null : n } : undefined,
       });
       await log("nominal", { nominal: [t.nominal, n], seterusnya });
@@ -526,7 +515,7 @@ export async function ubahTagihan(sesi: SesiStaf, id: string, input: Record<stri
     }
     case "hapus": {
       // Salah catat di bulan lama: kembali jadi "belum dicatat", tidak jadi tunggakan. Bukti dari orang tua tidak ikut dihapus.
-      wajibStatus(t, ["belum", "lunas", "bebas"]);
+      wajibStatus(t, ["belum", "lunas"]);
       if (t.ada_bukti || bulanOtomatis(await bacaPengaturan(), t.bulan)) throw new SppError("Catatan ini tidak bisa dihapus.", 409);
       const h = await sql()`delete from tagihan_spp where id = ${t.id} and versi = ${typeof input.versi === "number" ? input.versi : -1}`;
       if (h.count === 0) throw galatVersi();
@@ -695,6 +684,10 @@ export async function rekapSpp(dari: unknown, sampai: unknown): Promise<DataReka
   };
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// Beranda (Master): ringkas SPP bulan berjalan, dihitung sama seperti menu Pembayaran SPP
+// ---------------------------------------------------------------------------------------------------------------
+
 export type RingkasSpp = { bulan: string; terkumpul: number; ditagih: number; lunas: number; telat: number; belumDicatat: number } | null;
 
 export async function ringkasSppBulanIni(sesi: SesiStaf): Promise<RingkasSpp> {
@@ -702,7 +695,7 @@ export async function ringkasSppBulanIni(sesi: SesiStaf): Promise<RingkasSpp> {
   const d = await dataSppStaf(null);
   if (!d.bulan) return null; // Pengaturan SPP belum disimpan
   const lunas = d.items.filter((t) => t.status === "lunas");
-  const ditagih = [...d.items.filter((t) => t.status !== "bebas"), ...(d.otomatis ? [] : d.belumDicatat)];
+  const ditagih = [...d.items, ...(d.otomatis ? [] : d.belumDicatat)];
   const jumlah = (xs: { nominal: number }[]) => xs.reduce((n, x) => n + x.nominal, 0);
   return {
     bulan: d.bulan,

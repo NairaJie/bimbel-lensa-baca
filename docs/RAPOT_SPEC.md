@@ -246,7 +246,7 @@ Library: `src/lib/akunStore.ts`, `rapotStore.ts`, `indikatorStore.ts`, `periodeS
 | `GET /api/admin/log` | admin | Log aktivitas |
 | `GET/POST /api/admin/konsultasi`, `PATCH /api/admin/konsultasi/[id]` | staf (guru: anak di jadwalnya) | Daftar, undang; aksi `setuju`, `tolak`, `usul`, `batal`, `selesai` (dengan versi) |
 | `GET/POST /api/ortu/konsultasi`, `PATCH /api/ortu/konsultasi/[id]` | ortu | Data dan pengajuan; aksi `setuju`, `usul`, `batal`. Milik anak lain → 404 |
-| `GET /api/admin/spp?bulan=`, `PATCH /api/admin/spp/[id]`, `GET /api/admin/spp/[id]/bukti` | admin | Tagihan per bulan; aksi `terima`, `tolak`, `lunas`, `batal`, `bebas`, `nominal`, `ingatkan` (dengan versi) |
+| `GET /api/admin/spp?bulan=`, `PATCH /api/admin/spp/[id]`, `GET /api/admin/spp/[id]/bukti` | admin | Tagihan per bulan; aksi `terima`, `tolak`, `lunas`, `batal`, `nominal`, `ingatkan` (`bebas` dihapus 21 Des) (dengan versi) |
 | `GET, PUT /api/admin/absensi` | guru, admin | Baca, simpan, dan rekap (`mode=rekap`) absensi. Guru meminta kelas lain → 403; satu anak tidak sah membatalkan semua |
 | `GET /api/admin/spp/rekap?dari=&sampai=` | admin | Rekap per anak per bulan, maks. 24 bulan. Anak nonaktif hanya muncul bila punya catatan di rentang itu |
 | `POST /api/admin/spp` | admin | Catat pembayaran: `bulan`, `jumlah` (1–12 bulan berurutan), `siswaIds`, `status` lunas/belum, `metode`, `tanggal`, `nominal`. Salah satu sudah dicatat → 409, tidak ada yang tersimpan. Aksi PATCH `hapus` hanya di luar tagihan otomatis |

@@ -5,7 +5,7 @@ import { dataSppStaf, ubahTagihan } from "@/lib/sppStore";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-// { aksi: "terima" | "tolak" | "lunas" | "batal" | "bebas" | "nominal" | "ingatkan" | "hapus", versi, ... }
+// { aksi: "terima" | "tolak" | "lunas" | "batal" | "nominal" | "ingatkan" | "hapus", versi, ... }
 export async function PATCH(request: Request, ctx: Ctx) {
   const cek = await wajibStaf(PERAN_ADMIN);
   if (!cek.ok) return cek.res;

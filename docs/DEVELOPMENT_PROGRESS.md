@@ -17,6 +17,16 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 21 Desember 2026 — Tahap 5e tampilan HP SPP dan Konsultasi, Dibebaskan dihapus
+- SPP dan Konsultasi di HP: baris kartu bertumpuk diganti daftar ringkas bergaris (grid 3 kolom: anak | nominal/jadwal, lalu status | aksi),
+  teks 11–13px, tombol lebih pendek, tahun disembunyikan di tanggal konsultasi. Desktop tetap tabel.
+- Konsultasi: label "Dibuka" yang melayang di atas kartu diganti satu baris info di dalam kartu ("Pengajuan dibuka · sampai …") dengan
+  tombol ikon ubah tanggal pembagian rapot (Master). "dari orang tua/guru" di HP pindah ke samping nama pengajar.
+- **Status SPP Dibebaskan dihapus** (keputusan user): aksi `bebas` di server, pilihan "Bebaskan", tab, tanda di rekap tahunan, dan label di
+  dashboard orang tua. Data produksi dicek dulu: 0 tagihan `bebas`, 0 anak `spp_khusus = 0`. Nilai `bebas` masih diizinkan check constraint
+  lama di `tagihan_spp` (tanpa migrasi); `spp_khusus = 0` lama dianggap ikut SPP biasa.
+- Lint, tsc, build lolos; dicek di browser 360px dan 1280px.
+
 ### Log 21 Desember 2026 — Tahap 5d Beranda disusun ulang (UC-U01)
 - Beranda staf jadi komponen sendiri `src/components/BerandaAdmin.tsx`: kartu angka (Siswa, SPP, Rapot, Pendaftaran) paling atas,
   lalu **Perlu tindakan**, lalu **Absensi hari ini** dan **Konsultasi 7 hari ke depan**. Rincian di USE_CASES UC-U01 [KEPUTUSAN 21 Des].

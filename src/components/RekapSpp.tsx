@@ -14,12 +14,11 @@ const ringkas = (n: number) => (n === 0 ? "–" : new Intl.NumberFormat("id-ID",
 const dibayar = (a: AnakRekap) => Object.values(a.bulan).filter((s) => s.status === "lunas");
 const jumlahkan = (d: { nominal: number }[]) => d.reduce((n, x) => n + x.nominal, 0);
 
-type Jenis = "lunas" | "belum" | "menunggu" | "bebas" | "kosong";
+type Jenis = "lunas" | "belum" | "menunggu" | "kosong";
 const GAYA: Record<Jenis, { label: string; warna: string; gambar: React.ReactNode }> = {
   lunas: { label: "Sudah bayar", warna: "bg-mint text-ok", gambar: <path d="M4.5 10.5 8.3 14 15.5 6" /> },
   belum: { label: "Belum bayar", warna: "bg-pink text-[#b4235a]", gambar: <path d="m5.5 5.5 9 9m0-9-9 9" /> },
   menunggu: { label: "Perlu dicek", warna: "bg-lemon text-ink", gambar: <path d="M10 5v5.5l3.2 2" /> },
-  bebas: { label: "Dibebaskan", warna: "bg-lilac text-muted", gambar: <path d="M5.5 10h9" /> },
   kosong: { label: "Belum dicatat", warna: "bg-lilac-soft text-muted", gambar: null },
 };
 
@@ -100,7 +99,7 @@ export default function RekapSpp({
   const sel = (a: AnakRekap, b: string) => {
     const s = a.bulan[b];
     const jenis: Jenis = s?.status ?? "kosong";
-    const keterangan = `${a.namaAnak}, ${namaBulan(b)}: ${GAYA[jenis].label}${s?.telat ? ", telat" : ""}${s && s.status !== "bebas" ? `, ${formatRupiah(s.nominal)}` : ""}`;
+    const keterangan = `${a.namaAnak}, ${namaBulan(b)}: ${GAYA[jenis].label}${s?.telat ? ", telat" : ""}${s ? `, ${formatRupiah(s.nominal)}` : ""}`;
     // Anak tidak aktif tidak bisa dicatat lagi, jadi bulan kosongnya hanya tampilan.
     if (!s && !a.aktif) return <span title={keterangan}><Tanda jenis="kosong" /></span>;
     return (

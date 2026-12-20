@@ -24,9 +24,7 @@ function Chip({ t }: { t: Tagihan }) {
       ? ["Belum dibayar", "bg-lemon text-ink"]
       : t.status === "menunggu"
         ? ["Sedang dicek", "bg-lilac text-violet-dark"]
-        : t.status === "lunas"
-          ? ["Lunas", "bg-mint text-ok"]
-          : ["Dibebaskan", "bg-lilac text-muted"];
+        : ["Lunas", "bg-mint text-ok"];
   return <span className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${warna}`}>{label}</span>;
 }
 
@@ -199,7 +197,7 @@ function bangunLedgerSpp(items: Tagihan[]): BarisLedgerSpp[] {
     baris.push({
       kunci: `${t.id}-tagihan`,
       deskripsi: `Tagihan SPP ${labelBulan}`,
-      subDeskripsi: t.status === "bebas" ? t.alasan || "Dibebaskan" : null,
+      subDeskripsi: null,
       periode: labelBulan,
       tanggal: "–",
       jatuhTempo: tglSpp(t.jatuhTempo),
@@ -249,7 +247,7 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
       else hasil.push([t]);
       return hasil;
     }, []);
-  const riwayat = data.items.filter((t) => t.status === "lunas" || t.status === "bebas");
+  const riwayat = data.items.filter((t) => t.status === "lunas");
 
   const itemTersaring =
     filterDetail === "semua"
