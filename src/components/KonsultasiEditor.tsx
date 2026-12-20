@@ -156,7 +156,7 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
   if (data.belumTerhubung) {
     return (
       <p className="rounded-panel bg-lemon px-4 py-3 text-sm font-bold text-ink">
-        Akunmu belum dihubungkan ke jadwal pengajar, jadi konsultasi belum bisa ditampilkan. Minta Master mengaturnya di menu Akun Pengguna.
+        Akunmu belum dihubungkan ke jadwal pengajar, jadi konsultasi belum bisa ditampilkan. Minta Master mengaturnya di Pengaturan › Akun Staf.
       </p>
     );
   }

@@ -82,7 +82,7 @@ export default function SiteHeader() {
                     onClick={() => setCekTerbuka((v) => !v)}
                     aria-expanded={cekTerbuka}
                     aria-haspopup="true"
-                    className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 transition-colors duration-150 lg:px-3.5 ${
+                    className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 transition-colors duration-150 xl:px-3.5 ${
                       cekAktif || cekTerbuka ? "bg-lemon font-bold text-ink" : "hover:bg-lemon hover:text-ink"
                     }`}
                   >
@@ -132,7 +132,7 @@ export default function SiteHeader() {
                 key={n.href}
                 href={n.href}
                 aria-current={aktif ? "page" : undefined}
-                className={`whitespace-nowrap rounded-full px-2.5 py-2 transition-colors duration-150 lg:px-3.5 ${
+                className={`whitespace-nowrap rounded-full px-2.5 py-2 transition-colors duration-150 xl:px-3.5 ${
                   aktif ? "bg-lemon font-bold text-ink" : "hover:bg-lemon hover:text-ink"
                 }`}
               >
@@ -143,9 +143,20 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/#slot" className={`${tombolUtama} min-h-11 whitespace-nowrap px-5 py-2 text-sm`}>
+          <Link href="/#slot" className={`${tombolUtama} min-h-11 whitespace-nowrap px-5 py-2 text-sm lg:hidden`}>
             Cek slot
           </Link>
+          <div className="hidden items-center gap-2 lg:flex">
+            <Link
+              href="/masuk"
+              className="chunky inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-paper px-5 py-2 text-sm font-bold text-violet [--edge:#c9bdf2] hover:bg-lemon hover:text-ink"
+            >
+              Masuk
+            </Link>
+            <Link href="/daftar" className={`${tombolUtama} min-h-11 whitespace-nowrap px-5 py-2 text-sm`}>
+              Daftar
+            </Link>
+          </div>
           <details ref={menuRef} className="group relative lg:hidden">
             <summary
               className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full bg-paper"

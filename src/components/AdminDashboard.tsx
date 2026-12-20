@@ -3,12 +3,12 @@
 import TabPil from "@/components/TabPil";
 import TombolIkon, { IkonBuka, IkonWa } from "@/components/TombolIkon";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Logo, tombolSekunder } from "@/components/BrandMark";
 import BeritaEditor from "@/components/BeritaEditor";
 import JadwalEditor from "@/components/JadwalEditor";
-import KontenEditor from "@/components/KontenEditor";
+import KontenEditor, { BiayaCard } from "@/components/KontenEditor";
 import GuruEditor from "@/components/GuruEditor";
 import type { Konten } from "@/lib/konten";
 import AbsensiEditor from "@/components/AbsensiEditor";
@@ -16,6 +16,8 @@ import AkunEditor from "@/components/AkunEditor";
 import KelasEditor from "@/components/KelasEditor";
 import KotakAkunOrtu, { type InfoAkunOrtu } from "@/components/KotakAkunOrtu";
 import IndikatorPeriodeEditor from "@/components/IndikatorPeriodeEditor";
+import { PengaturanSppHalaman } from "@/components/PengaturanSpp";
+import PengaturanSertifikat from "@/components/PengaturanSertifikat";
 import KonsultasiEditor from "@/components/KonsultasiEditor";
 import SppEditor from "@/components/SppEditor";
 import KelulusanEditor from "@/components/KelulusanEditor";
@@ -32,6 +34,7 @@ import PendaftarManualForm from "@/components/PendaftarManualForm";
 import QrPendaftaran from "@/components/QrPendaftaran";
 import { scrollKeAtasInstan } from "@/components/SmoothScroll";
 import { labelPeran } from "@/components/gayaAdmin";
+import { MENU_GURU, MENU_PENGATURAN, type MenuAdmin, menuDariPath, menuPengaturan, urlMenu } from "@/lib/menuAdmin";
 import { formatTanggalIndo, formatWaktuIndo, hitungUsiaRingkas, keNomorWa } from "@/lib/formatPendaftar";
 import type { NotifikasiAdmin } from "@/lib/notifStore";
 import type { Pendaftar } from "@/lib/pendaftarStore";
@@ -44,30 +47,6 @@ import {
   type StatusPendaftar,
   warnaStatus,
 } from "@/lib/statusPendaftar";
-
-type MenuAdmin =
-  | "ringkasan"
-  | "pendaftaran"
-  | "jadwal"
-  | "kelas"
-  | "siswa"
-  | "absensi"
-  | "konten"
-  | "guru"
-  | "berita"
-  | "testimoni"
-  | "qr"
-  | "profil"
-  | "akun"
-  | "log"
-  | "penilaian"
-  | "konsultasi"
-  | "indikator"
-  | "kelulusan"
-  | "spp";
-
-// Menu yang boleh dibuka guru (UC-A07). Menu lain disembunyikan dan juga ditolak di server (403).
-const MENU_GURU: MenuAdmin[] = ["ringkasan", "pendaftaran", "kelas", "siswa", "absensi", "kelulusan", "penilaian", "konsultasi", "profil"];
 
 export type SesiDashboard = { akunId: string; nama: string; username: string; peran: "admin" | "guru"; namaPengajar: string | null };
 type TabPendaftaran = "semua" | StatusPendaftar;
@@ -145,7 +124,15 @@ export default function AdminDashboard({
   const [config, setConfig] = useState<JadwalConfig>(initialConfig);
   const [konten, setKonten] = useState<Konten>(initialKonten);
 
-  const [menuAktif, setMenuAktif] = useState<MenuAdmin>("ringkasan");
+  // Menu aktif dibaca dari URL (/admin/<menu>); pindah menu = pushState, jadi refresh dan tombol Back tetap di menu yang sama.
+  const bolehMenu = (id: MenuAdmin) => admin || MENU_GURU.includes(id);
+  const pathname = usePathname();
+  const menuUrl = menuDariPath(pathname) ?? "ringkasan";
+  const menuAktif: MenuAdmin = bolehMenu(menuUrl) ? menuUrl : "ringkasan";
+  const setMenuAktif = (menu: MenuAdmin) => {
+    const url = urlMenu(menu);
+    if (window.location.pathname !== url) window.history.pushState(null, "", url);
+  };
   // Pengajar yang dibuka saat berpindah antara Jadwal & Slot dan Isi Kelas (key dipakai untuk memuat ulang tab-nya).
   const [fokusPengajar, setFokusPengajar] = useState<{ nama: string; n: number } | null>(null);
   const lompat = (menu: MenuAdmin, nama: string) => {
@@ -170,7 +157,7 @@ export default function AdminDashboard({
   const [grupTerbuka, setGrupTerbuka] = useState<Record<string, boolean>>({});
   useEffect(() => {
     try {
-      const simpan = JSON.parse(localStorage.getItem("lb-admin-grup") ?? "{}") as Record<string, boolean>;
+      const simpan = JSON.parse(localStorage.getItem("lb-admin-grup-v2") ?? "{}") as Record<string, boolean>;
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (simpan && typeof simpan === "object") setGrupTerbuka(simpan);
     } catch {
@@ -178,7 +165,7 @@ export default function AdminDashboard({
     }
   }, []);
   useEffect(() => {
-    if (Object.keys(grupTerbuka).length > 0) localStorage.setItem("lb-admin-grup", JSON.stringify(grupTerbuka));
+    if (Object.keys(grupTerbuka).length > 0) localStorage.setItem("lb-admin-grup-v2", JSON.stringify(grupTerbuka));
   }, [grupTerbuka]);
   const [notifDropdown, setNotifDropdown] = useState(false);
 
@@ -467,7 +454,7 @@ export default function AdminDashboard({
   }[] = [
     {
       id: "ringkasan",
-      label: "Ringkasan",
+      label: "Beranda",
       ikon: (
         <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
           <rect x="3" y="3" width="6" height="6" rx="1.8" fill="currentColor" />
@@ -488,18 +475,6 @@ export default function AdminDashboard({
           <path d="M3 16c.7-2.6 2.6-3.8 5-3.8s4.3 1.2 5 3.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           <circle cx="14.5" cy="8" r="2" fill="currentColor" opacity="0.65" />
           <path d="M14 12.6c1.6.3 2.7 1.3 3.2 3.1" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-      ),
-    },
-    {
-      id: "jadwal",
-      label: "Jadwal & Slot",
-      jumlah: ringkas.kosong,
-      badgeTone: "bg-mint text-ok",
-      ikon: (
-        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-          <rect x="3" y="4.5" width="14" height="12.5" rx="3" fill="none" stroke="currentColor" strokeWidth="2" />
-          <path d="M7 2.5v3M13 2.5v3M3 8.5h14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
       ),
     },
@@ -537,7 +512,7 @@ export default function AdminDashboard({
     },
     {
       id: "konten",
-      label: "Konten Website",
+      label: "Halaman",
       ikon: (
         <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
           <rect x="3" y="3.5" width="14" height="13" rx="3" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -631,17 +606,6 @@ export default function AdminDashboard({
       ),
     },
     {
-      id: "indikator",
-      label: "Indikator & Periode",
-      ikon: (
-        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-          <rect x="3" y="4" width="14" height="13" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M3 8h14M7 2.5v3M13 2.5v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M6.5 11.5h3M6.5 14h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-        </svg>
-      ),
-    },
-    {
       id: "kelulusan",
       label: "Kelulusan",
       ikon: (
@@ -652,128 +616,59 @@ export default function AdminDashboard({
       ),
     },
     {
-      id: "profil",
-      label: "Profil Saya",
+      id: "atur-lembaga",
+      label: "Pengaturan",
       ikon: (
         <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-          <circle cx="10" cy="7" r="3.2" fill="currentColor" />
-          <path d="M4 17c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5" fill="currentColor" opacity="0.55" />
-        </svg>
-      ),
-    },
-    {
-      id: "akun",
-      label: "Akun Pengguna",
-      ikon: (
-        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-          <rect x="4" y="9" width="12" height="8.5" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.9" />
-          <path d="M7 9V6.5a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" strokeWidth="1.9" />
-          <circle cx="10" cy="13" r="1.3" fill="currentColor" />
-        </svg>
-      ),
-    },
-    {
-      id: "log",
-      label: "Log Aktivitas",
-      ikon: (
-        <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-          <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" strokeWidth="1.9" />
-          <path d="M10 6v4l2.6 1.8" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+          <circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path
+            d="M10 2.5v2.2M10 15.3v2.2M17.5 10h-2.2M4.7 10H2.5M15.3 4.7l-1.6 1.6M6.3 13.7l-1.6 1.6M15.3 15.3l-1.6-1.6M6.3 6.3L4.7 4.7"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
         </svg>
       ),
     },
   ];
 
   // Menu dikelompokkan dan tiap grup bisa dilipat (dropdown) supaya sidebar tidak ramai. Guru hanya melihat MENU_GURU.
-  const bolehMenu = (id: MenuAdmin) => admin || MENU_GURU.includes(id);
+  const ambilMenu = (ids: MenuAdmin[]) => ids.flatMap((id) => navMenu.filter((m) => m.id === id));
   const kelompokMenu: { id: string; judul: string | null; menu: typeof navMenu }[] = [
-    { id: "utama", judul: null, menu: navMenu.filter((m) => m.id === "ringkasan") },
-    { id: "pendaftaran", judul: "Pendaftaran", menu: navMenu.filter((m) => ["pendaftaran", "jadwal", "qr"].includes(m.id)) },
-    { id: "siswa", judul: "Siswa & Kelas", menu: navMenu.filter((m) => ["kelas", "siswa", "absensi", "spp", "kelulusan"].includes(m.id)) },
-    { id: "rapot", judul: "Rapot", menu: navMenu.filter((m) => ["penilaian", "konsultasi", "indikator"].includes(m.id)) },
-    { id: "konten", judul: "Konten Website", menu: navMenu.filter((m) => ["konten", "guru", "berita", "testimoni"].includes(m.id)) },
-    { id: "pengaturan", judul: "Pengaturan", menu: navMenu.filter((m) => ["profil", "akun", "log"].includes(m.id)) },
+    { id: "utama", judul: null, menu: ambilMenu(["ringkasan"]) },
+    { id: "pendaftaran", judul: "Pendaftaran", menu: ambilMenu(["pendaftaran", "qr"]) },
+    { id: "siswa", judul: "Siswa", menu: ambilMenu(["siswa", "kelas", "absensi", "kelulusan"]) },
+    { id: "rapot", judul: "Rapot", menu: ambilMenu(["penilaian", "konsultasi"]) },
+    { id: "spp", judul: null, menu: ambilMenu(["spp"]) },
+    { id: "website", judul: "Website", menu: ambilMenu(["konten", "guru", "berita", "testimoni"]) },
+    { id: "pengaturan", judul: null, menu: ambilMenu(["atur-lembaga"]) },
   ]
     .map((k) => ({ ...k, menu: k.menu.filter((m) => bolehMenu(m.id)) }))
     .filter((k) => k.menu.length > 0);
 
-  const judulHalaman: Record<MenuAdmin, { judul: string; subjudul: string }> = {
-    ringkasan: {
-      judul: "Ringkasan",
-      subjudul: "Gambaran cepat siswa, progres rapot, kelulusan, dan pendaftaran yang perlu ditindaklanjuti.",
-    },
-    pendaftaran: {
-      judul: "Pendaftaran",
-      subjudul: "Cari, saring, ubah status, dan hubungi pendaftar. Data bisa diekspor ke CSV.",
-    },
-    konten: {
-      judul: "Konten Website",
-      subjudul: "Ubah biaya, fasilitas, bonus, dan foto galeri yang tampil di website.",
-    },
-    jadwal: {
-      judul: "Jadwal & Slot",
-      subjudul: `Atur hari, sesi, dan angka slot. Saat ini ${ringkas.kosong} dari ${ringkas.kapasitas} kursi kosong.`,
-    },
-    kelas: {
-      judul: "Isi Kelas",
-      subjudul: "Lihat siapa saja di tiap sesi dan pengajar, pindahkan atau nonaktifkan anak, dan unduh jadwal kelas (PDF).",
-    },
-    siswa: {
-      judul: "Data Siswa",
-      subjudul: "Data master anak: tambah, impor, dan ekspor data anak; atur sesi, akun orang tua, nonaktif, keluar, dan aktifkan lagi.",
-    },
-    absensi: {
-      judul: "Absensi Siswa",
-      subjudul: "Catat kehadiran harian anak (Hadir, Tidak Hadir, Izin) per kelas dan sesi guru.",
-    },
-    penilaian: {
-      judul: "Penilaian",
-      subjudul: "Isi nilai tiap anak per periode, tulis catatan, lalu terbitkan supaya terlihat orang tua.",
-    },
-    konsultasi: {
-      judul: "Konsultasi",
-      subjudul: "Jawab pengajuan orang tua setelah pembagian rapot, atau ajukan konsultasi ke orang tua kapan saja bila perlu.",
-    },
-    spp: {
-      judul: "Pembayaran SPP",
-      subjudul: "Cek bukti dari orang tua, catat pembayaran cash, dan ingatkan yang belum membayar.",
-    },
-    kelulusan: {
-      judul: "Kelulusan",
-      subjudul: "Luluskan anak, terbitkan sertifikat digital, dan pantau akses orang tua alumni (2 tahun setelah lulus).",
-    },
-    indikator: {
-      judul: "Indikator & Periode",
-      subjudul: "Atur kemampuan yang dinilai di rapot dan tanggal tiap periode (sekitar 3 bulan).",
-    },
-    profil: {
-      judul: "Profil Saya",
-      subjudul: "Ubah nama dan username, ganti kata sandi, dan atur tanda tangan digital untuk rapot dan sertifikat.",
-    },
-    akun: {
-      judul: "Akun Pengguna",
-      subjudul: "Atur akun Master dan guru (tambah, kata sandi, nonaktifkan, tanda tangan) serta akun orang tua.",
-    },
-    log: {
-      judul: "Log Aktivitas",
-      subjudul: "Siapa melakukan apa dan kapan: masuk, akun, tanda tangan, siswa, dan status pendaftaran.",
-    },
-    guru: {
-      judul: "Profil Guru",
-      subjudul: "Kelola daftar pengajar, deskripsi, dan foto profil yang tampil di slide Pengajar halaman utama.",
-    },
-    berita: {
-      judul: "Berita & Update",
-      subjudul: "Kelola artikel berita, pengumuman, dan foto kegiatan yang tampil di halaman utama dan menu Berita.",
-    },
-    testimoni: {
-      judul: "Testimoni",
-      subjudul: "Tambah dan tayangkan kesan orang tua murid (wajib sudah berizin) di bagian Kata orang tua website.",
-    },
-    qr: {
-      judul: "QR Pendaftaran",
-      subjudul: "Cetak poster atau kartu QR yang mengarahkan orang tua langsung ke formulir pendaftaran.",
-    },
+  const judulHalaman: Record<MenuAdmin, string> = {
+    ringkasan: "Beranda",
+    pendaftaran: "Pendaftaran",
+    qr: "QR Pendaftaran",
+    siswa: "Data Siswa",
+    kelas: "Isi Kelas",
+    absensi: "Absensi",
+    kelulusan: "Kelulusan",
+    penilaian: "Penilaian",
+    konsultasi: "Konsultasi",
+    spp: "Pembayaran SPP",
+    konten: "Halaman Website",
+    guru: "Profil Guru",
+    berita: "Berita & Update",
+    testimoni: "Testimoni",
+    profil: "Profil Saya",
+    "atur-lembaga": "Pengaturan",
+    "atur-jadwal": "Pengaturan",
+    "atur-spp": "Pengaturan",
+    "atur-rapot": "Pengaturan",
+    "atur-sertifikat": "Pengaturan",
+    "atur-akun": "Pengaturan",
+    "atur-log": "Pengaturan",
   };
 
   function warnaBadgeNotif(jenis: NotifikasiAdmin["jenis"]): string {
@@ -829,6 +724,34 @@ export default function AdminDashboard({
       `flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] font-bold transition-colors [&_svg]:h-4 [&_svg]:w-4 ${
         aktif ? "bg-violet text-white shadow-[0_3px_0_0_#3b2594]" : "text-muted hover:bg-lilac-soft hover:text-ink"
       }`;
+    const itemMenu = (nav: (typeof navMenu)[number]) => {
+      const aktif = nav.id === "atur-lembaga" ? menuPengaturan(menuAktif) : menuAktif === nav.id;
+      return (
+        <a
+          key={nav.id}
+          href={urlMenu(nav.id)}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault();
+            pilihMenu(nav.id);
+          }}
+          aria-current={aktif ? "page" : undefined}
+          className={itemKelas(aktif)}
+        >
+          <span className="flex items-center gap-2.5">
+            {nav.ikon}
+            <span>{nav.label}</span>
+          </span>
+          {typeof nav.jumlah === "number" && (
+            <span
+              className={`min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-bold ${aktif ? "bg-white/20 text-white" : nav.badgeTone}`}
+            >
+              {nav.jumlah}
+            </span>
+          )}
+        </a>
+      );
+    };
     return (
       <div className="flex h-full flex-col overflow-y-auto overscroll-contain px-3 py-4" data-lenis-prevent>
         <div className="flex items-center justify-between gap-2 px-1">
@@ -853,16 +776,7 @@ export default function AdminDashboard({
 
         <nav className="mt-5 space-y-1" aria-label="Navigasi Admin">
           {kelompokMenu.map((k) => {
-            if (!k.judul) {
-              return k.menu.map((nav) => (
-                <button key={nav.id} type="button" onClick={() => pilihMenu(nav.id)} className={itemKelas(menuAktif === nav.id)}>
-                  <span className="flex items-center gap-2.5">
-                    {nav.ikon}
-                    <span>{nav.label}</span>
-                  </span>
-                </button>
-              ));
-            }
+            if (!k.judul) return k.menu.map(itemMenu);
             const adaAktif = k.menu.some((m) => m.id === menuAktif);
             const terbuka = grupTerbuka[k.id] ?? (adaAktif || k.id === "pendaftaran");
             return (
@@ -882,26 +796,7 @@ export default function AdminDashboard({
                 </button>
                 {terbuka && (
                   <div className="mt-0.5 space-y-0.5">
-                    {k.menu.map((nav) => {
-                      const aktif = menuAktif === nav.id;
-                      return (
-                        <button key={nav.id} type="button" onClick={() => pilihMenu(nav.id)} className={itemKelas(aktif)}>
-                          <span className="flex items-center gap-2.5">
-                            {nav.ikon}
-                            <span>{nav.label}</span>
-                          </span>
-                          {typeof nav.jumlah === "number" && (
-                            <span
-                              className={`min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-bold ${
-                                aktif ? "bg-white/20 text-white" : nav.badgeTone
-                              }`}
-                            >
-                              {nav.jumlah}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
+                    {k.menu.map(itemMenu)}
                   </div>
                 )}
               </div>
@@ -1025,9 +920,8 @@ export default function AdminDashboard({
             )}
             <div className="min-w-0">
               <h1 className="truncate font-display text-xl font-bold leading-tight text-ink sm:text-2xl md:text-3xl">
-                {judulHalaman[menuAktif].judul}
+                {judulHalaman[menuAktif]}
               </h1>
-              <p className="hidden truncate text-xs text-muted md:block md:text-sm">{judulHalaman[menuAktif].subjudul}</p>
             </div>
           </div>
 
@@ -1198,7 +1092,7 @@ export default function AdminDashboard({
                   nilai={ringkas.kosong}
                   titik="bg-ok"
                   ket="Kursi kosong di semua sesi."
-                  onClick={() => pilihMenu(admin ? "jadwal" : "kelas")}
+                  onClick={() => pilihMenu(admin ? "atur-jadwal" : "kelas")}
                 />
                 <KartuAngka
                   label="Total pengajuan"
@@ -1704,7 +1598,7 @@ export default function AdminDashboard({
                       )}
                       <p className="mt-1.5 text-[11px] leading-snug text-muted">
                         Alur: Menunggu konfirmasi test, lalu Daftar tunggu atau Mulai belajar. Mengubah status tidak
-                        mengubah angka slot; atur angka di menu Jadwal &amp; Slot.
+                        mengubah angka slot; atur angka di Pengaturan › Pengajar &amp; Jadwal.
                       </p>
                     </div>
 
@@ -1911,26 +1805,6 @@ export default function AdminDashboard({
             <BeritaEditor konten={konten} onChange={(k) => setKonten(k)} onTidakSah={() => router.refresh()} />
           )}
 
-          {/* VIEW 3: JADWAL & SLOT */}
-          {admin && menuAktif === "jadwal" && (
-            <JadwalEditor
-              key={`jadwal-${fokusPengajar?.n ?? 0}`}
-              config={config}
-              pengajarAwal={fokusPengajar?.nama}
-              onLihatKelas={(nama) => lompat("kelas", nama)}
-              aktifPerSesi={aktifPerSesi}
-              tungguPerSesi={tungguPerSesi}
-              onLihatTunggu={(sesiId) => {
-                setMenuAktif("pendaftaran");
-                setTabPendaftaran("daftar_tunggu");
-                setFilterSesi(sesiId);
-                setSelectedId(null);
-              }}
-              onChange={(c) => setConfig(c)}
-              onTidakSah={() => router.refresh()}
-            />
-          )}
-
           {admin && menuAktif === "testimoni" && (
             <TestimoniEditor konten={konten} onChange={(k) => setKonten(k)} onTidakSah={() => router.refresh()} />
           )}
@@ -1941,7 +1815,7 @@ export default function AdminDashboard({
               key={`kelas-${fokusPengajar?.n ?? 0}`}
               config={config}
               pengajarAwal={fokusPengajar?.nama}
-              onAturSesi={admin ? (nama) => lompat("jadwal", nama) : undefined}
+              onAturSesi={admin ? (nama) => lompat("atur-jadwal", nama) : undefined}
               onBukaSiswa={bukaDataSiswa}
               onBerubah={() => void syncData(true)}
               onTidakSah={() => router.refresh()}
@@ -1970,11 +1844,6 @@ export default function AdminDashboard({
 
           {menuAktif === "profil" && <ProfilEditor nama={sesi.nama} username={sesi.username} peran={sesi.peran} />}
 
-          {admin && menuAktif === "akun" && (
-            <AkunEditor akunSaya={sesi.akunId} daftarPengajar={config.pengajar} onTidakSah={() => router.refresh()} />
-          )}
-
-          {admin && menuAktif === "log" && <LogView />}
 
           {menuAktif === "penilaian" && (
             <PenilaianEditor config={config} admin={admin} onTidakSah={() => router.refresh()} onBukaProfil={() => pilihMenu("profil")} />
@@ -1985,13 +1854,13 @@ export default function AdminDashboard({
               admin={admin}
               onTidakSah={() => router.refresh()}
               onBerubah={() => void syncData(true)}
-              onAturPembagian={() => pilihMenu("indikator")}
+              onAturPembagian={() => pilihMenu("atur-rapot")}
             />
           )}
 
-          {admin && menuAktif === "spp" && <SppEditor onTidakSah={() => router.refresh()} onBerubah={() => void syncData(true)} />}
-
-          {admin && menuAktif === "indikator" && <IndikatorPeriodeEditor onTidakSah={() => router.refresh()} />}
+          {admin && menuAktif === "spp" && (
+            <SppEditor onTidakSah={() => router.refresh()} onBerubah={() => void syncData(true)} onAtur={() => pilihMenu("atur-spp")} />
+          )}
 
           {menuAktif === "kelulusan" && (
             <KelulusanEditor
@@ -1999,12 +1868,46 @@ export default function AdminDashboard({
               admin={admin}
               onTidakSah={() => router.refresh()}
               onBukaProfil={() => pilihMenu("profil")}
+              onAturTeks={admin ? () => pilihMenu("atur-sertifikat") : undefined}
               onBerubah={() => void syncData(true)}
             />
           )}
 
           {/* VIEW 5: QR PENDAFTARAN */}
           {admin && menuAktif === "qr" && <QrPendaftaran konten={konten} />}
+
+          {/* PENGATURAN (Master saja, UC-U01): aturan yang jarang diubah, terpisah dari menu kerja. */}
+          {admin && menuPengaturan(menuAktif) && (
+            <div className="space-y-5">
+              <TabPil label="Bagian pengaturan" latar="putih" nilai={menuAktif} onPilih={(id) => pilihMenu(id)} opsi={MENU_PENGATURAN} />
+              {menuAktif === "atur-lembaga" && <BiayaCard konten={konten} onChange={(k) => setKonten(k)} onTidakSah={() => router.refresh()} />}
+              {menuAktif === "atur-jadwal" && (
+                <JadwalEditor
+                  key={`jadwal-${fokusPengajar?.n ?? 0}`}
+                  config={config}
+                  pengajarAwal={fokusPengajar?.nama}
+                  onLihatKelas={(nama) => lompat("kelas", nama)}
+                  aktifPerSesi={aktifPerSesi}
+                  tungguPerSesi={tungguPerSesi}
+                  onLihatTunggu={(sesiId) => {
+                    setMenuAktif("pendaftaran");
+                    setTabPendaftaran("daftar_tunggu");
+                    setFilterSesi(sesiId);
+                    setSelectedId(null);
+                  }}
+                  onChange={(c) => setConfig(c)}
+                  onTidakSah={() => router.refresh()}
+                />
+              )}
+              {menuAktif === "atur-spp" && <PengaturanSppHalaman onTidakSah={() => router.refresh()} />}
+              {menuAktif === "atur-rapot" && <IndikatorPeriodeEditor onTidakSah={() => router.refresh()} />}
+              {menuAktif === "atur-sertifikat" && <PengaturanSertifikat onTidakSah={() => router.refresh()} />}
+              {menuAktif === "atur-akun" && (
+                <AkunEditor akunSaya={sesi.akunId} daftarPengajar={config.pengajar} onTidakSah={() => router.refresh()} />
+              )}
+              {menuAktif === "atur-log" && <LogView />}
+            </div>
+          )}
         </div>
       </div>
     </div>

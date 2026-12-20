@@ -77,7 +77,7 @@ export default function RingkasanRapotPanel({ data, onBuka }: { data: RingkasanR
           )}
         </span>
         {!p ? (
-          <span className="mt-3 text-sm text-muted">Belum ada periode rapot. Buat dulu di menu Indikator &amp; Periode.</span>
+          <span className="mt-3 text-sm text-muted">Belum ada periode rapot. Buat dulu di Pengaturan › Rapot.</span>
         ) : (
           <>
             <span className="mt-3 font-display text-4xl font-bold leading-none text-ink">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import AdminDashboard from "@/components/AdminDashboard";
@@ -9,6 +10,9 @@ import { listNotifikasi } from "@/lib/notifStore";
 import { listPendaftar } from "@/lib/pendaftarStore";
 import { getKontenConfig } from "@/lib/kontenStore";
 import { getJadwalConfig } from "@/lib/slotStore";
+import { menuDariPath } from "@/lib/menuAdmin";
+
+type Params = Promise<{ menu?: string[] }>;
 
 export const metadata: Metadata = {
   title: "Admin — Bimbel Lensa Baca",
@@ -16,8 +20,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-async function AdminArea() {
+async function AdminArea({ params }: { params: Params }) {
   await connection();
+  // Tiap menu punya alamat sendiri (UC-U01); alamat yang tidak dikenal = 404.
+  const { menu } = await params;
+  if (!menuDariPath(`/admin/${(menu ?? []).join("/")}`)) notFound();
   const sesi = await ambilSesiStaf();
   if (!sesi) {
     return (
@@ -68,11 +75,11 @@ function AdminFallback() {
   );
 }
 
-export default function AdminPage() {
+export default function AdminPage({ params }: { params: Params }) {
   return (
     <main className="min-h-screen bg-lilac-soft print:min-h-0 print:bg-white">
       <Suspense fallback={<AdminFallback />}>
-        <AdminArea />
+        <AdminArea params={params} />
       </Suspense>
     </main>
   );

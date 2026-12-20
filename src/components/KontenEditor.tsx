@@ -71,7 +71,8 @@ const json = (method: string, body: unknown): RequestInit => ({
 
 /* ----------------------------- Biaya ----------------------------- */
 
-function BiayaCard({ konten, onChange, onTidakSah }: Props) {
+// Dipakai di Pengaturan › Lembaga & Biaya (UC-U01), bukan di menu Halaman.
+export function BiayaCard({ konten, onChange, onTidakSah }: Props) {
   const b = konten.biaya;
   const [spp, setSpp] = useState(String(b.sppRupiah));
   const [daftar, setDaftar] = useState(String(b.pendaftaranRupiah));
@@ -396,13 +397,6 @@ function GaleriCard({ konten, onChange, onTidakSah }: Props) {
 export default function KontenEditor({ konten, onChange, onTidakSah }: Props) {
   return (
     <div className="space-y-5">
-      <div className={kartu}>
-        <p className="font-display text-xl font-bold text-ink">Konten website</p>
-        <p className="mt-1 text-sm text-muted">
-          Ubah biaya, fasilitas, bonus, dan foto galeri. Setelah disimpan, perubahan langsung tampil di website.
-        </p>
-      </div>
-      <BiayaCard konten={konten} onChange={onChange} onTidakSah={onTidakSah} />
       <div className="grid gap-5 xl:grid-cols-2">
         <DaftarCard
           key={`f-${konten.fasilitas.join("|")}`}

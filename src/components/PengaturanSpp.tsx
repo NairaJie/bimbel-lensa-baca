@@ -1,14 +1,66 @@
 "use client";
 
-import { type ChangeEvent, type FormEvent, useState } from "react";
+import { type ChangeEvent, type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
-import { inputIsi, pesanGalat, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
+import { inputIsi, kartu, pesanGalat, pesanOk, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
 import { kecilkanGambar } from "@/lib/kecilkanGambar";
 import { formatRupiah } from "@/lib/konten";
 import { HARI_PENGINGAT, namaBulan, pilihanMulai } from "@/lib/spp";
 import type { DataSppStaf } from "@/lib/sppStore";
 
+// Halaman Pengaturan › Pembayaran SPP (UC-U01): memuat data SPP lalu menampilkan form tanpa jendela.
+export function PengaturanSppHalaman({ onTidakSah: onTidakSahProp }: { onTidakSah: () => void }) {
+  const tidakSahRef = useRef(onTidakSahProp);
+  useEffect(() => {
+    tidakSahRef.current = onTidakSahProp;
+  });
+  const [data, setData] = useState<DataSppStaf | null>(null);
+  const [galat, setGalat] = useState("");
+  const [info, setInfo] = useState("");
+
+  const muat = useCallback(async () => {
+    setGalat("");
+    try {
+      const res = await fetch("/api/admin/spp", { cache: "no-store" });
+      if (res.status === 401) return tidakSahRef.current();
+      const d = (await res.json()) as DataSppStaf & { error?: string };
+      if (!res.ok) throw new Error(d.error || "Gagal memuat pengaturan SPP.");
+      setData(d);
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : "Gagal memuat pengaturan SPP.");
+    }
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- memuat data awal
+    void muat();
+  }, [muat]);
+
+  if (!data) {
+    return galat ? (
+      <p className={pesanGalat} role="alert">{galat}</p>
+    ) : (
+      <div className="lapis h-44 animate-pulse rounded-card bg-white/70 [--edge:#d9ccff]" aria-label="Memuat pengaturan SPP" />
+    );
+  }
+  return (
+    <div className="space-y-3">
+      {info && <p className={pesanOk}>{info}</p>}
+      <PengaturanSpp
+        key={JSON.stringify(data.pengaturan)}
+        data={data}
+        onTidakSah={() => tidakSahRef.current()}
+        onTersimpan={(d) => {
+          setData(d);
+          setInfo(d.pengaturan.mulai ? "Pengaturan SPP disimpan." : "");
+        }}
+      />
+    </div>
+  );
+}
+
 // Pengaturan pembayaran SPP (UC-B01): tanggal jatuh tempo, bulan pertama, rekening, dan gambar QRIS.
+// Tanpa onTutup = tampil di halaman Pengaturan; dengan onTutup = di dalam jendela.
 export default function PengaturanSpp({
   data,
   onTutup,
@@ -16,7 +68,7 @@ export default function PengaturanSpp({
   onTidakSah,
 }: {
   data: DataSppStaf;
-  onTutup: () => void;
+  onTutup?: () => void;
   onTersimpan: (d: DataSppStaf) => void;
   onTidakSah: () => void;
 }) {
@@ -84,8 +136,19 @@ export default function PengaturanSpp({
     if (res) onTersimpan((await res.json()) as DataSppStaf);
   }
 
-  return (
-    <ModalAdmin judul="Pengaturan pembayaran SPP" onTutup={onTutup}>
+  const bungkus = (isi: ReactNode) =>
+    onTutup ? (
+      <ModalAdmin judul="Pengaturan pembayaran SPP" onTutup={onTutup}>
+        {isi}
+      </ModalAdmin>
+    ) : (
+      <section className={kartu}>
+        <h2 className="mb-4 font-display text-xl font-bold text-ink">Pembayaran SPP</h2>
+        {isi}
+      </section>
+    );
+
+  return bungkus(
       <form onSubmit={simpan} className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-xs font-bold text-ink">
@@ -106,8 +169,8 @@ export default function PengaturanSpp({
           </label>
         </div>
         <p className="text-xs leading-relaxed text-muted">
-          Tagihan {formatRupiah(data.sppBiasa)} muncul otomatis {HARI_PENGINGAT} hari sebelum jatuh tempo. Nominalnya diubah di menu Konten
-          Website. {terkunci && "Tagihan yang sudah dibuat tidak ikut berubah."}
+          Tagihan {formatRupiah(data.sppBiasa)} muncul otomatis {HARI_PENGINGAT} hari sebelum jatuh tempo. Nominalnya diubah di Pengaturan ›
+          Lembaga &amp; Biaya. {terkunci && "Tagihan yang sudah dibuat tidak ikut berubah."}
         </p>
 
         <fieldset className="space-y-2 border-t border-lilac/70 pt-4">
@@ -153,12 +216,11 @@ export default function PengaturanSpp({
 
         {galat && <p className={pesanGalat} role="alert">{galat}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={onTutup}>Batal</button>
+          {onTutup && <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={onTutup}>Batal</button>}
           <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>
             {sibuk ? "Menyimpan..." : p.mulai ? "Simpan" : "Simpan dan mulai penagihan"}
           </button>
         </div>
-      </form>
-    </ModalAdmin>
+      </form>,
   );
 }

@@ -169,13 +169,13 @@ export default function KelasEditor({ config, pengajarAwal, onAturSesi, onBukaSi
           </div>
         </div>
         <p className="mt-3 rounded-panel bg-lilac-soft px-3 py-2.5 text-xs text-ink">
-          <strong>Daftar ini tidak mengubah angka slot di website.</strong> Angka slot dibuka manual di menu Jadwal &amp; Slot saat bimbel
+          <strong>Daftar ini tidak mengubah angka slot di website.</strong> Angka slot dibuka manual di Pengaturan › Pengajar &amp; Jadwal saat bimbel
           siap menerima pendaftar baru.
           {onAturSesi && (
             <>
               {" "}Mengubah jam, nama, atau kapasitas sesi:{" "}
               <button type="button" onClick={() => onAturSesi(pengajar)} className="cursor-pointer font-bold text-violet underline">
-                Jadwal &amp; Slot
+                ⚙ Pengaturan › Pengajar &amp; Jadwal
               </button>
               .
             </>

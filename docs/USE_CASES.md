@@ -368,6 +368,59 @@ Hanya mencatat status. Uang tetap dibayar di luar sistem (cash, QRIS, atau trans
 
 ---
 
+## 9d. Struktur menu admin (UC-U) [KEPUTUSAN 20 Des]
+
+Admin dirapikan karena terlalu banyak menu dan pengaturan tersebar. **Alur dulu, UI belakangan.**
+
+### UC-U01 Menu kerja dan Pengaturan dipisah — Must
+- Prinsip: **menu kerja = aksi harian**, **Pengaturan = aturan yang jarang diubah**. Menu kerja tidak memuat form pengaturan; cukup tautan kecil ⚙ ke bagian Pengaturan yang relevan.
+- Struktur menu Master:
+
+| Grup | Menu | Isi |
+|---|---|---|
+| – | Beranda | Pengganti "Ringkasan" |
+| – | Pendaftaran | Daftar pendaftar; QR Pendaftaran jadi tombol di sini (bukan menu) |
+| Siswa | Data Siswa | Semua anak + tampilan "Per kelas" (menggantikan menu Isi Kelas); akun orang tua ada di detail anak |
+| Siswa | Absensi | Tetap |
+| Siswa | Kelulusan | Tanpa form teks sertifikat |
+| Rapot | Penilaian | Tetap |
+| Rapot | Konsultasi | Tanpa form tanggal pembagian (tautan ⚙ saja) |
+| – | Pembayaran SPP | Tanpa form pengaturan SPP (tautan ⚙ saja) |
+| Website | Halaman, Profil Guru, Berita, Testimoni | Konten yang tampil di website. **Profil guru website tetap terpisah** dari data pengajar |
+| Pengaturan | Lembaga & Biaya | Nominal SPP, biaya pendaftaran, nomor WA |
+| Pengaturan | Pengajar & Jadwal | Satu data pengajar: nama, sesi, hari, kapasitas, akun login (opsional), tanda tangan |
+| Pengaturan | Pembayaran SPP | Jatuh tempo, bulan pertama, rekening, QRIS |
+| Pengaturan | Rapot | Indikator, periode, tanggal pembagian rapot |
+| Pengaturan | Sertifikat | Teks kelulusan |
+| Pengaturan | Akun Staf | Akun Master dan guru saja |
+| Pengaturan | Log Aktivitas | Tetap |
+
+- **Profil Saya** pindah ke menu avatar di pojok (ganti nama, sandi, tanda tangan sendiri), bukan item sidebar.
+- Guru hanya melihat Beranda, Pendaftaran, Siswa, Rapot, dan Profil Saya. Pengaturan, Website, dan SPP disembunyikan dan ditolak server (403).
+- Tiap menu punya URL sendiri (misalnya `/admin/siswa`, `/admin/pengaturan/rapot`) supaya refresh dan tombol Back tidak kembali ke Beranda. [DEFAULT]
+- Tidak memakai kalimat penjelas "Di sini kamu bisa…" di bawah judul halaman. [KEPUTUSAN]
+
+### UC-U02 Sistem harus jalan dengan satu akun Master — Must
+- Lembaga bisa saja hanya memakai **satu akun Master** tanpa akun per guru. Semua alur (penilaian, terbit rapot, sertifikat, absensi, konsultasi)
+  wajib bisa dikerjakan penuh dari akun Master. Akun guru tetap didukung tapi opsional.
+- Data pengajar tidak bergantung pada adanya akun login: pengajar boleh ada tanpa akun.
+
+### UC-U03 Pengajar dan akun jadi satu data — Must
+- Pengajar (nama di jadwal) dan akun login guru disatukan di Pengaturan › Pengajar & Jadwal; tidak lagi ditautkan lewat ketik nama yang sama.
+- Profil guru di website (foto, deskripsi) **tetap terpisah** di menu Website. [KEPUTUSAN]
+
+### UC-U04 Slot terisi dihitung otomatis — Must
+- Kapasitas tiap sesi diatur di Pengaturan › Pengajar & Jadwal. Angka **terisi = jumlah anak aktif di sesi itu** dari Data Siswa; tidak diisi manual lagi.
+- Sisa slot di website = kapasitas − terisi. Pindah, nonaktif, keluar, atau lulus di Data Siswa langsung mengubah angka slot.
+- Admin bisa menutup pendaftaran satu sesi secara manual (misalnya sesi khusus), terpisah dari angka.
+
+### UC-U05 Tanda tangan — Must
+- Rapot dan sertifikat tetap memakai **tanda tangan penerbit** (akun yang menerbitkan), sesuai keputusan 10 Des. [KEPUTUSAN 20 Des]
+  Bila hanya satu akun Master dipakai, semua rapot bertanda tangan Master.
+- Master boleh mengatur tanda tangan semua akun (Pengaturan › Pengajar & Jadwal); tiap akun juga bisa mengatur miliknya di Profil Saya.
+
+---
+
 ## 10. Modul lama yang terdampak
 
 | Modul | Perubahan |

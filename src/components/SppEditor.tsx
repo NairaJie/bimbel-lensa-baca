@@ -3,7 +3,6 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
 import JumlahBulan from "@/components/JumlahBulan";
-import PengaturanSpp from "@/components/PengaturanSpp";
 import PilihBulan, { type TandaBulan } from "@/components/PilihBulan";
 import RekapSpp from "@/components/RekapSpp";
 import TabPil from "@/components/TabPil";
@@ -69,7 +68,8 @@ function Bukti({ t }: { t: TagihanStaf }) {
   );
 }
 
-export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () => void; onBerubah: () => void }) {
+// Pengaturan SPP (jatuh tempo, rekening, QRIS) ada di Pengaturan › Pembayaran SPP (UC-U01); di sini cukup tautan onAtur.
+export default function SppEditor({ onTidakSah, onBerubah, onAtur }: { onTidakSah: () => void; onBerubah: () => void; onAtur: () => void }) {
   const tidakSahRef = useRef(onTidakSah);
   useEffect(() => {
     tidakSahRef.current = onTidakSah;
@@ -82,7 +82,6 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
   const [galatModal, setGalatModal] = useState("");
   const [sibuk, setSibuk] = useState(false);
   const [aksi, setAksi] = useState<Aksi | null>(null);
-  const [atur, setAtur] = useState(false);
   const [pilih, setPilih] = useState<string[]>([]);
   const [catat, setCatat] = useState<Catat | null>(null);
 
@@ -225,21 +224,6 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
   }
 
   const p = data.pengaturan;
-  const jendelaAtur = atur && (
-    <PengaturanSpp
-      data={data}
-      onTutup={() => {
-        setAtur(false);
-        void muat(data.bulan);
-      }}
-      onTidakSah={() => tidakSahRef.current()}
-      onTersimpan={(d) => {
-        setData(d);
-        setAtur(false);
-      }}
-    />
-  );
-
   if (!p.mulai || !data.bulan) {
     return (
       <div className="space-y-4">
@@ -250,11 +234,10 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
             Atur tanggal jatuh tempo, rekening, dan QRIS dulu. Setelah itu tagihan dibuat otomatis tiap bulan untuk semua anak aktif, dan bulan
             sebelumnya bisa dicatat manual.
           </p>
-          <button type="button" className={`${tombolUtamaKecil} mt-5`} onClick={() => setAtur(true)}>
+          <button type="button" className={`${tombolUtamaKecil} mt-5`} onClick={onAtur}>
             Atur pembayaran SPP
           </button>
         </section>
-        {jendelaAtur}
       </div>
     );
   }
@@ -314,7 +297,7 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
             { id: "tahunan", label: "Tahunan" },
           ]}
         />
-        <button type="button" className={tombolKecil} onClick={() => setAtur(true)}>Pengaturan SPP</button>
+        <button type="button" className={tombolKecil} onClick={onAtur}>⚙ Pengaturan SPP</button>
       </div>
 
       {tampilan === "tahunan" ? (
@@ -575,7 +558,6 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
         </>
       )}
 
-      {jendelaAtur}
 
       {catat && (
         <ModalAdmin

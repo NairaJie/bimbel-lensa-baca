@@ -470,7 +470,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
         <section className={kartu}>
           <h2 className="font-display text-lg font-bold text-ink">Akun guru belum ditautkan ke nama pengajar</h2>
           <p className="mt-1 text-sm text-muted">
-            Minta Master menautkan akun ini ke nama pengajar (mis. Miss Rina) di menu <b>Akun Pengguna</b> agar daftar siswa dan absensi kelas
+            Minta Master menautkan akun ini ke nama pengajar (mis. Miss Rina) di <b>Pengaturan › Akun Staf</b> agar daftar siswa dan absensi kelas
             Anda tampil di sini.
           </p>
         </section>

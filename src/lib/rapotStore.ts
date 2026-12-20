@@ -447,7 +447,7 @@ async function terbitkanDalam(tx: Tx, rapotId: string, oleh: SesiStaf, versi: un
     where n.rapot_id = ${rapotId} and i.id = n.indikator_id and not i.aktif`;
   const waktu = new Date().toISOString();
   const snap = await buatSnapshot(tx, rapotId, oleh.nama, waktu, null);
-  if (snap.indikator.length === 0) throw new RapotError("Belum ada indikator aktif. Atur dulu di menu Indikator & Periode.", 422);
+  if (snap.indikator.length === 0) throw new RapotError("Belum ada indikator aktif. Atur dulu di Pengaturan › Rapot.", 422);
   await tx`
     update rapot set status = 'terbit', snapshot = ${tx.json(snap as never)}, ttd_terbit = ${ttd},
       diterbitkan_pada = ${waktu}, diterbitkan_oleh = ${oleh.akunId}, diperbarui_setelah_terbit = null,

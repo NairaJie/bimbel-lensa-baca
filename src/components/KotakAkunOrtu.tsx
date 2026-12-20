@@ -83,7 +83,7 @@ export default function KotakAkunOrtu({ info, onTutup }: { info: InfoAkunOrtu; o
       {info.perluCekUsername && (
         <p className="mt-2 rounded-panel bg-lemon px-3 py-2 text-xs font-bold text-ink">
           Tanggal lahir anak belum tercatat, jadi username memakai angka acak. Isi tanggal lahir di Data Siswa, lalu admin bisa
-          mengganti username di menu Akun bila perlu.
+          mengganti username di Pengaturan › Akun Staf bila perlu.
         </p>
       )}
       {info.status === "sudah_ada" && (

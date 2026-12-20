@@ -2,7 +2,7 @@
 
 > Log kemajuan pengerjaan kode. Isi setiap selesai sesi kerja (paling baru di atas).
 > Status fitur: ⬜ belum · 🟨 dikerjakan · ✅ selesai · ⏸️ tertahan (menunggu data/keputusan)
-> Terakhir diperbarui: 15 Desember 2026.
+> Terakhir diperbarui: 20 Desember 2026.
 > Catatan: entri log lama di bawah (gaya visual, palet, "semua border dihapus") sudah digantikan. Kondisi terkini ada di entri paling atas, 20 November 2026 (versi final sesi ini).
 
 ## REVISI 10 Desember 2026 — fase baru: rapot digital
@@ -16,6 +16,33 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R2 — Indikator, periode, penilaian | 🟨 kode selesai dan diuji lokal; skema produksi menunggu cadangan |
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
+
+### Log 20 Desember 2026 — Tahap 1 rapikan admin: menu baru, URL per menu, satu menu Pengaturan
+- Rute admin jadi `src/app/admin/[[...menu]]/page.tsx`; peta menu dan alamatnya di `src/lib/menuAdmin.ts` (alamat tak dikenal = 404).
+  Pindah menu memakai `history.pushState`, jadi refresh dan tombol Back tetap di menu yang sama; item sidebar berupa tautan (bisa dibuka di tab baru).
+- Sidebar: Beranda · Pendaftaran (Pendaftaran, QR) · Siswa (Data Siswa, Isi Kelas, Absensi, Kelulusan) · Rapot (Penilaian, Konsultasi) ·
+  Pembayaran SPP · Website (Halaman, Profil Guru, Berita, Testimoni) · Pengaturan. Profil Saya lewat kartu nama di bawah sidebar.
+- **Pengaturan** (Master) dengan tab: Lembaga & Biaya (kartu Biaya dari Konten Website), Pengajar & Jadwal (Jadwal & Slot), Pembayaran SPP
+  (form pengaturan SPP, dulu jendela di menu SPP), Rapot (Indikator & Periode), Sertifikat (kalimat kelulusan, dulu jendela di Kelulusan), Akun Staf, Log.
+- Menu kerja tidak lagi memuat form pengaturan: SPP, Kelulusan, dan Konsultasi cukup tautan ⚙ ke bagian Pengaturan.
+- Subjudul penjelas di bawah judul halaman dihapus (keputusan user).
+- Teks petunjuk yang menyebut menu lama (Jadwal & Slot, Indikator & Periode, Akun Pengguna) diganti ke Pengaturan › bagian barunya.
+- Diuji di browser sebagai Master: 7 tab Pengaturan, 13 menu kerja, refresh, tombol Back, dan semua tautan ⚙ berjalan tanpa error. Tampilan guru belum diuji (tidak ada akun guru di sesi uji).
+- Belum: Isi Kelas digabung ke Data Siswa, akun orang tua di detail anak, QR jadi tombol (tahap 2); slot otomatis (tahap 3); pengajar jadi data sendiri (tahap 4).
+
+### Log 20 Desember 2026 — Rencana rapikan alur admin (UC-U)
+- Navbar desktop: tombol "Cek slot" diganti **Masuk** (`/masuk`) dan **Daftar** (`/daftar`); di HP tetap "Cek slot".
+- Audit admin: pengaturan tersebar di menu kerja (nominal SPP di Konten Website, pengaturan SPP di Pembayaran SPP, teks sertifikat di Kelulusan,
+  tanggal pembagian dari Konsultasi), data guru di 3 tempat yang ditautkan lewat ketik nama, Isi Kelas tumpang tindih dengan Data Siswa,
+  angka slot terisi diisi manual.
+- Keputusan user dicatat di `USE_CASES.md` bagian 9d (UC-U01–U05) dan `RAPOT_SPEC.md` T11–T13: satu menu Pengaturan, pengajar + akun jadi satu data
+  (profil website tetap terpisah), slot terisi otomatis, akun orang tua di detail anak, tanda tangan tetap milik penerbit, sistem harus jalan dengan satu akun Master.
+- Urutan kerja: **alur dulu, UI belakangan.**
+  1. Kerangka menu baru + URL per menu; pindahkan form pengaturan yang sudah ada ke Pengaturan (tanpa ubah skema).
+  2. Gabung Isi Kelas ke Data Siswa (tampilan Per kelas), akun orang tua ke detail anak, QR jadi tombol di Pendaftaran, Profil Saya ke menu avatar.
+  3. Slot terisi otomatis (T11).
+  4. Pengajar jadi data sendiri (T12) — perubahan skema, usulan migrasi diajukan dulu.
+  5. Baru revisi UI admin ("admin tenang").
 
 ### Log 15 Desember 2026 — Gabung branch `satria`: absensi dan dashboard orang tua
 - Dari Satria: absensi (`AbsensiEditor`, `absensiStore`, UC-H), dashboard orang tua (`OrtuDashboard`), `SiteHeader` di beranda, isian sandi, dan perbaikan baca jadwal di dalam transaksi.

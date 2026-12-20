@@ -173,7 +173,7 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
       <div className={`${kartu} text-center`}>
         <p className="font-display text-lg font-bold text-ink">Belum ada periode rapot</p>
         <p className="mt-1 text-sm text-muted">
-          {admin ? "Buat periode pertama di menu Indikator & Periode." : "Minta Master membuat periode rapot terlebih dahulu."}
+          {admin ? "Buat periode pertama di Pengaturan › Rapot." : "Minta Master membuat periode rapot terlebih dahulu."}
         </p>
       </div>
     );
