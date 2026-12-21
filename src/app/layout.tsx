@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Baloo_2, DM_Sans } from "next/font/google";
 import { Suspense } from "react";
+import DialogKonfirmasiHost from "@/components/DialogKonfirmasi";
 import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
 
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SmoothScroll />
         </Suspense>
         {children}
+        <DialogKonfirmasiHost />
       </body>
     </html>
   );

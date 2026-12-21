@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pesanGalat, pesanOk, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
+import { konfirmasi } from "@/components/DialogKonfirmasi";
 
 // Tanda tangan digital: gambar di kanvas atau unggah gambar, disimpan sebagai PNG transparan (maks. 300 KB).
 // `url`: /api/admin/profil/tanda-tangan (milik sendiri) atau /api/admin/akun/<id>/tanda-tangan (admin).
@@ -169,7 +170,15 @@ export default function TandaTanganPad({ url, judul = "Tanda tangan digital" }: 
   }
 
   async function hapus() {
-    if (!window.confirm("Hapus tanda tangan ini? Rapot yang sudah terbit tidak berubah.")) return;
+    if (
+      !(await konfirmasi({
+        judul: "Hapus tanda tangan?",
+        pesan: "Rapot yang sudah terbit tidak berubah.",
+        labelOk: "Hapus",
+        bahaya: true,
+      }))
+    )
+      return;
     setSibuk(true);
     setGalat("");
     setOk("");

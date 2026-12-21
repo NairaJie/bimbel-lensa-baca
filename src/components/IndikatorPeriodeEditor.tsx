@@ -3,6 +3,7 @@
 import TombolIkon, { IkonBukaKunci, IkonHapus, IkonKunci, IkonMata, IkonSembunyi, IkonUbah } from "@/components/TombolIkon";
 import { useRef, type FormEvent, useCallback, useEffect, useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
+import { konfirmasi } from "@/components/DialogKonfirmasi";
 import { inputIsi, kartu, pesanGalat, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
 import type { Indikator } from "@/lib/indikatorStore";
 import type { Periode } from "@/lib/periodeStore";
@@ -109,22 +110,54 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
     const pesan = p.ditutup
       ? `Buka lagi periode ${p.nama}? Guru bisa mengisi dan mengubah rapot periode ini lagi.`
       : `Tutup periode ${p.nama}? Guru tidak bisa lagi mengisi atau mengubah rapot periode ini. Master tetap bisa mengoreksi.`;
-    if (window.confirm(pesan)) await panggil("/api/admin/periode", "PATCH", { id: p.id, ditutup: !p.ditutup });
+    if (
+      await konfirmasi({
+        judul: p.ditutup ? "Buka periode?" : "Tutup periode?",
+        pesan,
+        labelOk: p.ditutup ? "Buka periode" : "Tutup periode",
+        bahaya: !p.ditutup,
+      })
+    )
+      await panggil("/api/admin/periode", "PATCH", { id: p.id, ditutup: !p.ditutup });
   }
 
   async function hapusPeriode(p: Periode) {
-    if (window.confirm(`Hapus periode ${p.nama}? Periode ini belum berisi rapot.`)) await panggil("/api/admin/periode", "DELETE", { id: p.id });
+    if (
+      await konfirmasi({
+        judul: "Hapus periode?",
+        pesan: `Hapus periode ${p.nama}? Periode ini belum berisi rapot.`,
+        labelOk: "Hapus",
+        bahaya: true,
+      })
+    )
+      await panggil("/api/admin/periode", "DELETE", { id: p.id });
   }
 
   async function aturAktif(i: Indikator) {
     const pesan = i.aktif
       ? `Nonaktifkan "${i.judul}"? Indikator ini tidak muncul lagi di draf rapot baru. Rapot yang sudah terbit tidak berubah.`
       : `Aktifkan lagi "${i.judul}"?`;
-    if (window.confirm(pesan)) await panggil("/api/admin/indikator", "PATCH", { id: i.id, aksi: "ubah", aktif: !i.aktif });
+    if (
+      await konfirmasi({
+        judul: i.aktif ? "Nonaktifkan indikator?" : "Aktifkan indikator?",
+        pesan,
+        labelOk: i.aktif ? "Nonaktifkan" : "Aktifkan",
+        bahaya: i.aktif,
+      })
+    )
+      await panggil("/api/admin/indikator", "PATCH", { id: i.id, aksi: "ubah", aktif: !i.aktif });
   }
 
   async function hapusIndikator(i: Indikator) {
-    if (window.confirm(`Hapus "${i.judul}"? Indikator ini belum pernah dinilai.`)) await panggil("/api/admin/indikator", "DELETE", { id: i.id });
+    if (
+      await konfirmasi({
+        judul: "Hapus indikator?",
+        pesan: `Hapus "${i.judul}"? Indikator ini belum pernah dinilai.`,
+        labelOk: "Hapus",
+        bahaya: true,
+      })
+    )
+      await panggil("/api/admin/indikator", "DELETE", { id: i.id });
   }
 
   const daftarI = (indikator ?? []).filter((i) => lihatNonaktif || i.aktif);

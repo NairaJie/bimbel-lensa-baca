@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
+import { konfirmasi } from "@/components/DialogKonfirmasi";
 import TombolIkon, { IkonSalin, IkonWa } from "@/components/TombolIkon";
 import { tombolKecil } from "@/components/gayaAdmin";
 import { keNomorWa } from "@/lib/formatPendaftar";
@@ -26,9 +27,18 @@ export default function HasilAkunMassal({ items, onTutup }: { items: HasilMassal
     }
   }
 
-  function tutup() {
+  async function tutup() {
     const sisa = items.length - terkirim.size;
-    if (sisa > 0 && !window.confirm(`${sisa} akun belum dikirim lewat WhatsApp. Kata sandinya tidak bisa dilihat lagi (bisa direset nanti). Tutup?`)) return;
+    if (
+      sisa > 0 &&
+      !(await konfirmasi({
+        judul: "Tutup daftar akun?",
+        pesan: `${sisa} akun belum dikirim lewat WhatsApp. Kata sandinya tidak bisa dilihat lagi (bisa direset nanti).`,
+        labelOk: "Tetap tutup",
+        bahaya: true,
+      }))
+    )
+      return;
     onTutup();
   }
 

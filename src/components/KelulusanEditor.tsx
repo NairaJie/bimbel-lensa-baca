@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
+import { konfirmasi } from "@/components/DialogKonfirmasi";
 import { TombolUnduhSertifikat } from "@/components/TombolRapot";
 import TabPil from "@/components/TabPil";
 import { inputIsi, kartu, pesanGalat, pesanOk, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
@@ -294,7 +295,16 @@ function FormLulus({
   const belum = anak.rapotTerakhir?.belumTercapai ?? 0;
 
   async function kirim() {
-    if (mode === "luluskan" && !window.confirm(`Luluskan ${anak.namaAnak}? Anak ini akan keluar dari Isi Kelas dan kursinya terbuka.`)) return;
+    if (
+      mode === "luluskan" &&
+      !(await konfirmasi({
+        judul: `Luluskan ${anak.namaAnak}?`,
+        pesan: `${anak.namaAnak} akan keluar dari Isi Kelas dan kursinya terbuka.`,
+        labelOk: "Luluskan",
+        bahaya: false,
+      }))
+    )
+      return;
     setSibuk(true);
     setGalat("");
     setTanpaTtd(false);

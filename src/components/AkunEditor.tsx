@@ -4,6 +4,7 @@ import TabPil from "@/components/TabPil";
 import TombolIkon, { IkonAktif, IkonKunci, IkonNonaktif, IkonTtd, IkonUbah } from "@/components/TombolIkon";
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import KotakAkunOrtu, { type InfoAkunOrtu } from "@/components/KotakAkunOrtu";
+import { konfirmasi } from "@/components/DialogKonfirmasi";
 import ModalAdmin from "@/components/ModalAdmin";
 import TandaTanganPad from "@/components/TandaTanganPad";
 import { inputIsi, kartu, labelPeran, pesanGalat, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
@@ -180,7 +181,15 @@ export default function AkunEditor({ akunSaya, daftarPengajar, onTidakSah }: Pro
   async function aturAktif(a: Akun) {
     const kata = a.aktif ? "Nonaktifkan" : "Aktifkan";
     const akibat = a.aktif ? " Akun ini tidak bisa masuk sampai diaktifkan lagi." : "";
-    if (!window.confirm(`${kata} akun ${a.username}?${akibat}`)) return;
+    if (
+      !(await konfirmasi({
+        judul: `${kata} akun?`,
+        pesan: `${kata} akun ${a.username}?${akibat}`,
+        labelOk: kata,
+        bahaya: a.aktif,
+      }))
+    )
+      return;
     await panggil("PATCH", { id: a.id, aksi: "ubah", aktif: !a.aktif });
   }
 

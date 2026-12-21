@@ -3,6 +3,7 @@
 import { IkonMata, IkonUbah } from "@/components/TombolIkon";
 import { useRef, useCallback, useEffect, useMemo, useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
+import { konfirmasi } from "@/components/DialogKonfirmasi";
 import PenilaianGrid from "@/components/PenilaianGrid";
 import RapotView, { LABEL_NILAI } from "@/components/RapotView";
 import TabPil from "@/components/TabPil";
@@ -136,7 +137,15 @@ export default function PenilaianEditor({ config, admin, onTidakSah: onTidakSahP
   async function terbitMassal() {
     if (!periode) return;
     const lingkup = filterSesi ? labelSesi(filterSesi) : filterPengajar ? `semua sesi ${filterPengajar}` : "semua sesi";
-    if (!window.confirm(`Terbitkan ${siapTerbit} draf yang sudah berisi nilai (${lingkup}, ${periode.nama})? Draf yang masih kosong dilewati. Rapot langsung terlihat orang tua.`)) return;
+    if (
+      !(await konfirmasi({
+        judul: "Terbitkan rapot massal?",
+        pesan: `Terbitkan ${siapTerbit} draf yang sudah berisi nilai (${lingkup}, ${periode.nama})? Draf yang masih kosong dilewati. Rapot langsung terlihat orang tua.`,
+        labelOk: "Terbitkan",
+        bahaya: false,
+      }))
+    )
+      return;
     setSibuk(true);
     setGalat("");
     setInfo("");
@@ -536,8 +545,17 @@ function PanelRapot({
   const idx = urutan.indexOf(siswaId);
   const berikut = idx >= 0 && idx < urutan.length - 1 ? urutan[idx + 1] : null;
 
-  function tutup() {
-    if (berubah && !window.confirm("Ada perubahan yang belum disimpan. Tutup tanpa menyimpan?")) return;
+  async function tutup() {
+    if (
+      berubah &&
+      !(await konfirmasi({
+        judul: "Tutup tanpa menyimpan?",
+        pesan: "Ada perubahan yang belum disimpan.",
+        labelOk: "Tutup tanpa simpan",
+        bahaya: true,
+      }))
+    )
+      return;
     onTutup();
   }
 
@@ -569,7 +587,15 @@ function PanelRapot({
 
   async function simpan(): Promise<DetailRapot | null> {
     if (!rapot) return null;
-    if (rapot.status === "terbit" && !window.confirm("Rapot ini sudah terbit. Perubahan langsung terlihat orang tua dan rapot diberi label Diperbarui. Lanjutkan?")) {
+    if (
+      rapot.status === "terbit" &&
+      !(await konfirmasi({
+        judul: "Ubah rapot terbit?",
+        pesan: "Rapot ini sudah terbit. Perubahan langsung terlihat orang tua dan rapot diberi label Diperbarui.",
+        labelOk: "Simpan perubahan",
+        bahaya: false,
+      }))
+    ) {
       return null;
     }
     const diubah = Object.fromEntries(rapot.nilai.filter((n) => nilai[n.indikatorId] !== n.status).map((n) => [n.indikatorId, nilai[n.indikatorId]]));
@@ -599,7 +625,15 @@ function PanelRapot({
     const pesan = peringatan.length
       ? `Perhatian: ${peringatan.join(" dan ")}. Tetap terbitkan rapot ${r.siswa.nama}?`
       : `Terbitkan rapot ${r.siswa.nama} untuk ${r.periode.nama}? Rapot langsung terlihat di akun orang tua, dengan tanda tangan Anda.`;
-    if (!window.confirm(pesan)) return;
+    if (
+      !(await konfirmasi({
+        judul: "Terbitkan rapot?",
+        pesan,
+        labelOk: "Terbitkan",
+        bahaya: false,
+      }))
+    )
+      return;
     const hasil = await kirim(`/api/admin/rapot/${r.id}`, "POST", { aksi: "terbit", versi: r.versi });
     if (hasil) {
       terapkan(hasil.rapot, hasil.snapshot);
@@ -610,7 +644,16 @@ function PanelRapot({
 
   async function aksi(nama: "lewati" | "batal_lewati") {
     if (!rapot) return;
-    if (nama === "lewati" && !window.confirm(`Lewati rapot ${rapot.siswa.nama} untuk ${rapot.periode.nama}? Cocok untuk anak yang baru masuk beberapa hari. Rapot tidak tampil ke orang tua.`)) return;
+    if (
+      nama === "lewati" &&
+      !(await konfirmasi({
+        judul: "Lewati rapot?",
+        pesan: `Lewati rapot ${rapot.siswa.nama} untuk ${rapot.periode.nama}? Cocok untuk anak yang baru masuk beberapa hari. Rapot tidak tampil ke orang tua.`,
+        labelOk: "Lewati rapot",
+        bahaya: true,
+      }))
+    )
+      return;
     const hasil = await kirim(`/api/admin/rapot/${rapot.id}`, "POST", { aksi: nama });
     if (hasil) {
       terapkan(hasil.rapot, hasil.snapshot);
@@ -638,9 +681,17 @@ function PanelRapot({
     onPindah(berikut);
   }
 
-  function pilihNilai(indikatorId: string, v: StatusNilai, statusLalu: StatusNilai | null, judul: string) {
+  async function pilihNilai(indikatorId: string, v: StatusNilai, statusLalu: StatusNilai | null, judul: string) {
     if (statusLalu === "tercapai" && v === "belum_tercapai" && nilai[indikatorId] === "tercapai") {
-      if (!window.confirm(`"${judul}" sudah Tercapai di rapot sebelumnya. Yakin diubah menjadi Belum Tercapai?`)) return;
+      if (
+        !(await konfirmasi({
+          judul: "Turunkan status nilai?",
+          pesan: `"${judul}" sudah Tercapai di rapot sebelumnya. Yakin diubah menjadi Belum Tercapai?`,
+          labelOk: "Ya, ubah",
+          bahaya: true,
+        }))
+      )
+        return;
     }
     setNilai((n) => ({ ...n, [indikatorId]: v }));
   }

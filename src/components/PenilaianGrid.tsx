@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { kartu, pesanGalat, pesanOk, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
+import { konfirmasi } from "@/components/DialogKonfirmasi";
 import type { DataGrid, HasilSimpanGrid, StatusNilai } from "@/lib/rapotStore";
 
 // Grid penilaian satu sesi (UC-R02): baris anak, kolom kemampuan. Klik sel: – → Tercapai → Belum → –.
@@ -77,20 +78,36 @@ export default function PenilaianGrid({ periodeId, sesiId, onTidakSah, onTersimp
     });
   }
 
-  function klikSel(siswaId: string, indikatorId: string, judul: string, namaAnak: string, tercapaiLalu: string[]) {
+  async function klikSel(siswaId: string, indikatorId: string, judul: string, namaAnak: string, tercapaiLalu: string[]) {
     const kini = nilaiSel(siswaId, indikatorId);
     const ke = BERIKUT[kini];
     // Menurunkan kemampuan yang sudah Tercapai di periode lalu perlu konfirmasi (UC-R03).
     if (kini === "tercapai" && tercapaiLalu.includes(indikatorId)) {
-      if (!window.confirm(`"${judul}" sudah Tercapai di periode lalu untuk ${namaAnak}. Yakin diubah menjadi Belum Tercapai?`)) return;
+      if (
+        !(await konfirmasi({
+          judul: "Turunkan status nilai?",
+          pesan: `"${judul}" sudah Tercapai di periode lalu untuk ${namaAnak}. Yakin diubah menjadi Belum Tercapai?`,
+          labelOk: "Ya, ubah",
+          bahaya: true,
+        }))
+      )
+        return;
     }
     setSel(siswaId, indikatorId, ke);
   }
 
-  function tandaiSemua(indikatorId: string, judul: string) {
+  async function tandaiSemua(indikatorId: string, judul: string) {
     const bisa = data!.baris.filter((b) => b.bolehUbah);
     if (bisa.length === 0) return;
-    if (!window.confirm(`Tandai "${judul}" Tercapai untuk ${bisa.length} anak di sesi ini? Perubahan belum tersimpan sampai Anda menekan Simpan.`)) return;
+    if (
+      !(await konfirmasi({
+        judul: "Tandai semua Tercapai?",
+        pesan: `Tandai "${judul}" Tercapai untuk ${bisa.length} anak di sesi ini? Perubahan belum tersimpan sampai Anda menekan Simpan.`,
+        labelOk: "Tandai semua",
+        bahaya: false,
+      }))
+    )
+      return;
     for (const b of bisa) setSel(b.siswaId, indikatorId, "tercapai");
   }
 
@@ -193,8 +210,17 @@ export default function PenilaianGrid({ periodeId, sesiId, onTidakSah, onTersimp
               return (
                 <tr key={b.siswaId}>
                   <th className="sticky left-0 z-10 bg-white px-2 py-1 text-left font-normal">
-                    <button type="button" className="cursor-pointer text-left text-sm font-bold text-ink hover:text-violet" onClick={() => {
-                        if (jumlahUbah && !window.confirm("Ada perubahan grid yang belum disimpan. Buka panel anak tanpa menyimpan?")) return;
+                    <button type="button" className="cursor-pointer text-left text-sm font-bold text-ink hover:text-violet" onClick={async () => {
+                        if (
+                          jumlahUbah &&
+                          !(await konfirmasi({
+                            judul: "Buka tanpa menyimpan?",
+                            pesan: "Ada perubahan grid yang belum disimpan.",
+                            labelOk: "Lanjutkan",
+                            bahaya: true,
+                          }))
+                        )
+                          return;
                         onBukaAnak(b.siswaId);
                       }}>
                       {b.namaAnak}

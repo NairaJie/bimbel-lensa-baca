@@ -2,6 +2,7 @@
 
 import { type ChangeEvent, type FormEvent, useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
+import { konfirmasi } from "@/components/DialogKonfirmasi";
 import { inputIsi, pesanGalat, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
 import { kecilkanGambar } from "@/lib/kecilkanGambar";
 import { formatRupiah } from "@/lib/konten";
@@ -68,7 +69,15 @@ export default function PengaturanSpp({
   }
 
   async function hapusQris() {
-    if (!window.confirm("Hapus gambar QRIS? Orang tua tidak bisa memilih QRIS sampai gambar baru diunggah.")) return;
+    if (
+      !(await konfirmasi({
+        judul: "Hapus gambar QRIS?",
+        pesan: "Orang tua tidak bisa memilih QRIS sampai gambar baru diunggah.",
+        labelOk: "Hapus QRIS",
+        bahaya: true,
+      }))
+    )
+      return;
     if (await jalankan(() => fetch("/api/admin/spp/qris", { method: "DELETE" }))) setAdaQris(false);
   }
 

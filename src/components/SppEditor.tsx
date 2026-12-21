@@ -2,6 +2,7 @@
 
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
+import { konfirmasi } from "@/components/DialogKonfirmasi";
 import JumlahBulan from "@/components/JumlahBulan";
 import PengaturanSpp from "@/components/PengaturanSpp";
 import PilihBulan, { type TandaBulan } from "@/components/PilihBulan";
@@ -175,8 +176,15 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
     }
   }
 
-  function hapusCatatan(t: TagihanStaf) {
-    if (window.confirm(`Hapus catatan SPP ${t.namaAnak} bulan ${namaBulan(t.bulan)}? Statusnya kembali jadi belum dicatat.`)) {
+  async function hapusCatatan(t: TagihanStaf) {
+    if (
+      await konfirmasi({
+        judul: "Hapus catatan SPP?",
+        pesan: `Hapus catatan SPP ${t.namaAnak} bulan ${namaBulan(t.bulan)}? Statusnya kembali jadi belum dicatat.`,
+        labelOk: "Hapus catatan",
+        bahaya: true,
+      })
+    ) {
       void kirim(t, { aksi: "hapus" }, false);
     }
   }

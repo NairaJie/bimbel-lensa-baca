@@ -8,6 +8,7 @@ import TombolIkon, { IkonAkun, IkonBuka, IkonUnduh, IkonUnggah } from "@/compone
 import type { HasilMassalOrtu } from "@/lib/akunStore";
 import KotakAkunOrtu, { type InfoAkunOrtu } from "@/components/KotakAkunOrtu";
 import ModalAdmin from "@/components/ModalAdmin";
+import { konfirmasi } from "@/components/DialogKonfirmasi";
 import { inputIsi, kartu, pesanGalat, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
 import type { SiswaLengkap, StatusSiswa } from "@/lib/siswaStore";
 import type { JadwalConfig } from "@/lib/slotHelper";
@@ -124,7 +125,15 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
   const tanpaAkun = useMemo(() => (items ?? []).filter((s) => !s.akun && (s.status === "aktif" || s.status === "nonaktif")).length, [items]);
 
   async function buatMassal() {
-    if (!window.confirm(`Buatkan akun orang tua untuk ${tanpaAkun} anak? Username dibuat dari nama + tanggal lahir anak, kata sandi sementara tampil sekali.`)) return;
+    if (
+      !(await konfirmasi({
+        judul: "Buat akun massal?",
+        pesan: `Buatkan akun orang tua untuk ${tanpaAkun} anak? Username dibuat dari nama + tanggal lahir anak, kata sandi sementara tampil sekali.`,
+        labelOk: "Buat akun",
+        bahaya: false,
+      }))
+    )
+      return;
     setSibukMassal(true);
     setGalat("");
     try {
@@ -244,7 +253,15 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
     const pesan = pilih.pendaftarId
       ? `Hapus data ${pilih.namaAnak}? Anak ini berasal dari pendaftaran, jadi status pendaftarannya ikut menjadi Dibatalkan. Pakai ini hanya untuk data yang salah input; anak yang berhenti belajar cukup ditandai keluar.`
       : `Hapus data ${pilih.namaAnak} secara permanen? Pakai ini hanya untuk data yang salah input; anak yang berhenti belajar cukup ditandai keluar.`;
-    if (!window.confirm(pesan)) return;
+    if (
+      !(await konfirmasi({
+        judul: `Hapus data ${pilih.namaAnak}?`,
+        pesan,
+        labelOk: "Hapus data",
+        bahaya: true,
+      }))
+    )
+      return;
     if (await panggil("/api/admin/siswa", "DELETE", { id: pilih.id, batalkanPendaftar: Boolean(pilih.pendaftarId) })) {
       setPilihId(null);
       onBerubah();
@@ -262,7 +279,15 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
 
   async function aktifkan() {
     if (!pilih) return;
-    if (!window.confirm(`Aktifkan lagi ${pilih.namaAnak}? Anak masuk lagi ke Isi Kelas di sesi yang dipilih dan akun orang tuanya aktif.`)) return;
+    if (
+      !(await konfirmasi({
+        judul: `Aktifkan lagi ${pilih.namaAnak}?`,
+        pesan: `Aktifkan lagi ${pilih.namaAnak}? Anak masuk lagi ke Isi Kelas di sesi yang dipilih dan akun orang tuanya aktif.`,
+        labelOk: "Aktifkan",
+        bahaya: false,
+      }))
+    )
+      return;
     if (await panggil(`/api/admin/siswa/${pilih.id}`, "PATCH", { aksi: "aktifkan", sesiId: sesiAktifkan })) onBerubah();
   }
 
@@ -290,7 +315,15 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
 
   async function resetSandi() {
     if (!pilih?.akun) return;
-    if (!window.confirm(`Reset kata sandi akun ${pilih.akun.username}? Orang tua perlu masuk lagi dengan kata sandi sementara baru.`)) return;
+    if (
+      !(await konfirmasi({
+        judul: "Reset kata sandi?",
+        pesan: `Reset kata sandi akun ${pilih.akun.username}? Orang tua perlu masuk lagi dengan kata sandi sementara baru.`,
+        labelOk: "Reset sandi",
+        bahaya: true,
+      }))
+    )
+      return;
     const data = await panggil("/api/admin/akun", "PATCH", { id: pilih.akun.id, aksi: "reset" });
     if (data) {
       setKotak({
