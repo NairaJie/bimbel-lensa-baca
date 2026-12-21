@@ -112,19 +112,15 @@ export default function DialogKonfirmasiHost() {
         className="fixed inset-0 bg-ink/45 backdrop-blur-[2px]"
       />
 
-      <div
-        className={`toast-masuk lapis relative z-10 w-full max-w-md rounded-card bg-white p-6 shadow-[0_24px_48px_-14px_rgb(43_35_80/0.42)] ${
-          item.bahaya ? "[--edge:#f09bbf]" : "[--edge:#bba8f2]"
-        }`}
-      >
-        <div className="flex items-start gap-3.5">
+      <div className="toast-masuk relative z-10 w-full max-w-md rounded-2xl border border-garis bg-white p-5 shadow-[0_18px_40px_-14px_rgb(29_27_38/0.24)] sm:p-6">
+        <div className="flex items-start gap-3">
           <span
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-              item.bahaya ? "bg-pink text-[#b4235a]" : "bg-lilac text-violet"
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-garis ${
+              item.bahaya ? "bg-lilac-soft text-[#b4235a]" : "bg-sorot text-violet"
             }`}
             aria-hidden
           >
-            <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
               {item.bahaya ? (
                 <>
                   <path d="M10 6.5v4.5" />
@@ -142,20 +138,20 @@ export default function DialogKonfirmasiHost() {
           </span>
 
           <div className="min-w-0 flex-1">
-            <h2 id="dialog-konfirmasi-judul" className="font-display text-xl font-bold leading-snug text-ink">
+            <h2 id="dialog-konfirmasi-judul" className="font-display text-base font-semibold leading-snug text-ink sm:text-lg">
               {item.judul}
             </h2>
-            <p id="dialog-konfirmasi-pesan" className="mt-1.5 text-sm leading-relaxed text-muted">
+            <p id="dialog-konfirmasi-pesan" className="mt-1 text-sm leading-relaxed text-muted">
               {item.pesan}
             </p>
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap justify-end gap-2">
+        <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-garis pt-4">
           <button
             type="button"
             onClick={() => selesaikan(false)}
-            className="cursor-pointer rounded-full bg-lilac-soft px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-lemon focus:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+            className="cursor-pointer rounded-full border border-garis bg-white px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-lilac-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
           >
             {item.labelBatal}
           </button>
@@ -163,10 +159,10 @@ export default function DialogKonfirmasiHost() {
             ref={okBtnRef}
             type="button"
             onClick={() => selesaikan(true)}
-            className={`chunky cursor-pointer rounded-full px-5 py-2.5 text-sm font-bold text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ink ${
+            className={`cursor-pointer rounded-full px-4 py-2 text-xs font-semibold text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-violet ${
               item.bahaya
-                ? "bg-[#b4235a] [--edge:#7d153d] hover:bg-[#961b4a]"
-                : "bg-violet [--edge:#3b2594] hover:bg-violet-dark"
+                ? "bg-[#b4235a] hover:bg-[#961b4a]"
+                : "bg-violet hover:bg-violet-dark"
             }`}
           >
             {item.labelOk}
