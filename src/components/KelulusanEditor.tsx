@@ -12,7 +12,15 @@ import type { BarisKelulusan } from "@/lib/sertifikatStore";
 import { bangunJadwal, cariSesiDiJadwal, formatLabelSesi, type JadwalConfig } from "@/lib/slotHelper";
 
 // Menu Kelulusan (UC-L01..L04, N04): luluskan anak, terbitkan sertifikat, daftar alumni dan batas akses.
-type Props = { config: JadwalConfig; admin: boolean; onTidakSah: () => void; onBukaProfil: () => void; onBerubah: () => void };
+// Kalimat sertifikat diubah di Pengaturan › Sertifikat (UC-U01); di sini hanya tautan onAturTeks (Master).
+type Props = {
+  config: JadwalConfig;
+  admin: boolean;
+  onTidakSah: () => void;
+  onBukaProfil: () => void;
+  onAturTeks?: () => void;
+  onBerubah: () => void;
+};
 type Tab = "aktif" | "alumni";
 
 function tgl(t: string | null) {
@@ -26,7 +34,7 @@ function tglPanjang(t: string) {
 }
 const hariIni = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(new Date());
 
-export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahProp, onBukaProfil, onBerubah: onBerubahProp }: Props) {
+export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahProp, onBukaProfil, onAturTeks, onBerubah: onBerubahProp }: Props) {
   const tidakSahRef = useRef(onTidakSahProp);
   const berubahRef = useRef(onBerubahProp);
   useEffect(() => {
@@ -43,7 +51,6 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
   const [cari, setCari] = useState("");
   const [lulusId, setLulusId] = useState<string | null>(null);
   const [terbitId, setTerbitId] = useState<string | null>(null);
-  const [ubahTeks, setUbahTeks] = useState(false);
 
   const jadwal = useMemo(() => bangunJadwal(config).jadwal, [config]);
   const labelSesi = useCallback(
@@ -111,11 +118,11 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
           />
         </div>
         <div className="rounded-xl bg-lilac-soft px-3 py-2 text-xs text-ink">
-          <span className="font-bold text-muted">Kalimat kelulusan di sertifikat: </span>
+          <span className="font-semibold text-muted">Kalimat kelulusan di sertifikat: </span>
           &ldquo;… {teks} &rdquo;
-          {admin && (
-            <button type="button" className="ml-2 font-bold text-violet underline" onClick={() => setUbahTeks(true)}>
-              Ubah
+          {admin && onAturTeks && (
+            <button type="button" className="ml-2 font-semibold text-violet underline" onClick={onAturTeks}>
+              ⚙ Atur di Pengaturan
             </button>
           )}
         </div>
@@ -145,7 +152,7 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
                 return (
                   <tr key={b.siswaId} className="border-t border-lilac/60 align-top">
                     <td className="px-3 py-2.5">
-                      <p className="font-bold text-ink">{b.namaAnak}</p>
+                      <p className="font-semibold text-ink">{b.namaAnak}</p>
                       <p className="text-xs text-muted">Masuk {tgl(b.tanggalMasuk)}</p>
                     </td>
                     <td className="px-3 py-2.5 text-xs text-ink">
@@ -153,7 +160,7 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
                         labelSesi(b.sesiId)
                       ) : (
                         <>
-                          <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${b.status === "lulus" ? "bg-mint text-ok" : "bg-lilac text-muted"}`}>
+                          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${b.status === "lulus" ? "bg-mint text-ok" : "bg-lilac text-muted"}`}>
                             {b.status === "lulus" ? "Lulus" : "Keluar"}
                           </span>
                           <span className="mt-1 block text-muted">{tgl(b.tanggalSelesai)}</span>
@@ -174,7 +181,7 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
                       {tab === "alumni" &&
                         (b.aksesSampai ? (
                           <>
-                            <span className={hampirHabis ? "font-bold text-[#b4235a]" : "text-ink"}>
+                            <span className={hampirHabis ? "font-semibold text-[#b4235a]" : "text-ink"}>
                               {b.sisaHariAkses !== null && b.sisaHariAkses < 0 ? "Berakhir" : "Sampai"} {tgl(b.aksesSampai)}
                             </span>
                             {hampirHabis && b.sisaHariAkses! >= 0 && b.punyaAkun && b.noHp && (
@@ -190,7 +197,7 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
                                 )}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="mt-1 block font-bold text-[#1f9d55] underline"
+                                className="mt-1 block font-semibold text-[#1f9d55] underline"
                               >
                                 Kirim pengingat WA
                               </a>
@@ -209,11 +216,11 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
                         )}
                         {b.sertifikat ? (
                           <>
-                            <span className="text-[11px] font-bold text-ok">Sertifikat {b.sertifikat.nomor}</span>
+                            <span className="text-[11px] font-semibold text-ok">Sertifikat {b.sertifikat.nomor}</span>
                             <TombolUnduhSertifikat
                               dataUrl={`/api/admin/sertifikat/${b.siswaId}`}
                               ttdUrl={`/api/admin/sertifikat/${b.siswaId}/ttd`}
-                              className={`${tombolKecil} !bg-lilac-soft`}
+                              className={`${tombolKecil}`}
                               label="Unduh PDF"
                             />
                           </>
@@ -256,17 +263,6 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
           onSelesai={(nomor) => selesai(`Sertifikat ${nomor ?? ""} untuk ${pilihTerbit.namaAnak} sudah terbit.`)}
         />
       )}
-      {ubahTeks && (
-        <FormTeks
-          awal={teks}
-          onTutup={() => setUbahTeks(false)}
-          onSimpan={(t) => {
-            setTeks(t);
-            setUbahTeks(false);
-            setInfo("Kalimat kelulusan disimpan. Berlaku untuk sertifikat yang terbit setelah ini.");
-          }}
-        />
-      )}
     </div>
   );
 }
@@ -299,7 +295,7 @@ function FormLulus({
       mode === "luluskan" &&
       !(await konfirmasi({
         judul: `Luluskan ${anak.namaAnak}?`,
-        pesan: `${anak.namaAnak} akan keluar dari Isi Kelas dan kursinya terbuka.`,
+        pesan: `${anak.namaAnak} akan keluar dari kelas dan kursinya terbuka.`,
         labelOk: "Luluskan",
         bahaya: false,
       }))
@@ -341,16 +337,16 @@ function FormLulus({
     >
       <div className="space-y-3">
         {mode === "luluskan" && belum > 0 && (
-          <p className="rounded-xl bg-lemon px-3 py-2 text-xs font-bold text-ink" role="alert">
+          <p className="rounded-xl bg-lemon px-3 py-2 text-xs font-semibold text-ink" role="alert">
             Masih ada {belum} kemampuan Belum Tercapai di rapot terakhir ({anak.rapotTerakhir?.periode}). Tetap bisa diluluskan bila
             menurut guru sudah siap.
           </p>
         )}
         {mode === "luluskan" && !anak.rapotTerakhir && (
-          <p className="rounded-xl bg-lemon px-3 py-2 text-xs font-bold text-ink">Anak ini belum punya rapot terbit. Linimasa di ringkasan belajar akan kosong.</p>
+          <p className="rounded-xl bg-lemon px-3 py-2 text-xs font-semibold text-ink">Anak ini belum punya rapot terbit. Linimasa di ringkasan belajar akan kosong.</p>
         )}
         {mode === "luluskan" && (
-          <label className="block text-xs font-bold text-muted">
+          <label className="block text-xs font-semibold text-muted">
             Tanggal lulus
             <input type="date" value={tanggal} max={hariIni()} min={anak.tanggalMasuk} onChange={(e) => setTanggal(e.target.value)} className={inputIsi} />
           </label>
@@ -365,7 +361,7 @@ function FormLulus({
           </label>
         )}
         {(mode === "terbitkan" || terbitkan) && (
-          <label className="block text-xs font-bold text-muted">
+          <label className="block text-xs font-semibold text-muted">
             Catatan penutup guru (ikut di halaman ringkasan belajar)
             <textarea
               value={catatan}
@@ -389,48 +385,11 @@ function FormLulus({
           </p>
         )}
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={onTutup} disabled={sibuk}>
+          <button type="button" className={`${tombolKecil}`} onClick={onTutup} disabled={sibuk}>
             Batal
           </button>
           <button type="button" className={tombolUtamaKecil} onClick={() => void kirim()} disabled={sibuk}>
             {sibuk ? "Menyimpan..." : mode === "luluskan" ? (terbitkan ? "Luluskan dan terbitkan" : "Luluskan") : "Terbitkan sertifikat"}
-          </button>
-        </div>
-      </div>
-    </ModalAdmin>
-  );
-}
-
-function FormTeks({ awal, onTutup, onSimpan }: { awal: string; onTutup: () => void; onSimpan: (t: string) => void }) {
-  const [teks, setTeks] = useState(awal);
-  const [sibuk, setSibuk] = useState(false);
-  const [galat, setGalat] = useState("");
-  async function simpan() {
-    setSibuk(true);
-    setGalat("");
-    try {
-      const res = await fetch("/api/admin/kelulusan", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ teks }) });
-      const data = (await res.json().catch(() => ({}))) as { teks?: string; error?: string };
-      if (!res.ok || !data.teks) return setGalat(data.error || "Gagal menyimpan.");
-      onSimpan(data.teks);
-    } catch {
-      setGalat("Gagal terhubung ke server.");
-    } finally {
-      setSibuk(false);
-    }
-  }
-  return (
-    <ModalAdmin judul="Kalimat kelulusan" subjudul="Tampil di sertifikat setelah nama anak." onTutup={onTutup}>
-      <div className="space-y-3">
-        <textarea value={teks} onChange={(e) => setTeks(e.target.value)} maxLength={300} rows={3} className={inputIsi} />
-        <p className="text-xs text-muted">Sertifikat yang sudah terbit tidak berubah.</p>
-        {galat && <p className={pesanGalat}>{galat}</p>}
-        <div className="flex justify-end gap-2">
-          <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={onTutup}>
-            Batal
-          </button>
-          <button type="button" className={tombolUtamaKecil} disabled={sibuk} onClick={() => void simpan()}>
-            Simpan
           </button>
         </div>
       </div>

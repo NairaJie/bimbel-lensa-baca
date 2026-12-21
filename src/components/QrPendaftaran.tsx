@@ -108,15 +108,15 @@ export default function QrPendaftaran({ konten }: { konten: Konten }) {
   const siap = hasilQr.ok && poster !== null;
   const namaBerkas = `${modeCetak === "kartu" ? "kartu-qr" : "poster-pendaftaran"}-lensa-baca-A5`;
 
-  const labelKelas = "block text-xs font-bold text-ink";
+  const labelKelas = "block text-xs font-semibold text-ink";
   const inputKelas =
     "mt-1.5 w-full rounded-panel bg-lilac-soft px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-muted/65 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet";
 
   return (
     <div className="grid gap-6 xl:grid-cols-[24rem_1fr]">
       {/* Panel Pengaturan QR (disembunyikan saat print) */}
-      <section className="lapis h-fit rounded-card bg-white p-5 [--edge:#bba8f2] sm:p-6 print:hidden">
-        <h2 className="font-display text-xl font-bold text-ink">Pengaturan Poster</h2>
+      <section className="lapis h-fit rounded-card bg-white p-5 sm:p-6 print:hidden">
+        <h2 className="font-display text-xl font-semibold text-ink">Pengaturan Poster</h2>
         <p className="mt-1 text-xs leading-relaxed text-muted">
           Ukuran A5. Sesuaikan isinya, lalu cetak atau unduh. Biaya, fasilitas, dan bonus mengikuti menu Konten.
         </p>
@@ -138,7 +138,7 @@ export default function QrPendaftaran({ konten }: { konten: Konten }) {
               <button
                 type="button"
                 onClick={() => setBaseUrl(DOMAIN_ONLINE_BAWAAN)}
-                className="mt-2 cursor-pointer rounded-full bg-mint px-3 py-1 text-[11px] font-bold text-ok hover:bg-lemon hover:text-ink"
+                className="mt-2 cursor-pointer rounded-full bg-mint px-3 py-1 text-[11px] font-semibold text-ok hover:bg-lemon hover:text-ink"
               >
                 Kembalikan ke link Vercel
               </button>
@@ -193,15 +193,15 @@ export default function QrPendaftaran({ konten }: { konten: Konten }) {
             <label className="flex cursor-pointer items-start gap-2 rounded-panel bg-lilac-soft/80 p-3 text-xs text-ink">
               <input type="checkbox" checked={pakaiFoto} onChange={(e) => setPakaiFoto(e.target.checked)} className="mt-0.5" />
               <span>
-                <span className="font-bold">Pakai foto kegiatan</span>
+                <span className="font-semibold">Pakai foto kegiatan</span>
                 <span className="block text-muted">Pastikan orang tua sudah mengizinkan foto anaknya dicetak.</span>
               </span>
             </label>
           )}
 
           <div className="rounded-panel bg-lilac-soft/80 p-3">
-            <p className="text-[11px] font-bold text-muted">Tautan aktif QR:</p>
-            <p className="mt-1 break-all font-mono text-xs font-bold text-violet">{targetUrl}</p>
+            <p className="text-[11px] font-semibold text-muted">Tautan aktif QR:</p>
+            <p className="mt-1 break-all font-mono text-xs font-semibold text-violet">{targetUrl}</p>
           </div>
 
           <div className="space-y-2.5 pt-1">
@@ -238,7 +238,7 @@ export default function QrPendaftaran({ konten }: { konten: Konten }) {
       {/* Pratinjau: gambar yang sama dengan hasil cetak dan unduhan */}
       <section id="qr-print-sheet" className="flex flex-col items-center">
         {!hasilQr.ok || galatPoster ? (
-          <p className="rounded-panel bg-pink px-4 py-3 text-sm font-bold text-[#b4235a]">
+          <p className="rounded-panel bg-pink px-4 py-3 text-sm font-semibold text-[#b4235a]">
             {hasilQr.ok ? galatPoster : hasilQr.pesan}
           </p>
         ) : poster ? (
@@ -247,10 +247,10 @@ export default function QrPendaftaran({ konten }: { konten: Konten }) {
             id="qr-print-area"
             src={poster.pratinjau}
             alt={`Poster pendaftaran A5 dengan kode QR menuju ${targetUrl}`}
-            className="lapis aspect-[148/210] w-full max-w-lg rounded-xl [--edge:#bba8f2] print:h-[209mm] print:w-[148mm] print:max-w-none print:rounded-none print:shadow-none"
+            className="lapis aspect-[148/210] w-full max-w-lg rounded-xl print:h-[209mm] print:w-[148mm] print:max-w-none print:rounded-none print:shadow-none"
           />
         ) : (
-          <p className="text-sm font-bold text-muted">Menyiapkan poster...</p>
+          <p className="text-sm font-semibold text-muted">Menyiapkan poster...</p>
         )}
       </section>
     </div>

@@ -4,7 +4,6 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import ModalAdmin from "@/components/ModalAdmin";
 import { konfirmasi } from "@/components/DialogKonfirmasi";
 import JumlahBulan from "@/components/JumlahBulan";
-import PengaturanSpp from "@/components/PengaturanSpp";
 import PilihBulan, { type TandaBulan } from "@/components/PilihBulan";
 import RekapSpp from "@/components/RekapSpp";
 import TabPil from "@/components/TabPil";
@@ -30,21 +29,20 @@ import {
 import type { BelumDicatat, DataSppStaf, TagihanStaf } from "@/lib/sppStore";
 
 // Menu Pembayaran SPP (Master saja, UC-B): cek bukti, catat pembayaran, ingatkan, dan atur nominal.
-type Keadaan = "menunggu" | "telat" | "belum" | "lunas" | "bebas";
+type Keadaan = "menunggu" | "telat" | "belum" | "lunas";
 type Tab = "semua" | "kosong" | Keadaan; // kosong: belum ada catatan di bulan ini
 const keadaan = (t: TagihanStaf): Keadaan => (t.telat ? "telat" : t.status);
-const URUTAN: Keadaan[] = ["menunggu", "telat", "belum", "lunas", "bebas"];
+const URUTAN: Keadaan[] = ["menunggu", "telat", "belum", "lunas"];
 const STATUS: Record<Keadaan, { label: string; warna: string }> = {
   menunggu: { label: "Perlu dicek", warna: "bg-lemon text-ink" },
   telat: { label: "Telat", warna: "bg-pink text-[#b4235a]" },
   belum: { label: "Belum bayar", warna: "bg-lilac text-violet-dark" },
   lunas: { label: "Lunas", warna: "bg-mint text-ok" },
-  bebas: { label: "Dibebaskan", warna: "bg-lilac text-muted" },
 };
 
 type Aksi =
   | { jenis: "cek"; t: TagihanStaf; tolak: boolean; alasan: string }
-  | { jenis: "atur"; t: TagihanStaf; mode: "nominal" | "bebas"; nominal: string; alasan: string; seterusnya: boolean }
+  | { jenis: "atur"; t: TagihanStaf; nominal: string; seterusnya: boolean }
   | { jenis: "batal"; t: TagihanStaf; alasan: string }
   | { jenis: "bukti"; t: TagihanStaf };
 
@@ -58,7 +56,15 @@ const JUDUL: Record<Aksi["jenis"], string> = {
   bukti: "Bukti pembayaran",
 };
 
-const sel = "block py-1 @2xl:table-cell @2xl:px-2.5 @2xl:py-3.5 @2xl:align-middle";
+// Di HP tiap baris jadi grid ringkas: anak | nominal, lalu status | aksi, lalu keterangan. Di layar lebar jadi tabel biasa.
+const sel = "min-w-0 @2xl:table-cell @2xl:px-2.5 @2xl:py-3.5 @2xl:align-middle";
+const posNama = `${sel} col-span-2 col-start-1 row-start-1`;
+const posNominal = `${sel} col-start-3 row-start-1 text-right @2xl:text-left`;
+const posStatus = `${sel} col-start-1 row-start-2`;
+const posKet = `${sel} col-span-3 row-start-3 empty:hidden`;
+const posAksi = `${sel} col-span-2 col-start-2 row-start-2 @max-2xl:[&_button]:py-1.5`;
+const barisHp =
+  "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-3 py-2.5 @2xl:table-row @2xl:border-b @2xl:border-garis @2xl:p-0";
 const jumlahkan = (d: { nominal: number }[]) => d.reduce((n, x) => n + x.nominal, 0);
 
 function Bukti({ t }: { t: TagihanStaf }) {
@@ -71,7 +77,8 @@ function Bukti({ t }: { t: TagihanStaf }) {
   );
 }
 
-export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () => void; onBerubah: () => void }) {
+// Pengaturan SPP (jatuh tempo, rekening, QRIS) ada di Pengaturan › Pembayaran SPP (UC-U01); di sini cukup tautan onAtur.
+export default function SppEditor({ onTidakSah, onBerubah, onAtur }: { onTidakSah: () => void; onBerubah: () => void; onAtur: () => void }) {
   const tidakSahRef = useRef(onTidakSah);
   useEffect(() => {
     tidakSahRef.current = onTidakSah;
@@ -84,7 +91,6 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
   const [galatModal, setGalatModal] = useState("");
   const [sibuk, setSibuk] = useState(false);
   const [aksi, setAksi] = useState<Aksi | null>(null);
-  const [atur, setAtur] = useState(false);
   const [pilih, setPilih] = useState<string[]>([]);
   const [catat, setCatat] = useState<Catat | null>(null);
 
@@ -200,12 +206,7 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
     if (aksi.jenis === "cek") void kirim(aksi.t, aksi.tolak ? { aksi: "tolak", alasan: aksi.alasan } : { aksi: "terima" });
     else if (aksi.jenis === "batal") void kirim(aksi.t, { aksi: "batal", alasan: aksi.alasan });
     else if (aksi.jenis === "atur") {
-      void kirim(
-        aksi.t,
-        aksi.mode === "bebas"
-          ? { aksi: "bebas", alasan: aksi.alasan, seterusnya: aksi.seterusnya }
-          : { aksi: "nominal", nominal: Number(aksi.nominal), seterusnya: aksi.seterusnya },
-      );
+      void kirim(aksi.t, { aksi: "nominal", nominal: Number(aksi.nominal), seterusnya: aksi.seterusnya });
     }
   }
 
@@ -229,48 +230,32 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
     return galat ? (
       <p className={pesanGalat} role="alert">{galat}</p>
     ) : (
-      <div className="lapis h-44 animate-pulse rounded-card bg-white/70 [--edge:#d9ccff]" aria-label="Memuat pembayaran SPP" />
+      <div className="lapis h-44 animate-pulse rounded-card bg-white/70" aria-label="Memuat pembayaran SPP" />
     );
   }
 
   const p = data.pengaturan;
-  const jendelaAtur = atur && (
-    <PengaturanSpp
-      data={data}
-      onTutup={() => {
-        setAtur(false);
-        void muat(data.bulan);
-      }}
-      onTidakSah={() => tidakSahRef.current()}
-      onTersimpan={(d) => {
-        setData(d);
-        setAtur(false);
-      }}
-    />
-  );
-
   if (!p.mulai || !data.bulan) {
     return (
       <div className="space-y-4">
         {galat && <p className={pesanGalat} role="alert">{galat}</p>}
         <section className={`${kartu} py-10 text-center`}>
-          <h2 className="font-display text-xl font-bold text-ink">Penagihan SPP belum dijalankan</h2>
+          <h2 className="font-display text-xl font-semibold text-ink">Penagihan SPP belum dijalankan</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
             Atur tanggal jatuh tempo, rekening, dan QRIS dulu. Setelah itu tagihan dibuat otomatis tiap bulan untuk semua anak aktif, dan bulan
             sebelumnya bisa dicatat manual.
           </p>
-          <button type="button" className={`${tombolUtamaKecil} mt-5`} onClick={() => setAtur(true)}>
+          <button type="button" className={`${tombolUtamaKecil} mt-5`} onClick={onAtur}>
             Atur pembayaran SPP
           </button>
         </section>
-        {jendelaAtur}
       </div>
     );
   }
 
   const hari = sekarangWib().tanggal;
   const hitung = (k: Keadaan) => data.items.filter((t) => keadaan(t) === k).length;
-  const opsiTab = URUTAN.filter((k) => k !== "bebas" || hitung("bebas") > 0);
+  const opsiTab = URUTAN;
   const tabAktif: Tab = tab === "kosong" ? (data.belumDicatat.length > 0 ? tab : "semua") : tab !== "semua" && !opsiTab.includes(tab) ? "semua" : tab;
   const q = cari.trim().toLowerCase();
   const daftar = data.items
@@ -298,7 +283,7 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
     setCatat({ bulan, anak, ditagih: sudahDitagih, jumlah: 1, status: "lunas", metode: "cash", tanggal: sudahDitagih || jt > hari ? hari : jt, nominal: "" });
   };
   const lunas = data.items.filter((t) => t.status === "lunas");
-  const ditagih = [...data.items.filter((t) => t.status !== "bebas"), ...(data.otomatis ? [] : data.belumDicatat)];
+  const ditagih = [...data.items, ...(data.otomatis ? [] : data.belumDicatat)];
 
   // Bulan pertama memakai nominal tagihannya, bulan berikutnya SPP anak itu sekarang. Banyak anak: jumlah semuanya.
   const totalCatat = catat
@@ -323,7 +308,7 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
             { id: "tahunan", label: "Tahunan" },
           ]}
         />
-        <button type="button" className={tombolKecil} onClick={() => setAtur(true)}>Pengaturan SPP</button>
+        <button type="button" className={tombolKecil} onClick={onAtur}>⚙ Pengaturan SPP</button>
       </div>
 
       {tampilan === "tahunan" ? (
@@ -353,7 +338,7 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
             <div className="flex flex-wrap items-center gap-2 text-sm text-ink">
               Perlu dicek juga di
               {dicekLain.map((x) => (
-                <button key={x.bulan} type="button" className="cursor-pointer rounded-full bg-lemon px-3 py-1.5 text-xs font-bold text-ink hover:bg-lemon/70" onClick={() => gantiBulan(x.bulan)}>
+                <button key={x.bulan} type="button" className="cursor-pointer rounded-full bg-lemon px-3 py-1.5 text-xs font-semibold text-ink hover:bg-lemon/70" onClick={() => gantiBulan(x.bulan)}>
                   {namaBulan(x.bulan)} ({x.jumlah})
                 </button>
               ))}
@@ -371,8 +356,8 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
           <section className={kartu}>
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
               <div>
-                <p className="text-xs font-bold text-muted">SPP {namaBulan(data.bulan)} yang sudah dibayar</p>
-                <p className="font-display text-2xl font-bold text-ink">
+                <p className="text-xs font-semibold text-muted">SPP {namaBulan(data.bulan)} yang sudah dibayar</p>
+                <p className="font-display text-2xl font-semibold text-ink">
                   {formatRupiah(jumlahkan(lunas))} <span className="text-sm font-semibold text-muted">dari {formatRupiah(jumlahkan(ditagih))}</span>
                 </p>
               </div>
@@ -382,8 +367,8 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
                 </p>
               )}
             </div>
-            <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-lilac-soft">
-              <div className="h-full bg-ok" style={{ width: `${(jumlahkan(lunas) / (jumlahkan(ditagih) || 1)) * 100}%` }} />
+            <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-lilac">
+              <div className="h-full bg-violet" style={{ width: `${(jumlahkan(lunas) / (jumlahkan(ditagih) || 1)) * 100}%` }} />
             </div>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
@@ -409,7 +394,7 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
 
             {kosong.length > 0 && (
               <div className="mt-3 flex min-h-10 flex-wrap items-center justify-between gap-3 px-2.5">
-                <label className="flex cursor-pointer items-center gap-2.5 text-sm font-bold text-ink">
+                <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-ink">
                   <input
                     type="checkbox"
                     className="h-4 w-4 accent-violet"
@@ -435,7 +420,7 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
               <div className="@container">
                 <table className="mt-3 block w-full text-left text-sm @2xl:table">
                   <thead className="hidden @2xl:table-header-group">
-                    <tr className="bg-lilac text-xs font-bold text-ink">
+                    <tr className="bg-lilac text-xs font-semibold text-ink">
                       <th className="rounded-l-xl px-2.5 py-2.5">Anak</th>
                       <th className="px-2.5 py-2.5">Nominal</th>
                       <th className="px-2.5 py-2.5">Status</th>
@@ -443,10 +428,10 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
                       <th className="rounded-r-xl px-2.5 py-2.5 text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="block space-y-3 @2xl:table-row-group">
+                  <tbody className="block divide-y divide-garis overflow-hidden rounded-panel border border-garis @2xl:table-row-group @2xl:divide-y-0 @2xl:rounded-none @2xl:border-0">
                     {kosong.map((a) => (
-                      <tr key={a.siswaId} className="block rounded-panel border border-lilac p-3 @2xl:table-row @2xl:rounded-none @2xl:border-0 @2xl:border-b @2xl:p-0">
-                        <td className={sel}>
+                      <tr key={a.siswaId} className={barisHp}>
+                        <td className={posNama}>
                           <label className="flex cursor-pointer items-start gap-2.5">
                             <input
                               type="checkbox"
@@ -455,21 +440,21 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
                               onChange={(e) => setPilih(e.target.checked ? [...pilih, a.siswaId] : pilih.filter((x) => x !== a.siswaId))}
                             />
                             <span>
-                              <span className="block text-base font-bold leading-snug text-ink @2xl:text-sm">{a.namaAnak}</span>
-                              <span className="block text-xs text-muted">{a.sesi || "Belum ada sesi"}</span>
+                              <span className="block truncate text-sm font-semibold leading-snug text-ink">{a.namaAnak}</span>
+                              <span className="block truncate text-[11px] text-muted @2xl:text-xs">{a.sesi || "Belum ada sesi"}</span>
                             </span>
                           </label>
                         </td>
-                        <td className={sel}>
-                          <p className="whitespace-nowrap font-bold text-muted">{formatRupiah(a.nominal)}</p>
+                        <td className={posNominal}>
+                          <p className="whitespace-nowrap text-[13px] font-semibold text-muted @2xl:text-sm">{formatRupiah(a.nominal)}</p>
                         </td>
-                        <td className={sel}>
-                          <span className="inline-block whitespace-nowrap rounded-full bg-lilac-soft px-2.5 py-1 text-xs font-bold text-muted">{labelKosong}</span>
+                        <td className={`${posStatus} pl-[26px] @2xl:pl-2.5`}>
+                          <span className="inline-block whitespace-nowrap rounded-full bg-lilac-soft px-2 py-0.5 text-[11px] font-semibold text-muted @2xl:px-2.5 @2xl:py-1 @2xl:text-xs">{labelKosong}</span>
                         </td>
                         <td className="hidden @2xl:table-cell" />
-                        <td className={sel}>
-                          <div className="flex @2xl:justify-end">
-                            <button type="button" className={`${tombolKecil} whitespace-nowrap !bg-lilac-soft hover:!bg-lemon`} onClick={() => bukaCatat([a])}>
+                        <td className={posAksi}>
+                          <div className="flex justify-end">
+                            <button type="button" className={`${tombolKecil} whitespace-nowrap hover:!bg-lemon`} onClick={() => bukaCatat([a])}>
                               Catat
                             </button>
                           </div>
@@ -481,31 +466,29 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
                       return (
                         <tr
                           key={t.id}
-                          className={`block rounded-panel border border-lilac p-3 @2xl:table-row @2xl:rounded-none @2xl:border-0 @2xl:border-b @2xl:p-0 ${
-                            k === "menunggu" ? "bg-lemon/20" : ""
-                          }`}
+                          className={`${barisHp} ${k === "menunggu" ? "bg-sorot/60" : ""}`}
                         >
-                          <td className={sel}>
-                            <p className="text-base font-bold leading-snug text-ink @2xl:text-sm">{t.namaAnak}</p>
-                            <p className="text-xs text-muted">{t.aktif ? t.sesi || "Belum ada sesi" : "Tidak aktif"}</p>
+                          <td className={posNama}>
+                            <p className="truncate text-sm font-semibold leading-snug text-ink">{t.namaAnak}</p>
+                            <p className="truncate text-[11px] text-muted @2xl:text-xs">{t.aktif ? t.sesi || "Belum ada sesi" : "Tidak aktif"}</p>
                             {t.tunggakanLain.length > 0 && (
-                              <p className="text-xs font-bold text-[#b4235a]">
+                              <p className="text-[11px] font-semibold text-[#b4235a] @2xl:text-xs">
                                 Belum bayar juga: {t.tunggakanLain.map((x) => namaBulan(x.bulan)).join(", ")}
                               </p>
                             )}
                           </td>
-                          <td className={sel}>
-                            <p className="whitespace-nowrap font-bold text-ink">{formatRupiah(t.nominal)}</p>
-                            {t.sppKhusus !== null && <p className="text-xs text-muted">SPP khusus</p>}
+                          <td className={posNominal}>
+                            <p className="whitespace-nowrap text-[13px] font-semibold text-ink @2xl:text-sm">{formatRupiah(t.nominal)}</p>
+                            {t.sppKhusus !== null && <p className="text-[11px] text-muted @2xl:text-xs">SPP khusus</p>}
                           </td>
-                          <td className={sel}>
-                            <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${STATUS[k].warna}`}>
+                          <td className={posStatus}>
+                            <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold @2xl:px-2.5 @2xl:py-1 @2xl:text-xs ${STATUS[k].warna}`}>
                               {k === "lunas" && <CentangGambar className="h-3.5 w-3.5" tebal={2.6} />}
                               {STATUS[k].label}
                               {k === "telat" && ` ${-t.sisaHari} hari`}
                             </span>
                           </td>
-                          <td className={`${sel} text-xs text-ink`}>
+                          <td className={`${posKet} text-[11px] text-ink @2xl:text-xs`}>
                             {t.metode && t.dibayarPada && (
                               <p>
                                 <b>{LABEL_METODE[t.metode]}</b>
@@ -525,8 +508,8 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
                             )}
                             {t.alasan && <p className="max-w-56 break-words text-muted">Alasan: {t.alasan}</p>}
                           </td>
-                          <td className={sel}>
-                            <div className="flex items-center gap-1.5 @2xl:justify-end">
+                          <td className={posAksi}>
+                            <div className="flex items-center justify-end gap-1.5">
                               {t.status === "menunggu" && (
                                 <button type="button" className={`${tombolUtamaKecil} whitespace-nowrap`} onClick={() => buka({ jenis: "cek", t, tolak: false, alasan: "" })}>
                                   Cek bukti
@@ -535,7 +518,7 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
                               {t.status === "belum" && (
                                 <button
                                   type="button"
-                                  className={`${tombolKecil} whitespace-nowrap !bg-lilac-soft hover:!bg-lemon`}
+                                  className={`${tombolKecil} whitespace-nowrap hover:!bg-lemon`}
                                   onClick={() => bukaCatat([t], true)}
                                 >
                                   Catat bayar
@@ -546,12 +529,12 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
                                   <IkonWa />
                                 </TombolIkon>
                               )}
-                              {(t.status === "belum" || t.status === "bebas") && (
+                              {t.status === "belum" && (
                                 <TombolIkon
                                   label="Atur tagihan"
                                   warna="lembut"
                                   onClick={() =>
-                                    buka({ jenis: "atur", t, mode: "nominal", nominal: String(t.nominal || data.sppBiasa), alasan: "", seterusnya: false })
+                                    buka({ jenis: "atur", t, nominal: String(t.nominal || data.sppBiasa), seterusnya: false })
                                   }
                                 >
                                   <IkonUbah />
@@ -585,7 +568,6 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
         </>
       )}
 
-      {jendelaAtur}
 
       {catat && (
         <ModalAdmin
@@ -616,7 +598,7 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
                   onUbah={(jumlah) => setCatat({ ...catat, jumlah })}
                 />
                 <div>
-                  <p className="mb-1.5 text-xs font-bold text-ink">Cara bayar</p>
+                  <p className="mb-1.5 text-xs font-semibold text-ink">Cara bayar</p>
                   <TabPil
                     label="Cara bayar"
                     penuh
@@ -625,7 +607,7 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
                     opsi={METODE.map((m) => ({ id: m, label: LABEL_METODE[m] }))}
                   />
                 </div>
-                <label className="block text-xs font-bold text-ink">
+                <label className="block text-xs font-semibold text-ink">
                   Tanggal bayar
                   <input type="date" required max={hari} className={inputIsi} value={catat.tanggal} onChange={(e) => setCatat({ ...catat, tanggal: e.target.value })} />
                 </label>
@@ -635,7 +617,7 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
                 Orang tua akan melihat tagihan ini{jatuhTempoBulan(catat.bulan, p.tanggal) < hari && " sebagai telat"} di akunnya.
               </p>
             )}
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Nominal per bulan (Rp), boleh dikosongkan
               <input
                 inputMode="numeric"
@@ -648,7 +630,7 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
             </label>
             {galatModal && <p className={pesanGalat} role="alert">{galatModal}</p>}
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={() => setCatat(null)}>Batal</button>
+              <button type="button" className={`${tombolKecil}`} onClick={() => setCatat(null)}>Batal</button>
               <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>{sibuk ? "Menyimpan..." : "Simpan"}</button>
             </div>
           </form>
@@ -674,36 +656,20 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
               </>
             )}
             {aksi.jenis === "atur" && (
-              <>
-                {aksi.t.status === "belum" && (
-                  <TabPil
-                    label="Yang diatur"
-                    penuh
-                    nilai={aksi.mode}
-                    onPilih={(mode) => setAksi({ ...aksi, mode })}
-                    opsi={[
-                      { id: "nominal", label: "Ubah nominal" },
-                      { id: "bebas", label: "Bebaskan" },
-                    ]}
-                  />
-                )}
-                {aksi.mode === "nominal" && (
-                  <label className="block text-xs font-bold text-ink">
-                    Nominal (Rp)
-                    <input
-                      inputMode="numeric"
-                      required
-                      className={inputIsi}
-                      value={aksi.nominal}
-                      onChange={(e) => setAksi({ ...aksi, nominal: e.target.value.replace(/\D/g, "").slice(0, 8) })}
-                    />
-                    <span className="mt-1 block font-medium text-muted">{formatRupiah(Number(aksi.nominal))}. SPP biasa {formatRupiah(data.sppBiasa)}.</span>
-                  </label>
-                )}
-              </>
+              <label className="block text-xs font-semibold text-ink">
+                Nominal (Rp)
+                <input
+                  inputMode="numeric"
+                  required
+                  className={inputIsi}
+                  value={aksi.nominal}
+                  onChange={(e) => setAksi({ ...aksi, nominal: e.target.value.replace(/\D/g, "").slice(0, 8) })}
+                />
+                <span className="mt-1 block font-medium text-muted">{formatRupiah(Number(aksi.nominal))}. SPP biasa {formatRupiah(data.sppBiasa)}.</span>
+              </label>
             )}
-            {((aksi.jenis === "cek" && aksi.tolak) || aksi.jenis === "batal" || (aksi.jenis === "atur" && aksi.mode === "bebas")) && (
-              <label className="block text-xs font-bold text-ink">
+            {((aksi.jenis === "cek" && aksi.tolak) || aksi.jenis === "batal") && (
+              <label className="block text-xs font-semibold text-ink">
                 Alasan (terlihat orang tua)
                 <textarea
                   required
@@ -730,11 +696,11 @@ export default function SppEditor({ onTidakSah, onBerubah }: { onTidakSah: () =>
             {aksi.jenis !== "bukti" && (
               <div className="flex flex-wrap justify-end gap-2 pt-1">
                 {aksi.jenis === "cek" ? (
-                  <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={() => setAksi({ ...aksi, tolak: !aksi.tolak })}>
+                  <button type="button" className={`${tombolKecil}`} onClick={() => setAksi({ ...aksi, tolak: !aksi.tolak })}>
                     {aksi.tolak ? "Kembali" : "Tolak"}
                   </button>
                 ) : (
-                  <button type="button" className={`${tombolKecil} !bg-lilac-soft`} onClick={() => setAksi(null)}>Batal</button>
+                  <button type="button" className={`${tombolKecil}`} onClick={() => setAksi(null)}>Batal</button>
                 )}
                 <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>
                   {sibuk

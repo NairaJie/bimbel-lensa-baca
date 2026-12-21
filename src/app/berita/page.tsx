@@ -39,7 +39,7 @@ export default async function BeritaPage() {
                 <p className="mt-2 text-sm text-muted">Berita dan pengumuman terbaru akan tampil di halaman ini.</p>
               </div>
             ) : (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-3">
                 {beritaTerbit.map((item) => (
                   <KartuBerita key={item.id} berita={item} />
                 ))}

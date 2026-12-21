@@ -15,8 +15,8 @@ import type { DataSppOrtu } from "@/lib/sppStore";
 
 // Bagian SPP di beranda orang tua (UC-B): tagihan yang belum selesai, cara bayar, kirim bukti, dan riwayat.
 const utama =
-  "chunky inline-flex cursor-pointer items-center gap-2 rounded-full bg-violet px-5 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:cursor-default disabled:opacity-60";
-const kedua = "cursor-pointer rounded-full bg-lilac-soft px-4 py-2.5 text-sm font-bold text-ink hover:bg-lemon disabled:opacity-60";
+  "inline-flex cursor-pointer items-center gap-2 rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-dark disabled:cursor-default disabled:opacity-60";
+const kedua = "cursor-pointer rounded-full bg-lilac-soft px-4 py-2.5 text-sm font-semibold text-ink hover:bg-lemon disabled:opacity-60";
 
 function Chip({ t }: { t: Tagihan }) {
   const [label, warna] = t.telat
@@ -25,11 +25,9 @@ function Chip({ t }: { t: Tagihan }) {
       ? ["Belum dibayar", "bg-lemon text-ink"]
       : t.status === "menunggu"
         ? ["Sedang dicek", "bg-lilac text-violet-dark"]
-        : t.status === "lunas"
-          ? ["Lunas", "bg-mint text-ok"]
-          : ["Dibebaskan", "bg-lilac text-muted"];
+        : ["Lunas", "bg-mint text-ok"];
   return (
-    <span className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${warna}`}>
+    <span className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${warna}`}>
       {label === "Lunas" && <CentangGambar className="h-3.5 w-3.5" tebal={2.6} />}
       {label}
     </span>
@@ -99,7 +97,7 @@ function FormBayar({ t, kelompok, data, onTutup, onTerkirim, onUsang }: { t: Pic
 
   const pilihan = METODE.filter((m) => m === "cash" || (m === "transfer" ? data.rekening : data.adaQris));
   return (
-    <form onSubmit={kirim} className="mt-4 space-y-4 rounded-2xl bg-paper p-4">
+    <form onSubmit={kirim} className="mt-4 space-y-4 rounded-card bg-paper p-4">
       {!ganti && bisa.length > 1 && (
         <JumlahBulan jumlah={jumlah} maks={bisa.length} bulan={dibayar.map((x) => x.bulan)} total={jumlah > 1 ? total : null} onUbah={setJumlah} />
       )}
@@ -118,8 +116,8 @@ function FormBayar({ t, kelompok, data, onTutup, onTerkirim, onUsang }: { t: Pic
           </p>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-panel bg-white px-4 py-3">
             <div className="min-w-0">
-              <p className="text-xs font-bold text-muted">{data.rekening.bank}</p>
-              <p className="break-all font-display text-xl font-bold text-ink">{data.rekening.nomor}</p>
+              <p className="text-xs font-semibold text-muted">{data.rekening.bank}</p>
+              <p className="break-all font-display text-xl font-semibold text-ink">{data.rekening.nomor}</p>
               <p className="text-xs text-muted">a.n. {data.rekening.atasNama}</p>
             </div>
             <button
@@ -145,7 +143,7 @@ function FormBayar({ t, kelompok, data, onTutup, onTerkirim, onUsang }: { t: Pic
           {/* eslint-disable-next-line @next/next/no-img-element -- gambar pribadi dari API, tidak lewat optimasi */}
           <img src="/api/ortu/spp/qris" alt="Kode QRIS Lensa Baca" className="mx-auto mt-2 w-full max-w-64 rounded-panel bg-white p-2" />
           <p className="mt-2 text-center">
-            <a href="/api/ortu/spp/qris" download="qris-lensa-baca.jpg" className="font-bold text-violet underline underline-offset-2">
+            <a href="/api/ortu/spp/qris" download="qris-lensa-baca.jpg" className="font-semibold text-violet underline underline-offset-2">
               Simpan gambar QRIS
             </a>
           </p>
@@ -154,11 +152,11 @@ function FormBayar({ t, kelompok, data, onTutup, onTerkirim, onUsang }: { t: Pic
 
       {metode !== "cash" && (
         <div>
-          <p className="text-sm font-bold text-ink">Foto atau tangkapan layar bukti bayar</p>
+          <p className="text-sm font-semibold text-ink">Foto atau tangkapan layar bukti bayar</p>
           <div className="mt-2 flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element -- pratinjau lokal */}
             {bukti && <img src={bukti.url} alt="Bukti yang dipilih" className="h-20 w-20 rounded-xl border border-lilac bg-white object-cover" />}
-            <label className={`${kedua} !bg-white focus-within:ring-2 focus-within:ring-violet`}>
+            <label className={`${kedua} focus-within:ring-2 focus-within:ring-violet`}>
               {bukti ? "Ganti foto" : "Pilih foto"}
               <input type="file" accept="image/*" className="sr-only" disabled={sibuk} onChange={pilihFoto} />
             </label>
@@ -205,7 +203,7 @@ function bangunLedgerSpp(items: Tagihan[]): BarisLedgerSpp[] {
     baris.push({
       kunci: `${t.id}-tagihan`,
       deskripsi: `Tagihan SPP ${labelBulan}`,
-      subDeskripsi: t.status === "bebas" ? t.alasan || "Dibebaskan" : null,
+      subDeskripsi: null,
       periode: labelBulan,
       tanggal: "–",
       jatuhTempo: tglSpp(t.jatuhTempo),
@@ -255,7 +253,7 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
       else hasil.push([t]);
       return hasil;
     }, []);
-  const riwayat = data.items.filter((t) => t.status === "lunas" || t.status === "bebas");
+  const riwayat = data.items.filter((t) => t.status === "lunas");
 
   const itemTersaring =
     filterDetail === "semua"
@@ -282,8 +280,8 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
 
   return (
     <div className="space-y-5">
-      <section id="spp" className="lapis scroll-mt-6 rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
-        <h2 className="font-display text-2xl font-bold text-ink">Tagihan SPP</h2>
+      <section id="spp" className="lapis scroll-mt-6 rounded-card bg-white p-6 sm:p-8">
+        <h2 className="font-display text-2xl font-semibold text-ink">Tagihan SPP</h2>
         {galat && <p className={`${pesanGalat} mt-3`} role="alert">{galat}</p>}
 
         {terbuka.length === 0 && (
@@ -299,12 +297,12 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
               <li key={t.id} className="py-4 first:pt-3 last:pb-0">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm font-bold text-ink">{rentangBulan(k.map((x) => x.bulan))}</p>
-                    <p className={`font-display text-3xl font-bold leading-tight ${t.status === "belum" ? "text-[#b4235a]" : "text-violet"}`}>
+                    <p className="text-sm font-semibold text-ink">{rentangBulan(k.map((x) => x.bulan))}</p>
+                    <p className={`font-display text-3xl font-semibold leading-tight ${t.status === "belum" ? "text-[#b4235a]" : "text-violet"}`}>
                       {formatRupiah(jumlahkan(k))}
                     </p>
                     {k.length === 1 && (
-                      <p className={`mt-1 text-sm ${t.telat ? "font-bold text-[#b4235a]" : "text-muted"}`}>
+                      <p className={`mt-1 text-sm ${t.telat ? "font-semibold text-[#b4235a]" : "text-muted"}`}>
                         Jatuh tempo {tglSpp(t.jatuhTempo)}
                         {t.telat && `, lewat ${-t.sisaHari} hari`}
                         {t.status === "belum" && !t.telat && (t.sisaHari === 0 ? ", hari ini" : `, ${t.sisaHari} hari lagi`)}
@@ -389,9 +387,9 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
           ))}
       </section>
 
-      <section className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
+      <section className="lapis rounded-card bg-white p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-2xl font-bold text-ink">Detail Tagihan & Riwayat Pembayaran</h2>
+          <h2 className="font-display text-2xl font-semibold text-ink">Detail Tagihan & Riwayat Pembayaran</h2>
           {data.items.length > 0 && (
             <TabPil
               label="Filter riwayat SPP"
@@ -417,10 +415,10 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
               {[...itemTersaring]
                 .sort((a, b) => a.bulan.localeCompare(b.bulan))
                 .map((t) => (
-                  <li key={t.id} className="rounded-2xl bg-lilac-soft/60 p-3.5 text-sm">
+                  <li key={t.id} className="rounded-card bg-lilac-soft/60 p-3.5 text-sm">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="font-bold text-ink">Tagihan SPP {namaBulan(t.bulan)}</p>
+                        <p className="font-semibold text-ink">Tagihan SPP {namaBulan(t.bulan)}</p>
                         <p className="text-xs text-muted">Jatuh tempo {tglSpp(t.jatuhTempo)}</p>
                       </div>
                       <Chip t={t} />
@@ -428,13 +426,13 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
                     <div className="mt-2.5 grid grid-cols-2 gap-2 rounded-xl bg-white px-3 py-2 text-xs">
                       <div>
                         <span className="block text-[11px] text-muted">Tagihan</span>
-                        <span className={`font-bold ${t.status === "belum" ? "text-[#b4235a]" : "text-ink"}`}>
+                        <span className={`font-semibold ${t.status === "belum" ? "text-[#b4235a]" : "text-ink"}`}>
                           {formatRupiah(t.nominal)}
                         </span>
                       </div>
                       <div>
                         <span className="block text-[11px] text-muted">Pembayaran</span>
-                        <span className={`font-bold ${t.status === "lunas" ? "text-ok" : "text-muted"}`}>
+                        <span className={`font-semibold ${t.status === "lunas" ? "text-ok" : "text-muted"}`}>
                           {t.status === "lunas" ? formatRupiah(t.nominal) : "–"}
                         </span>
                       </div>
@@ -454,7 +452,7 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
               <table className="w-full min-w-[46rem] border-separate border-spacing-0 text-left text-sm">
                 <caption className="sr-only">Tabel detail tagihan dan riwayat pembayaran SPP</caption>
                 <thead>
-                  <tr className="text-xs font-bold uppercase tracking-wide text-muted">
+                  <tr className="text-xs font-semibold uppercase tracking-wide text-muted">
                     <th scope="col" className="w-12 px-4 py-3">No</th>
                     <th scope="col" className="px-4 py-3">Deskripsi</th>
                     <th scope="col" className="px-4 py-3">Periode</th>
@@ -470,7 +468,7 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
                     const sel = "border-t border-lilac px-4 py-3 align-middle";
                     return (
                       <tr key={row.kunci} className="bg-white hover:bg-lemon/15">
-                        <td className={`${sel} text-xs font-bold text-muted`}>{idx + 1}</td>
+                        <td className={`${sel} text-xs font-semibold text-muted`}>{idx + 1}</td>
                         <td className={sel}>
                           <p className="font-semibold text-ink">{row.deskripsi}</p>
                           {row.subDeskripsi && <p className="text-xs text-muted">{row.subDeskripsi}</p>}
@@ -478,10 +476,10 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
                         <td className={`${sel} text-xs text-ink`}>{row.periode}</td>
                         <td className={`${sel} text-xs text-muted`}>{row.tanggal}</td>
                         <td className={`${sel} text-xs text-muted`}>{row.jatuhTempo}</td>
-                        <td className={`${sel} text-right font-bold ${row.tagihanMerah ? "text-[#b4235a]" : "text-ink"}`}>
+                        <td className={`${sel} text-right font-semibold ${row.tagihanMerah ? "text-[#b4235a]" : "text-ink"}`}>
                           {row.tagihan}
                         </td>
-                        <td className={`${sel} text-right font-bold ${row.pembayaranHijau ? "text-ok" : "text-muted"}`}>
+                        <td className={`${sel} text-right font-semibold ${row.pembayaranHijau ? "text-ok" : "text-muted"}`}>
                           {row.pembayaran}
                         </td>
                         <td className={`${sel} text-right`}>{row.tag ? <Chip t={row.tag} /> : null}</td>

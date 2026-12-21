@@ -2,7 +2,8 @@ import { sekarangWib, tambahHari } from "@/lib/konsultasi";
 
 // Aturan tagihan SPP yang dipakai server dan tampilan (UC-B). Bulan ditulis "YYYY-MM".
 
-export type StatusTagihan = "belum" | "menunggu" | "lunas" | "bebas";
+// "bebas" (Dibebaskan) dihapus 21 Des 2026; nilai itu masih diizinkan check constraint lama di database tapi tidak dipakai lagi.
+export type StatusTagihan = "belum" | "menunggu" | "lunas";
 export type MetodeBayar = "cash" | "qris" | "transfer";
 export const METODE: MetodeBayar[] = ["cash", "qris", "transfer"];
 export const LABEL_METODE: Record<MetodeBayar, string> = { cash: "Cash", qris: "QRIS", transfer: "Transfer" };

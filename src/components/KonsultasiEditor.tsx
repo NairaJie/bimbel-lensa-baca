@@ -48,7 +48,10 @@ const JUDUL_AKSI: Record<Aksi, string> = {
   selesai: "Tandai selesai",
 };
 
-const sel = "block py-1 @2xl:table-cell @2xl:px-2.5 @2xl:py-3.5";
+// Di HP tiap baris jadi grid ringkas (anak | jadwal, lalu topik, lalu status | aksi). Di layar lebar jadi tabel biasa.
+const sel = "min-w-0 @2xl:table-cell @2xl:px-2.5 @2xl:py-3.5";
+const barisHp =
+  "grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 gap-y-1.5 px-3 py-3 align-top @2xl:table-row @2xl:border-b @2xl:border-garis @2xl:p-0";
 const waktuTeks = (k: { tanggal: string; jam: string }) => `${tglKonsultasi(k.tanggal)}, ${k.jam}–${jamSelesai(k.jam)}`;
 
 export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, onBerubah, onAturPembagian }: Props) {
@@ -150,14 +153,14 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
     return galat ? (
       <p className={pesanGalat} role="alert">{galat}</p>
     ) : (
-      <div className="lapis h-44 animate-pulse rounded-card bg-white/70 [--edge:#d9ccff]" aria-label="Memuat konsultasi" />
+      <div className="lapis h-44 animate-pulse rounded-card bg-white/70" aria-label="Memuat konsultasi" />
     );
   }
 
   if (data.belumTerhubung) {
     return (
-      <p className="rounded-panel bg-lemon px-4 py-3 text-sm font-bold text-ink">
-        Akunmu belum dihubungkan ke jadwal pengajar, jadi konsultasi belum bisa ditampilkan. Minta Master mengaturnya di menu Akun Pengguna.
+      <p className="rounded-panel bg-lemon px-4 py-3 text-sm font-semibold text-ink">
+        Akunmu belum dihubungkan ke jadwal pengajar, jadi konsultasi belum bisa ditampilkan. Minta Master mengaturnya di Pengaturan › Akun Staf.
       </p>
     );
   }
@@ -182,34 +185,30 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
     <div className="space-y-4">
       {galat && <p className={pesanGalat} role="alert">{galat}</p>}
 
-      {/* Info masa pengajuan cukup satu baris: pelengkap, bukan isi utama halaman. */}
-      <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-1 text-sm text-ink">
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${j?.terbuka ? "bg-ok text-white" : "bg-lemon text-ink"}`}>
-          {j?.terbuka ? "Dibuka" : "Belum dibuka"}
-        </span>
-        <span>
-          {!j ? (
-            "Orang tua belum bisa mengajukan karena tanggal pembagian rapot belum diatur."
-          ) : j.terbuka ? (
-            <>
-              Orang tua bisa mengajukan sampai <b>{tglKonsultasi(j.selesai)}</b> ({sisa > 0 ? `${sisa} hari lagi` : "hari terakhir"})
-            </>
-          ) : (
-            <>
-              Orang tua bisa mengajukan mulai <b>{tglKonsultasi(j.mulai)}</b>
-            </>
+      <section className={`${kartu} space-y-3`}>
+        {/* Masa pengajuan orang tua: satu baris info di dalam kartu, status cukup teks berwarna (bukan label melayang). */}
+        <div className="flex items-center gap-2 rounded-panel border border-garis px-3 py-2 text-[13px] leading-snug text-ink sm:text-sm">
+          <p className="min-w-0 flex-1">
+            <b className={j?.terbuka ? "text-ok" : "text-muted"}>{j?.terbuka ? "Pengajuan dibuka" : "Pengajuan belum dibuka"}</b>
+            <span className="text-muted">
+              {!j ? (
+                <> · tanggal pembagian rapot belum diatur{admin ? "." : ". Minta Master mengaturnya."}</>
+              ) : j.terbuka ? (
+                <>
+                  {" "}· sampai {tglKonsultasi(j.selesai)} ({sisa > 0 ? `${sisa} hari lagi` : "hari terakhir"})
+                </>
+              ) : (
+                <> · mulai {tglKonsultasi(j.mulai)}</>
+              )}
+            </span>
+          </p>
+          {admin && (
+            <TombolIkon label={j ? "Ubah tanggal pembagian rapot" : "Atur tanggal pembagian rapot"} warna="lembut" onClick={onAturPembagian}>
+              <IkonUbah />
+            </TombolIkon>
           )}
-        </span>
-        {admin ? (
-          <button type="button" onClick={onAturPembagian} className="cursor-pointer font-bold text-violet-dark underline underline-offset-2 hover:text-ink">
-            {j ? "Ubah tanggal" : "Atur tanggal"}
-          </button>
-        ) : (
-          !j && "Minta Master mengaturnya."
-        )}
-      </p>
+        </div>
 
-      <section className={kartu}>
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-start sm:justify-between">
           <TabPil
             label="Saring konsultasi"
@@ -234,9 +233,9 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
         ) : (
           // Bila cukup lebar berupa tabel; di HP tiap baris jadi kartu supaya tidak perlu digeser ke samping.
           <div className="@container">
-            <table className="mt-4 block w-full text-left text-sm @2xl:table">
+            <table className="block w-full text-left text-sm @2xl:table">
               <thead className="hidden @2xl:table-header-group">
-                <tr className="bg-lilac text-xs font-bold text-ink">
+                <tr className="bg-lilac text-xs font-semibold text-ink">
                   <th className="rounded-l-xl px-2.5 py-2.5">Anak</th>
                   <th className="px-2.5 py-2.5">Jadwal</th>
                   <th className="px-2.5 py-2.5">Hal yang dibahas</th>
@@ -244,32 +243,36 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
                   <th className="rounded-r-xl px-2.5 py-2.5 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="block space-y-3 @2xl:table-row-group">
+              <tbody className="block divide-y divide-garis overflow-hidden rounded-panel border border-garis @2xl:table-row-group @2xl:divide-y-0 @2xl:rounded-none @2xl:border-0">
                 {daftar.map((k) => {
                   const berjalan = BERJALAN.includes(k.status);
                   return (
                     <tr
                       key={k.id}
-                      className={`block rounded-panel border border-lilac p-3 align-top @2xl:table-row @2xl:rounded-none @2xl:border-0 @2xl:border-b @2xl:p-0 ${
-                        k.status === "menunggu_guru" ? "bg-lemon/20" : ""
-                      }`}
+                      className={`${barisHp} ${k.status === "menunggu_guru" ? "bg-sorot/60" : ""}`}
                     >
-                      <td className={`${sel} @2xl:w-[17%]`}>
-                        <p className="text-base font-bold leading-snug text-ink @2xl:text-sm">{k.namaAnak}</p>
-                        <p className="text-xs text-muted">{k.pengajar}</p>
+                      <td className={`${sel} col-span-2 col-start-1 row-start-1 @2xl:w-[17%]`}>
+                        <p className="break-words text-sm font-semibold leading-snug text-ink">{k.namaAnak}</p>
+                        <p className="text-[11px] text-muted @2xl:text-xs">
+                          {k.pengajar}
+                          <span className="@2xl:hidden"> · dari {k.pengaju === "ortu" ? "orang tua" : "guru"}</span>
+                        </p>
                       </td>
-                      <td className={`${sel} @2xl:w-[17%]`}>
-                        <p className="whitespace-nowrap font-bold text-ink">{tglKonsultasi(k.tanggal, true)}</p>
-                        <p className="font-bold text-violet-dark">
+                      <td className={`${sel} col-start-3 row-start-1 text-right text-[13px] @2xl:w-[17%] @2xl:text-left @2xl:text-sm`}>
+                        <p className="whitespace-nowrap font-semibold text-ink">
+                          {tglKonsultasi(k.tanggal, true).replace(/ \d{4}$/, "")}
+                          <span className="hidden @2xl:inline"> {k.tanggal.slice(0, 4)}</span>
+                        </p>
+                        <p className="whitespace-nowrap font-semibold text-violet-dark">
                           {k.jam}–{jamSelesai(k.jam)}
                         </p>
                         {k.status === "menunggu_guru" && (k.lewat || k.bentrok) && (
-                          <p className="mt-1 text-xs font-bold text-[#b4235a]">
+                          <p className="mt-1 whitespace-normal text-[11px] font-semibold text-[#b4235a] @2xl:text-xs">
                             {k.lewat ? "Jam ini sudah lewat." : "Jam ini sudah terisi."} Usulkan jam lain.
                           </p>
                         )}
                       </td>
-                      <td className={sel}>
+                      <td className={`${sel} col-span-3 row-start-2 text-[13px] @2xl:text-sm`}>
                         <p className="whitespace-pre-line break-words text-ink">{k.topik}</p>
                         {k.alasan && (
                           <p className="mt-1.5 break-words text-ink">
@@ -283,15 +286,17 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
                           </p>
                         )}
                       </td>
-                      <td className={sel}>
-                        <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${STATUS[k.status].warna}`}>
+                      <td className={`${sel} col-start-1 row-start-3 self-center`}>
+                        <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold @2xl:px-2.5 @2xl:py-1 @2xl:text-xs ${STATUS[k.status].warna}`}>
                           {(k.status === "disetujui" || k.status === "selesai") && <CentangGambar className="h-3.5 w-3.5" tebal={2.6} />}
                           {STATUS[k.status].label}
                         </span>
-                        <p className="mt-1 text-xs text-ink">Dari {k.pengaju === "ortu" ? "orang tua" : "guru"}</p>
+                        <p className="mt-1 hidden text-xs text-ink @2xl:block">
+                          Dari {k.pengaju === "ortu" ? "orang tua" : "guru"}
+                        </p>
                       </td>
-                      <td className={sel}>
-                        <div className="flex items-center gap-1.5 @2xl:justify-end">
+                      <td className={`${sel} col-span-2 col-start-2 row-start-3 self-center @max-2xl:[&_button]:py-1.5`}>
+                        <div className="flex items-center justify-end gap-1.5">
                           {k.status === "menunggu_guru" && !k.lewat && !k.bentrok && (
                             <button
                               type="button"
@@ -345,7 +350,7 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
       {form && (
         <ModalAdmin judul="Ajukan konsultasi" subjudul="Orang tua mengonfirmasi atau meminta jam lain dari akunnya." onTutup={() => setForm(null)}>
           <form onSubmit={simpanPengajuan} className="space-y-3">
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Anak
               <select
                 className={inputIsi}
@@ -375,7 +380,7 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
             )}
             {galatModal && <p className={pesanGalat} role="alert">{galatModal}</p>}
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setForm(null)} className={`${tombolKecil} !bg-lilac-soft`}>Batal</button>
+              <button type="button" onClick={() => setForm(null)} className={`${tombolKecil}`}>Batal</button>
               <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>{sibuk ? "Mengirim..." : "Kirim pengajuan"}</button>
             </div>
           </form>
@@ -394,7 +399,7 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
                 onUbah={(waktu) => setAksi({ ...aksi, waktu })}
               />
             ) : (
-              <label className="block text-xs font-bold text-ink">
+              <label className="block text-xs font-semibold text-ink">
                 {aksi.jenis === "selesai" ? "Catatan hasil (opsional, terlihat orang tua)" : "Alasan (terlihat orang tua)"}
                 <textarea
                   className={`${inputIsi} min-h-24`}
@@ -409,7 +414,7 @@ export default function KonsultasiEditor({ admin, onTidakSah: onTidakSahProp, on
             )}
             {galatModal && <p className={pesanGalat} role="alert">{galatModal}</p>}
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setAksi(null)} className={`${tombolKecil} !bg-lilac-soft`}>Kembali</button>
+              <button type="button" onClick={() => setAksi(null)} className={`${tombolKecil}`}>Kembali</button>
               <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>
                 {sibuk ? "Menyimpan..." : aksi.jenis === "usul" ? "Kirim usulan" : aksi.jenis === "selesai" ? "Simpan" : JUDUL_AKSI[aksi.jenis]}
               </button>

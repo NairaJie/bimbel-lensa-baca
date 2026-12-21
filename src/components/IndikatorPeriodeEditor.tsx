@@ -162,7 +162,7 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
 
   const daftarI = (indikator ?? []).filter((i) => lihatNonaktif || i.aktif);
   const jumlahNonaktif = (indikator ?? []).filter((i) => !i.aktif).length;
-  const kepala = "px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-muted";
+  const kepala = "px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted";
 
   return (
     <div className="space-y-5">
@@ -172,7 +172,7 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
       <section className={kartu}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold text-ink">Periode rapot</h2>
+            <h2 className="font-display text-lg font-semibold text-ink">Periode rapot</h2>
             <p className="mt-0.5 max-w-2xl text-xs text-muted">
               Satu rapot per anak tiap periode (sekitar 3 bulan). Tanggal periode tidak boleh bertabrakan. Periode yang ditutup tidak bisa
               diisi guru lagi.
@@ -209,14 +209,14 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
               ) : (
                 periode.map((p) => (
                   <tr key={p.id} className="border-t border-lilac/60 align-middle">
-                    <td className="px-3 py-2.5 font-bold text-ink">{p.nama}</td>
+                    <td className="px-3 py-2.5 font-semibold text-ink">{p.nama}</td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-xs text-ink">{tgl(p.mulai)} – {tgl(p.selesai)}</td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-xs text-ink">
                       {p.tanggalPembagian ? tgl(p.tanggalPembagian) : <span className="text-muted">Belum diatur</span>}
                     </td>
                     <td className="px-3 py-2.5 text-xs text-muted">{p.jumlahTerbit} terbit dari {p.jumlahRapot}</td>
                     <td className="px-3 py-2.5">
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${p.ditutup ? "bg-lilac text-muted" : "bg-mint text-ok"}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.ditutup ? "bg-lilac text-muted" : "bg-mint text-ok"}`}>
                         {p.ditutup ? "Ditutup" : "Terbuka"}
                       </span>
                     </td>
@@ -247,7 +247,7 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
       <section className={kartu}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold text-ink">Indikator rapot</h2>
+            <h2 className="font-display text-lg font-semibold text-ink">Indikator rapot</h2>
             <p className="mt-0.5 max-w-2xl text-xs text-muted">
               Kemampuan yang dinilai tiap periode. Mengubah atau menonaktifkan indikator hanya memengaruhi draf; rapot yang sudah terbit
               tetap seperti saat diterbitkan.
@@ -279,15 +279,15 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
                     ▼
                   </button>
                 </div>
-                <span className="mt-0.5 w-6 shrink-0 text-right text-sm font-bold text-muted">{n + 1}.</span>
+                <span className="mt-0.5 w-6 shrink-0 text-right text-sm font-semibold text-muted">{n + 1}.</span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-ink">
+                  <p className="text-sm font-semibold text-ink">
                     {i.judul}
-                    {!i.aktif && <span className="ml-2 rounded-full bg-lilac px-2 py-0.5 text-[10px] font-bold text-muted">Nonaktif</span>}
+                    {!i.aktif && <span className="ml-2 rounded-full bg-lilac px-2 py-0.5 text-[10px] font-semibold text-muted">Nonaktif</span>}
                   </p>
                   {i.rincian && <p className="text-xs text-muted">{i.rincian}</p>}
                   <p className="mt-1 text-[11px] text-muted">
-                    {i.kelompok ? <span className="rounded-full bg-lilac px-2 py-0.5 font-bold text-violet">{i.kelompok}</span> : "Tanpa kelompok"}
+                    {i.kelompok ? <span className="rounded-full bg-lilac px-2 py-0.5 font-semibold text-violet">{i.kelompok}</span> : "Tanpa kelompok"}
                     {i.dipakai > 0 && <> · dinilai di {i.dipakai} rapot</>}
                   </p>
                 </div>
@@ -313,15 +313,15 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
       {formI && (
         <ModalAdmin judul={formI.id ? "Ubah indikator" : "Tambah indikator"} onTutup={() => setFormI(null)}>
           <form onSubmit={simpanIndikator} className="space-y-3">
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Kemampuan yang dinilai
               <input className={inputIsi} value={formI.judul} maxLength={200} required autoFocus onChange={(e) => setFormI({ ...formI, judul: e.target.value })} placeholder="Contoh: Mengenal huruf kecil a–z" />
             </label>
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Rincian (opsional)
               <textarea className={`${inputIsi} min-h-20`} value={formI.rincian} maxLength={500} onChange={(e) => setFormI({ ...formI, rincian: e.target.value })} />
             </label>
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Kelompok (untuk grafik per aspek)
               <input className={inputIsi} list="kelompok-indikator" value={formI.kelompok} maxLength={40} onChange={(e) => setFormI({ ...formI, kelompok: e.target.value })} placeholder="Membaca, Menulis, Berhitung, Persiapan SD" />
               <datalist id="kelompok-indikator">
@@ -331,7 +331,7 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
             {formI.id && <p className="text-[11px] text-muted">Perubahan teks berlaku untuk draf. Rapot yang sudah terbit tetap memakai teks lama.</p>}
             {galatModal && <p className={pesanGalat} role="alert">{galatModal}</p>}
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setFormI(null)} className={`${tombolKecil} !bg-lilac-soft`}>Batal</button>
+              <button type="button" onClick={() => setFormI(null)} className={`${tombolKecil}`}>Batal</button>
               <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>{sibuk ? "Menyimpan..." : "Simpan"}</button>
             </div>
           </form>
@@ -341,21 +341,21 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
       {formP && (
         <ModalAdmin judul={formP.id ? "Ubah periode" : "Periode baru"} subjudul={formP.id ? undefined : "Tanggal sudah diisi otomatis 3 bulan, boleh diubah."} onTutup={() => setFormP(null)}>
           <form onSubmit={simpanPeriode} className="space-y-3">
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Nama periode
               <input className={inputIsi} value={formP.nama} maxLength={60} required onChange={(e) => setFormP({ ...formP, nama: e.target.value })} placeholder="Contoh: Januari–Maret 2027" />
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-xs font-bold text-ink">
+              <label className="block text-xs font-semibold text-ink">
                 Mulai
                 <input type="date" className={inputIsi} value={formP.mulai} required onChange={(e) => setFormP({ ...formP, mulai: e.target.value })} />
               </label>
-              <label className="block text-xs font-bold text-ink">
+              <label className="block text-xs font-semibold text-ink">
                 Selesai
                 <input type="date" className={inputIsi} value={formP.selesai} required onChange={(e) => setFormP({ ...formP, selesai: e.target.value })} />
               </label>
             </div>
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Tanggal pembagian rapot (boleh menyusul)
               <input type="date" className={inputIsi} value={formP.tanggalPembagian} min={formP.mulai || undefined} onChange={(e) => setFormP({ ...formP, tanggalPembagian: e.target.value })} />
               <span className="mt-1 block font-medium text-muted">
@@ -364,7 +364,7 @@ export default function IndikatorPeriodeEditor({ onTidakSah: onTidakSahProp }: {
             </label>
             {galatModal && <p className={pesanGalat} role="alert">{galatModal}</p>}
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setFormP(null)} className={`${tombolKecil} !bg-lilac-soft`}>Batal</button>
+              <button type="button" onClick={() => setFormP(null)} className={`${tombolKecil}`}>Batal</button>
               <button type="submit" disabled={sibuk} className={tombolUtamaKecil}>{sibuk ? "Menyimpan..." : "Simpan"}</button>
             </div>
           </form>

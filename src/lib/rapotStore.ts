@@ -1,5 +1,5 @@
 import { type SesiStaf } from "@/lib/auth";
-import { linimasa, titikGrafik, type ItemLinimasa, type TitikGrafik } from "@/lib/perkembangan";
+import { linimasa, ringkasTerbaru, titikGrafik, type ItemLinimasa, type RingkasTerbaru, type TitikGrafik } from "@/lib/perkembangan";
 import { sql } from "@/lib/db";
 import { catatLog } from "@/lib/logStore";
 import { bangunJadwal, cariSesiDiJadwal } from "@/lib/slotHelper";
@@ -447,7 +447,7 @@ async function terbitkanDalam(tx: Tx, rapotId: string, oleh: SesiStaf, versi: un
     where n.rapot_id = ${rapotId} and i.id = n.indikator_id and not i.aktif`;
   const waktu = new Date().toISOString();
   const snap = await buatSnapshot(tx, rapotId, oleh.nama, waktu, null);
-  if (snap.indikator.length === 0) throw new RapotError("Belum ada indikator aktif. Atur dulu di menu Indikator & Periode.", 422);
+  if (snap.indikator.length === 0) throw new RapotError("Belum ada indikator aktif. Atur dulu di Pengaturan › Rapot.", 422);
   await tx`
     update rapot set status = 'terbit', snapshot = ${tx.json(snap as never)}, ttd_terbit = ${ttd},
       diterbitkan_pada = ${waktu}, diterbitkan_oleh = ${oleh.akunId}, diperbarui_setelah_terbit = null,
@@ -593,13 +593,15 @@ export async function listRapotOrtu(siswaId: string): Promise<RingkasRapotOrtu[]
 }
 
 // Grafik dan linimasa (UC-M03) dari snapshot rapot terbit, urut dari periode paling awal.
-export async function perkembanganSiswa(siswaId: string): Promise<{ grafik: TitikGrafik[]; linimasa: ItemLinimasa[] }> {
+export async function perkembanganSiswa(
+  siswaId: string,
+): Promise<{ grafik: TitikGrafik[]; linimasa: ItemLinimasa[]; terbaru: RingkasTerbaru | null }> {
   const rows = await sql()<{ snapshot: Snapshot }[]>`
     select r.snapshot from rapot r join periode p on p.id = r.periode_id
     where r.siswa_id = ${siswaId} and r.status = 'terbit' and r.snapshot is not null
     order by p.mulai`;
   const daftar = rows.map((r) => r.snapshot);
-  return { grafik: titikGrafik(daftar), linimasa: linimasa(daftar) };
+  return { grafik: titikGrafik(daftar), linimasa: linimasa(daftar), terbaru: ringkasTerbaru(daftar) };
 }
 
 export async function bacaRapotOrtu(rapotId: string, siswaId: string): Promise<Snapshot | null> {

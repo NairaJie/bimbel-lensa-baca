@@ -470,9 +470,9 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
 
       {!admin && !namaPengajar && !sedangMuat ? (
         <section className={kartu}>
-          <h2 className="font-display text-lg font-bold text-ink">Akun guru belum ditautkan ke nama pengajar</h2>
+          <h2 className="font-display text-lg font-semibold text-ink">Akun guru belum ditautkan ke nama pengajar</h2>
           <p className="mt-1 text-sm text-muted">
-            Minta Master menautkan akun ini ke nama pengajar (mis. Miss Rina) di menu <b>Akun Pengguna</b> agar daftar siswa dan absensi kelas
+            Minta Master menautkan akun ini ke nama pengajar (mis. Miss Rina) di <b>Pengaturan › Akun Staf</b> agar daftar siswa dan absensi kelas
             Anda tampil di sini.
           </p>
         </section>
@@ -491,43 +491,43 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
 
           {mode === "harian" ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="lapis rounded-card bg-white p-4 [--edge:#d9ccff]">
-                <p className="text-xs font-bold text-muted">Total Anak</p>
-                <p className="mt-1 font-display text-2xl font-bold text-ink">{ringkas.total}</p>
+              <div className="lapis rounded-card bg-white p-4">
+                <p className="text-xs font-semibold text-muted">Total Anak</p>
+                <p className="mt-1 font-display text-2xl font-semibold text-ink">{ringkas.total}</p>
               </div>
-              <div className="lapis rounded-card bg-white p-4 [--edge:#b8ebd0]">
-                <p className="text-xs font-bold text-ok">Hadir</p>
-                <p className="mt-1 font-display text-2xl font-bold text-ok">{ringkas.hadir}</p>
+              <div className="lapis rounded-card bg-white p-4">
+                <p className="text-xs font-semibold text-ok">Hadir</p>
+                <p className="mt-1 font-display text-2xl font-semibold text-ok">{ringkas.hadir}</p>
               </div>
-              <div className="lapis rounded-card bg-white p-4 [--edge:#f5bfd6]">
-                <p className="text-xs font-bold text-[#b4235a]">Tidak Hadir</p>
-                <p className="mt-1 font-display text-2xl font-bold text-[#b4235a]">{ringkas.tidakHadir}</p>
+              <div className="lapis rounded-card bg-white p-4">
+                <p className="text-xs font-semibold text-[#b4235a]">Tidak Hadir</p>
+                <p className="mt-1 font-display text-2xl font-semibold text-[#b4235a]">{ringkas.tidakHadir}</p>
               </div>
-              <div className="lapis rounded-card bg-white p-4 [--edge:#f3da72]">
-                <p className="text-xs font-bold text-ink">Izin</p>
-                <p className="mt-1 font-display text-2xl font-bold text-ink">{ringkas.izin}</p>
+              <div className="lapis rounded-card bg-white p-4">
+                <p className="text-xs font-semibold text-ink">Izin</p>
+                <p className="mt-1 font-display text-2xl font-semibold text-ink">{ringkas.izin}</p>
               </div>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="lapis rounded-card bg-white p-4 [--edge:#d9ccff]">
-                <p className="text-xs font-bold text-muted">Kehadiran</p>
-                <p className="mt-1 font-display text-2xl font-bold text-violet">
+              <div className="lapis rounded-card bg-white p-4">
+                <p className="text-xs font-semibold text-muted">Kehadiran</p>
+                <p className="mt-1 font-display text-2xl font-semibold text-violet">
                   {ringkasRekap.persen !== null ? `${ringkasRekap.persen}%` : "–"}
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted">{ringkasRekap.total} catatan</p>
               </div>
-              <div className="lapis rounded-card bg-white p-4 [--edge:#b8ebd0]">
-                <p className="text-xs font-bold text-ok">Total Hadir</p>
-                <p className="mt-1 font-display text-2xl font-bold text-ok">{ringkasRekap.hadir}</p>
+              <div className="lapis rounded-card bg-white p-4">
+                <p className="text-xs font-semibold text-ok">Total Hadir</p>
+                <p className="mt-1 font-display text-2xl font-semibold text-ok">{ringkasRekap.hadir}</p>
               </div>
-              <div className="lapis rounded-card bg-white p-4 [--edge:#f5bfd6]">
-                <p className="text-xs font-bold text-[#b4235a]">Total Tidak Hadir</p>
-                <p className="mt-1 font-display text-2xl font-bold text-[#b4235a]">{ringkasRekap.tidakHadir}</p>
+              <div className="lapis rounded-card bg-white p-4">
+                <p className="text-xs font-semibold text-[#b4235a]">Total Tidak Hadir</p>
+                <p className="mt-1 font-display text-2xl font-semibold text-[#b4235a]">{ringkasRekap.tidakHadir}</p>
               </div>
-              <div className="lapis rounded-card bg-white p-4 [--edge:#f3da72]">
-                <p className="text-xs font-bold text-ink">Total Izin</p>
-                <p className="mt-1 font-display text-2xl font-bold text-ink">{ringkasRekap.izin}</p>
+              <div className="lapis rounded-card bg-white p-4">
+                <p className="text-xs font-semibold text-ink">Total Izin</p>
+                <p className="mt-1 font-display text-2xl font-semibold text-ink">{ringkasRekap.izin}</p>
               </div>
             </div>
           )}
@@ -540,14 +540,14 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                   <div className="space-y-3 md:hidden">
                     {admin && daftarPengajar.length > 0 && (
                       <div>
-                        <label htmlFor="rekap-pengajar-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+                        <label htmlFor="rekap-pengajar-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                           Pengajar
                         </label>
                         <select
                           id="rekap-pengajar-mobile"
                           value={pengajarAktif ?? ""}
                           onChange={(e) => pilihPengajar(e.target.value)}
-                          className="mt-1.5 h-[42px] w-full cursor-pointer rounded-xl border border-lilac bg-lilac-soft/60 px-3 text-sm font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                          className="mt-1.5 h-[42px] w-full cursor-pointer rounded-xl border border-lilac bg-lilac-soft/60 px-3 text-sm font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
                         >
                           {daftarPengajar.map((p) => (
                             <option key={p} value={p}>
@@ -559,7 +559,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                     )}
 
                     <div>
-                      <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted">Rentang Rekap</p>
+                      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">Rentang Rekap</p>
                       <TabPil
                         label="Rentang rekap"
                         ukuran="kecil"
@@ -572,7 +572,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                     {rentang === "minggu" ? (
                       <div className="grid grid-cols-2 items-end gap-3">
                         <div className="min-w-0">
-                          <label htmlFor="rekap-minggu-bulan-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+                          <label htmlFor="rekap-minggu-bulan-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                             Bulan
                           </label>
                           <input
@@ -584,14 +584,14 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                           />
                         </div>
                         <div className="min-w-0">
-                          <label htmlFor="rekap-minggu-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+                          <label htmlFor="rekap-minggu-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                             Minggu
                           </label>
                           <select
                             id="rekap-minggu-mobile"
                             value={mingguAktif}
                             onChange={(e) => ubahMinggu(Number(e.target.value))}
-                            className="mt-1.5 h-[42px] w-full cursor-pointer rounded-xl border border-lilac bg-lilac-soft/60 px-3 text-sm font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                            className="mt-1.5 h-[42px] w-full cursor-pointer rounded-xl border border-lilac bg-lilac-soft/60 px-3 text-sm font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
                           >
                             {daftarMinggu.map((m) => (
                               <option key={m.ke} value={m.ke}>
@@ -603,7 +603,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                       </div>
                     ) : rentang === "bulan" ? (
                       <div>
-                        <label htmlFor="rekap-bulan-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+                        <label htmlFor="rekap-bulan-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                           Pilih Bulan
                         </label>
                         <input
@@ -617,7 +617,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                     ) : (
                       <div className="grid grid-cols-2 items-end gap-3">
                         <div className="min-w-0">
-                          <label htmlFor="rekap-dari-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+                          <label htmlFor="rekap-dari-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                             Dari Tanggal
                           </label>
                           <input
@@ -629,7 +629,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                           />
                         </div>
                         <div className="min-w-0">
-                          <label htmlFor="rekap-sampai-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+                          <label htmlFor="rekap-sampai-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                             Sampai Tanggal
                           </label>
                           <input
@@ -650,14 +650,14 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                     <div className="flex flex-wrap items-center gap-3">
                       {admin && daftarPengajar.length > 0 && (
                         <div className="flex shrink-0 items-center gap-2">
-                          <label htmlFor="rekap-pengajar-desktop" className="text-xs font-bold text-muted">
+                          <label htmlFor="rekap-pengajar-desktop" className="text-xs font-semibold text-muted">
                             Pengajar
                           </label>
                           <select
                             id="rekap-pengajar-desktop"
                             value={pengajarAktif ?? ""}
                             onChange={(e) => pilihPengajar(e.target.value)}
-                            className="h-[38px] cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                            className="h-[38px] cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
                           >
                             {daftarPengajar.map((p) => (
                               <option key={p} value={p}>
@@ -679,7 +679,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
 
                     {rentang === "minggu" ? (
                       <div className="flex shrink-0 items-center gap-2">
-                        <label htmlFor="rekap-minggu-bulan-desktop" className="shrink-0 text-xs font-bold text-muted">
+                        <label htmlFor="rekap-minggu-bulan-desktop" className="shrink-0 text-xs font-semibold text-muted">
                           Bulan
                         </label>
                         <input
@@ -687,16 +687,16 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                           type="month"
                           value={dari.slice(0, 7)}
                           onChange={(e) => ubahBulanMingguan(e.target.value)}
-                          className="min-h-0! h-[38px] w-auto! cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                          className="min-h-0! h-[38px] w-auto! cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
                         />
-                        <label htmlFor="rekap-minggu-desktop" className="shrink-0 text-xs font-bold text-muted">
+                        <label htmlFor="rekap-minggu-desktop" className="shrink-0 text-xs font-semibold text-muted">
                           Minggu
                         </label>
                         <select
                           id="rekap-minggu-desktop"
                           value={mingguAktif}
                           onChange={(e) => ubahMinggu(Number(e.target.value))}
-                          className="h-[38px] cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                          className="h-[38px] cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
                         >
                           {daftarMinggu.map((m) => (
                             <option key={m.ke} value={m.ke}>
@@ -707,7 +707,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                       </div>
                     ) : rentang === "bulan" ? (
                       <div className="flex shrink-0 items-center gap-2">
-                        <label htmlFor="rekap-bulan-desktop" className="shrink-0 text-xs font-bold text-muted">
+                        <label htmlFor="rekap-bulan-desktop" className="shrink-0 text-xs font-semibold text-muted">
                           Bulan
                         </label>
                         <input
@@ -715,12 +715,12 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                           type="month"
                           value={dari.slice(0, 7)}
                           onChange={(e) => ubahBulan(e.target.value)}
-                          className="min-h-0! h-[38px] w-auto! cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                          className="min-h-0! h-[38px] w-auto! cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
                         />
                       </div>
                     ) : (
                       <div className="flex shrink-0 items-center gap-2">
-                        <label htmlFor="rekap-dari-desktop" className="shrink-0 text-xs font-bold text-muted">
+                        <label htmlFor="rekap-dari-desktop" className="shrink-0 text-xs font-semibold text-muted">
                           Dari
                         </label>
                         <input
@@ -728,9 +728,9 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                           type="date"
                           value={dari}
                           onChange={(e) => ubahDari(e.target.value)}
-                          className="min-h-0! h-[38px] w-auto! rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                          className="min-h-0! h-[38px] w-auto! rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
                         />
-                        <label htmlFor="rekap-sampai-desktop" className="shrink-0 text-xs font-bold text-muted">
+                        <label htmlFor="rekap-sampai-desktop" className="shrink-0 text-xs font-semibold text-muted">
                           s.d.
                         </label>
                         <input
@@ -739,7 +739,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                           value={sampai}
                           min={dari}
                           onChange={(e) => ubahSampai(e.target.value)}
-                          className="min-h-0! h-[38px] w-auto! rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                          className="min-h-0! h-[38px] w-auto! rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
                         />
                       </div>
                     )}
@@ -751,14 +751,14 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                 <>
                   {admin && daftarPengajar.length > 0 && (
                     <div className="md:hidden">
-                      <label htmlFor="absensi-pengajar-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+                      <label htmlFor="absensi-pengajar-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                         Pengajar
                       </label>
                       <select
                         id="absensi-pengajar-mobile"
                         value={pengajarAktif ?? ""}
                         onChange={(e) => pilihPengajar(e.target.value)}
-                        className="mt-1.5 h-[42px] w-full cursor-pointer rounded-xl border border-lilac bg-lilac-soft/60 px-3 text-sm font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                        className="mt-1.5 h-[42px] w-full cursor-pointer rounded-xl border border-lilac bg-lilac-soft/60 px-3 text-sm font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
                       >
                         {daftarPengajar.map((p) => (
                           <option key={p} value={p}>
@@ -773,7 +773,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                   <div className="grid grid-cols-2 items-end gap-3 md:hidden">
                     {sesiPengajar.length > 0 && (
                       <div className="min-w-0">
-                        <label htmlFor="absensi-filter-sesi-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+                        <label htmlFor="absensi-filter-sesi-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                           Sesi Belajar
                         </label>
                         <select
@@ -793,7 +793,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                     )}
 
                     <div className="min-w-0">
-                      <label htmlFor="absensi-tanggal-mobile" className="block text-xs font-bold uppercase tracking-wide text-muted">
+                      <label htmlFor="absensi-tanggal-mobile" className="block text-xs font-semibold uppercase tracking-wide text-muted">
                         Tanggal Absensi
                       </label>
                       <input
@@ -821,14 +821,14 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                     <div className="flex flex-wrap items-center gap-3">
                       {admin && daftarPengajar.length > 0 && (
                         <div className="flex shrink-0 items-center gap-2">
-                          <label htmlFor="absensi-pengajar-desktop" className="text-xs font-bold text-muted">
+                          <label htmlFor="absensi-pengajar-desktop" className="text-xs font-semibold text-muted">
                             Pengajar
                           </label>
                           <select
                             id="absensi-pengajar-desktop"
                             value={pengajarAktif ?? ""}
                             onChange={(e) => pilihPengajar(e.target.value)}
-                            className="h-[38px] cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                            className="h-[38px] cursor-pointer rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
                           >
                             {daftarPengajar.map((p) => (
                               <option key={p} value={p}>
@@ -858,7 +858,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2">
-                      <label htmlFor="absensi-tanggal-desktop" className="text-xs font-bold text-muted">
+                      <label htmlFor="absensi-tanggal-desktop" className="text-xs font-semibold text-muted">
                         Tanggal
                       </label>
                       <input
@@ -868,7 +868,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                         onChange={(e) => {
                           if (e.target.value) pilihTanggal(e.target.value);
                         }}
-                        className="min-h-0! h-[38px] w-auto! rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-bold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
+                        className="min-h-0! h-[38px] w-auto! rounded-full border border-lilac bg-lilac-soft/60 px-3.5 text-xs font-semibold text-ink focus:border-violet focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet/30"
                       />
                       {tanggal !== hariIni && (
                         <button type="button" onClick={() => pilihTanggal(hariIni)} className={tombolKecil}>
@@ -886,7 +886,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
             <>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-xl font-bold text-ink">Daftar Absensi · {pengajarAktif ?? "-"}</h2>
+                    <h2 className="font-display text-xl font-semibold text-ink">Daftar Absensi · {pengajarAktif ?? "-"}</h2>
                     <p className="text-xs text-muted">
                       Tanggal {formatTglPendek(tanggal)}
                       {terkunci
@@ -923,10 +923,10 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                       {barisTampil.map((b, idx) => {
                         const sesi = sesiMap.get(b.sesiId);
                         return (
-                          <li key={b.siswaId} className="rounded-2xl bg-lilac-soft/60 p-3.5">
+                          <li key={b.siswaId} className="rounded-card bg-lilac-soft/60 p-3.5">
                             <div className="flex items-start justify-between gap-2">
                               <div>
-                                <p className="font-bold text-ink">
+                                <p className="font-semibold text-ink">
                                   {idx + 1}. {b.namaAnak}
                                 </p>
                                 <p className="text-xs font-medium text-violet">
@@ -940,7 +940,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                                 value={b.status}
                                 disabled={terkunci}
                                 onChange={(e) => ubahBaris(b.siswaId, { status: e.target.value as StatusAbsensi | "" })}
-                                className={`w-full cursor-pointer rounded-xl border px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-violet disabled:cursor-not-allowed disabled:opacity-80 ${gayaSelectStatus(b.status)}`}
+                                className={`w-full cursor-pointer rounded-xl border px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-violet disabled:cursor-not-allowed disabled:opacity-80 ${gayaSelectStatus(b.status)}`}
                               >
                                 <option value="">-- Pilih absensi --</option>
                                 {PILIHAN_ABSENSI.map((p) => (
@@ -957,7 +957,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                                   disabled={terkunci}
                                   onChange={(e) => ubahBaris(b.siswaId, { catatan: e.target.value })}
                                   placeholder="Alasan izin (opsional)..."
-                                  className="w-full rounded-xl bg-white px-3 py-2 text-xs text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-violet disabled:cursor-not-allowed disabled:opacity-80"
+                                  className="w-full rounded-xl border border-garis bg-white px-3 py-2 text-xs text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-violet disabled:cursor-not-allowed disabled:opacity-80"
                                 />
                               )}
                             </div>
@@ -971,7 +971,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                       <table className="w-full min-w-[38rem] border-separate border-spacing-0 text-left text-sm">
                         <caption className="sr-only">Tabel absensi siswa</caption>
                         <thead>
-                          <tr className="text-xs font-bold uppercase tracking-wide text-muted">
+                          <tr className="text-xs font-semibold uppercase tracking-wide text-muted">
                             <th scope="col" className="w-12 px-4 py-3">No</th>
                             <th scope="col" className="px-4 py-3">Nama Anak</th>
                             <th scope="col" className="px-4 py-3">Sesi Kelas</th>
@@ -985,10 +985,10 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                             const sel = "border-t border-lilac px-4 py-3 align-middle";
                             return (
                               <tr key={b.siswaId} className="bg-white hover:bg-lemon/15">
-                                <td className={`${sel} text-xs font-bold text-muted`}>{idx + 1}</td>
-                                <td className={`${sel} font-bold text-ink`}>{b.namaAnak}</td>
+                                <td className={`${sel} text-xs font-semibold text-muted`}>{idx + 1}</td>
+                                <td className={`${sel} font-semibold text-ink`}>{b.namaAnak}</td>
                                 <td className={sel}>
-                                  <span className="inline-block rounded-full bg-lilac-soft px-2.5 py-1 text-xs font-bold text-violet">
+                                  <span className="inline-block rounded-full bg-lilac-soft px-2.5 py-1 text-xs font-semibold text-violet">
                                     {sesi ? `${sesi.kelas} · ${sesi.mulai}–${sesi.selesai}` : b.sesiId}
                                   </span>
                                 </td>
@@ -998,7 +998,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                                     value={b.status}
                                     disabled={terkunci}
                                     onChange={(e) => ubahBaris(b.siswaId, { status: e.target.value as StatusAbsensi | "" })}
-                                    className={`w-full cursor-pointer rounded-xl border px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-violet disabled:cursor-not-allowed disabled:opacity-80 ${gayaSelectStatus(b.status)}`}
+                                    className={`w-full cursor-pointer rounded-xl border px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet disabled:cursor-not-allowed disabled:opacity-80 ${gayaSelectStatus(b.status)}`}
                                   >
                                     <option value="">-- Pilih absensi --</option>
                                     {PILIHAN_ABSENSI.map((p) => (
@@ -1071,7 +1071,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
             <>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-xl font-bold text-ink">Rekap Absensi · {pengajarAktif ?? "-"}</h2>
+                    <h2 className="font-display text-xl font-semibold text-ink">Rekap Absensi · {pengajarAktif ?? "-"}</h2>
                     <p className="text-xs text-muted">
                       {rekap ? `${rekap.labelPeriode} (${formatTglPendek(rekap.mulai)} – ${formatTglPendek(rekap.selesai)})` : "Memuat periode..."}
                     </p>
@@ -1097,27 +1097,27 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                     {/* Rekap Mobile */}
                     <ul className="mt-4 space-y-3 md:hidden">
                       {rekapTampil.map((b, idx) => (
-                          <li key={b.siswaId} className="rounded-2xl bg-lilac-soft/60 p-3.5">
+                          <li key={b.siswaId} className="rounded-card bg-lilac-soft/60 p-3.5">
                             <div className="flex items-center justify-between gap-2">
-                              <p className="font-bold text-ink">
+                              <p className="font-semibold text-ink">
                                 {idx + 1}. {b.namaAnak}
                               </p>
-                              <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-violet">
+                              <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-violet">
                                 {b.persenHadir !== null ? `${b.persenHadir}%` : "–"}
                               </span>
                             </div>
                             <div className="mt-2.5 grid grid-cols-3 gap-2 text-center text-xs">
                               <div className="rounded-xl bg-mint px-2 py-1.5">
-                                <span className="block font-bold text-ok">{b.hadir}</span>
-                                <span className="text-[10px] font-bold text-ok/80">Hadir</span>
+                                <span className="block font-semibold text-ok">{b.hadir}</span>
+                                <span className="text-[10px] font-semibold text-ok/80">Hadir</span>
                               </div>
                               <div className="rounded-xl bg-pink px-2 py-1.5">
-                                <span className="block font-bold text-[#b4235a]">{b.tidakHadir}</span>
-                                <span className="text-[10px] font-bold text-[#b4235a]/80">Tidak Hadir</span>
+                                <span className="block font-semibold text-[#b4235a]">{b.tidakHadir}</span>
+                                <span className="text-[10px] font-semibold text-[#b4235a]/80">Tidak Hadir</span>
                               </div>
                               <div className="rounded-xl bg-lemon px-2 py-1.5">
-                                <span className="block font-bold text-ink">{b.izin}</span>
-                                <span className="text-[10px] font-bold text-ink/75">Izin</span>
+                                <span className="block font-semibold text-ink">{b.izin}</span>
+                                <span className="text-[10px] font-semibold text-ink/75">Izin</span>
                               </div>
                             </div>
                             <button
@@ -1136,7 +1136,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                       <table className="w-full min-w-[42rem] border-separate border-spacing-0 text-left text-sm">
                         <caption className="sr-only">Tabel rekap absensi siswa</caption>
                         <thead>
-                          <tr className="text-xs font-bold uppercase tracking-wide text-muted">
+                          <tr className="text-xs font-semibold uppercase tracking-wide text-muted">
                             <th scope="col" className="w-12 px-4 py-3">No</th>
                             <th scope="col" className="px-4 py-3">Nama Anak</th>
                             <th scope="col" className="px-3 py-3 text-center">Hadir</th>
@@ -1152,28 +1152,28 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                             const sel = "border-t border-lilac px-4 py-3 align-middle";
                             return (
                               <tr key={b.siswaId} className="bg-white hover:bg-lemon/15">
-                                <td className={`${sel} text-xs font-bold text-muted`}>{idx + 1}</td>
-                                <td className={`${sel} font-bold text-ink`}>{b.namaAnak}</td>
+                                <td className={`${sel} text-xs font-semibold text-muted`}>{idx + 1}</td>
+                                <td className={`${sel} font-semibold text-ink`}>{b.namaAnak}</td>
                                 <td className="border-t border-lilac px-3 py-3 text-center align-middle">
-                                  <span className="inline-block min-w-7 rounded-full bg-mint px-2 py-0.5 text-xs font-bold text-ok">
+                                  <span className="inline-block min-w-7 rounded-full bg-mint px-2 py-0.5 text-xs font-semibold text-ok">
                                     {b.hadir}
                                   </span>
                                 </td>
                                 <td className="border-t border-lilac px-3 py-3 text-center align-middle">
-                                  <span className="inline-block min-w-7 rounded-full bg-pink px-2 py-0.5 text-xs font-bold text-[#b4235a]">
+                                  <span className="inline-block min-w-7 rounded-full bg-pink px-2 py-0.5 text-xs font-semibold text-[#b4235a]">
                                     {b.tidakHadir}
                                   </span>
                                 </td>
                                 <td className="border-t border-lilac px-3 py-3 text-center align-middle">
-                                  <span className="inline-block min-w-7 rounded-full bg-lemon px-2 py-0.5 text-xs font-bold text-ink">
+                                  <span className="inline-block min-w-7 rounded-full bg-lemon px-2 py-0.5 text-xs font-semibold text-ink">
                                     {b.izin}
                                   </span>
                                 </td>
-                                <td className="border-t border-lilac px-3 py-3 text-center align-middle text-xs font-bold text-muted">
+                                <td className="border-t border-lilac px-3 py-3 text-center align-middle text-xs font-semibold text-muted">
                                   {b.total}
                                 </td>
                                 <td className="border-t border-lilac px-3 py-3 text-center align-middle">
-                                  <span className="inline-block rounded-full bg-lilac px-2.5 py-1 text-xs font-bold text-violet">
+                                  <span className="inline-block rounded-full bg-lilac px-2.5 py-1 text-xs font-semibold text-violet">
                                     {b.persenHadir !== null ? `${b.persenHadir}%` : "–"}
                                   </span>
                                 </td>
@@ -1211,16 +1211,16 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
               <div className="rounded-xl bg-mint px-3 py-2">
-                <span className="block text-base font-bold text-ok">{detailSiswa.hadir}</span>
-                <span className="text-[11px] font-bold text-ok/80">Hadir</span>
+                <span className="block text-base font-semibold text-ok">{detailSiswa.hadir}</span>
+                <span className="text-[11px] font-semibold text-ok/80">Hadir</span>
               </div>
               <div className="rounded-xl bg-pink px-3 py-2">
-                <span className="block text-base font-bold text-[#b4235a]">{detailSiswa.tidakHadir}</span>
-                <span className="text-[11px] font-bold text-[#b4235a]/80">Tidak Hadir</span>
+                <span className="block text-base font-semibold text-[#b4235a]">{detailSiswa.tidakHadir}</span>
+                <span className="text-[11px] font-semibold text-[#b4235a]/80">Tidak Hadir</span>
               </div>
               <div className="rounded-xl bg-lemon px-3 py-2">
-                <span className="block text-base font-bold text-ink">{detailSiswa.izin}</span>
-                <span className="text-[11px] font-bold text-ink/75">Izin</span>
+                <span className="block text-base font-semibold text-ink">{detailSiswa.izin}</span>
+                <span className="text-[11px] font-semibold text-ink/75">Izin</span>
               </div>
             </div>
 
@@ -1244,7 +1244,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                   : "Tidak ada tanggal dengan status yang dipilih."}
               </p>
             ) : (
-              <ul className="divide-y divide-lilac/70 rounded-2xl border border-lilac bg-lilac-soft/20">
+              <ul className="divide-y divide-lilac/70 rounded-card border border-lilac bg-lilac-soft/20">
                 {riwayatDetailTersaring.map((item) => {
                   const infoBadge = badgeStatusRekap(item.status);
                   return (
@@ -1255,7 +1255,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
                           <p className="mt-0.5 text-xs text-muted">Catatan: {item.catatan}</p>
                         )}
                       </div>
-                      <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${infoBadge.warna}`}>
+                      <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${infoBadge.warna}`}>
                         {infoBadge.teks}
                       </span>
                     </li>
@@ -1275,7 +1275,7 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
           lebar="max-w-md"
         >
           <div className="space-y-4">
-            <div className="flex items-start gap-3 rounded-2xl bg-mint/55 p-3.5">
+            <div className="flex items-start gap-3 rounded-panel border border-garis p-3.5">
               <LencanaCentang ukuran="sedang" />
               <p className="text-sm font-medium leading-relaxed text-ink">
                 Data absensi sudah tersimpan. Tekan tombol <b>Edit Absensi</b> bila ingin mengubah data ini lagi.
@@ -1284,16 +1284,16 @@ export default function AbsensiEditor({ config, admin, namaPengajar, onTidakSah:
 
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
               <div className="rounded-xl bg-mint px-3 py-2">
-                <span className="block text-base font-bold text-ok">{popupTersimpan.hadir}</span>
-                <span className="text-[11px] font-bold text-ok/80">Hadir</span>
+                <span className="block text-base font-semibold text-ok">{popupTersimpan.hadir}</span>
+                <span className="text-[11px] font-semibold text-ok/80">Hadir</span>
               </div>
               <div className="rounded-xl bg-pink px-3 py-2">
-                <span className="block text-base font-bold text-[#b4235a]">{popupTersimpan.tidakHadir}</span>
-                <span className="text-[11px] font-bold text-[#b4235a]/80">Tidak Hadir</span>
+                <span className="block text-base font-semibold text-[#b4235a]">{popupTersimpan.tidakHadir}</span>
+                <span className="text-[11px] font-semibold text-[#b4235a]/80">Tidak Hadir</span>
               </div>
               <div className="rounded-xl bg-lemon px-3 py-2">
-                <span className="block text-base font-bold text-ink">{popupTersimpan.izin}</span>
-                <span className="text-[11px] font-bold text-ink/75">Izin</span>
+                <span className="block text-base font-semibold text-ink">{popupTersimpan.izin}</span>
+                <span className="text-[11px] font-semibold text-ink/75">Izin</span>
               </div>
             </div>
 

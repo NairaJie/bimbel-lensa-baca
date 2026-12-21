@@ -113,7 +113,7 @@ async function BeritaDetail({ params }: { params: Promise<{ slug: string }> }) {
               </Link>
             </div>
 
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-3">
               {beritaLainnya.map((item) => (
                 <KartuBerita key={item.id} berita={item} />
               ))}

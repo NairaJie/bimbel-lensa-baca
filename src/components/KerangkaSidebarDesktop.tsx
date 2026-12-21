@@ -81,7 +81,7 @@ export function TombolSidebarDesktop({
       aria-expanded={terbuka}
       aria-label={terbuka ? "Tutup sidebar" : "Buka sidebar"}
       title={terbuka ? "Tutup sidebar" : "Buka sidebar"}
-      className="hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-ink shadow-card transition-colors hover:bg-lemon active:scale-95 lg:flex"
+      className="hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-garis bg-white text-ink transition-colors hover:bg-lilac-soft active:scale-95 lg:flex"
     >
       <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
         <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />

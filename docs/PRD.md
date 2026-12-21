@@ -130,7 +130,7 @@ Prioritas: **M** wajib, **S** sebaiknya, **C** bila waktu cukup. Status: ✅ sud
 | SP-03 | Orang tua melihat tagihan, status, dan riwayat SPP anaknya | M | B03 |
 | SP-04 | Orang tua mengirim bukti transfer/QRIS; pembayaran cash dicatat admin | M | B04, B06 |
 | SP-05 | Pengingat H-7 dan peringatan telat di akun orang tua; pengingat WA manual dari admin | M | B05 |
-| SP-06 | Admin menerima/menolak bukti, mengubah nominal, dan membebaskan tagihan | M | B06 |
+| SP-06 | Admin menerima/menolak bukti dan mengubah nominal (status Dibebaskan dihapus 21 Des) | M | B06 |
 | SP-07 | Admin memilih bulan lewat kalender dan mencatat pembayaran bulan mana saja secara manual, satu atau banyak anak | M | B07 |
 | SP-08 | Satu pembayaran untuk beberapa bulan sekaligus, termasuk bulan depan, oleh admin maupun orang tua | M | B08 |
 | SP-09 | Rekap SPP per anak per bulan (satu tahun atau rentang pilihan) dengan tanda centang/silang dan total yang sudah dibayar | M | B09 |

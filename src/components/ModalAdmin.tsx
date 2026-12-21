@@ -35,12 +35,12 @@ export default function ModalAdmin({
       <button type="button" aria-label="Tutup" className="absolute inset-0 cursor-default" onClick={onTutup} />
       <div
         className={`relative flex w-full ${lebar} flex-col bg-white shadow-card ${
-          kanan ? "h-full" : "max-h-[92vh] rounded-t-3xl sm:rounded-3xl"
+          kanan ? "h-full" : "max-h-[92vh] rounded-t-3xl sm:rounded-card"
         }`}
       >
         <div className="flex items-start justify-between gap-3 border-b border-lilac/70 px-5 py-4">
           <div className="min-w-0">
-            <div className="font-display text-lg font-bold leading-tight text-ink">{judul}</div>
+            <div className="font-display text-lg font-semibold leading-tight text-ink">{judul}</div>
             {subjudul && <div className="mt-0.5 text-xs text-muted">{subjudul}</div>}
           </div>
           <button

@@ -14,12 +14,11 @@ const ringkas = (n: number) => (n === 0 ? "–" : new Intl.NumberFormat("id-ID",
 const dibayar = (a: AnakRekap) => Object.values(a.bulan).filter((s) => s.status === "lunas");
 const jumlahkan = (d: { nominal: number }[]) => d.reduce((n, x) => n + x.nominal, 0);
 
-type Jenis = "lunas" | "belum" | "menunggu" | "bebas" | "kosong";
+type Jenis = "lunas" | "belum" | "menunggu" | "kosong";
 const GAYA: Record<Jenis, { label: string; warna: string; gambar: React.ReactNode }> = {
   lunas: { label: "Sudah bayar", warna: "bg-mint text-ok", gambar: <path d="M4.5 10.5 8.3 14 15.5 6" /> },
   belum: { label: "Belum bayar", warna: "bg-pink text-[#b4235a]", gambar: <path d="m5.5 5.5 9 9m0-9-9 9" /> },
   menunggu: { label: "Perlu dicek", warna: "bg-lemon text-ink", gambar: <path d="M10 5v5.5l3.2 2" /> },
-  bebas: { label: "Dibebaskan", warna: "bg-lilac text-muted", gambar: <path d="M5.5 10h9" /> },
   kosong: { label: "Belum dicatat", warna: "bg-lilac-soft text-muted", gambar: null },
 };
 
@@ -100,7 +99,7 @@ export default function RekapSpp({
   const sel = (a: AnakRekap, b: string) => {
     const s = a.bulan[b];
     const jenis: Jenis = s?.status ?? "kosong";
-    const keterangan = `${a.namaAnak}, ${namaBulan(b)}: ${GAYA[jenis].label}${s?.telat ? ", telat" : ""}${s && s.status !== "bebas" ? `, ${formatRupiah(s.nominal)}` : ""}`;
+    const keterangan = `${a.namaAnak}, ${namaBulan(b)}: ${GAYA[jenis].label}${s?.telat ? ", telat" : ""}${s ? `, ${formatRupiah(s.nominal)}` : ""}`;
     // Anak tidak aktif tidak bisa dicatat lagi, jadi bulan kosongnya hanya tampilan.
     if (!s && !a.aktif) return <span title={keterangan}><Tanda jenis="kosong" /></span>;
     return (
@@ -117,7 +116,7 @@ export default function RekapSpp({
   };
 
   const panah =
-    "flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-xl font-bold leading-none text-violet hover:bg-lemon hover:text-ink disabled:cursor-default disabled:opacity-30";
+    "flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-xl font-semibold leading-none text-violet hover:bg-lemon hover:text-ink disabled:cursor-default disabled:opacity-30";
 
   return (
     <div className="space-y-4">
@@ -138,13 +137,13 @@ export default function RekapSpp({
             <button type="button" className={panah} aria-label="Tahun sebelumnya" disabled={`${tahun}-01` <= BULAN_PALING_AWAL} onClick={() => setTahun(tahun - 1)}>
               ‹
             </button>
-            <span className="min-w-16 text-center text-sm font-bold text-ink" aria-live="polite">{tahun}</span>
+            <span className="min-w-16 text-center text-sm font-semibold text-ink" aria-live="polite">{tahun}</span>
             <button type="button" className={panah} aria-label="Tahun berikutnya" disabled={`${tahun}-12` >= bulanPalingAkhir()} onClick={() => setTahun(tahun + 1)}>
               ›
             </button>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-ink">
+          <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">
             <PilihBulan nilai={rentang.dari} sekarang={sekarang} tanda={tanda} onPilih={ubahDari} />
             sampai
             <PilihBulan nilai={rentang.sampai} sekarang={sekarang} tanda={tanda} onPilih={ubahSampai} />
@@ -155,8 +154,8 @@ export default function RekapSpp({
       <section className={`${kartu} @container`}>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-bold text-muted">Total dibayar {data && rentangBulan(bulan)}</p>
-            <p className="font-display text-2xl font-bold text-ink">{formatRupiah(total)}</p>
+            <p className="text-xs font-semibold text-muted">Total dibayar {data && rentangBulan(bulan)}</p>
+            <p className="font-display text-2xl font-semibold text-ink">{formatRupiah(total)}</p>
           </div>
           <input
             type="search"
@@ -168,7 +167,7 @@ export default function RekapSpp({
           />
         </div>
 
-        <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold text-muted" aria-label="Keterangan tanda">
+        <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold text-muted" aria-label="Keterangan tanda">
           {(Object.keys(GAYA) as Jenis[]).map((j) => (
             <li key={j} className="flex items-center gap-1.5">
               <Tanda jenis={j} />
@@ -187,7 +186,7 @@ export default function RekapSpp({
             <div className="mt-4 hidden overflow-x-auto @3xl:block">
               <table className="w-full border-separate border-spacing-0 text-sm">
                 <thead>
-                  <tr className="text-xs font-bold text-ink [&>th]:bg-lilac [&>th]:py-2.5">
+                  <tr className="text-xs font-semibold text-ink [&>th]:bg-lilac [&>th]:py-2.5">
                     <th className="sticky left-0 z-10 rounded-l-xl px-2.5 text-left">Anak</th>
                     {bulan.map((b) => (
                       <th key={b} className={`min-w-10 whitespace-nowrap px-0.5 text-center ${b === sekarang ? "text-violet underline underline-offset-4" : ""}`}>{namaKolom(b)}</th>
@@ -199,21 +198,21 @@ export default function RekapSpp({
                   {anak.map((a) => (
                     <tr key={a.siswaId} className="[&>td]:border-b [&>td]:border-lilac [&>td]:bg-white">
                       <td className="sticky left-0 z-10 min-w-36 max-w-52 px-2.5 py-2">
-                        <p className="font-bold leading-snug text-ink">{a.namaAnak}</p>
+                        <p className="font-semibold leading-snug text-ink">{a.namaAnak}</p>
                         <p className="text-xs text-muted">{a.aktif ? a.sesi || "Belum ada sesi" : "Tidak aktif"}</p>
                       </td>
                       {bulan.map((b) => (
                         <td key={b} className="px-0.5 py-2 text-center">{sel(a, b)}</td>
                       ))}
                       <td className="sticky right-0 z-10 whitespace-nowrap px-2.5 py-2 text-right">
-                        <p className="font-bold text-ink">{formatRupiah(jumlahkan(dibayar(a)))}</p>
+                        <p className="font-semibold text-ink">{formatRupiah(jumlahkan(dibayar(a)))}</p>
                         <p className="text-xs text-muted">{dibayar(a).length} bulan</p>
                       </td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="text-xs font-bold text-ink [&>td]:bg-lilac-soft [&>td]:py-3">
+                  <tr className="text-xs font-semibold text-ink [&>td]:bg-lilac-soft [&>td]:py-3">
                     <td className="sticky left-0 z-10 rounded-l-xl px-2.5">Total</td>
                     {bulan.map((b) => (
                       <td key={b} className="whitespace-nowrap px-0.5 text-center text-[11px]">
@@ -232,17 +231,17 @@ export default function RekapSpp({
                 <li key={a.siswaId} className="rounded-panel border border-lilac p-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="font-bold leading-snug text-ink">{a.namaAnak}</p>
+                      <p className="font-semibold leading-snug text-ink">{a.namaAnak}</p>
                       <p className="text-xs text-muted">{a.aktif ? a.sesi || "Belum ada sesi" : "Tidak aktif"}</p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="text-sm font-bold text-ink">{formatRupiah(jumlahkan(dibayar(a)))}</p>
+                      <p className="text-sm font-semibold text-ink">{formatRupiah(jumlahkan(dibayar(a)))}</p>
                       <p className="text-xs text-muted">{dibayar(a).length} bulan dibayar</p>
                     </div>
                   </div>
                   <div className="mt-3 grid grid-cols-6 gap-y-2 @lg:grid-cols-12">
                     {bulan.map((b) => (
-                      <div key={b} className="flex flex-col items-center gap-1 text-[11px] font-bold text-muted">
+                      <div key={b} className="flex flex-col items-center gap-1 text-[11px] font-semibold text-muted">
                         <span aria-hidden>{namaKolom(b)}</span>
                         {sel(a, b)}
                       </div>

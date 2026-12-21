@@ -65,10 +65,10 @@ export default function TestimoniEditor({ konten, onChange, onTidakSah }: Props)
 
   return (
     <div className="space-y-4">
-      <div className="lapis rounded-2xl bg-white p-4 [--edge:#bba8f2] md:rounded-card md:p-5">
+      <div className="lapis rounded-card bg-white p-4 md:rounded-card md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="font-display text-lg font-bold text-ink md:text-xl">Testimoni orang tua</p>
+            <p className="font-display text-lg font-semibold text-ink md:text-xl">Testimoni orang tua</p>
             <p className="mt-0.5 text-xs text-muted md:text-sm">
               {tayang} tayang dari {daftar.length} testimoni. Bagian &ldquo;Kata orang tua&rdquo; di website baru muncul setelah ada
               yang tayang.
@@ -81,7 +81,7 @@ export default function TestimoniEditor({ konten, onChange, onTidakSah }: Props)
               setGalat("");
               setForm({ ...kosong });
             }}
-            className="chunky cursor-pointer rounded-full bg-violet px-4 py-2 text-xs font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:opacity-60"
+            className="cursor-pointer rounded-full bg-violet px-4 py-2 text-xs font-semibold text-white hover:bg-violet-dark disabled:opacity-60"
           >
             + Tambah testimoni
           </button>
@@ -93,10 +93,10 @@ export default function TestimoniEditor({ konten, onChange, onTidakSah }: Props)
       </div>
 
       {form && (
-        <form onSubmit={simpan} className="lapis space-y-3 rounded-2xl bg-white p-4 [--edge:#bba8f2] md:rounded-card md:p-5">
-          <p className="font-display text-lg font-bold text-ink">{form.id ? "Ubah testimoni" : "Testimoni baru"}</p>
+        <form onSubmit={simpan} className="lapis space-y-3 rounded-card bg-white p-4 md:rounded-card md:p-5">
+          <p className="font-display text-lg font-semibold text-ink">{form.id ? "Ubah testimoni" : "Testimoni baru"}</p>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Nama pengirim
               <input
                 required
@@ -107,7 +107,7 @@ export default function TestimoniEditor({ konten, onChange, onTidakSah }: Props)
                 className={inputKelas}
               />
             </label>
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Keterangan (opsional)
               <input
                 maxLength={60}
@@ -117,7 +117,7 @@ export default function TestimoniEditor({ konten, onChange, onTidakSah }: Props)
               />
             </label>
           </div>
-          <label className="block text-xs font-bold text-ink">
+          <label className="block text-xs font-semibold text-ink">
             Isi testimoni ({form.isi.trim().length}/400)
             <textarea
               required
@@ -136,7 +136,7 @@ export default function TestimoniEditor({ konten, onChange, onTidakSah }: Props)
               className="mt-0.5"
             />
             <span>
-              <span className="font-bold">Orang tua sudah mengizinkan kutipan ini ditampilkan di website</span>
+              <span className="font-semibold">Orang tua sudah mengizinkan kutipan ini ditampilkan di website</span>
               <span className="block text-muted">Wajib dicentang sebelum testimoni boleh tayang.</span>
             </span>
           </label>
@@ -148,10 +148,10 @@ export default function TestimoniEditor({ konten, onChange, onTidakSah }: Props)
               onChange={(e) => setForm({ ...form, terbit: e.target.checked })}
               className="mt-0.5"
             />
-            <span className="font-bold">Tayangkan di website</span>
+            <span className="font-semibold">Tayangkan di website</span>
           </label>
           {galat && (
-            <p className="rounded-panel bg-pink px-3 py-2 text-xs font-bold text-[#b4235a]" role="alert">
+            <p className="rounded-panel bg-pink px-3 py-2 text-xs font-semibold text-[#b4235a]" role="alert">
               {galat}
             </p>
           )}
@@ -159,11 +159,11 @@ export default function TestimoniEditor({ konten, onChange, onTidakSah }: Props)
             <button
               type="submit"
               disabled={menyimpan}
-              className="chunky cursor-pointer rounded-full bg-violet px-5 py-2 text-xs font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:opacity-60"
+              className="cursor-pointer rounded-full bg-violet px-5 py-2 text-xs font-semibold text-white hover:bg-violet-dark disabled:opacity-60"
             >
               {menyimpan ? "Menyimpan..." : "Simpan"}
             </button>
-            <button type="button" onClick={() => setForm(null)} className="cursor-pointer rounded-full bg-lilac-soft px-4 py-2 text-xs font-bold text-ink hover:bg-lemon">
+            <button type="button" onClick={() => setForm(null)} className="cursor-pointer rounded-full bg-lilac-soft px-4 py-2 text-xs font-semibold text-ink hover:bg-lemon">
               Batal
             </button>
           </div>
@@ -171,7 +171,7 @@ export default function TestimoniEditor({ konten, onChange, onTidakSah }: Props)
       )}
 
       {galat && !form && (
-        <p className="rounded-panel bg-pink px-3 py-2 text-xs font-bold text-[#b4235a]" role="alert">
+        <p className="rounded-panel bg-pink px-3 py-2 text-xs font-semibold text-[#b4235a]" role="alert">
           {galat}
         </p>
       )}
@@ -186,11 +186,11 @@ export default function TestimoniEditor({ konten, onChange, onTidakSah }: Props)
             <li key={t.id} className="rounded-xl bg-white p-4 md:rounded-panel">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-ink">{t.nama}</p>
+                  <p className="truncate text-sm font-semibold text-ink">{t.nama}</p>
                   {t.keterangan && <p className="truncate text-xs text-muted">{t.keterangan}</p>}
                 </div>
                 <span
-                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${t.terbit ? "bg-mint text-ok" : "bg-lilac text-muted"}`}
+                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${t.terbit ? "bg-mint text-ok" : "bg-lilac text-muted"}`}
                 >
                   {t.terbit ? "Tayang" : "Draf"}
                 </span>
@@ -223,11 +223,11 @@ export default function TestimoniEditor({ konten, onChange, onTidakSah }: Props)
                       onClick={async () => {
                         if (await kirim("DELETE", { id: t.id })) setHapusId(null);
                       }}
-                      className="cursor-pointer rounded-full bg-pink px-3 py-1.5 text-xs font-bold text-[#b4235a]"
+                      className="cursor-pointer rounded-full bg-pink px-3 py-1.5 text-xs font-semibold text-[#b4235a]"
                     >
                       Hapus?
                     </button>
-                    <button type="button" onClick={() => setHapusId(null)} className="cursor-pointer rounded-full bg-lilac-soft px-3 py-1.5 text-xs font-bold text-ink">
+                    <button type="button" onClick={() => setHapusId(null)} className="cursor-pointer rounded-full bg-lilac-soft px-3 py-1.5 text-xs font-semibold text-ink">
                       Batal
                     </button>
                   </>
@@ -236,7 +236,7 @@ export default function TestimoniEditor({ konten, onChange, onTidakSah }: Props)
                     <IkonHapus />
                   </TombolIkon>
                 )}
-                {!t.izin && <span className="text-[11px] font-bold text-[#b4235a]">belum ada izin</span>}
+                {!t.izin && <span className="text-[11px] font-semibold text-[#b4235a]">belum ada izin</span>}
               </div>
             </li>
           ))}

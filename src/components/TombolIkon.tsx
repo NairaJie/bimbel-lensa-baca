@@ -7,9 +7,9 @@ import type { ReactNode } from "react";
 type Warna = "biasa" | "bahaya" | "lembut";
 
 const WARNA: Record<Warna, string> = {
-  biasa: "bg-white text-ink hover:bg-lemon",
-  lembut: "bg-lilac-soft text-violet hover:bg-lemon hover:text-ink",
-  bahaya: "bg-white text-[#b4235a] hover:bg-pink",
+  biasa: "border border-garis bg-white text-ink hover:bg-lilac-soft",
+  lembut: "bg-sorot text-violet hover:bg-lemon",
+  bahaya: "border border-garis bg-white text-[#b4235a] hover:bg-pink",
 };
 
 export default function TombolIkon({
@@ -33,7 +33,7 @@ export default function TombolIkon({
   const tip = (
     <span
       role="tooltip"
-      className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink px-2 py-1 text-[11px] font-bold text-white opacity-0 shadow transition-opacity group-hover/ikon:opacity-100 group-focus-visible/ikon:opacity-100"
+      className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg bg-ink px-2 py-1 text-[11px] font-semibold text-white opacity-0 shadow transition-opacity group-hover/ikon:opacity-100 group-focus-visible/ikon:opacity-100"
     >
       {label}
     </span>
@@ -166,5 +166,13 @@ export const IkonLuar = () => (
 export const IkonSilang = () => (
   <svg viewBox="0 0 24 24" className={svg} aria-hidden {...garis}>
     <path d="m6 6 12 12M18 6 6 18" />
+  </svg>
+);
+export const IkonQr = () => (
+  <svg viewBox="0 0 24 24" className={svg} aria-hidden {...garis}>
+    <rect x="4" y="4" width="6" height="6" rx="1" />
+    <rect x="14" y="4" width="6" height="6" rx="1" />
+    <rect x="4" y="14" width="6" height="6" rx="1" />
+    <path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18v2M18 14h2" />
   </svg>
 );

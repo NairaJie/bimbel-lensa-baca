@@ -4,6 +4,7 @@ import { hitungSiswaPerSesi } from "@/lib/siswaStore";
 import { PERAN_ADMIN, PERAN_STAF, wajibStaf } from "@/lib/auth";
 import { addNotifikasi } from "@/lib/notifStore";
 import {
+  gantiNamaPengajar,
   getJadwalConfig,
   hapusPengajar,
   hapusSesi,
@@ -39,7 +40,7 @@ function cekSesi(r: Record<string, unknown>, pengajarAda: string[]): Cek {
   const kelas = teks(r.kelas, 2, 60);
   const usia = teks(r.usia, 2, 30);
   const kapasitas = Number(r.kapasitas);
-  const terisi = Number(r.terisi);
+  const tutup = r.tutup === true;
 
   if (!pengajar || !pengajarAda.includes(pengajar)) return { ok: false, error: "Pengajar tidak valid." };
   if (!mulai || !selesai) return { ok: false, error: "Jam mulai dan selesai harus berformat jam, mis. 08.00." };
@@ -49,10 +50,8 @@ function cekSesi(r: Record<string, unknown>, pengajarAda: string[]): Cek {
   if (!Number.isInteger(kapasitas) || kapasitas < 1 || kapasitas > KAPASITAS_MAKS) {
     return { ok: false, error: `Kapasitas 1–${KAPASITAS_MAKS} murid.` };
   }
-  if (!Number.isInteger(terisi) || terisi < 0 || terisi > kapasitas) {
-    return { ok: false, error: "Jumlah terisi tidak boleh melebihi kapasitas." };
-  }
-  return { ok: true, data: { pengajar, mulai, selesai, kelas, usia, kapasitas, terisi } };
+  // `terisi` tidak lagi diterima dari admin (UC-U04): angka slot dihitung dari Data Siswa. Disimpan 0 untuk dokumen lama.
+  return { ok: true, data: { pengajar, mulai, selesai, kelas, usia, kapasitas, terisi: 0, tutup } };
 }
 
 export async function GET() {
@@ -62,7 +61,7 @@ export async function GET() {
 }
 
 // Satu pintu untuk semua perubahan jadwal:
-// { aksi: "tambah_pengajar" | "hapus_pengajar" | "tambah_sesi" | "ubah_sesi" | "hapus_sesi", ... }
+// { aksi: "tambah_pengajar" | "ganti_nama_pengajar" | "hapus_pengajar" | "tambah_sesi" | "ubah_sesi" | "hapus_sesi", ... }
 export async function POST(request: Request) {
   const cek = await wajibStaf(PERAN_ADMIN);
   if (!cek.ok) return cek.res;
@@ -90,13 +89,24 @@ export async function POST(request: Request) {
         });
         return NextResponse.json({ config });
       }
+      case "ganti_nama_pengajar": {
+        const lama = typeof r.pengajar === "string" ? r.pengajar : "";
+        const baru = typeof r.namaBaru === "string" ? r.namaBaru : "";
+        const config = await gantiNamaPengajar(lama, baru);
+        await addNotifikasi({
+          jenis: "status",
+          judul: `Nama pengajar diganti: ${lama} → ${baru.replace(/\s+/g, " ").trim()}`,
+          pesan: "Sesi, akun guru, dan konsultasi ikut memakai nama baru.",
+        });
+        return NextResponse.json({ config });
+      }
       case "hapus_pengajar": {
         const pengajar = typeof r.pengajar === "string" ? r.pengajar : "";
         const perSesi = await hitungSiswaPerSesi().catch(() => ({}) as Record<string, number>);
         const anak = sekarang.sesi.filter((s) => s.pengajar === pengajar).reduce((n, s) => n + (perSesi[s.id] ?? 0), 0);
         if (anak > 0) {
           return NextResponse.json(
-            { error: `${pengajar} masih punya ${anak} anak di menu Isi Kelas. Pindahkan atau hapus anaknya dulu.` },
+            { error: `${pengajar} masih punya ${anak} anak di Data Siswa. Pindahkan atau hapus anaknya dulu.` },
             { status: 409 },
           );
         }
@@ -133,7 +143,7 @@ export async function POST(request: Request) {
         const anak = (await hitungSiswaPerSesi().catch(() => ({}) as Record<string, number>))[id] ?? 0;
         if (anak > 0) {
           return NextResponse.json(
-            { error: `Sesi ini masih berisi ${anak} anak di menu Isi Kelas. Pindahkan atau hapus anaknya dulu.` },
+            { error: `Sesi ini masih berisi ${anak} anak di Data Siswa. Pindahkan atau hapus anaknya dulu.` },
             { status: 409 },
           );
         }

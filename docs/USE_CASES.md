@@ -234,6 +234,10 @@ flowchart LR
 
 ### UC-M03 Grafik perkembangan — Should
 - Garis/batang "jumlah indikator tercapai per periode". Plus **linimasa kemampuan**: "Mengenal huruf kecil a–z, tercapai sejak Apr–Jun 2027". Mudah dibaca orang tua awam.
+- [KEPUTUSAN 21 Des] Grafik dibuat tiga (pilihan user A+B+C) karena satu grafik garis membingungkan:
+  A. **Capaian per aspek** (bar mendatar per kelompok indikator, rapot terbaru; tanpa kelompok = "Lainnya").
+  B. **Donat status** semua kemampuan di rapot terbaru: Tercapai, Belum tercapai, Belum dinilai, dengan persen di tengah.
+  C. **Garis antarperiode** tetap, tapi baru tampil bila rapot terbit ≥2 periode; sebelumnya muncul kalimat penjelas. Tiga kotak angka di atas garis dihapus.
 
 ### UC-M04 Unduh PDF — Must
 - Orang tua unduh rapot PDF tiap periode dan sertifikat (bila lulus).
@@ -315,7 +319,7 @@ Hanya mencatat status. Uang tetap dibayar di luar sistem (cash, QRIS, atau trans
 - Nominal dan jatuh tempo disalin saat tagihan dibuat; perubahan pengaturan tidak mengubah tagihan lama.
 
 ### UC-B03 Lihat tagihan — Must (orang tua)
-- Beranda menampilkan nominal, jatuh tempo, status (Belum dibayar, Telat, Sedang dicek, Lunas, Dibebaskan), cara bayar, dan riwayat. Hanya anak sendiri.
+- Beranda menampilkan nominal, jatuh tempo, status (Belum dibayar, Telat, Sedang dicek, Lunas), cara bayar, dan riwayat. Hanya anak sendiri.
 
 ### UC-B04 Bayar dan kirim bukti — Must (orang tua)
 - Transfer/QRIS: pilih cara bayar, unggah foto bukti (wajib), status jadi Sedang dicek, lalu ada tombol WA ke Miss Rina. Bukti bisa diganti sebelum dicek.
@@ -327,7 +331,8 @@ Hanya mencatat status. Uang tetap dibayar di luar sistem (cash, QRIS, atau trans
 
 ### UC-B06 Cek dan catat pembayaran — Must (admin saja, guru tidak punya akses)
 - Terima bukti → Lunas; tolak dengan alasan → orang tua bisa kirim ulang. Catat cash/transfer/QRIS langsung jadi Lunas.
-- Ubah nominal per anak atau bebaskan satu bulan (dengan alasan), bisa diberlakukan untuk bulan berikutnya. Lunas bisa dibatalkan dengan alasan.
+- Ubah nominal per anak, bisa diberlakukan untuk bulan berikutnya. Lunas bisa dibatalkan dengan alasan.
+- [KEPUTUSAN 21 Des] Status **Dibebaskan dihapus** (belum pernah dipakai). Anak dengan keringanan cukup diubah nominalnya (minimal Rp 1.000).
 - Semua perubahan tercatat di log. Anak dengan riwayat pembayaran tidak bisa dihapus.
 
 ### UC-B07 Pilih bulan dan catat manual — Must (admin) [KEPUTUSAN 15 Des]
@@ -345,7 +350,7 @@ Hanya mencatat status. Uang tetap dibayar di luar sistem (cash, QRIS, atau trans
 - Bulan yang sudah dibayar di muka tidak ditagih lagi saat tagihan otomatis dibuat.
 
 ### UC-B09 Rekap SPP tahunan — Must (admin) [KEPUTUSAN 15 Des]
-- Tab Tahunan: satu baris per anak, satu kolom per bulan. Centang = sudah bayar, silang = belum bayar, jam = perlu dicek, garis = dibebaskan, kotak kosong = belum dicatat.
+- Tab Tahunan: satu baris per anak, satu kolom per bulan. Centang = sudah bayar, silang = belum bayar, jam = perlu dicek, kotak kosong = belum dicatat.
 - Jangka waktu satu tahun (Januari–Desember) atau rentang bulan pilihan, paling panjang 24 bulan.
 - Di ujung baris ada total yang sudah dibayar dan jumlah bulannya; di bawah ada total per bulan dan total semua. Hanya yang lunas dihitung.
 - Tanda silang dan kotak kosong bisa diklik untuk mencatat pembayaran; tanda lain membuka bulan itu di tab Bulanan.
@@ -365,6 +370,78 @@ Hanya mencatat status. Uang tetap dibayar di luar sistem (cash, QRIS, atau trans
 
 ### UC-H03 Absensi di akun orang tua — Should
 - Orang tua melihat persentase hadir dan riwayat anaknya sendiri.
+
+---
+
+## 9d. Struktur menu admin (UC-U) [KEPUTUSAN 20 Des]
+
+Admin dirapikan karena terlalu banyak menu dan pengaturan tersebar. **Alur dulu, UI belakangan.**
+
+### UC-U01 Menu kerja dan Pengaturan dipisah — Must
+- Prinsip: **menu kerja = aksi harian**, **Pengaturan = aturan yang jarang diubah**. Menu kerja tidak memuat form pengaturan; cukup tautan kecil ⚙ ke bagian Pengaturan yang relevan.
+- Struktur menu Master:
+
+| Grup | Menu | Isi |
+|---|---|---|
+| – | Beranda | Pengganti "Ringkasan" |
+| – | Pendaftaran | Daftar pendaftar; QR Pendaftaran jadi tombol di sini (bukan menu) |
+| Siswa | Data Siswa | Semua anak + tampilan "Per kelas" (menggantikan menu Isi Kelas); akun orang tua ada di detail anak |
+| Siswa | Absensi | Tetap |
+| Siswa | Kelulusan | Tanpa form teks sertifikat |
+| Rapot | Penilaian | Tetap |
+| Rapot | Konsultasi | Tanpa form tanggal pembagian (tautan ⚙ saja) |
+| – | Pembayaran SPP | Tanpa form pengaturan SPP (tautan ⚙ saja) |
+| Website | Halaman, Profil Guru, Berita, Testimoni | Konten yang tampil di website. **Profil guru website tetap terpisah** dari data pengajar |
+| Pengaturan | Lembaga & Biaya | Nominal SPP, biaya pendaftaran, nomor WA |
+| Pengaturan | Pengajar & Jadwal | Satu data pengajar: nama, sesi, hari, kapasitas, akun login (opsional), tanda tangan |
+| Pengaturan | Pembayaran SPP | Jatuh tempo, bulan pertama, rekening, QRIS |
+| Pengaturan | Rapot | Indikator, periode, tanggal pembagian rapot |
+| Pengaturan | Sertifikat | Teks kelulusan |
+| Pengaturan | Akun Staf | Akun Master dan guru saja |
+| Pengaturan | Log Aktivitas | Tetap |
+
+- **Profil Saya** pindah ke menu avatar di pojok (ganti nama, sandi, tanda tangan sendiri), bukan item sidebar.
+- Guru hanya melihat Beranda, Pendaftaran, Siswa, Rapot, dan Profil Saya. Pengaturan, Website, dan SPP disembunyikan dan ditolak server (403).
+- Tiap menu punya URL sendiri (misalnya `/admin/siswa`, `/admin/pengaturan/rapot`) supaya refresh dan tombol Back tidak kembali ke Beranda. [DEFAULT]
+- Tidak memakai kalimat penjelas "Di sini kamu bisa…" di bawah judul halaman. [KEPUTUSAN]
+- [KEPUTUSAN 21 Des] **Isi Beranda** (staf), dari atas ke bawah:
+  1. Empat kartu angka (bisa diklik ke menunya): Siswa aktif + sisa kursi, SPP bulan berjalan (terkumpul dari ditagih, hanya Master),
+     Rapot periode berjalan (terbit dari total), Pendaftaran (menunggu test + daftar tunggu). Kartu angka paling atas atas permintaan user.
+  2. **Perlu tindakan**: daftar tugas yang angkanya lebih dari nol saja — sesi hari ini yang sudah mulai tapi belum selesai diabsen,
+     konsultasi perlu dijawab, bukti SPP perlu dicek (Master), pendaftar menunggu test, sesi yang punya kursi untuk daftar tunggu,
+     tagihan SPP telat (Master), rapot belum terbit bila periode berakhir ≤14 hari, rapot terbit belum dikabari WA, alumni tanpa sertifikat.
+     Bila kosong: "Semua beres".
+  3. **Absensi hari ini** per jam sesi (chip per pengajar: selesai / belum lengkap / belum mulai) dan **Konsultasi 7 hari ke depan** (yang disetujui).
+  - Guru: tanpa SPP; absensi dan konsultasi hanya kelasnya sendiri (disaring di server). Angka rapot dan kelulusan masih tingkat lembaga.
+  - Daftar "Mulai belajar" dan kartu "Total pengajuan" dihapus dari Beranda. "Akun orang tua belum pernah masuk" pindah ke Data Siswa
+    (catatan + saringan "Lihat daftarnya").
+  - [DEFAULT] Hari belajar dianggap Senin–Jumat (sama seperti konsultasi); Sabtu/Minggu Beranda menulis "bukan hari belajar".
+
+### UC-U02 Sistem harus jalan dengan satu akun Master — Must
+- Lembaga bisa saja hanya memakai **satu akun Master** tanpa akun per guru. Semua alur (penilaian, terbit rapot, sertifikat, absensi, konsultasi)
+  wajib bisa dikerjakan penuh dari akun Master. Akun guru tetap didukung tapi opsional.
+- Data pengajar tidak bergantung pada adanya akun login: pengajar boleh ada tanpa akun.
+
+### UC-U03 Pengajar dan akun jadi satu data — Must
+- Pengajar (nama di jadwal) dan akun login guru disatukan di Pengaturan › Pengajar & Jadwal; tidak lagi ditautkan lewat ketik nama yang sama.
+- Pengajar adalah data sendiri (tabel `pengajar`). Sesi, akun guru, dan konsultasi menunjuk lewat id, jadi nama pengajar bisa diganti
+  (ikon pensil di Pengaturan › Pengajar & Jadwal) tanpa memutus akses guru atau riwayat konsultasi. Satu pengajar maksimal satu akun.
+  Pengajar boleh tanpa akun (cocok dengan aturan satu akun Master, UC-U02). [Selesai 20 Des]
+- Profil guru di website (foto, deskripsi) **tetap terpisah** di menu Website. [KEPUTUSAN]
+
+### UC-U04 Slot terisi dihitung otomatis — Must
+- Kapasitas tiap sesi diatur di Pengaturan › Pengajar & Jadwal. Angka **terisi = jumlah anak aktif di sesi itu** dari Data Siswa; tidak diisi manual lagi.
+- Sisa slot di website = kapasitas − anak aktif − pendaftar di daftar tunggu sesi itu. Kursi lepas disimpan dulu untuk daftar tunggu
+  (admin menawarkannya dari Pendaftaran › Daftar tunggu), baru dibuka untuk pendaftar baru bila daftar tunggu kosong. [KEPUTUSAN 20 Des]
+- Pindah, nonaktif, keluar, atau lulus di Data Siswa, serta perubahan status daftar tunggu, langsung mengubah angka slot.
+- Admin bisa menutup pendaftaran satu sesi secara manual (centang "Tutup pendaftaran sesi ini"); website menampilkannya penuh dan
+  pendaftar baru masuk daftar tunggu. [DEFAULT 20 Des]
+- Pendaftar berstatus "Menunggu konfirmasi test" belum mengurangi slot (sama seperti sebelumnya). [TANYA: perlu ikut dihitung?]
+
+### UC-U05 Tanda tangan — Must
+- Rapot dan sertifikat tetap memakai **tanda tangan penerbit** (akun yang menerbitkan), sesuai keputusan 10 Des. [KEPUTUSAN 20 Des]
+  Bila hanya satu akun Master dipakai, semua rapot bertanda tangan Master.
+- Master boleh mengatur tanda tangan semua akun (Pengaturan › Pengajar & Jadwal); tiap akun juga bisa mengatur miliknya di Profil Saya.
 
 ---
 
@@ -389,4 +466,4 @@ Yang masih bisa dikonfirmasi ke Miss Rina tanpa menahan development: teks kelulu
 Semua [DEFAULT] dipakai bila tidak ada keberatan.
 
 [TANYA] Miss Rina untuk SPP (15 Des): tanggal jatuh tempo tiap bulan, nomor rekening dan atas nama, gambar QRIS, bulan pertama yang ditagih.
-[TANYA] Bu Fara: pencatatan pembayaran SPP adalah tambahan di luar scope revisi 10 Des.
+Pencatatan pembayaran SPP (UC-B) **bukan** tambahan di luar scope; tidak perlu dilaporkan terpisah ke Bu Fara. [KEPUTUSAN 21 Des]

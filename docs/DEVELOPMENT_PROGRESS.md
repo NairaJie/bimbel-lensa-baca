@@ -2,7 +2,7 @@
 
 > Log kemajuan pengerjaan kode. Isi setiap selesai sesi kerja (paling baru di atas).
 > Status fitur: ⬜ belum · 🟨 dikerjakan · ✅ selesai · ⏸️ tertahan (menunggu data/keputusan)
-> Terakhir diperbarui: 15 Desember 2026.
+> Terakhir diperbarui: 20 Desember 2026.
 > Catatan: entri log lama di bawah (gaya visual, palet, "semua border dihapus") sudah digantikan. Kondisi terkini ada di entri paling atas, 20 November 2026 (versi final sesi ini).
 
 ## REVISI 10 Desember 2026 — fase baru: rapot digital
@@ -16,6 +16,169 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R2 — Indikator, periode, penilaian | 🟨 kode selesai dan diuji lokal; skema produksi menunggu cadangan |
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
+
+### Log 21 Desember 2026 — Landing page di HP: Berita digeser, Guru lebih kecil, titik penanda geser
+- Komponen baru `GeserSamping.tsx` (`useTitikGeser`, `TitikGeser`): titik di bawah daftar yang bisa digeser menyamping, hanya
+  muncul bila isinya memang lebih lebar dari layar. Dipasang di Kemampuan, Galeri, Testimoni, Berita, dan deret pengajar di papan Slot.
+  Guru sudah punya titik sendiri.
+- Berita di beranda: di HP jadi kartu ringkas yang digeser (lebar 70%, foto 16:10, judul dan ringkasan 2 baris). Halaman `/berita`
+  dan berita lain di halaman detail memakai 2 kolom di HP. Footer kartu menyesuaikan lebar (sempit: tanggal + →).
+- Kartu Guru di HP lebih kecil (lebar 74%, foto persegi, teks lebih kecil) sehingga kartu berikutnya terlihat mengintip.
+- Dicek di 375px dan 1280px (tanpa scroll horizontal halaman; desktop tidak berubah). Lint dan build lolos.
+
+### Log 21 Desember 2026 — Skenario uji RAPOT_SPEC bagian 10 dijalankan ulang
+- Skrip baru `scripts/uji-skenario.mjs` (pengganti harness lama yang tidak tersimpan di repo). Jalan lewat API ke build `next start`
+  dengan Postgres lokal sementara; akun dan anak sintetis dengan sandi acak. Skrip menolak jalan bila database atau server bukan localhost.
+  Cara pakai ada di komentar atas skrip. Konfigurasi (pengajar, indikator, periode, jadwal, konten) disalin dari produksi secara baca saja.
+- Hasil: **77/77 lulus**. Akun 14 (username nama+tanggal lahir, duplikat, kakak-adik, huruf besar, wajib ganti sandi, reset menggugurkan
+  sesi, nonaktif, blokir 11x salah), Akses 11 (guru ke konten/SPP/akun 403, tanpa login 401, IDOR rapot dan tanda tangan 404, draf
+  tidak terlihat, beranda tanpa catatan admin, nomor HP, anak lain), Rapot 19 (422 tanpa tanda tangan, PNG tidak sah ditolak, snapshot,
+  409 simpan bersamaan, ubah indikator tidak mengubah rapot terbit, label Diperbarui, tarik, terbit ulang, periode tumpang tindih,
+  periode ditutup, Tercapai terbawa), Konsultasi 15, SPP 11 (guru 403, IDOR bukti 404, bukan gambar 400, >2 MB 413, terima bersamaan
+  409, tagihan tidak dobel, mulai bulan setelah masuk, aksi `bebas` sudah tidak ada), Kelulusan 4 (nomor sertifikat unik, akses alumni
+  berakhir), Siswa 2.
+- Tidak ada perbaikan kode. Ekspektasi skrip yang disesuaikan dengan keputusan yang ada:
+  - Guru boleh membuka rapot anak kelas lain: rapot tingkat lembaga, hanya absensi dan konsultasi yang dibatasi kelas (USE_CASES baris 415).
+  - Pengajuan konsultasi "menunggu guru" belum mengunci jam. Yang mengunci adalah yang disetujui atau menunggu orang tua. Dua pengajuan di jam
+    sama boleh menunggu; dua persetujuan bersamaan → satu 409, dan yang kalah ditandai bentrok untuk guru.
+  - Orang tua tidak bisa memilih tanggal hari ini, jadi "jam lewat" tertolak sebagai tanggal di luar pilihan (400).
+- Belum tercakup skrip: isi PDF (tanda tangan di PDF dibuat di browser), kirim WA, anak nonaktif tidak ditagih.
+- Jawaban user: pencatatan SPP bukan tambahan di luar scope (USE_CASES bagian 11, [KEPUTUSAN 21 Des]).
+
+### Log 21 Desember 2026 — Grafik perkembangan orang tua dipecah tiga (UC-M03)
+- `ringkasTerbaru()` di `lib/perkembangan.ts`: capaian per kelompok dan jumlah status dari snapshot rapot terbit terakhir; ikut
+  dikirim di data `/ortu` (`terbaru`). Tanpa perubahan skema.
+- Komponen baru `GrafikAspek.tsx` (bar per aspek + donat status). `GrafikProgres` (garis) hanya tampil bila ≥2 periode; kotak angka di atasnya dihapus.
+- Hitungan dicek dengan data asli (rapot Okt–Des 2026: Menulis 2/2, Membaca 6/6, Berhitung 2/2, Persiapan SD 2/2). Lint, tsc, build lolos.
+  Dicek di browser (login orang tua Aisyah) 1280px dan 360px. Grafik garis ≥2 periode belum bisa dilihat dengan data asli (baru 1 periode terbit).
+
+### Log 21 Desember 2026 — Tahap 5e tampilan HP SPP dan Konsultasi, Dibebaskan dihapus
+- SPP dan Konsultasi di HP: baris kartu bertumpuk diganti daftar ringkas bergaris (grid 3 kolom: anak | nominal/jadwal, lalu status | aksi),
+  teks 11–13px, tombol lebih pendek, tahun disembunyikan di tanggal konsultasi. Desktop tetap tabel.
+- Konsultasi: label "Dibuka" yang melayang di atas kartu diganti satu baris info di dalam kartu ("Pengajuan dibuka · sampai …") dengan
+  tombol ikon ubah tanggal pembagian rapot (Master). "dari orang tua/guru" di HP pindah ke samping nama pengajar.
+- **Status SPP Dibebaskan dihapus** (keputusan user): aksi `bebas` di server, pilihan "Bebaskan", tab, tanda di rekap tahunan, dan label di
+  dashboard orang tua. Data produksi dicek dulu: 0 tagihan `bebas`, 0 anak `spp_khusus = 0`. Nilai `bebas` masih diizinkan check constraint
+  lama di `tagihan_spp` (tanpa migrasi); `spp_khusus = 0` lama dianggap ikut SPP biasa.
+- Lint, tsc, build lolos; dicek di browser 360px dan 1280px.
+
+### Log 21 Desember 2026 — Tahap 5d Beranda disusun ulang (UC-U01)
+- Beranda staf jadi komponen sendiri `src/components/BerandaAdmin.tsx`: kartu angka (Siswa, SPP, Rapot, Pendaftaran) paling atas,
+  lalu **Perlu tindakan**, lalu **Absensi hari ini** dan **Konsultasi 7 hari ke depan**. Rincian di USE_CASES UC-U01 [KEPUTUSAN 21 Des].
+- API `/api/admin/ringkasan` ditambah `absensi` (`absensiHariIni` di absensiStore), `konsultasi` (`konsultasiTerjadwal` di
+  konsultasiStore), dan `spp` (`ringkasSppBulanIni` di sppStore, hanya Master; guru null). Cakupan guru dicek di server. Tanpa perubahan skema.
+- Panel lama `RingkasanRapotPanel` dihapus (KartuAngka tetap dipakai dashboard orang tua).
+- Data Siswa: catatan baru "N akun orang tua belum pernah masuk" dengan saringan, menggantikan kartu di Beranda.
+- Tampilan HP dirapatkan: teks kartu dan daftar lebih kecil, judul kartu terpotong rapi, angka SPP ringkas ("Rp 250 rb"), jam absensi di baris sendiri.
+- Dicek di browser (Master) 1280px dan 360px; klik tugas membuka menu yang benar. Belum diuji sebagai guru. Lint, tsc, build lolos.
+- Catatan: `/api/admin/ringkasan` di dev sekitar 3 detik karena ikut memanggil `dataSppStaf`; pantau setelah deploy.
+
+### Log 21 Desember 2026 — Tahap 5c rombak UI admin: rapikan halaman
+- Hanya komponen khusus admin dan orang tua yang diubah (43 file); komponen yang dipakai landing page, /daftar, /cek-status,
+  dan /masuk tidak disentuh (`inputLembut` di `gayaAdmin.ts` tetap).
+- **Gaya dasar**: kelas `chunky` dan `[--edge]` dihapus, `font-bold` jadi `font-semibold`, sudut besar memakai `rounded-card`.
+  Konstanta `gayaAdmin.ts` (tombol kecil, tombol utama, kartu, isian) datar dengan garis tipis. `TombolIkon` bergaris tipis,
+  ditambah `IkonQr`. Override warna `!bg-lilac-soft`/`!bg-lemon` pada tombol kecil dihapus; tombol bahaya jadi teks merah.
+- **Beranda**: kartu angka tanpa titik warna (yang perlu tindakan berlatar ungu muda), daftar bergaris tipis, avatar satu warna,
+  judul bagian kecil huruf kapital.
+- **Pendaftaran**: toolbar bisa turun baris (kotak cari tidak tertutup lagi), Ekspor CSV dan QR jadi tombol ikon, WhatsApp di
+  tiap baris jadi ikon, label sumber abu, panel detail tanpa kotak berwarna.
+- **Absensi, Penilaian, SPP**: tab mode dan saringan memakai gaya segmen; bilah progres ungu; tombol nilai tanpa bayangan 3D.
+- **Dashboard orang tua**: sidebar dan header disamakan dengan admin (5b); badge ungu hanya untuk yang perlu tindakan
+  (rapot baru, konsultasi perlu dijawab, SPP telat).
+- **Sapuan**: baris jadwal sesi putih bergaris (abu bila penuh), kotak warna hijau/kuning dekoratif jadi bergaris tipis,
+  isian putih tanpa garis diberi garis tipis. Pesan galat/berhasil dan label status tetap berwarna (semantik).
+- Dicek di browser (Master): Beranda, Pendaftaran (dengan panel detail), Data Siswa (detail anak), Absensi, Penilaian, SPP,
+  Konsultasi, Pengaturan › Pengajar & Jadwal di 1280px; Pendaftaran di HP 360px tanpa geser ke samping.
+  Dashboard orang tua belum dilihat langsung (perlu login orang tua). Lint, tsc, build lolos.
+
+### Log 21 Desember 2026 — Tahap 5b rombak UI admin: kerangka (sidebar, header, tab)
+- **Sidebar**: putih dengan garis kanan tipis; menu aktif latar ungu sangat muda + teks ungu (tanpa tepi 3D); label grup kecil;
+  logo dan tombol tutup datar; kartu profil bergaris tipis, tombol keluar netral (merah saat hover).
+- **Badge menu**: ungu hanya untuk yang perlu tindakan (pendaftar menunggu, konsultasi menunggu, bukti SPP menunggu); jumlah biasa abu.
+- **Header**: lebih tipis dengan garis bawah, judul 18–24px semibold; tombol notifikasi/muat ulang kotak bergaris tipis, titik notifikasi ungu.
+- **TabPil** jadi segmen: wadah abu, pilihan aktif putih dengan teks ungu (varian `latar="putih"`: aktif ungu muda).
+- Token baru `sorot` (ungu sangat muda) dan `garis` (garis tepi) di `globals.css`, bisa dipakai sebagai kelas `bg-sorot`, `border-garis`.
+- Catatan dev: dev server di lingkungan ini tidak memuat ulang `globals.css` otomatis; setelah mengubah CSS global, restart dev
+  server (hapus `.next/dev/cache`) agar perubahan terlihat. Build produksi tidak terpengaruh.
+- Dicek di browser (Master): Pengaturan › Pengajar & Jadwal di 1280px, Data Siswa dan sidebar terbuka di HP 360px tanpa geser ke samping.
+
+### Log 21 Desember 2026 — Tahap 5a rombak UI admin: tema baru (Geist, palet netral, ungu satu warna utama)
+- Arah desain disetujui user dari 5 referensi (Jira-like, minimalis, ungu sebagai warna utama, tidak banyak warna).
+  Dashboard orang tua (`/ortu`) ikut gaya admin (keputusan user 21 Des). Landing page tidak berubah.
+- Font **Geist** (`next/font/google`, `src/app/fontAdmin.ts`) dengan angka sejajar (tabular), dipasang lewat layout baru
+  `src/app/admin/layout.tsx` dan `src/app/ortu/layout.tsx` yang membungkus halaman dengan kelas `.tema-admin`.
+- `.tema-admin` di `globals.css` memetakan ulang variabel warna lama: lilac/lilac-soft/paper jadi abu netral, lemon jadi ungu
+  sangat muda, mint/pink tinggal untuk status. Sudut lebih kecil (10/14px), bayangan tipis, tombol 3D (`chunky`) dan kartu
+  berlapis (`lapis`) jadi datar bergaris tipis, cincin fokus ungu. Radius dan bayangan di `@theme` kini lewat variabel agar bisa ditimpa.
+- Dicek di browser (Master): Beranda dan Absensi di 1280px, Beranda di HP 360px tanpa geser ke samping. Dashboard orang tua
+  belum dilihat langsung (perlu login orang tua).
+- Berikutnya: 5b kerangka (sidebar, header, tab Pengaturan), lalu 5c rapikan per halaman.
+
+### Log 20 Desember 2026 — Tahap 4 rapikan admin: pengajar sebagai data sendiri (UC-U03, T12)
+- **Skema** (migrasi aman diulang di akhir `supabase/schema.sql`, disetujui user): tabel `pengajar` (nama unik tanpa beda huruf besar-kecil,
+  urutan), `akun.pengajar_id` (unik, `on delete set null`), `konsultasi.pengajar_id` + indeks kunci jam per pengajar_id.
+  Sesi di dokumen jadwal menyimpan `pengajarId`; nama pengajar tetap ditulis di dokumen selama masa peralihan agar versi live lama tetap jalan.
+- **Kode**: jadwal membaca nama dan urutan pengajar dari tabel (`slotStore`); login guru dan Akun Staf membaca nama lewat `pengajar_id`;
+  konsultasi menentukan guru berwenang dan jam terkunci lewat nama terbaru dari `pengajar_id`. API slot punya aksi baru
+  `ganti_nama_pengajar`; UI ikon pensil di Pengaturan › Pengajar & Jadwal. Satu pengajar ditautkan ke dua akun ditolak dengan pesan jelas.
+- **Migrasi produksi** dijalankan 20 Des setelah uji coba dalam transaksi yang di-rollback: 3 pengajar, 15 sesi dapat id,
+  akun guru tertaut ke Miss Julia, 4 konsultasi dapat pengajar_id.
+- **Diuji di browser (Master)**: ganti nama Miss Rina → "Miss Rina Uji" (tab, website, dan 4 konsultasi ikut berubah) lalu dikembalikan;
+  nama dobel ditolak; Akun Staf menampilkan pengajar dari tabel. Tanpa galat konsol. Belum diuji: login sebagai guru.
+- **Catatan deploy**: website live masih versi lama. Setelah deploy, jalankan `npm run db:setup` sekali lagi (lihat SUPABASE_SETUP).
+  Kolom `akun.nama_pengajar` dan indeks lama `konsultasi_slot_idx` (berbasis nama) dihapus nanti setelah stabil.
+
+### Log 20 Desember 2026 — Tahap 3 rapikan admin: slot terisi otomatis (UC-U04, T11)
+- Angka slot di website dihitung server dari anak aktif di Data Siswa dan pendaftar daftar tunggu per sesi
+  (`hitungKursi` di `slotHelper.ts`, `hitungTungguPerSesi` di `slotStore.ts`). Tidak ada perubahan skema.
+- Pengaturan › Pengajar & Jadwal: tombol +/− Terisi dihapus; tiap sesi menampilkan titik kursi (ungu = anak, lila = daftar tunggu),
+  "N anak di kelas", sisa slot di website, dan centang "Tutup pendaftaran sesi ini" (field baru `tutup` di dokumen jadwal).
+  Konfirmasi "tetap buka slot" dihapus karena angka tidak bisa lagi berbeda dari kelas.
+- API `/api/admin/slots` tidak lagi menerima `terisi` (disimpan 0) dan menerima `tutup`.
+- Panel "Kursi yang bisa ditawarkan" di daftar tunggu memakai kursi longgar di kelas (kapasitas − anak aktif).
+- Dicek dengan data asli: angka `/api/slots` cocok dengan rumus di ke-15 sesi (sisa 4 dari 90). Dibanding angka manual lama,
+  3 sesi berubah: Miss Rina Sesi 3 (2 → 1 kosong), Miss Julia Sesi 5 (1 → 0), Miss Niki Sesi 1 (tetap 0, kini karena 1 daftar tunggu).
+- Belum diuji: menyimpan sesi dengan centang tutup (tidak disimpan, data asli).
+- [KEPUTUSAN 20 Des] daftar tunggu ikut mengurangi slot website (dikonfirmasi user). [TANYA] apakah status Menunggu konfirmasi test ikut dihitung: lihat UC-U04.
+
+### Log 20 Desember 2026 — Tahap 2 rapikan admin: Data Siswa satu menu, akun orang tua di detail anak, QR jadi tombol
+- **Isi Kelas digabung ke Data Siswa**: satu menu dengan tab "Semua anak" (`/admin/siswa`) dan "Per kelas" (`/admin/siswa/kelas`); sidebar Siswa jadi
+  Data Siswa, Absensi, Kelulusan.
+- **Akun orang tua dikelola di detail anak**: selain buat akun dan reset sandi (sudah ada), Master kini bisa ubah username dan nonaktifkan/aktifkan
+  akun dari detail anak. Bagian "Akun orang tua" dihapus dari Pengaturan › Akun Staf (isinya tinggal Master dan guru).
+  Atur sandi manual untuk akun orang tua tidak dipindah; cukup reset sandi sementara.
+- **QR Pendaftaran jadi tombol** di toolbar Pendaftaran (Master), halamannya tetap `/admin/pendaftaran/qr` dengan tautan kembali.
+- Sidebar menyorot menu induk untuk halaman turunan (Per kelas → Data Siswa, QR → Pendaftaran).
+- Teks yang menyebut "Isi Kelas" diganti ("kelas" atau "Data Siswa"), termasuk pesan galat API slot.
+- Diuji di browser sebagai Master: tab Data Siswa, form ubah username (dibatalkan, tidak disimpan), tombol QR dan kembali, Akun Staf. Tanpa galat konsol.
+
+### Log 20 Desember 2026 — Tahap 1 rapikan admin: menu baru, URL per menu, satu menu Pengaturan
+- Rute admin jadi `src/app/admin/[[...menu]]/page.tsx`; peta menu dan alamatnya di `src/lib/menuAdmin.ts` (alamat tak dikenal = 404).
+  Pindah menu memakai `history.pushState`, jadi refresh dan tombol Back tetap di menu yang sama; item sidebar berupa tautan (bisa dibuka di tab baru).
+- Sidebar: Beranda · Pendaftaran (Pendaftaran, QR) · Siswa (Data Siswa, Isi Kelas, Absensi, Kelulusan) · Rapot (Penilaian, Konsultasi) ·
+  Pembayaran SPP · Website (Halaman, Profil Guru, Berita, Testimoni) · Pengaturan. Profil Saya lewat kartu nama di bawah sidebar.
+- **Pengaturan** (Master) dengan tab: Lembaga & Biaya (kartu Biaya dari Konten Website), Pengajar & Jadwal (Jadwal & Slot), Pembayaran SPP
+  (form pengaturan SPP, dulu jendela di menu SPP), Rapot (Indikator & Periode), Sertifikat (kalimat kelulusan, dulu jendela di Kelulusan), Akun Staf, Log.
+- Menu kerja tidak lagi memuat form pengaturan: SPP, Kelulusan, dan Konsultasi cukup tautan ⚙ ke bagian Pengaturan.
+- Subjudul penjelas di bawah judul halaman dihapus (keputusan user).
+- Teks petunjuk yang menyebut menu lama (Jadwal & Slot, Indikator & Periode, Akun Pengguna) diganti ke Pengaturan › bagian barunya.
+- Diuji di browser sebagai Master: 7 tab Pengaturan, 13 menu kerja, refresh, tombol Back, dan semua tautan ⚙ berjalan tanpa error. Tampilan guru belum diuji (tidak ada akun guru di sesi uji).
+- Belum: Isi Kelas digabung ke Data Siswa, akun orang tua di detail anak, QR jadi tombol (tahap 2); slot otomatis (tahap 3); pengajar jadi data sendiri (tahap 4).
+
+### Log 20 Desember 2026 — Rencana rapikan alur admin (UC-U)
+- Navbar desktop: tombol "Cek slot" diganti **Masuk** (`/masuk`) dan **Daftar** (`/daftar`); di HP tetap "Cek slot".
+- Audit admin: pengaturan tersebar di menu kerja (nominal SPP di Konten Website, pengaturan SPP di Pembayaran SPP, teks sertifikat di Kelulusan,
+  tanggal pembagian dari Konsultasi), data guru di 3 tempat yang ditautkan lewat ketik nama, Isi Kelas tumpang tindih dengan Data Siswa,
+  angka slot terisi diisi manual.
+- Keputusan user dicatat di `USE_CASES.md` bagian 9d (UC-U01–U05) dan `RAPOT_SPEC.md` T11–T13: satu menu Pengaturan, pengajar + akun jadi satu data
+  (profil website tetap terpisah), slot terisi otomatis, akun orang tua di detail anak, tanda tangan tetap milik penerbit, sistem harus jalan dengan satu akun Master.
+- Urutan kerja: **alur dulu, UI belakangan.**
+  1. Kerangka menu baru + URL per menu; pindahkan form pengaturan yang sudah ada ke Pengaturan (tanpa ubah skema).
+  2. Gabung Isi Kelas ke Data Siswa (tampilan Per kelas), akun orang tua ke detail anak, QR jadi tombol di Pendaftaran, Profil Saya ke menu avatar.
+  3. Slot terisi otomatis (T11).
+  4. Pengajar jadi data sendiri (T12) — perubahan skema, usulan migrasi diajukan dulu.
+  5. Baru revisi UI admin ("admin tenang").
 
 ### Log 15 Desember 2026 — Gabung branch `satria`: absensi dan dashboard orang tua
 - Dari Satria: absensi (`AbsensiEditor`, `absensiStore`, UC-H), dashboard orang tua (`OrtuDashboard`), `SiteHeader` di beranda, isian sandi, dan perbaikan baca jadwal di dalam transaksi.

@@ -33,7 +33,7 @@ export function TombolUnduhRapot({ snapshot, ttdUrl, className }: { snapshot: Sn
       <button type="button" disabled={sibuk} className={className} onClick={() => void unduh()}>
         {sibuk ? "Menyiapkan PDF..." : "Unduh PDF"}
       </button>
-      {galat && <span className="text-xs font-bold text-[#b4235a]">{galat}</span>}
+      {galat && <span className="text-xs font-semibold text-[#b4235a]">{galat}</span>}
     </>
   );
 }
@@ -147,7 +147,7 @@ export function TombolUnduhSertifikat({ dataUrl, ttdUrl, className, label = "Und
       <button type="button" disabled={sibuk} className={className} onClick={() => void unduh()}>
         {sibuk ? "Menyiapkan PDF..." : label}
       </button>
-      {galat && <span className="text-xs font-bold text-[#b4235a]">{galat}</span>}
+      {galat && <span className="text-xs font-semibold text-[#b4235a]">{galat}</span>}
     </>
   );
 }
@@ -182,7 +182,7 @@ export function TombolCetakSesi({ periodeId, sesiId, namaBerkas, className }: { 
       <button type="button" disabled={Boolean(sibuk)} className={className} onClick={() => void unduh()}>
         {sibuk || "Unduh rapot terbit sesi ini (PDF)"}
       </button>
-      {galat && <span className="text-xs font-bold text-[#b4235a]">{galat}</span>}
+      {galat && <span className="text-xs font-semibold text-[#b4235a]">{galat}</span>}
     </>
   );
 }

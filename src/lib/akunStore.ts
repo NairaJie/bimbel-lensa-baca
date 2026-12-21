@@ -35,6 +35,7 @@ export type Akun = {
   statusSiswa: string | null;
   aktif: boolean;
   wajibGantiSandi: boolean;
+  pengajarId: string | null;
   namaPengajar: string | null;
   punyaTandaTangan: boolean;
   loginTerakhir: string | null;
@@ -57,6 +58,7 @@ type Baris = {
   status_siswa: string | null;
   aktif: boolean;
   wajib_ganti_sandi: boolean;
+  pengajar_id: string | null;
   nama_pengajar: string | null;
   punya_ttd: boolean;
   login_terakhir: Date | null;
@@ -64,8 +66,9 @@ type Baris = {
 };
 
 const PILIH = `select a.id, a.peran, a.nama, a.username, a.siswa_id, s.nama_anak, s.nama_ortu, s.no_hp, s.status as status_siswa, a.aktif,
-  a.wajib_ganti_sandi, a.nama_pengajar, a.tanda_tangan is not null as punya_ttd, a.login_terakhir, a.dibuat_pada
-  from akun a left join siswa s on s.id = a.siswa_id`;
+  a.wajib_ganti_sandi, a.pengajar_id, p.nama as nama_pengajar, a.tanda_tangan is not null as punya_ttd, a.login_terakhir,
+  a.dibuat_pada
+  from akun a left join siswa s on s.id = a.siswa_id left join pengajar p on p.id = a.pengajar_id`;
 
 function dariBaris(r: Baris): Akun {
   return {
@@ -80,6 +83,7 @@ function dariBaris(r: Baris): Akun {
     statusSiswa: r.status_siswa,
     aktif: r.aktif,
     wajibGantiSandi: r.wajib_ganti_sandi,
+    pengajarId: r.pengajar_id,
     namaPengajar: r.nama_pengajar,
     punyaTandaTangan: r.punya_ttd,
     loginTerakhir: r.login_terakhir ? new Date(r.login_terakhir).toISOString() : null,
@@ -201,14 +205,22 @@ function periksaNama(mentah: unknown): string {
   return n;
 }
 
-function periksaNamaPengajar(mentah: unknown): string | null {
+// API tetap menerima nama pengajar (dipilih dari daftar di jadwal); yang disimpan id-nya (akun.pengajar_id, T12).
+async function cariPengajarId(mentah: unknown): Promise<string | null> {
   if (mentah === null || mentah === undefined || mentah === "") return null;
   if (typeof mentah !== "string" || mentah.trim().length > 100) throw new AkunError("Nama pengajar tidak valid.");
-  return mentah.trim();
+  const [r] = await sql()<{ id: string }[]>`select id from pengajar where lower(nama) = lower(${mentah.trim()})`;
+  if (!r) throw new AkunError("Pengajar tidak ada di jadwal. Tambahkan dulu di Pengaturan › Pengajar & Jadwal.");
+  return r.id;
 }
 
 function galatUnik(e: unknown): never {
-  if ((e as { code?: string }).code === kodeGalatUnik) throw new AkunError("Username sudah dipakai. Pilih yang lain.", 409);
+  if ((e as { code?: string }).code === kodeGalatUnik) {
+    if ((e as { constraint_name?: string }).constraint_name === "akun_pengajar_idx") {
+      throw new AkunError("Pengajar ini sudah ditautkan ke akun lain.", 409);
+    }
+    throw new AkunError("Username sudah dipakai. Pilih yang lain.", 409);
+  }
   throw e;
 }
 
@@ -219,12 +231,12 @@ export async function buatAkunStaf(
   const nama = periksaNama(input.nama);
   const username = periksaUsername(input.username);
   const peran = input.peran === "admin" ? "admin" : "guru";
-  const namaPengajar = periksaNamaPengajar(input.namaPengajar);
+  const pengajarId = await cariPengajarId(input.namaPengajar);
   const sandiSementara = buatSandiSementara();
   try {
     const [r] = await sql()<{ id: string }[]>`
-      insert into akun (peran, nama, username, password_hash, wajib_ganti_sandi, nama_pengajar)
-      values (${peran}, ${nama}, ${username}, ${buatHash(sandiSementara)}, true, ${namaPengajar})
+      insert into akun (peran, nama, username, password_hash, wajib_ganti_sandi, pengajar_id)
+      values (${peran}, ${nama}, ${username}, ${buatHash(sandiSementara)}, true, ${pengajarId})
       returning id`;
     await catatLog(oleh.akunId, "akun.buat", { objek: "akun", objekId: r.id, detail: { peran, username } });
     return { akun: (await getAkun(r.id))!, sandiSementara };
@@ -289,14 +301,14 @@ export async function ubahAkun(
   const nama = input.nama !== undefined ? periksaNama(input.nama) : akun.nama;
   const username = input.username !== undefined ? periksaUsername(input.username) : akun.username;
   const aktif = typeof input.aktif === "boolean" ? input.aktif : akun.aktif;
-  const namaPengajar =
-    input.namaPengajar !== undefined && akun.peran !== "ortu" ? periksaNamaPengajar(input.namaPengajar) : akun.namaPengajar;
+  const pengajarId =
+    input.namaPengajar !== undefined && akun.peran !== "ortu" ? await cariPengajarId(input.namaPengajar) : akun.pengajarId;
   if (!aktif && akun.id === oleh.akunId) throw new AkunError("Tidak bisa menonaktifkan akun sendiri.");
   try {
     await sql().begin(async (tx) => {
       await tx`select pg_advisory_xact_lock(hashtext('akun:admin'))`;
       await tx`
-        update akun set nama = ${nama}, username = ${username}, aktif = ${aktif}, nama_pengajar = ${namaPengajar},
+        update akun set nama = ${nama}, username = ${username}, aktif = ${aktif}, pengajar_id = ${pengajarId},
           diubah_pada = now()
         where id = ${id}`;
       const [n] = await tx<{ n: number }[]>`select count(*)::int as n from akun where peran = 'admin' and aktif`;
@@ -305,7 +317,10 @@ export async function ubahAkun(
       if (nama !== akun.nama) detail.nama = [akun.nama, nama];
       if (username !== akun.username) detail.username = [akun.username, username];
       if (aktif !== akun.aktif) detail.aktif = [akun.aktif, aktif];
-      if (namaPengajar !== akun.namaPengajar) detail.namaPengajar = [akun.namaPengajar, namaPengajar];
+      if (pengajarId !== akun.pengajarId) {
+        const [p] = pengajarId ? await tx<{ nama: string }[]>`select nama from pengajar where id = ${pengajarId}` : [];
+        detail.namaPengajar = [akun.namaPengajar, p?.nama ?? null];
+      }
       if (Object.keys(detail).length > 0) await catatLog(oleh.akunId, "akun.ubah", { objek: "akun", objekId: id, detail }, tx);
     });
   } catch (e) {

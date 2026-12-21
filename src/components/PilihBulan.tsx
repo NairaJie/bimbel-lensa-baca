@@ -9,7 +9,7 @@ export type TandaBulan = { teks: string; warna: string };
 
 const NAMA = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat("id-ID", { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2026, i, 1))));
 const panah =
-  "flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-xl font-bold leading-none text-violet hover:bg-lemon hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:cursor-default disabled:opacity-30";
+  "flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-xl font-semibold leading-none text-violet hover:bg-lemon hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-violet disabled:cursor-default disabled:opacity-30";
 
 export default function PilihBulan({
   nilai,
@@ -66,7 +66,7 @@ export default function PilihBulan({
             setTahun(Number(nilai.slice(0, 4)));
             setBuka(!buka);
           }}
-          className="flex h-10 min-w-40 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-sm font-bold text-ink hover:bg-lilac-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
+          className="flex h-10 min-w-40 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold text-ink hover:bg-lilac-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-violet"
         >
           <svg viewBox="0 0 20 20" className="h-4 w-4 text-violet" aria-hidden>
             <rect x="2.8" y="4" width="14.4" height="13" rx="2.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -91,7 +91,7 @@ export default function PilihBulan({
           <button type="button" className={panah} aria-label="Tahun sebelumnya" disabled={`${tahun}-01` <= BULAN_PALING_AWAL} onClick={() => setTahun(tahun - 1)}>
             ‹
           </button>
-          <p className="font-display text-lg font-bold text-ink" aria-live="polite">{tahun}</p>
+          <p className="font-display text-lg font-semibold text-ink" aria-live="polite">{tahun}</p>
           <button type="button" className={panah} aria-label="Tahun berikutnya" disabled={`${tahun}-12` >= akhir} onClick={() => setTahun(tahun + 1)}>
             ›
           </button>
@@ -108,18 +108,18 @@ export default function PilihBulan({
                 aria-pressed={aktif}
                 aria-label={`${namaBulan(b)}${t ? `, ${t.teks}` : ""}`}
                 onClick={() => pilih(b)}
-                className={`flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-xl px-1 py-1.5 text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-violet ${
+                className={`flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-xl px-1 py-1.5 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-violet ${
                   aktif ? "bg-violet text-white" : `text-ink hover:bg-lilac ${b === sekarang ? "bg-lilac-soft ring-1 ring-violet" : "bg-lilac-soft"}`
                 }`}
               >
                 {nama}
-                {t && <span className={`mt-0.5 rounded-full px-1.5 text-[11px] font-bold leading-4 ${t.warna}`}>{t.teks}</span>}
+                {t && <span className={`mt-0.5 rounded-full px-1.5 text-[11px] font-semibold leading-4 ${t.warna}`}>{t.teks}</span>}
               </button>
             );
           })}
         </div>
         {nilai !== sekarang && (
-          <button type="button" className="mt-2 w-full cursor-pointer rounded-full py-2 text-sm font-bold text-violet hover:bg-lilac-soft" onClick={() => pilih(sekarang)}>
+          <button type="button" className="mt-2 w-full cursor-pointer rounded-full py-2 text-sm font-semibold text-violet hover:bg-lilac-soft" onClick={() => pilih(sekarang)}>
             Ke bulan ini
           </button>
         )}

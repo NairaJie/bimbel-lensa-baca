@@ -197,7 +197,7 @@ export default function TandaTanganPad({ url, judul = "Tanda tangan digital" }: 
 
   return (
     <div>
-      {judul && <p className="font-display text-lg font-bold text-ink">{judul}</p>}
+      {judul && <p className="font-display text-lg font-semibold text-ink">{judul}</p>}
       <p className="mt-0.5 text-xs text-muted">
         Dipakai di rapot dan sertifikat yang diterbitkan. Tanpa tanda tangan, rapot tidak bisa diterbitkan. Mengganti tanda
         tangan tidak mengubah rapot yang sudah terbit.
@@ -212,7 +212,7 @@ export default function TandaTanganPad({ url, judul = "Tanda tangan digital" }: 
               // eslint-disable-next-line @next/next/no-img-element
               <img src={`${url}?v=${versi}`} alt="Tanda tangan tersimpan" className="max-h-28 max-w-full" />
             ) : (
-              <span className="text-xs font-bold text-muted">Belum ada tanda tangan.</span>
+              <span className="text-xs font-semibold text-muted">Belum ada tanda tangan.</span>
             )}
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -233,7 +233,7 @@ export default function TandaTanganPad({ url, judul = "Tanda tangan digital" }: 
               />
             </label>
             {ada && (
-              <button type="button" onClick={() => void hapus()} className={`${tombolKecil} !bg-pink`} disabled={sibuk}>
+              <button type="button" onClick={() => void hapus()} className={`${tombolKecil} !text-[#b4235a] hover:!bg-pink`} disabled={sibuk}>
                 Hapus
               </button>
             )}

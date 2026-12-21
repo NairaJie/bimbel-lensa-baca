@@ -204,6 +204,8 @@ export type SesiStaf = {
   nama: string;
   username: string;
   wajibGantiSandi: boolean;
+  // Pengajar yang ditautkan ke akun ini (tabel pengajar, T12). Nama selalu nama terbaru dari tabel.
+  pengajarId: string | null;
   namaPengajar: string | null;
 };
 
@@ -223,6 +225,7 @@ type BarisSesi = {
   aktif: boolean;
   versi_sandi: number;
   wajib_ganti_sandi: boolean;
+  pengajar_id: string | null;
   nama_pengajar: string | null;
   siswa_id: string | null;
   akses_ok: boolean | null;
@@ -239,10 +242,11 @@ async function bacaSesi(kelompok: "staf" | "ortu"): Promise<BarisSesi | null> {
   if (!isi || (kelompok === "ortu") !== (isi.p === "ortu")) return null;
   try {
     const [r] = await sql()<BarisSesi[]>`
-      select a.id, a.peran, a.nama, a.username, a.aktif, a.versi_sandi, a.wajib_ganti_sandi, a.nama_pengajar, a.siswa_id,
+      select a.id, a.peran, a.nama, a.username, a.aktif, a.versi_sandi, a.wajib_ganti_sandi, a.pengajar_id,
+        p.nama as nama_pengajar, a.siswa_id,
         case when a.siswa_id is null then null
              else (s.status = 'aktif' or s.akses_sampai >= (now() at time zone 'Asia/Jakarta')::date) end as akses_ok
-      from akun a left join siswa s on s.id = a.siswa_id
+      from akun a left join siswa s on s.id = a.siswa_id left join pengajar p on p.id = a.pengajar_id
       where a.id = ${isi.a}`;
     if (!r || !r.aktif || r.versi_sandi !== isi.v || r.peran !== isi.p) return null;
     if (r.peran === "ortu" && !r.akses_ok) return null;
@@ -261,6 +265,7 @@ export async function ambilSesiStaf(): Promise<SesiStaf | null> {
     nama: r.nama,
     username: r.username,
     wajibGantiSandi: r.wajib_ganti_sandi,
+    pengajarId: r.pengajar_id,
     namaPengajar: r.nama_pengajar,
   };
 }

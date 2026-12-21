@@ -5,11 +5,14 @@ import { useRef, useState } from "react";
 import { usePilMeluncur } from "@/components/usePilMeluncur";
 import { hariBelajarTeks } from "@/content/lembaga";
 import { useSlot } from "@/components/SlotLive";
+import { TitikGeser, useTitikGeser } from "@/components/GeserSamping";
 
 export default function SlotBoard() {
   const { jadwal, ringkasSlot } = useSlot();
   const [dipilihManual, setAktif] = useState<number | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const deretRef = useRef<HTMLDivElement>(null);
+  const titik = useTitikGeser(deretRef, jadwal.length);
   // Tab awal = pengajar pertama yang masih punya slot kosong. Jika admin mengubah daftar pengajar, indeks disesuaikan.
   const aktif = Math.min(dipilihManual ?? ringkasSlot.pengajarAwal, Math.max(0, jadwal.length - 1));
   const pengajarAktif = jadwal[aktif];
@@ -40,7 +43,10 @@ export default function SlotBoard() {
   return (
     <div className="min-w-0 rounded-card bg-white p-3 text-ink shadow-[0_6px_0_0_var(--violet),0_30px_50px_-20px_rgb(0_0_0/0.55)] sm:p-6 md:shadow-[0_8px_0_0_var(--violet),0_30px_50px_-20px_rgb(0_0_0/0.55)]">
       <div
-        ref={wadahRef}
+        ref={(el) => {
+          deretRef.current = el;
+          wadahRef.current = el;
+        }}
         role="tablist"
         aria-label="Pengajar"
         // Mobile: chip pengajar yang bisa digeser menyamping. Tablet/desktop: kolom sama lebar sesuai jumlah pengajar.
@@ -96,6 +102,7 @@ export default function SlotBoard() {
           );
         })}
       </div>
+      <TitikGeser {...titik} jumlah={jadwal.length} label="Geser daftar pengajar" className="-mt-1 mb-1 md:hidden" />
 
       <div role="tabpanel" id="panel-slot" aria-labelledby={pengajarAktif ? `tab-${aktif}` : undefined}>
         {pengajarAktif && (

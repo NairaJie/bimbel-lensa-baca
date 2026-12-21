@@ -1,4 +1,4 @@
-import CarouselDepth from "@/components/CarouselDepth";
+import GeserSamping from "@/components/GeserSamping";
 import type { Testimoni } from "@/lib/konten";
 
 const warnaKartu = ["bg-pink", "bg-mint", "bg-lemon", "bg-lilac"];
@@ -25,7 +25,12 @@ export default function TestimoniSection({ testimoni }: { testimoni: Testimoni[]
           </p>
         </div>
 
-        <CarouselDepth as="ul" className="-mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 pt-2 md:mx-0 md:mt-10 md:flex-wrap md:justify-center md:gap-6 md:overflow-visible md:px-0 md:pb-0 md:pt-0">
+        <GeserSamping
+          as="ul"
+          label="Testimoni"
+          jumlah={tayang.length}
+          className="-mx-4 mt-6 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none] md:mx-0 md:mt-10 md:flex-wrap md:justify-center md:gap-6 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
+        >
           {tayang.map((t, i) => (
             <li
               key={t.id}
@@ -49,7 +54,7 @@ export default function TestimoniSection({ testimoni }: { testimoni: Testimoni[]
               </figcaption>
             </li>
           ))}
-        </CarouselDepth>
+        </GeserSamping>
       </div>
     </section>
   );

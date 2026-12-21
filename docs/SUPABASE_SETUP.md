@@ -61,6 +61,19 @@ npm run db:seed-indikator
 `db:seed-indikator` mengisi 12 indikator dari lembaga (RAPOT_SPEC bagian 4) beserta kelompoknya, hanya bila tabel `indikator`
 masih kosong. Setelah itu indikator diatur Master di menu **Indikator & Periode**, termasuk membuat periode pertama.
 
+### Memperbarui database: pengajar sebagai data sendiri (20 Des 2026)
+
+Menambah tabel `pengajar`, kolom `akun.pengajar_id`, dan `konsultasi.pengajar_id`, lalu mengisinya dari jadwal yang ada
+(nama pengajar di jadwal, `akun.nama_pengajar`, `konsultasi.pengajar`). Sesi di dokumen jadwal mendapat `pengajarId`.
+Kolom lama `akun.nama_pengajar` dibiarkan, tidak dipakai kode lagi. Cadangkan dulu, lalu:
+
+```bash
+npm run db:setup
+```
+
+Jalankan `npm run db:setup` sekali lagi setelah deploy versi baru, supaya konsultasi yang dibuat versi lama di masa peralihan
+ikut mendapat `pengajar_id`. Sudah dijalankan di database produksi 20 Des 2026.
+
 ## 4. (Opsional) Pindahkan data lama dari file JSON
 
 Jika sebelumnya Anda sudah memakai aplikasi ini dan ada folder `data/` berisi `pendaftar.json`, `jadwal.json`,

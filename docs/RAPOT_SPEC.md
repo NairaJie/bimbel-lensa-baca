@@ -22,6 +22,9 @@
 | T8 | Batas akses alumni dicek saat login dan saat membaca data (lazy), tanpa cron | Sederhana, cocok Vercel |
 | T9 | Notifikasi = tombol WA (Web Share API untuk gambar di HP, fallback unduh gambar + `wa.me`). **Tanpa email** | Tanpa biaya API WA; keputusan user 10 Des |
 | T10 | Tanda tangan digital guru disimpan sebagai PNG (bytea) di akun, dibuat dengan kanvas gambar atau unggah | Sertifikat digital, keputusan user 10 Des |
+| T11 | Angka **terisi** slot dihitung dari jumlah siswa `aktif` per sesi, bukan kolom manual. Sisa di website = kapasitas − aktif − daftar tunggu; 0 bila sesi `tutup`. Kapasitas dan "tutup pendaftaran" tetap diatur admin. Rumus di `hitungKursi` (`src/lib/slotHelper.ts`); kolom `terisi` lama di dokumen jadwal hanya cadangan bila hitungan gagal | UC-U04, keputusan user 20 Des. **Selesai 20 Des (tahap 3)** |
+| T12 | Pengajar jadi data sendiri (bukan teks bebas di jadwal); akun guru menunjuk ke pengajar, bukan lewat kecocokan `nama_pengajar`. Pengajar boleh tanpa akun. Profil guru website tetap terpisah | UC-U02/U03, keputusan user 20 Des. **Selesai 20 Des (tahap 4)**: tabel `pengajar`, `akun.pengajar_id` (unik), `konsultasi.pengajar_id`, `pengajarId` di sesi dokumen jadwal; nama selalu dibaca dari tabel. Migrasi di akhir `supabase/schema.sql` |
+| T13 | Admin memakai URL per menu (`/admin/<menu>`, `/admin/pengaturan/<bagian>`); hak akses tetap dicek di server per rute API | UC-U01 |
 
 ---
 
@@ -217,7 +220,7 @@ Seed lewat skrip `npm run db:seed-indikator` (hanya mengisi bila tabel kosong).
 | `/masuk/ganti-sandi` | ortu | Wajib saat `wajib_ganti_sandi` |
 | `/ortu` | ortu | Beranda anak (UC-M01): rapot terbaru, riwayat, grafik, linimasa, sertifikat, banner alumni |
 | `/ortu/rapot/[rapotId]` | ortu | Rapot lengkap + unduh PDF |
-| `/admin` | staf | Login staf (sudah ada), menu per peran. Tambah menu: **Data Siswa**, **Penilaian**, **Kelulusan**, **Profil Saya** (ganti sandi, tanda tangan), **Akun** (admin), **Indikator & Periode** (admin), **Pengaturan Sertifikat** (admin: teks kelulusan), **Log** (admin) |
+| `/admin` | staf | Login staf, menu per peran. **Struktur menu mengikuti UC-U01 (20 Des)**: menu kerja (Beranda, Pendaftaran, Siswa, Rapot, Pembayaran SPP, Website) dan satu menu **Pengaturan** (admin) berisi Lembaga & Biaya, Pengajar & Jadwal, Pembayaran SPP, Rapot (indikator, periode, tanggal pembagian), Sertifikat, Akun Staf, Log. Profil Saya di menu avatar |
 | `/sertifikat/cek/[kode]` | publik | Could: verifikasi sertifikat, nama disamarkan |
 
 Komponen baru (pola `*Editor.tsx`): `SiswaEditor`, `PenilaianEditor` (per siswa), `PenilaianGrid` (per sesi), `IndikatorEditor`, `PeriodeEditor`, `AkunEditor`, `KelulusanEditor`, `RapotView` (dipakai staf dan ortu), `GrafikProgres` (SVG).
@@ -243,7 +246,7 @@ Library: `src/lib/akunStore.ts`, `rapotStore.ts`, `indikatorStore.ts`, `periodeS
 | `GET /api/admin/log` | admin | Log aktivitas |
 | `GET/POST /api/admin/konsultasi`, `PATCH /api/admin/konsultasi/[id]` | staf (guru: anak di jadwalnya) | Daftar, undang; aksi `setuju`, `tolak`, `usul`, `batal`, `selesai` (dengan versi) |
 | `GET/POST /api/ortu/konsultasi`, `PATCH /api/ortu/konsultasi/[id]` | ortu | Data dan pengajuan; aksi `setuju`, `usul`, `batal`. Milik anak lain → 404 |
-| `GET /api/admin/spp?bulan=`, `PATCH /api/admin/spp/[id]`, `GET /api/admin/spp/[id]/bukti` | admin | Tagihan per bulan; aksi `terima`, `tolak`, `lunas`, `batal`, `bebas`, `nominal`, `ingatkan` (dengan versi) |
+| `GET /api/admin/spp?bulan=`, `PATCH /api/admin/spp/[id]`, `GET /api/admin/spp/[id]/bukti` | admin | Tagihan per bulan; aksi `terima`, `tolak`, `lunas`, `batal`, `nominal`, `ingatkan` (`bebas` dihapus 21 Des) (dengan versi) |
 | `GET, PUT /api/admin/absensi` | guru, admin | Baca, simpan, dan rekap (`mode=rekap`) absensi. Guru meminta kelas lain → 403; satu anak tidak sah membatalkan semua |
 | `GET /api/admin/spp/rekap?dari=&sampai=` | admin | Rekap per anak per bulan, maks. 24 bulan. Anak nonaktif hanya muncul bila punya catatan di rentang itu |
 | `POST /api/admin/spp` | admin | Catat pembayaran: `bulan`, `jumlah` (1–12 bulan berurutan), `siswaIds`, `status` lunas/belum, `metode`, `tanggal`, `nominal`. Salah satu sudah dicatat → 409, tidak ada yang tersimpan. Aksi PATCH `hapus` hanya di luar tagihan otomatis |

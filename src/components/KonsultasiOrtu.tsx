@@ -22,8 +22,8 @@ const LABEL: Record<StatusKonsultasi, { label: string; warna: string }> = {
 };
 
 const utama =
-  "chunky inline-flex cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark disabled:opacity-60";
-const kedua = "cursor-pointer rounded-full bg-lilac-soft px-4 py-2.5 text-sm font-bold text-ink hover:bg-lemon disabled:opacity-60";
+  "inline-flex cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-dark disabled:opacity-60";
+const kedua = "cursor-pointer rounded-full bg-lilac-soft px-4 py-2.5 text-sm font-semibold text-ink hover:bg-lemon disabled:opacity-60";
 
 type Form = { jenis: "ajukan" | "usul" | "batal"; teks: string; waktu: Waktu };
 const KOSONG: Waktu = { tanggal: "", jam: "" };
@@ -31,7 +31,7 @@ const KOSONG: Waktu = { tanggal: "", jam: "" };
 function Rincian({ k }: { k: Konsultasi }) {
   return (
     <>
-      <p className="font-bold text-ink">
+      <p className="font-semibold text-ink">
         {tglKonsultasi(k.tanggal)}, {k.jam}–{jamSelesai(k.jam)}
       </p>
       <p className="text-xs text-muted">
@@ -119,12 +119,12 @@ export default function KonsultasiOrtu({
   };
 
   return (
-    <section id="konsultasi" className="lapis scroll-mt-6 rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
-      <h2 className="font-display text-2xl font-bold text-ink">Konsultasi dengan guru</h2>
+    <section id="konsultasi" className="lapis scroll-mt-6 rounded-card bg-white p-6 sm:p-8">
+      <h2 className="font-display text-2xl font-semibold text-ink">Konsultasi dengan guru</h2>
 
       {berjalan ? (
         <div className="mt-3">
-          <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${LABEL[berjalan.status].warna}`}>
+          <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${LABEL[berjalan.status].warna}`}>
             {(berjalan.status === "disetujui" || berjalan.status === "selesai") && <CentangGambar className="h-3.5 w-3.5" tebal={2.6} />}
             {LABEL[berjalan.status].label}
           </span>
@@ -135,7 +135,7 @@ export default function KonsultasiOrtu({
             <p className="mt-2 text-sm text-muted">Pengajuan sudah terkirim. Kabari Miss Rina lewat WhatsApp supaya cepat dijawab ya.</p>
           )}
           {berjalan.status === "menunggu_ortu" && berjalan.lewat && (
-            <p className="mt-2 text-sm font-bold text-[#b4235a]">Jam ini sudah lewat. Silakan minta jam lain ya.</p>
+            <p className="mt-2 text-sm font-semibold text-[#b4235a]">Jam ini sudah lewat. Silakan minta jam lain ya.</p>
           )}
           {berjalan.status === "disetujui" && !berjalan.lewat && (
             <p className="mt-2 text-sm text-muted">Sampai bertemu di Lensa Baca ya. Kalau berhalangan, kabari lewat tombol di bawah.</p>
@@ -161,12 +161,12 @@ export default function KonsultasiOrtu({
       {galat && <p className={`${pesanGalat} mt-3`} role="alert">{galat}</p>}
 
       {form ? (
-        <form onSubmit={simpan} className="mt-4 space-y-3 rounded-2xl bg-paper p-4">
+        <form onSubmit={simpan} className="mt-4 space-y-3 rounded-card bg-paper p-4">
           {form.jenis === "ajukan" && (
             <PilihTopikKonsultasi label="Hal yang ingin dibahas" nilai={form.teks} onUbah={(teks) => setForm({ ...form, teks })} />
           )}
           {form.jenis === "batal" && (
-            <label className="block text-xs font-bold text-ink">
+            <label className="block text-xs font-semibold text-ink">
               Alasan (opsional)
               <textarea
                 className={`${inputIsi} min-h-20`}
@@ -237,11 +237,11 @@ export default function KonsultasiOrtu({
 
       {riwayat.length > 0 && (
         <details className="mt-5">
-          <summary className="cursor-pointer text-sm font-bold text-violet">Riwayat konsultasi ({riwayat.length})</summary>
+          <summary className="cursor-pointer text-sm font-semibold text-violet">Riwayat konsultasi ({riwayat.length})</summary>
           <ul className="mt-2 divide-y divide-lilac/70">
             {riwayat.map((k) => (
               <li key={k.id} className="py-3">
-                <span className={`mb-1.5 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${LABEL[k.status].warna}`}>{LABEL[k.status].label}</span>
+                <span className={`mb-1.5 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${LABEL[k.status].warna}`}>{LABEL[k.status].label}</span>
                 <Rincian k={k} />
               </li>
             ))}

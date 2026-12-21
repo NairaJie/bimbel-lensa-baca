@@ -35,7 +35,7 @@ export default function GuruSlider({ guru, dekorasi }: { guru: Guru[]; dekorasi?
     }
 
     const anak = Array.from(el.children) as HTMLElement[];
-    const satuPerLayar = anak.length > 0 && anak[0].offsetWidth >= el.clientWidth * 0.85;
+    const satuPerLayar = anak.length > 0 && anak[0].offsetWidth >= el.clientWidth * 0.6;
     if (satuPerLayar) {
       const pusatViewport = el.scrollLeft + el.clientWidth / 2;
       let terdekat = 0;
@@ -74,7 +74,7 @@ export default function GuruSlider({ guru, dekorasi }: { guru: Guru[]; dekorasi?
       if (!el || jumlahHalaman <= 1) return;
       const target = Math.max(0, Math.min(jumlahHalaman - 1, idx));
       const anak = el.children[target] as HTMLElement | undefined;
-      const satuPerLayar = anak && anak.offsetWidth >= el.clientWidth * 0.85;
+      const satuPerLayar = anak && anak.offsetWidth >= el.clientWidth * 0.6;
       if (satuPerLayar && anak) {
         const left = Math.max(0, anak.offsetLeft - (el.clientWidth - anak.offsetWidth) / 2);
         el.scrollTo({ left, behavior: "smooth" });
@@ -130,7 +130,7 @@ export default function GuruSlider({ guru, dekorasi }: { guru: Guru[]; dekorasi?
           <ul
             ref={trackRef}
             onScroll={hitungScroll}
-            className={`flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-8 pt-2 scroll-smooth [scrollbar-width:none] sm:gap-6 sm:px-1 [&::-webkit-scrollbar]:hidden ${
+            className={`-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-5 pt-2 sm:mx-0 sm:gap-6 sm:pb-8 scroll-smooth [scrollbar-width:none] sm:px-1 [&::-webkit-scrollbar]:hidden ${
               guru.length <= 3 ? "lg:justify-center" : ""
             }`}
           >
@@ -140,9 +140,9 @@ export default function GuruSlider({ guru, dekorasi }: { guru: Guru[]; dekorasi?
               return (
                 <li
                   key={g.id}
-                  className={`lapis flex w-[86%] shrink-0 snap-center flex-col overflow-hidden rounded-card bg-white p-5 sm:w-[calc(50%-0.75rem)] sm:snap-start sm:p-6 lg:w-[calc(33.333%-1rem)] ${tema.edge}`}
+                  className={`lapis flex w-[74%] shrink-0 snap-center flex-col overflow-hidden rounded-2xl bg-white p-3 sm:w-[calc(50%-0.75rem)] sm:snap-start sm:rounded-card sm:p-6 lg:w-[calc(33.333%-1rem)] ${tema.edge}`}
                 >
-                  <div className="relative aspect-[10/9] overflow-hidden rounded-panel bg-[#f7f7fb]">
+                  <div className="relative aspect-square overflow-hidden rounded-xl bg-[#f7f7fb] sm:aspect-[10/9] sm:rounded-panel">
                     {g.fotoSrc ? (
                       // eslint-disable-next-line @next/next/no-img-element -- foto profil guru dari /api/galeri
                       <img
@@ -153,18 +153,18 @@ export default function GuruSlider({ guru, dekorasi }: { guru: Guru[]; dekorasi?
                       />
                     ) : (
                       <div
-                        className={`flex h-full w-full items-center justify-center font-display text-5xl font-bold ${tema.avatar}`}
+                        className={`flex h-full w-full items-center justify-center font-display text-4xl font-bold sm:text-5xl ${tema.avatar}`}
                       >
                         {inisialNama(g.nama)}
                       </div>
                     )}
                   </div>
 
-                  <div className="mt-4 flex flex-1 flex-col">
-                    <h3 className="font-display text-2xl font-bold leading-snug text-ink">{g.nama}</h3>
-                    {deskripsi && <p className="mt-1.5 text-sm leading-relaxed text-muted">{deskripsi}</p>}
+                  <div className="mt-3 flex flex-1 flex-col sm:mt-4">
+                    <h3 className="font-display text-lg font-bold leading-snug text-ink sm:text-2xl">{g.nama}</h3>
+                    {deskripsi && <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-muted sm:mt-1.5 sm:line-clamp-none sm:text-sm">{deskripsi}</p>}
                     {(g.instagram || g.email) && (
-                      <div className="mt-auto flex items-center gap-2.5 pt-4">
+                      <div className="mt-auto flex items-center gap-2 pt-3 sm:gap-2.5 sm:pt-4">
                         {urlInstagram(g.instagram) && (
                           <a
                             href={urlInstagram(g.instagram)}
@@ -172,9 +172,9 @@ export default function GuruSlider({ guru, dekorasi }: { guru: Guru[]; dekorasi?
                             rel="noopener noreferrer"
                             aria-label={`Instagram @${ekstrakHandleInstagram(g.instagram)}`}
                             title={`Instagram @${ekstrakHandleInstagram(g.instagram)}`}
-                            className="chunky flex h-10 w-10 items-center justify-center rounded-full bg-pink text-[#b4235a] [--edge:#e08db3] hover:bg-lemon hover:text-ink"
+                            className="chunky flex h-8 w-8 items-center justify-center rounded-full sm:h-10 sm:w-10 bg-pink text-[#b4235a] [--edge:#e08db3] hover:bg-lemon hover:text-ink"
                           >
-                            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                            <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                               <rect x="3" y="3" width="18" height="18" rx="5" />
                               <circle cx="12" cy="12" r="4" />
                               <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
@@ -186,9 +186,9 @@ export default function GuruSlider({ guru, dekorasi }: { guru: Guru[]; dekorasi?
                             href={`mailto:${g.email}`}
                             aria-label={`Email ${g.nama}`}
                             title={`Email ${g.email}`}
-                            className="chunky flex h-10 w-10 items-center justify-center rounded-full bg-lilac text-violet [--edge:#bba8f2] hover:bg-lemon hover:text-ink"
+                            className="chunky flex h-8 w-8 items-center justify-center rounded-full sm:h-10 sm:w-10 bg-lilac text-violet [--edge:#bba8f2] hover:bg-lemon hover:text-ink"
                           >
-                            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                            <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                               <rect x="3" y="5" width="18" height="14" rx="3" />
                               <path d="M3 7l9 6 9-6" />
                             </svg>

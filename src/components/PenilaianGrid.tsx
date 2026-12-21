@@ -160,7 +160,7 @@ export default function PenilaianGrid({ periodeId, sesiId, onTidakSah, onTersimp
         </p>
         <div className="flex items-center gap-2">
           {jumlahUbah > 0 && (
-            <button type="button" className={`${tombolKecil} !bg-lilac-soft`} disabled={sibuk} onClick={() => setUbah({})}>
+            <button type="button" className={`${tombolKecil}`} disabled={sibuk} onClick={() => setUbah({})}>
               Batalkan
             </button>
           )}
@@ -194,7 +194,7 @@ export default function PenilaianGrid({ periodeId, sesiId, onTidakSah, onTersimp
                     title={`${k.judul}\nKlik: tandai Tercapai untuk semua anak`}
                     className="flex h-36 w-11 cursor-pointer items-end justify-center rounded-lg px-1 pb-1 hover:bg-lemon"
                   >
-                    <span className="max-h-full overflow-hidden text-ellipsis whitespace-nowrap text-[11px] font-bold text-ink [writing-mode:vertical-rl] rotate-180">
+                    <span className="max-h-full overflow-hidden text-ellipsis whitespace-nowrap text-[11px] font-semibold text-ink [writing-mode:vertical-rl] rotate-180">
                       {i + 1}. {k.judul}
                     </span>
                   </button>
@@ -210,7 +210,7 @@ export default function PenilaianGrid({ periodeId, sesiId, onTidakSah, onTersimp
               return (
                 <tr key={b.siswaId}>
                   <th className="sticky left-0 z-10 bg-white px-2 py-1 text-left font-normal">
-                    <button type="button" className="cursor-pointer text-left text-sm font-bold text-ink hover:text-violet" onClick={async () => {
+                    <button type="button" className="cursor-pointer text-left text-sm font-semibold text-ink hover:text-violet" onClick={async () => {
                         if (
                           jumlahUbah &&
                           !(await konfirmasi({
@@ -240,7 +240,7 @@ export default function PenilaianGrid({ periodeId, sesiId, onTidakSah, onTersimp
                           disabled={!b.bolehUbah || sibuk}
                           onClick={() => klikSel(b.siswaId, k.id, k.judul, b.namaAnak, b.tercapaiLalu)}
                           aria-label={`${b.namaAnak}, ${k.judul}: ${SEL[v].label}`}
-                          className={`h-10 w-11 cursor-pointer rounded-lg text-sm font-bold transition-colors disabled:cursor-default disabled:opacity-45 ${SEL[v].kelas} ${
+                          className={`h-10 w-11 cursor-pointer rounded-lg text-sm font-semibold transition-colors disabled:cursor-default disabled:opacity-45 ${SEL[v].kelas} ${
                             diubah ? "ring-2 ring-violet ring-offset-1" : ""
                           }`}
                         >
@@ -249,7 +249,7 @@ export default function PenilaianGrid({ periodeId, sesiId, onTidakSah, onTersimp
                       </td>
                     );
                   })}
-                  <td className="px-2 text-sm font-bold text-ink">
+                  <td className="px-2 text-sm font-semibold text-ink">
                     {tercapai}
                     <span className="text-muted">/{data.kolom.length}</span>
                   </td>

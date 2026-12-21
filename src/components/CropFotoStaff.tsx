@@ -183,14 +183,14 @@ export default function CropFotoStaff({
 
   return (
     <div className="space-y-2.5 rounded-panel bg-lilac-soft/65 p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-muted">
         <span>
           {judul} (rasio web {labelRasio} · {spec.lebar}×{spec.tinggi} px)
         </span>
         <button
           type="button"
           onClick={() => onChange(buatCropAwal(crop.natW, crop.natH, spec))}
-          className="cursor-pointer rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-violet hover:bg-lemon hover:text-ink"
+          className="cursor-pointer rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-violet hover:bg-lemon hover:text-ink"
         >
           Reset posisi
         </button>
@@ -237,7 +237,7 @@ export default function CropFotoStaff({
       </div>
 
       <div className="flex items-center gap-3 px-1">
-        <label htmlFor={sliderId} className="shrink-0 text-[11px] font-bold text-ink">
+        <label htmlFor={sliderId} className="shrink-0 text-[11px] font-semibold text-ink">
           Zoom ({crop.zoom.toFixed(2)}×)
         </label>
         <input

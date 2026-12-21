@@ -205,53 +205,13 @@ export default function GrafikProgres({ titik }: { titik: TitikGrafik[] }) {
   const idxAktif = Math.min(Math.max(0, pilih), titik.length - 1);
   const t = titik[idxAktif];
   const persenAktif = t.total > 0 ? Math.round((t.tercapai / t.total) * 100) : 0;
-  const awal = titik[0];
-  const akhir = titik[titik.length - 1];
-  const naikTotal = akhir.tercapai - awal.tercapai;
-  const deltaSebelumnya = idxAktif > 0 ? t.tercapai - titik[idxAktif - 1].tercapai : null;
 
   const batasDesktop = titik.length <= 3 ? 22 : titik.length <= 5 ? 16 : 10;
   const batasMobile = titik.length <= 2 ? 18 : titik.length <= 4 ? 10 : 7;
 
   return (
     <figure className="flex flex-col gap-3.5 sm:gap-4">
-      <div className="order-2 grid grid-cols-2 gap-2 sm:order-1 sm:grid-cols-3 sm:gap-2.5">
-        <div className="rounded-2xl bg-lilac-soft/75 px-3 py-2.5 sm:px-4 sm:py-3">
-          <p className="truncate text-[10px] font-bold uppercase tracking-wide text-muted sm:text-[11px]">{t.periode}</p>
-          <p className="mt-0.5 font-display text-base font-bold text-violet sm:mt-1 sm:text-lg">
-            {t.tercapai} / {t.total} <span className="text-xs font-bold text-ink sm:text-sm">({persenAktif}%)</span>
-          </p>
-        </div>
-
-        <div className="rounded-2xl bg-mint/45 px-3 py-2.5 sm:px-4 sm:py-3">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-ok sm:text-[11px]">
-            {titik.length >= 2 ? "Perkembangan" : "Ketuntasan"}
-          </p>
-          <p className="mt-0.5 font-display text-base font-bold text-ok sm:mt-1 sm:text-lg">
-            {titik.length >= 2
-              ? `${naikTotal >= 0 ? "+" : ""}${naikTotal} kemampuan`
-              : `${persenAktif}% tercapai`}
-          </p>
-          {titik.length >= 2 && (
-            <p className="hidden text-[11px] text-ok/85 sm:block">
-              Dari {awal.tercapai} ke {akhir.tercapai} kemampuan
-            </p>
-          )}
-        </div>
-
-        <div className="col-span-2 rounded-2xl bg-lemon/35 px-3 py-2.5 sm:col-span-1 sm:px-4 sm:py-3">
-          <p className="truncate text-[10px] font-bold uppercase tracking-wide text-ink/75 sm:text-[11px]">
-            {deltaSebelumnya !== null ? `Vs ${titik[idxAktif - 1].periode}` : "Catatan Awal"}
-          </p>
-          <p className="mt-0.5 font-display text-base font-bold text-ink sm:mt-1 sm:text-lg">
-            {deltaSebelumnya !== null
-              ? `${deltaSebelumnya >= 0 ? "+" : ""}${deltaSebelumnya} kemampuan`
-              : `${titik.length} periode terbit`}
-          </p>
-        </div>
-      </div>
-
-      <div className="order-1 rounded-2xl border-2 border-violet/25 bg-gradient-to-b from-lilac-soft/45 to-white p-2.5 sm:order-2 sm:border sm:border-lilac/80 sm:bg-lilac-soft/20 sm:p-4">
+      <div className="order-1 rounded-card bg-lilac-soft/30 p-2 sm:p-3">
         <div className="sm:hidden">
           <PlotSvg
             titik={titik}
@@ -300,7 +260,7 @@ export default function GrafikProgres({ titik }: { titik: TitikGrafik[] }) {
         </div>
       </div>
 
-      <div className="order-3 grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4">
+      <div className="order-2 grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4">
         {titik.map((p, i) => {
           const aktif = i === idxAktif;
           const pct = p.total > 0 ? Math.round((p.tercapai / p.total) * 100) : 0;
@@ -309,15 +269,15 @@ export default function GrafikProgres({ titik }: { titik: TitikGrafik[] }) {
               key={p.periode}
               type="button"
               onClick={() => setPilih(i)}
-              className={`cursor-pointer rounded-2xl border px-3 py-2 text-left transition-colors sm:px-3.5 sm:py-2.5 ${
+              className={`cursor-pointer rounded-card border px-3 py-2 text-left transition-colors sm:px-3.5 sm:py-2.5 ${
                 aktif
                   ? "border-violet bg-lilac-soft/75"
                   : "border-lilac bg-white hover:border-violet/45 hover:bg-lilac-soft/30"
               }`}
             >
               <div className="flex items-center justify-between gap-1.5">
-                <span className="truncate text-[11px] font-bold text-ink sm:text-xs">{p.periode}</span>
-                <span className="shrink-0 rounded-full bg-lilac px-1.5 py-0.5 text-[10px] font-bold text-violet sm:px-2 sm:text-[11px]">
+                <span className="truncate text-[11px] font-semibold text-ink sm:text-xs">{p.periode}</span>
+                <span className="shrink-0 rounded-full bg-lilac px-1.5 py-0.5 text-[10px] font-semibold text-violet sm:px-2 sm:text-[11px]">
                   {pct}%
                 </span>
               </div>

@@ -11,7 +11,7 @@ export default function PilihTopikKonsultasi({ label, nilai, onUbah }: { label: 
   const [lainnya, setLainnya] = useState(false);
   return (
     <div className="space-y-2">
-      <label className="block text-xs font-bold text-ink">
+      <label className="block text-xs font-semibold text-ink">
         {label}
         <select
           className={inputIsi}
