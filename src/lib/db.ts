@@ -14,13 +14,17 @@ export class DbBelumDikonfigurasi extends Error {
 type Sql = ReturnType<typeof postgres>;
 const g = globalThis as typeof globalThis & { __lbSql?: Sql };
 
+function dbUrl(): string | undefined {
+  return process.env.DATABASE_URL || process.env.POSTGRES_URL;
+}
+
 export function dbTersedia(): boolean {
-  return Boolean(process.env.DATABASE_URL);
+  return Boolean(dbUrl());
 }
 
 export function sql(): Sql {
   if (!g.__lbSql) {
-    const url = process.env.DATABASE_URL;
+    const url = dbUrl();
     if (!url) throw new DbBelumDikonfigurasi();
     g.__lbSql = postgres(url, {
       max: Number(process.env.DATABASE_POOL_MAX ?? 3),
