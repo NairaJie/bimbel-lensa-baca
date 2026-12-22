@@ -17,6 +17,16 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 22 Desember 2026 — Landing page: maskot di tiap bagian, ungu dikurangi
+- Sempat dicoba rombak total (latar polos, lembar menebalkan huruf, tangga belajar). User memilih kembali ke desain awal, jadi rombakan itu tidak
+  dipakai. Kodenya disimpan di `git stash` lokal, tidak ikut ter-push.
+- Versi hijau/pink/kuning sebagai pengganti ungu juga dicoba, lalu dibatalkan user karena penempatan warnanya terasa aneh. **Ungu tetap warna
+  utama**, porsinya saja yang dikurangi: latar halaman dan navbar putih, latar bagian ungu sangat muda (latar pink #ffeef9 dicoba, dibatalkan user), pita berjalan kuning, panel rapot digital
+  ungu muda. Judul hero, papan slot (latar gelap), biaya, bonus, dan cara mendaftar tetap seperti desain awal.
+- Lingkaran kaca pembesar di kartu berita diganti wajah maskot (user tidak suka ikon itu).
+- Maskot dipasang di tujuh bagian selain hero: kemampuan (`papan`), alur belajar (`lompat`), manfaat (`baca`), rapot digital (`catat`),
+  cara mendaftar (`jalan`), tanya jawab (`gemas`), ajakan penutup (`sorak`). Yang di manfaat dan ajakan penutup hanya tampil di layar lebar.
+
 ### Log 22 Desember 2026 — Desain sertifikat dirombak (UC-L02, UC-L03)
 - Mengikuti referensi user: latar ungu muda, awan putih bergaris kuning, judul huruf warna-warni, medali, balok ABC, pelangi, maskot besar di kiri.
   Hiasan digambar sendiri di `src/lib/hiasSertifikat.ts` (warna logo). Halaman ringkasan memakai bingkai senada. Isi sertifikat tidak berubah.

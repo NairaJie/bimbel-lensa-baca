@@ -7,6 +7,9 @@ export const MASKOT = {
   catat: { src: "/maskot/catat.webp", lebar: 560, tinggi: 720 }, // 15
   sapa: { src: "/maskot/sapa.webp", lebar: 568, tinggi: 720 }, // 23
   baca: { src: "/maskot/baca.webp", lebar: 580, tinggi: 720 }, // 14
+  lompat: { src: "/maskot/lompat.webp", lebar: 531, tinggi: 720 }, // 10
+  jalan: { src: "/maskot/jalan.webp", lebar: 533, tinggi: 720 }, // 20
+  papan: { src: "/maskot/papan.webp", lebar: 768, tinggi: 720 }, // 13
 } as const;
 
 export type NamaMaskot = keyof typeof MASKOT;

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #fbf8ff;
+  --paper: #ffffff;
   --lilac: #ece6fd;
   --ink: #2b2350;
   --muted: #4a4470;
@@ -11,7 +11,7 @@
   --mint: #cdf3e5;
   --lemon: #ffe66d;
   --ok: #0c7a52;
-  --lilac-soft: #f0ebfe;
+  --lilac-soft: #f6f3fe;
   --sorot: #f0ebfe;
   --garis: #e7e0fb;
   --r-panel: 20px;

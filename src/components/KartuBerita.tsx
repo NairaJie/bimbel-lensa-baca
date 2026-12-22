@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { LogoTulisan } from "@/components/BrandMark";
+import { MASKOT } from "@/lib/maskot";
 import { type Berita, formatTanggalBerita, type KategoriBerita } from "@/lib/konten";
 
 export function warnaKategoriBerita(k: KategoriBerita): string {
@@ -44,10 +45,18 @@ export default function KartuBerita({ berita }: { berita: Berita }) {
         </span>
 
         <span
-          className="absolute -bottom-4 left-4 flex h-8 w-8 items-center justify-center rounded-full bg-violet shadow-sm ring-[3px] ring-white md:-bottom-5 md:left-5 md:h-11 md:w-11 md:ring-4"
+          className="absolute -bottom-4 left-4 flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-lemon shadow-sm ring-[3px] ring-white md:-bottom-5 md:left-5 md:h-11 md:w-11 md:ring-4"
           aria-hidden
         >
-          <Image src="/logo/ikon.png" alt="" width={128} height={128} unoptimized className="h-full w-full" />
+          {/* Wajah maskot: gambar dibesarkan lalu digeser supaya hanya kepalanya yang masuk lingkaran */}
+          <Image
+            src={MASKOT.gemas.src}
+            alt=""
+            width={MASKOT.gemas.lebar}
+            height={MASKOT.gemas.tinggi}
+            sizes="64px"
+            className="absolute -left-[17%] -top-[9%] h-auto w-[134%] max-w-none"
+          />
         </span>
       </div>
 

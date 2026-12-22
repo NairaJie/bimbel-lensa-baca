@@ -11,6 +11,7 @@ import PastelBackdrop from "@/components/PastelBackdrop";
 import BottomNav from "@/components/BottomNav";
 import SiteHeader from "@/components/SiteHeader";
 import SlotBoard from "@/components/SlotBoard";
+import { MASKOT, type NamaMaskot } from "@/lib/maskot";
 import { formatRupiah, teksSpp, urutBeritaTerbaru } from "@/lib/konten";
 import { getKonten } from "@/lib/kontenCache";
 import { DiperbaruiText, HeroSlotCard, JamSesiText, SisaSlotTile, SlotProvider } from "@/components/SlotLive";
@@ -84,14 +85,14 @@ function Pita({ bonus }: { bonus: string[] }) {
       {itemPita.map((t) => (
         <li key={t} className="flex items-center whitespace-nowrap font-display text-xl font-bold">
           <span className="px-6">{t}</span>
-          <Bintang className="h-5 w-5 text-lemon" />
+          <Bintang className="h-5 w-5 text-violet" />
         </li>
       ))}
     </ul>
   );
   return (
     <div className="pita-wadah relative z-10 overflow-hidden py-6">
-      <div className="-rotate-1 scale-x-[1.03] bg-violet py-3.5 text-white shadow-[0_6px_0_0_#3b2594]">
+      <div className="-rotate-1 scale-x-[1.03] bg-lemon py-3.5 text-ink shadow-[0_6px_0_0_#cfa91c]">
         <div className="pita-jalan flex w-max">
           {baris(false)}
           {baris(true)}
@@ -99,6 +100,12 @@ function Pita({ bonus }: { bonus: string[] }) {
       </div>
     </div>
   );
+}
+
+// Maskot gajah sebagai bagian dari tata letak: berdiri di tepi kartu atau di depan bentuk warna.
+function Maskot({ nama, className }: { nama: NamaMaskot; className: string }) {
+  const m = MASKOT[nama];
+  return <Image src={m.src} alt="" width={m.lebar} height={m.tinggi} className={`pointer-events-none w-auto ${className}`} />;
 }
 
 type JenisDekor = "buku" | "pensil" | "penghapus" | "tas";
@@ -309,7 +316,10 @@ export default async function Home() {
             <Bintang className="melayang absolute right-[14%] bottom-16 h-8 w-8 text-lemon [--r:10deg]" />
           </div>
           <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
-            <h2 className={judul}>Tiga kemampuan dasar</h2>
+            <div className="flex items-end justify-between gap-4">
+              <h2 className={`${judul} max-md:self-center`}>Tiga kemampuan dasar</h2>
+              <Maskot nama="papan" className="relative z-10 -mb-5 h-28 shrink-0 md:-mb-16 md:mr-10 md:h-52" />
+            </div>
             {/* Mobile: kartu bisa digeser menyamping. Desktop: tiga kolom. */}
             <GeserSamping
               label="Kemampuan"
@@ -411,7 +421,10 @@ export default async function Home() {
             <svg viewBox="0 0 40 40" className="melayang absolute left-[6%] top-20 hidden h-7 w-7 text-violet [--r:8deg] md:block"><path d="M20 4v32M4 20h32" stroke="currentColor" strokeWidth="7" strokeLinecap="round" /></svg>
           </div>
           <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
-            <h2 className={judul}>Begini anak belajar di sini</h2>
+            <div className="flex items-end justify-between gap-4">
+              <h2 className={`${judul} max-md:self-center`}>Begini anak belajar di sini</h2>
+              <Maskot nama="lompat" className="relative z-10 -mb-5 h-28 shrink-0 md:-mb-14 md:mr-8 md:h-48" />
+            </div>
             <ol className="mt-4 grid gap-2 sm:grid-cols-2 md:mt-12 md:gap-6 lg:grid-cols-4">
               {alurBelajar.map((l, i) => (
                 <li key={l.judul} className="lapis flex items-start gap-3 rounded-2xl bg-white p-3 [--edge:#bba8f2] md:block md:rounded-card md:p-6">
@@ -493,6 +506,7 @@ export default async function Home() {
                 <Balok huruf="A" warna="bg-mint text-ink" className="h-20 w-20 rotate-3 text-5xl" />
                 <Balok huruf="C" warna="bg-lemon text-ink" className="h-16 w-16 -rotate-3 text-4xl" />
                 <Balok huruf="A" warna="bg-violet text-white" className="h-20 w-20 rotate-6 text-5xl" />
+                <Maskot nama="baca" className="-mb-2 ml-3 h-56" />
               </div>
             </div>
             <ul className="space-y-2 md:space-y-3.5">
@@ -516,22 +530,24 @@ export default async function Home() {
 
         {/* Rapot digital untuk orang tua (fitur sistem, bukan data lembaga) */}
         <section id="rapot-digital" className="scroll-mt-24 px-3 pb-6 sm:px-6 md:pb-16">
-          <div className="lapis mx-auto grid max-w-6xl gap-5 rounded-card bg-violet p-6 text-white [--edge:#3b2594] md:grid-cols-[1.2fr_1fr] md:items-center md:p-12">
+          <div className="lapis mx-auto grid max-w-6xl gap-5 rounded-card bg-lilac p-6 [--edge:#bba8f2] md:grid-cols-[1.2fr_1fr] md:items-center md:p-12">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-lemon">Untuk orang tua siswa</p>
+              <p className="text-sm font-bold text-violet">Untuk orang tua siswa</p>
               <h2 className="mt-1 font-display text-2xl font-bold leading-tight sm:text-4xl">Pantau perkembangan anak lewat rapot digital</h2>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85 md:text-base">
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted md:text-base">
                 Setiap periode belajar, guru menilai kemampuan calistung anak. Ayah dan Bunda bisa membuka rapotnya dari HP, melihat
                 grafik perkembangan, membaca catatan guru, dan mengunduh rapot atau sertifikat kelulusan dalam bentuk PDF.
               </p>
               <Link
                 href="/masuk"
-                className="chunky mt-5 inline-flex min-h-11 items-center rounded-full bg-lemon px-5 py-2.5 text-sm font-bold text-ink [--edge:#c9a800] hover:bg-white"
+                className="chunky mt-5 inline-flex min-h-11 items-center rounded-full bg-violet px-5 py-2.5 text-sm font-bold text-white [--edge:#3b2594] hover:bg-violet-dark"
               >
                 Masuk akun orang tua
               </Link>
-              <p className="mt-2 text-xs text-white/70">Akun dibuat oleh admin dan dikirim lewat WhatsApp saat anak mulai belajar.</p>
+              <p className="mt-2 text-xs text-muted">Akun dibuat oleh admin dan dikirim lewat WhatsApp saat anak mulai belajar.</p>
             </div>
+            <div>
+              <Maskot nama="catat" className="relative z-10 mx-auto -mb-3 h-40 md:h-60" />
             <ul className="grid grid-cols-2 gap-2 text-sm font-bold text-ink sm:gap-3">
               {["Rapot tiap periode", "Grafik perkembangan", "Catatan guru", "Unduh PDF & sertifikat"].map((t, i) => (
                 <li key={t} className={`flex items-center justify-center rounded-2xl px-3 py-4 text-center ${["bg-mint", "bg-lemon", "bg-pink", "bg-white"][i]}`}>
@@ -539,6 +555,7 @@ export default async function Home() {
                 </li>
               ))}
             </ul>
+            </div>
           </div>
         </section>
 
@@ -608,8 +625,9 @@ export default async function Home() {
         />
 
         {/* Pendaftaran */}
-        <section id="daftar" className="scroll-mt-24 px-3 py-6 sm:px-6 md:py-16">
-          <div className="on-violet lapis mx-auto max-w-6xl rounded-2xl bg-violet px-5 py-7 text-white [--edge:#3b2594] sm:px-10 md:rounded-card md:py-14">
+        <section id="daftar" className="scroll-mt-24 px-3 pb-6 pt-32 sm:px-6 md:pb-16 md:pt-40">
+          <div className="on-violet lapis relative mx-auto max-w-6xl rounded-2xl bg-violet px-5 py-7 text-white [--edge:#3b2594] sm:px-10 md:rounded-card md:py-14">
+            <Maskot nama="jalan" className="absolute bottom-full right-6 -mb-1.5 h-32 md:right-14 md:h-48" />
             <h2 className="font-display text-2xl font-bold sm:text-4xl">
               Cara <span className="gelombang">mendaftar</span>
             </h2>
@@ -687,7 +705,8 @@ export default async function Home() {
 
         {/* FAQ */}
         <section id="tanya" className="scroll-mt-24">
-          <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
+          <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
+            <Maskot nama="gemas" className="mx-auto mb-2 h-28 lg:absolute lg:left-6 lg:top-28 lg:mb-0 lg:h-52" />
             <h2 className={`${judul} text-center`}>Pertanyaan orang tua</h2>
             <div className="mt-4 md:mt-10">
               <FaqTabs kelompok={tanyaKelompokDengan(teksBiaya)} />
@@ -736,7 +755,7 @@ export default async function Home() {
               <Bintang className="melayang absolute right-[22%] top-6 hidden h-8 w-8 text-violet md:block [--r:12deg]" />
               <Dekor jenis="buku" className="left-[22%] top-7 -rotate-6" />
               <Dekor jenis="pensil" className="bottom-6 right-[24%] rotate-[28deg]" />
-              <Balok huruf="B" warna="bg-white text-violet" className="absolute left-[6%] top-1/2 hidden h-16 w-16 -translate-y-1/2 -rotate-12 text-4xl lg:flex" />
+              <Maskot nama="sorak" className="absolute -bottom-6 left-[5%] h-60 max-lg:hidden" />
               <Balok huruf="7" warna="bg-violet text-white" className="absolute right-[6%] top-1/2 hidden h-16 w-16 -translate-y-1/2 rotate-12 text-4xl lg:flex" />
             </div>
 

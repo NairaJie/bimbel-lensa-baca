@@ -62,7 +62,7 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-3 z-30 px-3 sm:px-6">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-lilac py-2 pl-5 pr-2 shadow-card">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-white py-2 pl-5 pr-2 shadow-card">
         <Link
           href="/"
           className="goyang flex shrink-0 items-center"
@@ -148,7 +148,7 @@ export default function SiteHeader() {
           <div className="hidden items-center gap-2 lg:flex">
             <Link
               href="/masuk"
-              className="chunky inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-paper px-5 py-2 text-sm font-bold text-violet [--edge:#c9bdf2] hover:bg-lemon hover:text-ink"
+              className="chunky inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-lilac px-5 py-2 text-sm font-bold text-violet [--edge:#c9bdf2] hover:bg-lemon hover:text-ink"
             >
               Masuk
             </Link>
@@ -158,7 +158,7 @@ export default function SiteHeader() {
           </div>
           <details ref={menuRef} className="group relative lg:hidden">
             <summary
-              className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full bg-paper"
+              className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full bg-lilac"
               aria-label="Buka menu"
             >
               <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
