@@ -29,6 +29,8 @@ export type IsiPoster = {
   teksSpp: string;
   fasilitas: string[]; // dari menu Konten admin
   bonus: string[]; // dari menu Konten admin
+  logo: HTMLImageElement;
+  maskot: { sapa: HTMLImageElement; baca: HTMLImageElement };
   foto: HTMLImageElement[]; // kosong = tanpa foto; 3 foto = kolase
 };
 
@@ -55,6 +57,12 @@ function pecahBaris(c: Ctx, teks: string, lebar: number): string[] {
   }
   if (kini) baris.push(kini);
   return baris;
+}
+
+// Maskot setinggi `h` dengan tengah di xTengah dan kaki di yBawah.
+function maskot(c: Ctx, img: HTMLImageElement, xTengah: number, yBawah: number, h: number) {
+  const w = (h * img.naturalWidth) / img.naturalHeight;
+  c.drawImage(img, xTengah - w / 2, yBawah - h, w, h);
 }
 
 type GayaTeks = {
@@ -84,32 +92,6 @@ function tulis(c: Ctx, teks: string, x: number, y: number, g: GayaTeks): number 
   const tinggiBaris = ukuran * 1.22;
   baris.forEach((b, i) => c.fillText(b, x, y + tinggiBaris * (i + 0.5), g.lebar));
   return tinggiBaris * baris.length;
-}
-
-// Sama dengan komponen <Logo> di BrandMark.tsx (kanvas 64 x 64)
-function logo(c: Ctx, x: number, y: number, ukuran: number) {
-  c.save();
-  c.translate(x, y);
-  c.scale(ukuran / 64, ukuran / 64);
-  kotak(c, 0, 0, 64, 64, 16, WARNA.violet);
-  c.strokeStyle = WARNA.lemon;
-  c.lineWidth = 7.5;
-  c.lineCap = "round";
-  c.beginPath();
-  c.moveTo(40, 40);
-  c.lineTo(52, 52);
-  c.stroke();
-  c.fillStyle = WARNA.violetTua;
-  c.strokeStyle = WARNA.putih;
-  c.lineWidth = 5;
-  c.beginPath();
-  c.arc(28, 28, 16, 0, Math.PI * 2);
-  c.fill();
-  c.stroke();
-  c.fillStyle = WARNA.pink;
-  c.fill(new Path2D("M17 23Q22.5 21 26.8 24V36.5Q22.5 33.8 17 35.6Z"));
-  c.fill(new Path2D("M39 23Q33.5 21 29.2 24V36.5Q33.5 33.8 39 35.6Z"));
-  c.restore();
 }
 
 function bintang(c: Ctx, x: number, y: number, r: number, warna: string, putar = 0) {
@@ -184,15 +166,15 @@ function latarKepala(c: Ctx, tinggi: number) {
 // Nama lembaga ringkas di kiri, label kuota di kanan, judul besar, dan pita calistung.
 function kepala(c: Ctx, f: FontPoster, d: IsiPoster, tinggiLatar: number) {
   latarKepala(c, tinggiLatar);
-  kotak(c, AMAN - 7, AMAN - 7, 110, 110, 32, WARNA.putih);
-  logo(c, AMAN, AMAN, 96);
-  tulis(c, lembaga.namaLengkap, AMAN + 120, AMAN + 20, {
+  const lebarLogo = 210;
+  c.drawImage(d.logo, AMAN - 10, AMAN - 18, lebarLogo, (lebarLogo * d.logo.naturalHeight) / d.logo.naturalWidth);
+  tulis(c, lembaga.namaLengkap, AMAN + 224, AMAN + 20, {
     ukuran: 50,
     tebal: 700,
     keluarga: f.judul,
     warna: WARNA.putih,
     rata: "left",
-    lebar: 900,
+    lebar: 800,
   });
   kotak(c, LEBAR_POSTER - AMAN - 430, AMAN + 8, 430, 82, 41, ORANYE);
   tulis(c, biaya.kuota.toUpperCase(), LEBAR_POSTER - AMAN - 215, AMAN + 22, {
@@ -326,12 +308,13 @@ function posterLengkap(c: Ctx, f: FontPoster, d: IsiPoster) {
     bingkaiFoto(c, d.foto[0], TENGAH - 420, 666, 840, 356, 0);
   } else {
     kotak(c, AMAN, 690, ISI_LEBAR, 320, 48, WARNA.lemon);
-    tulis(c, manfaat.tagline, TENGAH, 745, {
+    maskot(c, d.maskot.baca, AMAN + 190, 996, 372);
+    tulis(c, manfaat.tagline, TENGAH + 160, 745, {
       ukuran: 86,
       tebal: 800,
       keluarga: f.judul,
       warna: WARNA.violetTua,
-      lebar: 1200,
+      lebar: 1000,
       maksBaris: 2,
     });
   }
@@ -444,7 +427,7 @@ function panelKontak(c: Ctx, f: FontPoster, d: IsiPoster, y: number) {
   qr(c, d.qr, AMAN, y + 26, sisi);
 
   const x = AMAN + sisi + 44;
-  const rata = { rata: "left" as const, lebar: LEBAR_POSTER - AMAN - x };
+  const rata = { rata: "left" as const, lebar: LEBAR_POSTER - AMAN - x - 330 };
   tulis(c, "SCAN UNTUK DAFTAR ONLINE", x, y + 26, {
     ukuran: 50,
     tebal: 800,
@@ -464,6 +447,7 @@ function panelKontak(c: Ctx, f: FontPoster, d: IsiPoster, y: number) {
   const [jalan, ...wilayah] = kontak.alamat.split(", Kelurahan ");
   tulis(c, jalan, x, y + 204, gaya);
   tulis(c, wilayah.join(", ").replace(", Kepulauan Riau", ""), x, y + 248, gaya);
+  maskot(c, d.maskot.sapa, LEBAR_POSTER - AMAN - 130, TINGGI_POSTER + 44, 392); // berdiri dari tepi bawah kertas
 }
 
 function kartuRingkas(c: Ctx, f: FontPoster, d: IsiPoster) {
@@ -480,6 +464,7 @@ function kartuRingkas(c: Ctx, f: FontPoster, d: IsiPoster) {
   kotak(c, 374, 1020, 1000, 1000, 64, WARNA.violet);
   kotak(c, 402, 1048, 944, 944, 44, WARNA.putih);
   qr(c, d.qr, 424, 1070, 900);
+  maskot(c, d.maskot.sapa, 1548, 2030, 400);
   tulis(c, "Scan untuk daftar", TENGAH, 2060, {
     ukuran: 70,
     tebal: 800,

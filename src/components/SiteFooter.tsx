@@ -1,6 +1,6 @@
 import { linkWaLembaga } from "@/lib/pesanWa";
 import Link from "next/link";
-import { Logo, navItems, SosialIkonBar } from "@/components/BrandMark";
+import { LogoTulisan, navItems, SosialIkonBar } from "@/components/BrandMark";
 import { kontak, lembaga, program } from "@/content/lembaga";
 
 async function Tahun() {
@@ -13,9 +13,8 @@ export default function SiteFooter() {
     <footer className="on-violet bg-ink text-white/80">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 sm:py-16 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr] lg:gap-12">
         <div>
-          <Link href="/" className="flex items-center gap-2 text-white" aria-label={`${lembaga.nama}, ke beranda`}>
-            <Logo className="h-9 w-9" />
-            <span className="font-display text-2xl font-bold leading-none">{lembaga.nama}</span>
+          <Link href="/" className="inline-flex" aria-label={`${lembaga.nama}, ke beranda`}>
+            <LogoTulisan className="h-16" />
           </Link>
           <p className="mt-5 max-w-xs leading-relaxed">{lembaga.deskripsi}</p>
         </div>

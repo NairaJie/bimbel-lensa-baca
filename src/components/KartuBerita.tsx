@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Logo } from "@/components/BrandMark";
+import Image from "next/image";
+import { LogoTulisan } from "@/components/BrandMark";
 import { type Berita, formatTanggalBerita, type KategoriBerita } from "@/lib/konten";
 
 export function warnaKategoriBerita(k: KategoriBerita): string {
@@ -31,7 +32,7 @@ export default function KartuBerita({ berita }: { berita: Berita }) {
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-lilac/45">
-              <Logo className="h-10 w-10 opacity-85 md:h-14 md:w-14" />
+              <LogoTulisan className="h-14 md:h-20" />
             </div>
           )}
         </div>
@@ -46,7 +47,7 @@ export default function KartuBerita({ berita }: { berita: Berita }) {
           className="absolute -bottom-4 left-4 flex h-8 w-8 items-center justify-center rounded-full bg-violet shadow-sm ring-[3px] ring-white md:-bottom-5 md:left-5 md:h-11 md:w-11 md:ring-4"
           aria-hidden
         >
-          <Logo className="h-5 w-5 md:h-7 md:w-7" />
+          <Image src="/logo/ikon.png" alt="" width={128} height={128} unoptimized className="h-full w-full" />
         </span>
       </div>
 

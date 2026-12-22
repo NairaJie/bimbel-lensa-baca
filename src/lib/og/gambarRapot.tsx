@@ -1,10 +1,13 @@
 import { ImageResponse } from "next/og";
-import { LogoIcon } from "@/components/LogoIcon";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { LOGO_TULISAN } from "@/lib/logo";
 
 // Gambar pratinjau tautan untuk halaman rapot digital (/masuk, /ortu/*). Umum, TANPA data anak (UC-N01).
 export const ukuranOg = { width: 1200, height: 630 };
 
-export function gambarRapotDigital() {
+export async function gambarRapotDigital() {
+  const logo = `data:image/png;base64,${await readFile(join(process.cwd(), "public/logo/lensa-baca.png"), "base64")}`;
   return new ImageResponse(
     (
       <div
@@ -20,9 +23,8 @@ export function gambarRapotDigital() {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", background: "#ffffff", borderRadius: 80, padding: 18 }}>
-          <LogoIcon ukuran={260} />
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- next/og hanya mendukung <img> */}
+        <img src={logo} alt="" width={400} height={Math.round((400 * LOGO_TULISAN.tinggi) / LOGO_TULISAN.lebar)} />
         <div style={{ display: "flex", flexDirection: "column", maxWidth: 640 }}>
           <div style={{ fontSize: 34, color: "#ffe66d", fontWeight: 700 }}>Bimbel Lensa Baca</div>
           <div style={{ fontSize: 82, fontWeight: 800, lineHeight: 1.05, marginTop: 10 }}>Rapot Digital</div>

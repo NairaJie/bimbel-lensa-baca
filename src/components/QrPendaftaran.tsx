@@ -5,6 +5,8 @@ import TabPil from "@/components/TabPil";
 import { tombolSekunder, tombolUtama } from "@/components/BrandMark";
 import { galeri } from "@/content/lembaga";
 import { formatRupiah, type Konten, teksSpp } from "@/lib/konten";
+import { LOGO_TULISAN } from "@/lib/logo";
+import { MASKOT } from "@/lib/maskot";
 import { gambarPoster, pdfA5 } from "@/lib/posterQr";
 import { buatMatriksQr } from "@/lib/qr";
 
@@ -79,6 +81,7 @@ export default function QrPendaftaran({ konten }: { konten: Konten }) {
         ),
       );
       const foto = pakaiFoto ? await Promise.all(galeri.slice(0, 3).map((g) => muatGambar(g.src))) : [];
+      const [logo, sapa, baca] = await Promise.all([LOGO_TULISAN.src, MASKOT.sapa.src, MASKOT.baca.src].map(muatGambar));
       const kanvas = document.createElement("canvas");
       gambarPoster(kanvas, font, {
         mode: modeCetak,
@@ -90,6 +93,8 @@ export default function QrPendaftaran({ konten }: { konten: Konten }) {
         teksSpp: teksSpp(biaya),
         fasilitas,
         bonus,
+        logo,
+        maskot: { sapa, baca },
         foto,
       });
       const png = await new Promise<Blob | null>((r) => kanvas.toBlob(r, "image/png"));

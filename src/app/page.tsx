@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Logo, SosialIkonBar } from "@/components/BrandMark";
+import { LogoTulisan, SosialIkonBar } from "@/components/BrandMark";
 import Link from "next/link";
 import FaqTabs from "@/components/FaqTabs";
 import GuruSlider from "@/components/GuruSlider";
@@ -799,9 +799,8 @@ export default async function Home() {
       <footer className="on-violet bg-ink pb-20 text-white/80 md:pb-0">
         <div className="mx-auto grid max-w-6xl gap-5 px-4 py-6 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1.3fr] md:gap-12 md:py-16">
           <div>
-            <a href="#" className="flex items-center gap-2 text-white" aria-label={`${lembaga.nama}, ke atas`}>
-              <Logo className="h-9 w-9" />
-              <span className="font-display text-2xl font-bold leading-none">{lembaga.nama}</span>
+            <a href="#" className="inline-flex" aria-label={`${lembaga.nama}, ke atas`}>
+              <LogoTulisan className="h-16" />
             </a>
             <p className="mt-5 max-w-xs leading-relaxed">{lembaga.deskripsi}</p>
           </div>

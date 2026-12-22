@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ModalAdmin from "@/components/ModalAdmin";
+import { ContohSertifikat, ModalSertifikat } from "@/components/PratinjauSertifikat";
 import { TombolUnduhSertifikat } from "@/components/TombolRapot";
 import TabPil from "@/components/TabPil";
+import TombolIkon, { IkonMata } from "@/components/TombolIkon";
 import { inputIsi, kartu, pesanGalat, pesanOk, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
 import { keNomorWa } from "@/lib/formatPendaftar";
 import { linkWa, pesanPengingatAlumni } from "@/lib/pesanWa";
@@ -50,6 +52,7 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
   const [cari, setCari] = useState("");
   const [lulusId, setLulusId] = useState<string | null>(null);
   const [terbitId, setTerbitId] = useState<string | null>(null);
+  const [lihat, setLihat] = useState<{ id: string; nama: string } | null>(null);
 
   const jadwal = useMemo(() => bangunJadwal(config).jadwal, [config]);
   const labelSesi = useCallback(
@@ -216,12 +219,17 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
                         {b.sertifikat ? (
                           <>
                             <span className="text-[11px] font-semibold text-ok">Sertifikat {b.sertifikat.nomor}</span>
-                            <TombolUnduhSertifikat
-                              dataUrl={`/api/admin/sertifikat/${b.siswaId}`}
-                              ttdUrl={`/api/admin/sertifikat/${b.siswaId}/ttd`}
-                              className={`${tombolKecil}`}
-                              label="Unduh PDF"
-                            />
+                            <span className="flex items-center gap-1.5">
+                              <TombolIkon label="Lihat sertifikat" onClick={() => setLihat({ id: b.siswaId, nama: b.namaAnak })}>
+                                <IkonMata />
+                              </TombolIkon>
+                              <TombolUnduhSertifikat
+                                dataUrl={`/api/admin/sertifikat/${b.siswaId}`}
+                                ttdUrl={`/api/admin/sertifikat/${b.siswaId}/ttd`}
+                                className={`${tombolKecil}`}
+                                label="Unduh PDF"
+                              />
+                            </span>
                           </>
                         ) : (
                           b.status === "lulus" && (
@@ -240,10 +248,12 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
         )}
       </div>
 
+      {lihat && <ModalSertifikat siswaId={lihat.id} nama={lihat.nama} onTutup={() => setLihat(null)} onTidakSah={onTidakSah} />}
       {pilihLulus && (
         <FormLulus
           anak={pilihLulus}
           mode="luluskan"
+          teks={teks}
           onTutup={() => setLulusId(null)}
           onTidakSah={onTidakSah}
           onBukaProfil={onBukaProfil}
@@ -256,6 +266,7 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
         <FormLulus
           anak={pilihTerbit}
           mode="terbitkan"
+          teks={teks}
           onTutup={() => setTerbitId(null)}
           onTidakSah={onTidakSah}
           onBukaProfil={onBukaProfil}
@@ -269,6 +280,7 @@ export default function KelulusanEditor({ config, admin, onTidakSah: onTidakSahP
 function FormLulus({
   anak,
   mode,
+  teks,
   onTutup,
   onTidakSah,
   onBukaProfil,
@@ -276,6 +288,7 @@ function FormLulus({
 }: {
   anak: BarisKelulusan;
   mode: "luluskan" | "terbitkan";
+  teks: string;
   onTutup: () => void;
   onTidakSah: () => void;
   onBukaProfil: () => void;
@@ -287,6 +300,7 @@ function FormLulus({
   const [sibuk, setSibuk] = useState(false);
   const [galat, setGalat] = useState("");
   const [tanpaTtd, setTanpaTtd] = useState(false);
+  const [pratinjau, setPratinjau] = useState(false);
   const belum = anak.rapotTerakhir?.belumTercapai ?? 0;
 
   async function kirim() {
@@ -363,6 +377,22 @@ function FormLulus({
             />
             <span className="mt-0.5 block text-right font-medium">{catatan.length}/1000</span>
           </label>
+        )}
+        {(mode === "terbitkan" || terbitkan) && (
+          <div className="space-y-2">
+            <button
+              type="button"
+              aria-expanded={pratinjau}
+              className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-violet underline"
+              onClick={() => setPratinjau((v) => !v)}
+            >
+              <IkonMata />
+              {pratinjau ? "Tutup pratinjau" : "Lihat pratinjau sertifikat"}
+            </button>
+            {pratinjau && (
+              <ContohSertifikat nama={anak.namaAnak} teks={teks} tanggalLulus={mode === "luluskan" ? tanggal : (anak.tanggalSelesai ?? tanggal)} />
+            )}
+          </div>
         )}
         {galat && (
           <p className={pesanGalat}>

@@ -1,11 +1,15 @@
 // Gambar dan PDF untuk rapot, kartu WhatsApp, dan sertifikat (hanya di browser, tanpa pustaka tambahan).
 // Semua digambar di <canvas> lalu dibungkus PDF lewat pdfGambar.ts. Tanda tangan memakai salinan saat terbit.
 import { kontak, lembaga } from "@/content/lembaga";
+import { judulWarna, latarRingkasan, latarSertifikat, medali } from "@/lib/hiasSertifikat";
+import { LOGO_TULISAN } from "@/lib/logo";
+import { MASKOT, type NamaMaskot } from "@/lib/maskot";
 import { KERTAS, pdfDariJpeg, type HalamanJpeg } from "@/lib/pdfGambar";
 import type { ItemLinimasa } from "@/lib/perkembangan";
 import { buatMatriksQr } from "@/lib/qr";
 
-export type Font = { judul: string; isi: string };
+// Bahan gambar bersama: nama font, logo, dan maskot yang sudah dimuat.
+export type Font = { judul: string; isi: string; logo: HTMLImageElement | null; maskot: Partial<Record<NamaMaskot, HTMLImageElement | null>> };
 type Ctx = CanvasRenderingContext2D;
 type StatusNilai = "tercapai" | "belum_tercapai" | "belum_dinilai";
 
@@ -44,25 +48,29 @@ const TEKS: Record<StatusNilai, string> = { tercapai: W.ok, belum_tercapai: W.ti
 // Bantuan umum
 // ------------------------------------------------------------------------------------------------------------------
 
+const MASKOT_DIPAKAI: NamaMaskot[] = ["wisuda", "rayakan", "sorak", "gemas", "catat"];
+
 export async function siapkanFont(): Promise<Font> {
   const gaya = getComputedStyle(document.documentElement);
   const f = {
     judul: gaya.getPropertyValue("--font-heading").trim() || "sans-serif",
     isi: gaya.getPropertyValue("--font-body").trim() || "sans-serif",
   };
-  await Promise.all(
-    [`700 30px ${f.judul}`, `800 30px ${f.judul}`, `400 20px ${f.isi}`, `500 20px ${f.isi}`, `700 20px ${f.isi}`].map((x) =>
+  const [gambarLogo, gambarMaskot] = await Promise.all([
+    muatGambar(LOGO_TULISAN.src, "default"),
+    Promise.all(MASKOT_DIPAKAI.map(async (n) => [n, await muatGambar(MASKOT[n].src, "default")] as const)),
+    ...[`700 30px ${f.judul}`, `800 30px ${f.judul}`, `400 20px ${f.isi}`, `500 20px ${f.isi}`, `700 20px ${f.isi}`].map((x) =>
       document.fonts.load(x),
     ),
-  );
-  return f;
+  ]);
+  return { ...f, logo: gambarLogo, maskot: Object.fromEntries(gambarMaskot) };
 }
 
 // Memuat gambar (mis. tanda tangan dari endpoint yang dilindungi sesi). null bila tidak ada.
-export async function muatGambar(url: string | null): Promise<HTMLImageElement | null> {
+export async function muatGambar(url: string | null, cache: RequestCache = "no-store"): Promise<HTMLImageElement | null> {
   if (!url) return null;
   try {
-    const res = await fetch(url, { cache: "no-store" });
+    const res = await fetch(url, { cache });
     if (!res.ok) return null;
     const blobUrl = URL.createObjectURL(await res.blob());
     const img = new Image();
@@ -118,30 +126,19 @@ function kotak(c: Ctx, x: number, y: number, w: number, h: number, r: number, wa
   c.fill();
 }
 
-// Logo Lensa Baca (sama dengan BrandMark.Logo), digambar di kotak ukuran `s`.
-function logo(c: Ctx, x: number, y: number, s: number) {
-  c.save();
-  c.translate(x, y);
-  c.scale(s / 64, s / 64);
-  kotak(c, 0, 0, 64, 64, 16, W.violet);
-  c.strokeStyle = W.lemon;
-  c.lineWidth = 7.5;
-  c.lineCap = "round";
-  c.beginPath();
-  c.moveTo(40, 40);
-  c.lineTo(52, 52);
-  c.stroke();
-  c.fillStyle = W.violetTua;
-  c.strokeStyle = "#ffffff";
-  c.lineWidth = 5;
-  c.beginPath();
-  c.arc(28, 28, 16, 0, Math.PI * 2);
-  c.fill();
-  c.stroke();
-  c.fillStyle = W.pink;
-  c.fill(new Path2D("M17 23Q22.5 21 26.8 24V36.5Q22.5 33.8 17 35.6Z"));
-  c.fill(new Path2D("M39 23Q33.5 21 29.2 24V36.5Q33.5 33.8 39 35.6Z"));
-  c.restore();
+// Logo resmi "lensa baca" selebar `w`. Mengembalikan tingginya. Tetap jalan tanpa logo bila gambarnya gagal dimuat.
+function logo(c: Ctx, f: Font, x: number, y: number, w: number): number {
+  const h = (w * LOGO_TULISAN.tinggi) / LOGO_TULISAN.lebar;
+  if (f.logo) c.drawImage(f.logo, x, y, w, h);
+  return h;
+}
+
+// Maskot setinggi `h`, tengahnya di xTengah, kakinya di yBawah. Dilewati bila gambarnya gagal dimuat.
+function maskot(c: Ctx, f: Font, nama: NamaMaskot, xTengah: number, yBawah: number, h: number) {
+  const img = f.maskot[nama];
+  if (!img) return;
+  const w = (h * img.width) / img.height;
+  c.drawImage(img, xTengah - w / 2, yBawah - h, w, h);
 }
 
 function kanvasBaru(lebar: number, tinggi: number): [HTMLCanvasElement, Ctx] {
@@ -226,14 +223,15 @@ function halamanRapot(s: SnapshotRapot, ttd: HTMLImageElement | null, f: Font): 
 
   // Halaman pertama: kop + identitas
   halamanBaru(false);
-  logo(c!, tepi, y, 96);
+  const kiriKop = tepi + 190;
+  logo(c!, f, tepi, y + 2, 166);
   c.fillStyle = W.violet;
   c.font = `800 38px ${f.judul}`;
-  c.fillText(lembaga.namaLengkap, tepi + 120, y + 6);
+  c.fillText(lembaga.namaLengkap, kiriKop, y + 6);
   c.fillStyle = W.redup;
   c.font = `400 19px ${f.isi}`;
-  bungkus(c!, kontak.alamat, lebarIsi - 120).forEach((b, i) => c.fillText(b, tepi + 120, y + 56 + i * 24));
-  c.fillText(`WhatsApp ${kontak.telepon} · Instagram ${kontak.instagram.handle}`, tepi + 120, y + 56 + bungkus(c!, kontak.alamat, lebarIsi - 120).length * 24);
+  bungkus(c!, kontak.alamat, lebarIsi - 190).forEach((b, i) => c.fillText(b, kiriKop, y + 56 + i * 24));
+  c.fillText(`WhatsApp ${kontak.telepon} · Instagram ${kontak.instagram.handle}`, kiriKop, y + 56 + bungkus(c!, kontak.alamat, lebarIsi - 190).length * 24);
   y += 118;
   c.fillStyle = W.violet;
   c.fillRect(tepi, y, lebarIsi, 4);
@@ -249,6 +247,7 @@ function halamanRapot(s: SnapshotRapot, ttd: HTMLImageElement | null, f: Font): 
   c.textAlign = "left";
   y += 96;
 
+  maskot(c!, f, "gemas", tepi + lebarIsi - 135, y + 64, 158); // mengintip dari balik kotak identitas
   kotak(c!, tepi, y, lebarIsi, 118, 16, W.lilacMuda);
   c.fillStyle = W.redup;
   c.font = `500 19px ${f.isi}`;
@@ -314,8 +313,11 @@ function halamanRapot(s: SnapshotRapot, ttd: HTMLImageElement | null, f: Font): 
   const lebarTtd = 360;
   const lebarCatatan = lebarIsi - lebarTtd - 24;
   c.font = `400 21px ${f.isi}`;
-  const barisCatatan = bungkus(c, s.catatan_guru || "–", lebarCatatan - 48);
-  const tinggiCatatan = 60 + barisCatatan.length * 30;
+  // Maskot berdiri di samping catatan hanya bila catatannya pendek, supaya tidak menambah halaman.
+  const barisSempit = bungkus(c, s.catatan_guru || "–", lebarCatatan - 48 - 170);
+  const adaMaskot = Boolean(f.maskot.catat) && barisSempit.length <= 6;
+  const barisCatatan = adaMaskot ? barisSempit : bungkus(c, s.catatan_guru || "–", lebarCatatan - 48);
+  const tinggiCatatan = adaMaskot ? 240 : 60 + barisCatatan.length * 30;
   const tinggiBlok = Math.max(tinggiCatatan, 240);
   if (y + tinggiBlok > batasBawah) halamanBaru(true);
   kotak(c, tepi, y, lebarCatatan, tinggiCatatan, 16, W.lilacMuda);
@@ -325,6 +327,7 @@ function halamanRapot(s: SnapshotRapot, ttd: HTMLImageElement | null, f: Font): 
   c.fillStyle = W.tinta;
   c.font = `400 21px ${f.isi}`;
   barisCatatan.forEach((b, i) => c.fillText(b, tepi + 24, y + 50 + i * 30));
+  if (adaMaskot) maskot(c, f, "catat", tepi + lebarCatatan - 100, y + 226, 206);
   const tempat = kota();
   tandaTangan(c, f, ttd, s.guru, tepi + lebarIsi - lebarTtd / 2, y, "Guru,", `${tempat ? `${tempat}, ` : ""}${tglPanjang(s.diterbitkan_pada)}`);
 
@@ -369,13 +372,10 @@ export function kartuWa(
   c.fillRect(0, 0, 1080, 1350);
   kotak(c, 60, 60, 960, 1230, 48, "#ffffff");
 
-  logo(c, 110, 110, 90);
+  logo(c, f, 110, 104, 200);
   c.fillStyle = W.violet;
   c.font = `800 46px ${f.judul}`;
-  c.fillText("Lensa Baca", 220, 118);
-  c.fillStyle = W.redup;
-  c.font = `500 24px ${f.isi}`;
-  c.fillText("Rapot Digital", 220, 170);
+  c.fillText("Rapot Digital", 336, 136);
 
   c.fillStyle = W.tinta;
   c.font = `800 52px ${f.judul}`;
@@ -388,7 +388,7 @@ export function kartuWa(
   y += 80;
 
   // Lingkaran progres
-  const cx = 540;
+  const cx = 350;
   const cy = y + 170;
   const r = 150;
   c.lineWidth = 34;
@@ -409,10 +409,11 @@ export function kartuWa(
   c.font = `800 92px ${f.judul}`;
   c.fillText(`${d.tercapai}`, cx, cy - 66);
   c.fillStyle = W.redup;
-  c.font = `600 28px ${f.isi}`;
+  c.font = `600 24px ${f.isi}`;
   c.fillText(`dari ${d.total} kemampuan`, cx, cy + 34);
   c.fillText("tercapai", cx, cy + 68);
   c.textAlign = "left";
+  maskot(c, f, "sorak", 760, cy + r + 20, 370);
   y = cy + r + 70;
 
   if (d.baruTercapai.length > 0) {
@@ -470,82 +471,121 @@ export type DataSertifikat = {
 
 const A4L = { w: 1754, h: 1240 };
 
-export function pdfSertifikat(d: DataSertifikat, ttd: HTMLImageElement | null, f: Font, urlVerifikasi: string): Blob {
+// Dua halaman: sertifikat dan ringkasan belajar. `contoh` memberi cap "CONTOH" supaya pratinjau tidak dikira sertifikat sah.
+function halamanSertifikat(
+  d: Omit<DataSertifikat, "ringkasan"> & { ringkasan: RingkasanBelajar | null },
+  ttd: HTMLImageElement | null,
+  f: Font,
+  urlVerifikasi: string,
+  contoh = false,
+): HTMLCanvasElement[] {
   const halaman: HTMLCanvasElement[] = [];
 
   // Halaman 1: sertifikat
   {
     const [k, c] = kanvasBaru(A4L.w, A4L.h);
     halaman.push(k);
-    c.fillStyle = "#fbf8ff";
-    c.fillRect(0, 0, A4L.w, A4L.h);
-    c.strokeStyle = W.violet;
-    c.lineWidth = 10;
-    c.beginPath();
-    c.roundRect(50, 50, A4L.w - 100, A4L.h - 100, 30);
-    c.stroke();
-    c.strokeStyle = W.garis;
-    c.lineWidth = 3;
-    c.beginPath();
-    c.roundRect(76, 76, A4L.w - 152, A4L.h - 152, 22);
-    c.stroke();
+    latarSertifikat(c, A4L.w, A4L.h, f.judul);
+    maskot(c, f, "wisuda", 212, 1200, 470);
 
-    logo(c, A4L.w / 2 - 55, 120, 110);
+    // Semua isi berpusat di tengah kertas; QR dan tanda tangan berjarak sama dari medali.
+    const tengah = A4L.w / 2;
+    logo(c, f, tengah - 100, 84, 200);
+    judulWarna(c, "SERTIFIKAT", tengah, 282, 146, f.judul);
+    kotak(c, tengah - 190, 362, 380, 62, 31, W.violet);
     c.textAlign = "center";
-    c.fillStyle = W.violet;
-    c.font = `800 34px ${f.judul}`;
-    c.fillText(lembaga.namaLengkap, A4L.w / 2, 250);
-    c.fillStyle = W.tinta;
-    c.font = `800 84px ${f.judul}`;
-    c.fillText("SERTIFIKAT KELULUSAN", A4L.w / 2, 310);
-    c.fillStyle = W.redup;
-    c.font = `500 24px ${f.isi}`;
-    c.fillText(`Nomor: ${d.nomor}`, A4L.w / 2, 420);
-    c.font = `400 28px ${f.isi}`;
-    c.fillText("Diberikan kepada", A4L.w / 2, 490);
-    c.fillStyle = W.violetTua;
-    c.font = `800 76px ${f.judul}`;
-    c.fillText(d.nama, A4L.w / 2, 540);
-    c.fillStyle = W.tinta;
-    c.font = `400 30px ${f.isi}`;
-    bungkus(c, d.teks, 1200).forEach((b, i) => c.fillText(b, A4L.w / 2, 660 + i * 42));
-    c.fillStyle = W.redup;
-    c.font = `500 24px ${f.isi}`;
-    c.fillText(`Lulus pada ${tglPanjang(d.tanggalLulus)}`, A4L.w / 2, 770);
-    c.textAlign = "left";
-    const tempat = kota();
-    tandaTangan(c, f, ttd, d.guru, A4L.w - 420, 850, "Guru,", `${tempat ? `${tempat}, ` : ""}${tglPanjang(d.tanggalLulus)}`);
-
-    // Kode QR verifikasi (kiri bawah): membuka halaman publik "Sertifikat sah" dengan nama disamarkan.
-    const m = buatMatriksQr(urlVerifikasi);
-    const sisi = 190;
-    const modul = sisi / m.length;
-    const qx = 140;
-    const qy = 880;
     c.fillStyle = "#ffffff";
-    c.fillRect(qx - 24, qy - 24, sisi + 48, sisi + 48); // tepi kosong (quiet zone) supaya mudah dipindai
-    c.fillStyle = W.tinta;
-    m.forEach((baris, r) => baris.forEach((isi, k) => isi && c.fillRect(qx + k * modul, qy + r * modul, Math.ceil(modul), Math.ceil(modul))));
-    c.fillStyle = W.redup;
-    c.font = `500 17px ${f.isi}`;
-    c.fillText("Pindai untuk cek keaslian", qx + sisi + 22, qy + 70);
-    c.font = `400 15px ${f.isi}`;
-    c.fillText(urlVerifikasi.replace(/^https?:\/\//, ""), qx + sisi + 22, qy + 98);
-  }
-
-  // Halaman 2: ringkasan belajar
-  {
-    const [k, c] = kanvasBaru(A4L.w, A4L.h);
-    halaman.push(k);
-    const r = d.ringkasan;
-    const tepi = 90;
-    logo(c, tepi, 70, 70);
-    c.fillStyle = W.violet;
-    c.font = `800 40px ${f.judul}`;
-    c.fillText("Ringkasan Belajar", tepi + 90, 74);
+    c.font = `800 38px ${f.judul}`;
+    c.fillText("KELULUSAN", tengah, 376);
     c.fillStyle = W.redup;
     c.font = `500 22px ${f.isi}`;
-    c.fillText(`${d.nama} · Sertifikat ${d.nomor}`, tepi + 90, 124);
+    c.fillText(`Nomor: ${d.nomor}`, tengah, 442);
+    c.font = `400 27px ${f.isi}`;
+    c.fillText("Diberikan kepada", tengah, 492);
+
+    // Nama mengecil sampai muat satu baris.
+    let ukuranNama = 80;
+    do c.font = `800 ${ukuranNama}px ${f.judul}`;
+    while (c.measureText(d.nama).width > 960 && (ukuranNama -= 2) > 30);
+    c.fillStyle = W.violet;
+    c.textBaseline = "middle";
+    c.fillText(d.nama, tengah, 582, 980);
+    c.textBaseline = "top";
+    c.fillStyle = "#ffd84d";
+    c.beginPath();
+    c.roundRect(tengah - 330, 632, 660, 7, 4);
+    c.fill();
+
+    // Kalimat kelulusan (sampai 300 huruf) mengecil sampai paling banyak 4 baris.
+    let ukuranTeks = 28;
+    let barisTeks: string[];
+    do {
+      c.font = `400 ${ukuranTeks}px ${f.isi}`;
+      barisTeks = bungkus(c, d.teks, 900);
+    } while (barisTeks.length * ukuranTeks * 1.35 > 118 && (ukuranTeks -= 1) > 16);
+    // Ratakan panjang baris supaya tidak ada satu kata sendirian di baris terakhir.
+    for (let lebar = 880; lebar > 400; lebar -= 20) {
+      const coba = bungkus(c, d.teks, lebar);
+      if (coba.length > barisTeks.length) break;
+      barisTeks = coba;
+    }
+    c.fillStyle = W.tinta;
+    barisTeks.forEach((b, i) => c.fillText(b, tengah, 658 + i * ukuranTeks * 1.35));
+    c.fillStyle = W.redup;
+    c.font = `700 23px ${f.isi}`;
+    c.fillText(`Lulus pada ${tglPanjang(d.tanggalLulus)}`, tengah, 790);
+    c.textAlign = "left";
+
+    medali(c, tengah, 912, 64);
+    const tempat = kota();
+    tandaTangan(c, f, ttd, d.guru, tengah + 290, 842, "Guru,", `${tempat ? `${tempat}, ` : ""}${tglPanjang(d.tanggalLulus)}`);
+
+    // Kode QR verifikasi (kiri bawah awan): membuka halaman publik "Sertifikat sah" dengan nama disamarkan.
+    const m = buatMatriksQr(urlVerifikasi);
+    const sisi = 164;
+    const modul = sisi / m.length;
+    const qx = tengah - 290 - sisi / 2;
+    const qy = 846;
+    c.fillStyle = "#ffffff";
+    c.fillRect(qx - 20, qy - 20, sisi + 40, sisi + 40); // tepi kosong (quiet zone) supaya mudah dipindai
+    c.fillStyle = W.tinta;
+    m.forEach((baris, r) => baris.forEach((isi, k) => isi && c.fillRect(qx + k * modul, qy + r * modul, Math.ceil(modul), Math.ceil(modul))));
+    c.textAlign = "center";
+    c.fillStyle = W.redup;
+    c.font = `700 17px ${f.isi}`;
+    c.fillText("Pindai untuk cek keaslian", qx + sisi / 2, qy + sisi + 24);
+    c.font = `400 14px ${f.isi}`;
+    c.fillText(urlVerifikasi.replace(/^https?:\/\//, ""), qx + sisi / 2, qy + sisi + 48, 310);
+    c.textAlign = "left";
+
+    if (contoh) {
+      c.save();
+      c.translate(A4L.w / 2, A4L.h / 2);
+      c.rotate(-Math.PI / 8);
+      c.globalAlpha = 0.09;
+      c.fillStyle = W.violet;
+      c.font = `800 330px ${f.judul}`;
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText("CONTOH", 0, 0);
+      c.restore();
+    }
+  }
+
+  // Halaman 2: ringkasan belajar (pratinjau sebelum terbit belum punya ringkasan)
+  if (d.ringkasan) {
+    const [k, c] = kanvasBaru(A4L.w, A4L.h);
+    halaman.push(k);
+    latarRingkasan(c, A4L.w, A4L.h);
+    const r = d.ringkasan;
+    const tepi = 90;
+    logo(c, f, tepi, 64, 154);
+    c.fillStyle = W.violet;
+    c.font = `800 40px ${f.judul}`;
+    c.fillText("Ringkasan Belajar", tepi + 178, 74);
+    c.fillStyle = W.redup;
+    c.font = `500 22px ${f.isi}`;
+    c.fillText(`${d.nama} · Sertifikat ${d.nomor}`, tepi + 178, 124);
 
     const kotakInfo: [string, string][] = [
       ["Masuk", tglPanjang(r.tanggalMasuk)],
@@ -555,6 +595,7 @@ export function pdfSertifikat(d: DataSertifikat, ttd: HTMLImageElement | null, f
       ["Kemampuan tercapai", `${r.tercapai} dari ${r.total}`],
     ];
     const lebarKotak = (A4L.w - tepi * 2 - 4 * 16) / 5;
+    maskot(c, f, "rayakan", A4L.w - tepi - lebarKotak / 2, 268, 232); // mengintip dari balik kotak terakhir
     kotakInfo.forEach(([lbl, isi], i) => {
       const x = tepi + i * (lebarKotak + 16);
       kotak(c, x, 180, lebarKotak, 96, 16, i === 4 ? W.mint : W.lilacMuda);
@@ -612,10 +653,29 @@ export function pdfSertifikat(d: DataSertifikat, ttd: HTMLImageElement | null, f
     barisCatatan.forEach((b, i) => c.fillText(b, tepi + 24, yCat + 50 + i * 30));
     c.fillStyle = W.redup;
     c.font = `400 18px ${f.isi}`;
-    c.textAlign = "right";
-    c.fillText(`${r.sesi}`, A4L.w - tepi, 1140);
-    c.textAlign = "left";
+    c.fillText(`${r.sesi}`, tepi, 1140);
+    if (barisCatatan.length <= 3) maskot(c, f, "sorak", A4L.w - tepi - 90, 1190, 186);
   }
 
-  return pdfDariJpeg(halaman.map(keJpeg), KERTAS.a4Mendatar);
+  return halaman;
+}
+
+export function pdfSertifikat(d: DataSertifikat, ttd: HTMLImageElement | null, f: Font, urlVerifikasi: string): Blob {
+  return pdfDariJpeg(halamanSertifikat(d, ttd, f, urlVerifikasi).map(keJpeg), KERTAS.a4Mendatar);
+}
+
+// Pratinjau di layar: gambar yang sama persis dengan isi PDF-nya.
+export function gambarSertifikat(d: DataSertifikat, ttd: HTMLImageElement | null, f: Font, urlVerifikasi: string): string[] {
+  return halamanSertifikat(d, ttd, f, urlVerifikasi).map((k) => k.toDataURL("image/jpeg", 0.9));
+}
+
+// Pratinjau sebelum terbit: halaman sertifikat saja, bercap CONTOH.
+export function gambarContohSertifikat(
+  d: Pick<DataSertifikat, "nama" | "nomor" | "tanggalLulus" | "teks" | "guru">,
+  ttd: HTMLImageElement | null,
+  f: Font,
+  asal: string,
+): string {
+  const isi = { ...d, catatanPenutup: "", kodeVerifikasi: "", ringkasan: null };
+  return halamanSertifikat(isi, ttd, f, `${asal}/sertifikat/cek/contoh`, true)[0].toDataURL("image/jpeg", 0.9);
 }

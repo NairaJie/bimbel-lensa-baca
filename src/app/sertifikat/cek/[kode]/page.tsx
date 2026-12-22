@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Logo } from "@/components/BrandMark";
+import { LogoTulisan } from "@/components/BrandMark";
 import PastelBackdrop from "@/components/PastelBackdrop";
 import { lembaga } from "@/content/lembaga";
 import { verifikasiSertifikat } from "@/lib/sertifikatStore";
@@ -65,9 +65,8 @@ export default function CekSertifikatPage({ params }: { params: Promise<{ kode: 
     <main className="kertas relative flex min-h-screen flex-1 items-center justify-center overflow-hidden px-4 py-10">
       <PastelBackdrop variant="kertas" />
       <div className="lapis relative w-full max-w-md rounded-card bg-white p-6 text-center [--edge:#bba8f2] sm:p-8">
-        <Link href="/" className="mb-5 inline-flex items-center gap-2 text-violet">
-          <Logo className="h-8 w-8" />
-          <span className="font-display text-lg font-bold">{lembaga.nama}</span>
+        <Link href="/" className="mb-5 inline-flex">
+          <LogoTulisan className="h-16" />
         </Link>
         <Suspense fallback={<p className="text-sm text-muted">Memeriksa sertifikat...</p>}>
           <Hasil params={params} />

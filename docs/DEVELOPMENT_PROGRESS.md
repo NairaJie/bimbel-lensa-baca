@@ -2,7 +2,7 @@
 
 > Log kemajuan pengerjaan kode. Isi setiap selesai sesi kerja (paling baru di atas).
 > Status fitur: ⬜ belum · 🟨 dikerjakan · ✅ selesai · ⏸️ tertahan (menunggu data/keputusan)
-> Terakhir diperbarui: 20 Desember 2026.
+> Terakhir diperbarui: 22 Desember 2026.
 > Catatan: entri log lama di bawah (gaya visual, palet, "semua border dihapus") sudah digantikan. Kondisi terkini ada di entri paling atas, 20 November 2026 (versi final sesi ini).
 
 ## REVISI 10 Desember 2026 — fase baru: rapot digital
@@ -16,6 +16,29 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R2 — Indikator, periode, penilaian | 🟨 kode selesai dan diuji lokal; skema produksi menunggu cadangan |
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
+
+### Log 22 Desember 2026 — Desain sertifikat dirombak (UC-L02, UC-L03)
+- Mengikuti referensi user: latar ungu muda, awan putih bergaris kuning, judul huruf warna-warni, medali, balok ABC, pelangi, maskot besar di kiri.
+  Hiasan digambar sendiri di `src/lib/hiasSertifikat.ts` (warna logo). Halaman ringkasan memakai bingkai senada. Isi sertifikat tidak berubah.
+- Awan dan semua isi berpusat di tengah kertas; QR dan tanda tangan berjarak sama dari medali.
+- Nama panjang dan kalimat kelulusan sampai 300 huruf mengecil otomatis; baris kalimat diratakan. QR terbaca pemindai (biasa dan bercap CONTOH).
+
+### Log 22 Desember 2026 — Maskot di sertifikat, rapot, dan poster QR
+- 7 dari 25 pose maskot dari user dikecilkan ke WebP di `public/maskot/`, daftarnya (dengan nomor file asli) di `src/lib/maskot.ts`.
+- Sertifikat: `wisuda` di halaman 1, `rayakan` mengintip di halaman ringkasan. PDF rapot: `gemas` mengintip di kotak identitas,
+  `catat` di samping catatan guru (dilewati bila catatan lebih dari 6 baris supaya tidak menambah halaman). Halaman rapot: `catat`. Kartu WA: `sorak`.
+- Poster QR: `sapa` di panel kontak dan di samping QR besar, `baca` di poster tanpa foto. QR poster kartu tetap terbaca pemindai.
+- Dicek dengan data tiruan; lint dan build lolos. Berikutnya: maskot di landing page.
+
+### Log 22 Desember 2026 — Logo resmi "lensa baca" dan pratinjau sertifikat di admin (UC-L02)
+- Logo dari user (SVG berisi PNG 544×363 + bayangan halus) dirender ke `public/logo/lensa-baca.png` (945×545), ukurannya di `src/lib/logo.ts`.
+  Dipakai lewat `LogoTulisan` di navbar, footer, login, sidebar admin dan orang tua, halaman rapot, cek sertifikat, dan kartu berita tanpa foto;
+  juga di PDF rapot, kartu WA, PDF sertifikat, poster QR, dan gambar pratinjau tautan (`og/gambarRapot.tsx`).
+- Ikon tab (`src/app/icon.png`) dan ikon layar utama (`apple-icon.png`) memakai tulisan penuh sesuai permintaan user. Bulatan kecil di kartu
+  berita memakai huruf "a" kaca pembesar dari logo (`public/logo/ikon.png`). Ikon lama (`Logo`, `LogoIcon`) dihapus.
+- Pratinjau sertifikat (`PratinjauSertifikat.tsx`), digambar oleh kode yang sama dengan PDF: di Pengaturan › Sertifikat (ikut berubah saat
+  kalimat diketik), di form Luluskan/Terbitkan (bercap CONTOH, halaman 1 saja), dan tombol mata di tab Alumni untuk sertifikat terbit (2 halaman).
+- Dicek dengan data tiruan di 1280px dan 375px; belum dicek di dashboard admin dengan login sungguhan. Lint dan build lolos.
 
 ### Log 21 Desember 2026 — Landing page di HP: Berita digeser, Guru lebih kecil, titik penanda geser
 - Komponen baru `GeserSamping.tsx` (`useTitikGeser`, `TitikGeser`): titik di bawah daftar yang bisa digeser menyamping, hanya

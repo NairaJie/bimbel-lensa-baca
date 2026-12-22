@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Logo, navItems, tombolUtama } from "@/components/BrandMark";
+import { LogoTulisan, navItems, tombolUtama } from "@/components/BrandMark";
 import { lembaga } from "@/content/lembaga";
 
 const SUB_MENU_STATUS = [
@@ -65,11 +65,10 @@ export default function SiteHeader() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-lilac py-2 pl-5 pr-2 shadow-card">
         <Link
           href="/"
-          className="goyang flex items-center gap-2 text-violet"
+          className="goyang flex shrink-0 items-center"
           aria-label={`${lembaga.nama}, kembali ke beranda`}
         >
-          <Logo className="h-8 w-8" />
-          <span className="whitespace-nowrap font-display text-[22px] font-bold leading-none">{lembaga.nama}</span>
+          <LogoTulisan className="h-11" />
         </Link>
 
         <nav className="hidden items-center gap-1 text-sm font-medium text-muted lg:flex" aria-label="Utama">

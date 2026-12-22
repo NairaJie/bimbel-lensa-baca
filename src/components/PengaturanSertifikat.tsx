@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ContohSertifikat } from "@/components/PratinjauSertifikat";
 import { inputIsi, kartu, pesanGalat, pesanOk, tombolUtamaKecil } from "@/components/gayaAdmin";
 
 // Pengaturan › Sertifikat (UC-U01, UC-L02): kalimat kelulusan yang tampil setelah nama anak di sertifikat.
@@ -14,6 +15,7 @@ export default function PengaturanSertifikat({ onTidakSah: onTidakSahProp }: { o
   const [sibuk, setSibuk] = useState(false);
   const [galat, setGalat] = useState("");
   const [info, setInfo] = useState("");
+  const [hariIni] = useState(() => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(new Date()));
 
   useEffect(() => {
     let batal = false;
@@ -66,25 +68,31 @@ export default function PengaturanSertifikat({ onTidakSah: onTidakSahProp }: { o
   }
 
   return (
-    <section className={`${kartu} space-y-3`}>
-      <h2 className="font-display text-xl font-semibold text-ink">Kalimat kelulusan</h2>
-      <label className="block text-xs font-semibold text-ink">
-        Tampil di sertifikat setelah nama anak
-        <textarea value={teks} onChange={(e) => setTeks(e.target.value)} maxLength={300} rows={3} className={inputIsi} />
-      </label>
-      <p className="text-xs text-muted">Sertifikat yang sudah terbit tidak berubah.</p>
-      {info && <p className={pesanOk}>{info}</p>}
-      {galat && <p className={pesanGalat} role="alert">{galat}</p>}
-      <div className="flex justify-end">
-        <button
-          type="button"
-          className={tombolUtamaKecil}
-          disabled={sibuk || teks.trim() === tersimpan.trim()}
-          onClick={() => void simpan()}
-        >
-          {sibuk ? "Menyimpan..." : "Simpan"}
-        </button>
-      </div>
-    </section>
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <section className={`${kartu} space-y-3`}>
+        <h2 className="font-display text-xl font-semibold text-ink">Kalimat kelulusan</h2>
+        <label className="block text-xs font-semibold text-ink">
+          Tampil di sertifikat setelah nama anak
+          <textarea value={teks} onChange={(e) => setTeks(e.target.value)} maxLength={300} rows={3} className={inputIsi} />
+        </label>
+        <p className="text-xs text-muted">Sertifikat yang sudah terbit tidak berubah.</p>
+        {info && <p className={pesanOk}>{info}</p>}
+        {galat && <p className={pesanGalat} role="alert">{galat}</p>}
+        <div className="flex justify-end">
+          <button
+            type="button"
+            className={tombolUtamaKecil}
+            disabled={sibuk || teks.trim() === tersimpan.trim()}
+            onClick={() => void simpan()}
+          >
+            {sibuk ? "Menyimpan..." : "Simpan"}
+          </button>
+        </div>
+      </section>
+      <section className={`${kartu} space-y-3`}>
+        <h2 className="font-display text-xl font-semibold text-ink">Pratinjau</h2>
+        <ContohSertifikat nama="Nama Anak" teks={teks} tanggalLulus={hariIni} />
+      </section>
+    </div>
   );
 }
