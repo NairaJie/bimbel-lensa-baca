@@ -339,7 +339,15 @@ export default function SiswaEditor({ config, admin, pilihAwal, onBerubah, onTid
     const pesan = a.aktif
       ? `Nonaktifkan akun ${a.username}? Orang tua tidak bisa masuk sampai diaktifkan lagi.`
       : `Aktifkan lagi akun ${a.username}?`;
-    if (!window.confirm(pesan)) return;
+    if (
+      !(await konfirmasi({
+        judul: a.aktif ? "Nonaktifkan akun orang tua?" : "Aktifkan akun orang tua?",
+        pesan,
+        labelOk: a.aktif ? "Nonaktifkan" : "Aktifkan",
+        bahaya: a.aktif,
+      }))
+    )
+      return;
     await panggil("/api/admin/akun", "PATCH", { id: a.id, aksi: "ubah", aktif: !a.aktif });
   }
 

@@ -5,24 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { LogoTulisan, navItems, tombolUtama } from "@/components/BrandMark";
-import MenuAsal from "@/components/MenuAsal";
 import { usePilMeluncur } from "@/components/usePilMeluncur";
 import { lembaga } from "@/content/lembaga";
-
-const SUB_MENU_STATUS = [
-  {
-    href: "/cek-status",
-    label: "Cek Status Pendaftaran",
-    ket: "Pantau status pendaftaran baru",
-    aktif: (p: string) => p === "/cek-status" || p.startsWith("/cek-status/"),
-  },
-  {
-    href: "/masuk",
-    label: "Masuk Orang Tua",
-    ket: "Rapot digital & sertifikat anak",
-    aktif: (p: string) => p.startsWith("/masuk") || p.startsWith("/ortu"),
-  },
-] as const;
 
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -33,17 +17,10 @@ export default function SiteHeader() {
   );
   const asideRef = useRef<HTMLElement>(null);
   const burgerBtnRef = useRef<HTMLButtonElement>(null);
-  const cekRef = useRef<HTMLDivElement>(null);
-  const cekBtnRef = useRef<HTMLButtonElement>(null);
-  const [cekTerbuka, setCekTerbuka] = useState(false);
   const [menuTerbuka, setMenuTerbuka] = useState(false);
-  const [cekSeluler, setCekSeluler] = useState(false);
 
-  const cekAktif = SUB_MENU_STATUS.some((s) => s.aktif(pathname));
-  const navAktif = cekAktif
-    ? "cek-status"
-    : (navItems.find((n) => n.href !== "/cek-status" && !n.href.startsWith("/#") && (pathname === n.href || pathname.startsWith(`${n.href}/`)))?.href ??
-      null);
+  const navAktif =
+    navItems.find((n) => !n.href.startsWith("/#") && (pathname === n.href || pathname.startsWith(`${n.href}/`)))?.href ?? null;
   const { wadahRef: navWadahRef, pillRef: navPillRef, setItemRef: setNavItemRef } = usePilMeluncur<HTMLElement, string>({
     nilaiAktif: navAktif,
     kunciSimpan: "site-header-nav",
@@ -51,7 +28,6 @@ export default function SiteHeader() {
 
   function tutupMenu() {
     setMenuTerbuka(false);
-    setCekSeluler(false);
   }
 
   useEffect(() => {
@@ -66,28 +42,19 @@ export default function SiteHeader() {
   }, [menuTerbuka]);
 
   useEffect(() => {
-    function saatKlikLuar(e: PointerEvent) {
-      const target = e.target as Node;
-      if (cekRef.current && !cekRef.current.contains(target)) setCekTerbuka(false);
-    }
     function saatEsc(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
-      setCekTerbuka(false);
       setMenuTerbuka(false);
-      setCekSeluler(false);
     }
     const mq = window.matchMedia?.("(min-width: 1024px)");
     function saatLayarBesar(e: MediaQueryListEvent) {
       if (e.matches) {
         setMenuTerbuka(false);
-        setCekSeluler(false);
       }
     }
-    document.addEventListener("pointerdown", saatKlikLuar);
     window.addEventListener("keydown", saatEsc);
     mq?.addEventListener("change", saatLayarBesar);
     return () => {
-      document.removeEventListener("pointerdown", saatKlikLuar);
       window.removeEventListener("keydown", saatEsc);
       mq?.removeEventListener("change", saatLayarBesar);
     };
@@ -111,70 +78,6 @@ export default function SiteHeader() {
             className="pointer-events-none absolute left-0 top-0 rounded-full bg-lemon opacity-0 motion-reduce:transition-none!"
           />
           {navItems.map((n) => {
-            if (n.href === "/cek-status") {
-              const setCekPilRef = setNavItemRef("cek-status");
-              return (
-                <div key={n.href} ref={cekRef} className="relative">
-                  <button
-                    ref={(el) => {
-                      cekBtnRef.current = el;
-                      setCekPilRef(el);
-                    }}
-                    type="button"
-                    onClick={() => setCekTerbuka((v) => !v)}
-                    aria-expanded={cekTerbuka}
-                    aria-haspopup="true"
-                    className={`relative z-10 inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 transition-colors duration-150 xl:px-3.5 ${
-                      cekAktif
-                        ? "bg-lemon font-bold text-ink group-data-[glide=1]/tabs:bg-transparent"
-                        : cekTerbuka
-                          ? "bg-lemon font-bold text-ink"
-                          : "hover:bg-lemon/65 hover:text-ink"
-                    }`}
-                  >
-                    <span>{n.label}</span>
-                    <svg
-                      viewBox="0 0 20 20"
-                      className={`h-4 w-4 transition-transform duration-200 ${cekTerbuka ? "rotate-180" : ""}`}
-                      aria-hidden
-                    >
-                      <path
-                        d="M6 8l4 4 4-4"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
-                  <MenuAsal
-                    terbuka={cekTerbuka}
-                    asal="atas-kiri"
-                    jangkarRef={cekBtnRef}
-                    className="absolute left-0 top-full mt-3 w-64 rounded-panel border border-lilac bg-paper p-2 shadow-card"
-                  >
-                    {SUB_MENU_STATUS.map((sub) => {
-                      const subAktif = sub.aktif(pathname);
-                      return (
-                        <Link
-                          key={sub.href}
-                          href={sub.href}
-                          onClick={() => setCekTerbuka(false)}
-                          aria-current={subAktif ? "page" : undefined}
-                          className={`block rounded-2xl px-3.5 py-2.5 transition-colors duration-150 ${
-                            subAktif ? "bg-lemon text-ink" : "hover:bg-lilac-soft"
-                          }`}
-                        >
-                          <span className="block text-sm font-bold text-ink">{sub.label}</span>
-                          <span className="block text-xs text-muted">{sub.ket}</span>
-                        </Link>
-                      );
-                    })}
-                  </MenuAsal>
-                </div>
-              );
-            }
             const aktif = !n.href.startsWith("/#") && (pathname === n.href || pathname.startsWith(`${n.href}/`));
             return (
               <Link
@@ -268,64 +171,6 @@ export default function SiteHeader() {
 
                     <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-4" aria-label="Navigasi seluler">
                       {navItems.map((n) => {
-                        if (n.href === "/cek-status") {
-                          return (
-                            <div key={n.href} className="my-0.5">
-                              <button
-                                type="button"
-                                onClick={() => setCekSeluler((v) => !v)}
-                                aria-expanded={cekSeluler}
-                                className={`flex w-full cursor-pointer items-center justify-between rounded-2xl px-4 py-3 text-left text-sm font-medium transition-colors ${
-                                  cekAktif ? "bg-lemon font-bold text-ink" : "hover:bg-lilac-soft"
-                                }`}
-                              >
-                                <span>{n.label}</span>
-                                <svg
-                                  viewBox="0 0 20 20"
-                                  className={`h-4 w-4 transition-transform duration-200 ${cekSeluler ? "rotate-180" : ""}`}
-                                  aria-hidden
-                                >
-                                  <path
-                                    d="M6 8l4 4 4-4"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                  />
-                                </svg>
-                              </button>
-                              <div
-                                className={`grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                                  cekSeluler ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                                }`}
-                                inert={!cekSeluler || undefined}
-                              >
-                                <div className="overflow-hidden">
-                                  <div className="mt-1 space-y-1 rounded-2xl bg-lilac-soft/80 p-1.5">
-                                    {SUB_MENU_STATUS.map((sub) => {
-                                      const subAktif = sub.aktif(pathname);
-                                      return (
-                                        <Link
-                                          key={sub.href}
-                                          href={sub.href}
-                                          onClick={tutupMenu}
-                                          aria-current={subAktif ? "page" : undefined}
-                                          className={`block rounded-xl px-3 py-2 transition-colors ${
-                                            subAktif ? "bg-lemon text-ink" : "hover:bg-lemon"
-                                          }`}
-                                        >
-                                          <span className="block text-sm font-bold text-ink">{sub.label}</span>
-                                          <span className="block text-[11px] font-medium text-muted">{sub.ket}</span>
-                                        </Link>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        }
                         const aktif = !n.href.startsWith("/#") && (pathname === n.href || pathname.startsWith(`${n.href}/`));
                         return (
                           <Link
