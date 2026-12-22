@@ -394,7 +394,7 @@ export default function OrtuDashboard({
     const saatAktif = () => {
       if (document.visibilityState === "visible") void sinkronLive();
     };
-    const timer = setInterval(saatAktif, 4000);
+    const timer = setInterval(saatAktif, 30000);
     window.addEventListener("focus", saatAktif);
     document.addEventListener("visibilitychange", saatAktif);
     return () => {

@@ -473,7 +473,7 @@ export default function AdminDashboard({
     const saatFokus = () => {
       if (document.visibilityState === "visible") void syncData(true);
     };
-    const timer = setInterval(saatFokus, 4000);
+    const timer = setInterval(saatFokus, 30000);
     window.addEventListener("focus", saatFokus);
     document.addEventListener("visibilitychange", saatFokus);
     return () => {

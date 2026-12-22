@@ -177,7 +177,14 @@ export default function RekapSpp({
         </ul>
 
         {!data ? (
-          <div className="mt-4 h-40 animate-pulse rounded-panel bg-lilac-soft" aria-label="Memuat rekap" />
+          <div
+        role="status"
+        aria-live="polite"
+        className="mt-4 flex h-40 flex-col items-center justify-center gap-3 rounded-panel bg-lilac-soft text-sm font-semibold text-muted"
+      >
+        <span className="h-6 w-6 animate-spin rounded-full border-2 border-white border-t-violet" aria-hidden />
+        <span>Memuat rekap SPP...</span>
+      </div>
         ) : anak.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted">{q ? "Tidak ada anak yang cocok." : "Belum ada anak aktif."}</p>
         ) : (

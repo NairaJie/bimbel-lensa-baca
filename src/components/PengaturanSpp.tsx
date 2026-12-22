@@ -41,7 +41,14 @@ export function PengaturanSppHalaman({ onTidakSah: onTidakSahProp }: { onTidakSa
     return galat ? (
       <p className={pesanGalat} role="alert">{galat}</p>
     ) : (
-      <div className="lapis h-44 animate-pulse rounded-card bg-white/70" aria-label="Memuat pengaturan SPP" />
+      <div
+        role="status"
+        aria-live="polite"
+        className="lapis flex h-44 flex-col items-center justify-center gap-3 rounded-card bg-white text-sm font-semibold text-muted"
+      >
+        <span className="h-6 w-6 animate-spin rounded-full border-2 border-lilac border-t-violet" aria-hidden />
+        <span>Memuat pengaturan SPP...</span>
+      </div>
     );
   }
   return (

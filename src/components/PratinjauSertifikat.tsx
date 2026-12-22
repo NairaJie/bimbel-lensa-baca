@@ -12,7 +12,16 @@ function Lembar({ src, alt }: { src: string; alt: string }) {
   return <img src={src} alt={alt} width={1754} height={1240} className="h-auto w-full rounded-lg border border-garis" />;
 }
 
-const Memuat = () => <div className="aspect-[1754/1240] w-full animate-pulse rounded-lg bg-lilac-soft" role="status" aria-label="Menyiapkan pratinjau" />;
+const Memuat = () => (
+  <div
+    role="status"
+    aria-live="polite"
+    className="flex aspect-[1754/1240] w-full flex-col items-center justify-center gap-3 rounded-lg bg-lilac-soft text-sm font-semibold text-muted"
+  >
+    <span className="h-7 w-7 animate-spin rounded-full border-2 border-white border-t-violet" aria-hidden />
+    <span>Menyiapkan pratinjau sertifikat...</span>
+  </div>
+);
 
 // Sebelum terbit: halaman sertifikat bercap CONTOH, dengan nama dan tanda tangan akun yang sedang masuk (calon penerbit).
 export function ContohSertifikat({ nama, teks, tanggalLulus }: { nama: string; teks: string; tanggalLulus: string }) {
