@@ -2,6 +2,7 @@
 
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { terapkanKedalamanCarousel } from "@/components/CarouselDepth";
+import ChikoBicara from "@/components/Chiko";
 import { ekstrakHandleInstagram, type Guru, urlInstagram } from "@/lib/konten";
 
 const temaKartu = [
@@ -108,14 +109,13 @@ export default function GuruSlider({ guru, dekorasi }: { guru: Guru[]; dekorasi?
     <section id="guru" className="relative scroll-mt-24 overflow-hidden">
       {dekorasi}
       <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-20">
-        <div className="max-w-3xl">
-          <h2 className="font-display text-3xl font-bold leading-[1.15] text-violet [text-shadow:0_3px_0_#d9ccff] sm:text-4xl lg:text-5xl">
+        <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
+          <h2 className="lg:mb-4 font-display text-3xl font-bold leading-[1.15] text-violet [text-shadow:0_3px_0_#d9ccff] sm:text-4xl lg:text-5xl">
             Kenalan dengan <span className="gelombang whitespace-nowrap">pengajar kami</span>
           </h2>
-          <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted sm:text-lg md:mt-4">
-            Para pengajar Bimbingan Belajar Lensa Baca mendampingi anak belajar membaca, menulis, dan berhitung dalam
-            kelompok kecil (maksimal 6 anak per sesi) dengan sabar dan menyenangkan.
-          </p>
+          <ChikoBicara nama="pamer" className="mt-3 lg:mt-0 lg:shrink-0" ukuran="-mb-5 h-28 md:-mb-11 md:h-48">
+            Kenalin, ini guru-guru Chiko di Lensa Baca! Sabar dan asyik semua, lho.
+          </ChikoBicara>
         </div>
 
         <div

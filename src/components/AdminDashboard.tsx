@@ -5,7 +5,7 @@ import TombolIkon, { IkonBuka, IkonQr, IkonUnduh, IkonWa } from "@/components/To
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Logo, tombolSekunder } from "@/components/BrandMark";
+import { LogoTulisan, tombolSekunder } from "@/components/BrandMark";
 import MenuAsal from "@/components/MenuAsal";
 import { AkordeonSidebar, KerangkaSidebar, TombolSidebarDesktop } from "@/components/KerangkaSidebarDesktop";
 import ToastNotif, { useToastAntrean } from "@/components/ToastNotif";
@@ -878,12 +878,7 @@ export default function AdminDashboard({
     return (
       <div className="flex h-full flex-col overflow-y-auto overscroll-contain px-3 py-4" data-lenis-prevent>
         <div className="flex items-center justify-between gap-2 px-1">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet text-white">
-              <Logo className="h-5 w-5" />
-            </span>
-            <p className="font-display text-base font-semibold leading-none text-ink">Lensa Baca</p>
-          </div>
+          <LogoTulisan className="h-11" />
           <button
             type="button"
             onClick={tutupSidebar}

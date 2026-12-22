@@ -1,3 +1,6 @@
+import Image from "next/image";
+import { LOGO_TULISAN } from "@/lib/logo";
+
 export const navItems = [
   { href: "/#slot", label: "Slot" },
   { href: "/#program", label: "Kelas" },
@@ -17,17 +20,9 @@ export const tombolSekunder =
 export const tombolTerang =
   "chunky inline-flex items-center justify-center rounded-full bg-lemon px-7 py-3 font-bold text-ink [--edge:#cfa91c] hover:bg-paper";
 
-// Logo: kaca pembesar (lensa) yang menyorot buku terbuka, di atas kotak ungu.
-export function Logo({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 64" className={className} role="img" aria-label="Logo Lensa Baca">
-      <rect width="64" height="64" rx="16" fill="#6a4be0" />
-      <line x1="40" y1="40" x2="52" y2="52" stroke="#ffe66d" strokeWidth="7.5" strokeLinecap="round" />
-      <circle cx="28" cy="28" r="16" fill="#3b2594" stroke="#ffffff" strokeWidth="5" />
-      <path d="M17 23Q22.5 21 26.8 24V36.5Q22.5 33.8 17 35.6Z" fill="#ffd1e3" />
-      <path d="M39 23Q33.5 21 29.2 24V36.5Q33.5 33.8 39 35.6Z" fill="#ffd1e3" />
-    </svg>
-  );
+// Logo resmi bertulisan "lensa baca" (dari user, 22 Des 2026). Atur tinggi lewat className, lebar mengikuti.
+export function LogoTulisan({ className = "h-10" }: { className?: string }) {
+  return <Image src={LOGO_TULISAN.src} alt="Lensa Baca" width={LOGO_TULISAN.lebar} height={LOGO_TULISAN.tinggi} unoptimized loading="eager" className={`w-auto ${className}`} />;
 }
 
 export function Bintang({ className = "", style }: { className?: string; style?: React.CSSProperties }) {

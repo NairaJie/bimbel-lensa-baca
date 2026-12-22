@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Logo, tombolUtama } from "@/components/BrandMark";
+import { LogoTulisan, tombolUtama } from "@/components/BrandMark";
 import InputSandi from "@/components/InputSandi";
 import { inputLembut } from "@/components/gayaAdmin";
 import { linkWaLembaga, pesanKeAdmin } from "@/lib/pesanWa";
@@ -57,8 +57,8 @@ export default function AdminLoginForm({ untuk = "staf" }: { untuk?: "staf" | "o
     <div className="mx-auto flex min-h-[75vh] max-w-md flex-col justify-center">
       <form onSubmit={handleSubmit} className="lapis rounded-card bg-white p-6 [--edge:#bba8f2] sm:p-8">
         <div className="flex items-center gap-2.5 text-violet">
-          <Logo className="h-8 w-8" />
-          <span className="font-display text-xl font-bold">Lensa Baca · {ortu ? "Orang Tua" : "Staf"}</span>
+          <LogoTulisan className="h-14" />
+          <span className="font-display text-xl font-bold">{ortu ? "Orang Tua" : "Staf"}</span>
         </div>
 
         <h1 className="mt-5 font-display text-3xl font-bold leading-tight text-ink">

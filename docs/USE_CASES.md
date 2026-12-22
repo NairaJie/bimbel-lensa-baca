@@ -262,6 +262,7 @@ flowchart LR
 - Mengganti tanda tangan tidak mengubah rapot/sertifikat yang sudah terbit: snapshot menyimpan salinan tanda tangan saat terbit. [DEFAULT] Guru yang belum punya tanda tangan tidak bisa menerbitkan sertifikat maupun rapot. [KEPUTUSAN 10 Des]
 - Teks kelulusan: bawaan "telah menyelesaikan program Calistung di Bimbingan Belajar Lensa Baca", bisa diubah admin di pengaturan. [DEFAULT]
 - PDF A4 landscape, dapat diunduh guru dan orang tua.
+- Guru/admin bisa melihat **pratinjau** sebelum terbit (bercap CONTOH) dan melihat sertifikat yang sudah terbit tanpa mengunduh. [KEPUTUSAN 22 Des]
 - Opsional: kode QR verifikasi yang membuka halaman publik "Sertifikat sah: R*** A***, lulus 12 Juni 2027" (nama disamarkan). Could.
 
 ### UC-L03 Ringkasan belajar — Should

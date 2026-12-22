@@ -1,4 +1,6 @@
-import { Logo } from "@/components/BrandMark";
+import Image from "next/image";
+import { LogoTulisan } from "@/components/BrandMark";
+import { MASKOT } from "@/lib/maskot";
 import type { Snapshot, StatusNilai } from "@/lib/rapotStore";
 
 // Tampilan rapot terbit (dari snapshot). Dipakai di akun orang tua dan pratinjau staf.
@@ -29,12 +31,9 @@ export default function RapotView({ snapshot, ttdUrl }: { snapshot: Snapshot; tt
   return (
     <article className="rounded-card bg-white p-5 text-ink sm:p-8">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-lilac pb-4">
-        <div className="flex items-center gap-2.5 text-violet">
-          <Logo className="h-9 w-9" />
-          <div>
-            <p className="font-display text-lg font-semibold leading-none">Lensa Baca</p>
-            <p className="text-xs font-semibold text-muted">Rapot Perkembangan Belajar</p>
-          </div>
+        <div>
+          <LogoTulisan className="h-14" />
+          <p className="mt-1.5 text-xs font-semibold text-muted">Rapot Perkembangan Belajar</p>
         </div>
         <div className="sm:text-right">
           <p className="font-display text-base font-semibold">{s.periode.nama}</p>
@@ -78,9 +77,12 @@ export default function RapotView({ snapshot, ttdUrl }: { snapshot: Snapshot; tt
         <b>–</b> = belum diukur di periode ini.
       </p>
 
-      <section className="mt-5 rounded-card bg-lilac-soft p-4">
-        <p className="text-xs font-semibold text-muted">Catatan guru</p>
-        <p className="mt-1 whitespace-pre-line text-sm leading-relaxed">{s.catatan_guru || "–"}</p>
+      <section className="mt-5 flex items-end justify-between gap-3 rounded-card bg-lilac-soft p-4">
+        <div className="min-w-0 self-start">
+          <p className="text-xs font-semibold text-muted">Catatan guru</p>
+          <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed">{s.catatan_guru || "–"}</p>
+        </div>
+        <Image src={MASKOT.catat.src} alt="" width={MASKOT.catat.lebar} height={MASKOT.catat.tinggi} unoptimized className="h-24 w-auto shrink-0 sm:h-28" />
       </section>
 
       <footer className="mt-6 flex flex-wrap items-end justify-between gap-4">

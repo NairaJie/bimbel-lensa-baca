@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Logo, navItems, tombolUtama } from "@/components/BrandMark";
+import { LogoTulisan, navItems, tombolUtama } from "@/components/BrandMark";
 import MenuAsal from "@/components/MenuAsal";
 import { usePilMeluncur } from "@/components/usePilMeluncur";
 import { lembaga } from "@/content/lembaga";
@@ -95,14 +95,13 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-3 z-30 px-3 sm:px-6">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-lilac py-2 pl-5 pr-2 shadow-card">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-white py-2 pl-5 pr-2 shadow-card">
         <Link
           href="/"
-          className="goyang flex items-center gap-2 text-violet"
+          className="goyang flex shrink-0 items-center"
           aria-label={`${lembaga.nama}, kembali ke beranda`}
         >
-          <Logo className="h-8 w-8" />
-          <span className="whitespace-nowrap font-display text-[22px] font-bold leading-none">{lembaga.nama}</span>
+          <LogoTulisan className="h-11" />
         </Link>
 
         <nav ref={navWadahRef} className="group/tabs relative hidden items-center gap-1 text-sm font-medium text-muted lg:flex" aria-label="Utama">
@@ -202,7 +201,7 @@ export default function SiteHeader() {
           <div className="hidden items-center gap-2 lg:flex">
             <Link
               href="/masuk"
-              className="chunky inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-paper px-5 py-2 text-sm font-bold text-violet [--edge:#c9bdf2] hover:bg-lemon hover:text-ink"
+              className="chunky inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-lilac px-5 py-2 text-sm font-bold text-violet [--edge:#c9bdf2] hover:bg-lemon hover:text-ink"
             >
               Masuk
             </Link>
@@ -218,7 +217,7 @@ export default function SiteHeader() {
               aria-expanded={menuTerbuka}
               aria-controls="nav-samping-seluler"
               aria-haspopup="true"
-              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-paper transition-colors hover:bg-lemon"
+              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-lilac transition-colors hover:bg-lemon"
               aria-label={menuTerbuka ? "Tutup menu" : "Buka menu"}
             >
               <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
@@ -250,13 +249,10 @@ export default function SiteHeader() {
                       <Link
                         href="/"
                         onClick={tutupMenu}
-                        className="flex items-center gap-2 text-violet"
+                        className="flex shrink-0 items-center"
                         aria-label={`${lembaga.nama}, kembali ke beranda`}
                       >
-                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet text-white shadow-[0_3px_0_0_#3b2594]">
-                          <Logo className="h-5 w-5" />
-                        </span>
-                        <span className="font-display text-lg font-bold leading-none text-ink">{lembaga.nama}</span>
+                        <LogoTulisan className="h-9" />
                       </Link>
                       <button
                         type="button"

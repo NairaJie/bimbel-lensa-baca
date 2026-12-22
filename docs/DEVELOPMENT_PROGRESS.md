@@ -2,7 +2,7 @@
 
 > Log kemajuan pengerjaan kode. Isi setiap selesai sesi kerja (paling baru di atas).
 > Status fitur: ⬜ belum · 🟨 dikerjakan · ✅ selesai · ⏸️ tertahan (menunggu data/keputusan)
-> Terakhir diperbarui: 20 Desember 2026.
+> Terakhir diperbarui: 22 Desember 2026.
 > Catatan: entri log lama di bawah (gaya visual, palet, "semua border dihapus") sudah digantikan. Kondisi terkini ada di entri paling atas, 20 November 2026 (versi final sesi ini).
 
 ## REVISI 10 Desember 2026 — fase baru: rapot digital
@@ -16,6 +16,47 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R2 — Indikator, periode, penilaian | 🟨 kode selesai dan diuji lokal; skema produksi menunggu cadangan |
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
+
+### Log 22 Desember 2026 — Chiko bicara di landing page, tulisan "Prototipe" dihapus
+- Maskot punya nama: **Chiko**. Ia mengenalkan isi landing page lewat balon obrolan dan menyebut dirinya "Chiko", bukan "aku" (permintaan user). Komponennya
+  `src/components/Chiko.tsx` (`ChikoBicara`, `Balon`, `Maskot`). Di berita, testimoni, galeri, dan pengajar, balon menggantikan kalimat pengantar lama.
+  Bagian Kontak sengaja tanpa Chiko.
+- Lima pose baru di `public/maskot`: `tulis`, `pamer`, `ajak`, `sambut`, `malu`.
+- Tulisan "Prototipe: sebagian besar isi masih data contoh." dihapus dari kedua footer. Menurut user, jawaban Miss Rina untuk isi website sudah oke,
+  jadi penanda DUMMY dan TODO konfirmasi di `lembaga.ts` dihapus. Hari buka tetap tidak ditampilkan karena isinya belum disebutkan.
+
+### Log 22 Desember 2026 — Landing page: maskot di tiap bagian, ungu dikurangi
+- Sempat dicoba rombak total (latar polos, lembar menebalkan huruf, tangga belajar). User memilih kembali ke desain awal, jadi rombakan itu tidak
+  dipakai. Kodenya disimpan di `git stash` lokal, tidak ikut ter-push.
+- Versi hijau/pink/kuning sebagai pengganti ungu juga dicoba, lalu dibatalkan user karena penempatan warnanya terasa aneh. **Ungu tetap warna
+  utama**, porsinya saja yang dikurangi: latar halaman dan navbar putih, latar bagian ungu sangat muda (latar pink #ffeef9 dicoba, dibatalkan user), pita berjalan kuning, panel rapot digital
+  ungu muda. Judul hero, papan slot (latar gelap), biaya, bonus, dan cara mendaftar tetap seperti desain awal.
+- Lingkaran kaca pembesar di kartu berita diganti wajah maskot (user tidak suka ikon itu).
+- Maskot dipasang di tujuh bagian selain hero: kemampuan (`papan`), alur belajar (`lompat`), manfaat (`baca`), rapot digital (`catat`),
+  cara mendaftar (`jalan`), tanya jawab (`gemas`), ajakan penutup (`sorak`). Yang di manfaat dan ajakan penutup hanya tampil di layar lebar.
+
+### Log 22 Desember 2026 — Desain sertifikat dirombak (UC-L02, UC-L03)
+- Mengikuti referensi user: latar ungu muda, awan putih bergaris kuning, judul huruf warna-warni, medali, balok ABC, pelangi, maskot besar di kiri.
+  Hiasan digambar sendiri di `src/lib/hiasSertifikat.ts` (warna logo). Halaman ringkasan memakai bingkai senada. Isi sertifikat tidak berubah.
+- Awan dan semua isi berpusat di tengah kertas; QR dan tanda tangan berjarak sama dari medali.
+- Nama panjang dan kalimat kelulusan sampai 300 huruf mengecil otomatis; baris kalimat diratakan. QR terbaca pemindai (biasa dan bercap CONTOH).
+
+### Log 22 Desember 2026 — Maskot di sertifikat, rapot, dan poster QR
+- 7 dari 25 pose maskot dari user dikecilkan ke WebP di `public/maskot/`, daftarnya (dengan nomor file asli) di `src/lib/maskot.ts`.
+- Sertifikat: `wisuda` di halaman 1, `rayakan` mengintip di halaman ringkasan. PDF rapot: `gemas` mengintip di kotak identitas,
+  `catat` di samping catatan guru (dilewati bila catatan lebih dari 6 baris supaya tidak menambah halaman). Halaman rapot: `catat`. Kartu WA: `sorak`.
+- Poster QR: `sapa` di panel kontak dan di samping QR besar, `baca` di poster tanpa foto. QR poster kartu tetap terbaca pemindai.
+- Dicek dengan data tiruan; lint dan build lolos. Berikutnya: maskot di landing page.
+
+### Log 22 Desember 2026 — Logo resmi "lensa baca" dan pratinjau sertifikat di admin (UC-L02)
+- Logo dari user (SVG berisi PNG 544×363 + bayangan halus) dirender ke `public/logo/lensa-baca.png` (945×545), ukurannya di `src/lib/logo.ts`.
+  Dipakai lewat `LogoTulisan` di navbar, footer, login, sidebar admin dan orang tua, halaman rapot, cek sertifikat, dan kartu berita tanpa foto;
+  juga di PDF rapot, kartu WA, PDF sertifikat, poster QR, dan gambar pratinjau tautan (`og/gambarRapot.tsx`).
+- Ikon tab (`src/app/icon.png`) dan ikon layar utama (`apple-icon.png`) memakai tulisan penuh sesuai permintaan user. Bulatan kecil di kartu
+  berita memakai huruf "a" kaca pembesar dari logo (`public/logo/ikon.png`). Ikon lama (`Logo`, `LogoIcon`) dihapus.
+- Pratinjau sertifikat (`PratinjauSertifikat.tsx`), digambar oleh kode yang sama dengan PDF: di Pengaturan › Sertifikat (ikut berubah saat
+  kalimat diketik), di form Luluskan/Terbitkan (bercap CONTOH, halaman 1 saja), dan tombol mata di tab Alumni untuk sertifikat terbit (2 halaman).
+- Dicek dengan data tiruan di 1280px dan 375px; belum dicek di dashboard admin dengan login sungguhan. Lint dan build lolos.
 
 ### Log 21 Desember 2026 — Landing page di HP: Berita digeser, Guru lebih kecil, titik penanda geser
 - Komponen baru `GeserSamping.tsx` (`useTitikGeser`, `TitikGeser`): titik di bawah daftar yang bisa digeser menyamping, hanya
@@ -566,7 +607,7 @@ menganggap semua anak non-pendaftaran terhapus (penyimpanan sudah benar).
 - **UI**: tetap palet "Permen" (violet/pink/mint/lemon, Baloo 2 + DM Sans), ditambah kedalaman: tombol 3D tebal (`.chunky`), kartu berlapis (`.lapis`), bagian slot latar gelap, hero latar buku tulis bergaris (`.kertas`) dengan bentuk melayang, footer 4 kolom. Wave pembatas dicoba lalu dihapus (permintaan user).
 - **FAQ** jadi tab per topik (Slot, Pendaftaran, Belajar) lewat `src/components/FaqTabs.tsx`, tanpa tombol chat. Tombol WhatsApp dikurangi jadi satu per bagian.
 - **Review agen UI/UX** diterapkan: warna tepi tombol (bug urutan CSS), tilt kartu kembali saat hover, tombol sentuh 44px, pita berhenti saat disorot/difokus, kontras tab.
-- **Hosting prototipe**: https://bimbel-lensa-baca.vercel.app (Vercel, akun nairajie, deploy manual). Footer menulis "Prototipe: sebagian besar isi masih data contoh".
+- **Hosting prototipe**: https://bimbel-lensa-baca.vercel.app (Vercel, akun nairajie, deploy manual). Tulisan "Prototipe" di footer sudah dihapus dari kode 22 Des 2026 (yang live masih versi lama sampai di-deploy ulang).
 - **Berikutnya:** isi data DUMMY dari lembaga; putuskan database dan auth; formulir pendaftaran yang memilih sesi (cek kapasitas di server); dashboard admin dengan tandai lulus/keluar.
 
 ### 20 November 2026 (data dari foto spanduk lembaga)

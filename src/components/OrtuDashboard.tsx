@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Logo } from "@/components/BrandMark";
+import { LogoTulisan } from "@/components/BrandMark";
 import { CentangGambar } from "@/components/CentangGambar";
 import GantiSandiForm from "@/components/GantiSandiForm";
 import { CapaianPerAspek, DonatStatus } from "@/components/GrafikAspek";
@@ -605,12 +605,7 @@ export default function OrtuDashboard({
     return (
       <div className="flex h-full flex-col overflow-y-auto overscroll-contain px-3 py-4" data-lenis-prevent>
         <div className="flex items-center justify-between gap-2 px-1">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet text-white">
-              <Logo className="h-5 w-5" />
-            </span>
-            <p className="font-display text-base font-semibold leading-none text-ink">Lensa Baca</p>
-          </div>
+          <LogoTulisan className="h-11" />
           <button
             type="button"
             onClick={tutupSidebar}
