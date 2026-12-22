@@ -1,3 +1,4 @@
+import ChikoBicara from "@/components/Chiko";
 import GeserSamping from "@/components/GeserSamping";
 import type { Testimoni } from "@/lib/konten";
 
@@ -16,13 +17,13 @@ export default function TestimoniSection({ testimoni }: { testimoni: Testimoni[]
   return (
     <section id="testimoni" className="relative scroll-mt-24 overflow-hidden bg-lilac-soft">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-2xl font-bold text-ink sm:text-4xl">
+        <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
+          <h2 className="font-display text-2xl font-bold text-ink sm:text-4xl lg:mb-4">
             Kata <span className="gelombang">orang tua</span>
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base md:mt-3 md:text-lg">
-            Cerita dari Ayah dan Bunda yang anaknya belajar di Lensa Baca.
-          </p>
+          <ChikoBicara nama="malu" className="mt-3 lg:mt-0 lg:shrink-0" ukuran="-mb-6 h-28 md:-mb-10 md:h-48">
+            Ini cerita Ayah Bunda teman-teman Chiko. Chiko jadi malu, hihi!
+          </ChikoBicara>
         </div>
 
         <GeserSamping

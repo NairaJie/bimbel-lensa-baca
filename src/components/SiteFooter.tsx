@@ -67,7 +67,6 @@ export default function SiteFooter() {
           <p>
             © <Tahun /> {lembaga.namaLengkap}
           </p>
-          <p>Prototipe: sebagian besar isi masih data contoh.</p>
         </div>
       </div>
     </footer>

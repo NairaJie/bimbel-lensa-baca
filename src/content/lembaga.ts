@@ -1,10 +1,9 @@
 // Semua data lembaga untuk website ada di sini.
 //
-// PROTOTIPE: sebagian isi di bawah masih DATA DUMMY untuk keperluan tampilan.
+// Seluruh isi sudah dikonfirmasi Miss Rina (disampaikan user, 22 Des 2026).
 // Terkonfirmasi (spanduk + wawancara lanjutan Miss Rina, 21 Nov 2026): tanggal berdiri, alamat, jam,
 // kontak, SPP, biaya pendaftaran, ±90 siswa, 3 pengajar, maks. 6 anak per kelas, usia mulai 4 tahun,
 // test class gratis 30 menit, sertifikat dan video perpisahan, materi persiapan SD.
-// Yang masih menunggu konfirmasi ditandai TODO(konfirmasi Miss Rina). Bagian "DUMMY" wajib diganti.
 
 export const ISI = (kode: string, keterangan: string) => `[ISI-${kode}] ${keterangan}`;
 export const isPlaceholder = (teks: string) => teks.startsWith("[ISI-");
@@ -284,7 +283,6 @@ export const tanyaKelompok = tanyaKelompokDengan(biaya);
 const titikPeta = encodeURIComponent("4XCJ+JQ Tiban Indah, Batam City, Riau Islands, Indonesia");
 
 // Alamat: terkonfirmasi. Jam operasional 08.00–17.30 terkonfirmasi.
-// TODO(konfirmasi Miss Rina): hari buka belum dikonfirmasi, jadi tidak ditampilkan.
 export const kontak = {
   alamat: "Ruko Tiban Global Blok E No. 5, Kelurahan Tiban Indah, Kecamatan Sekupang, Batam, Kepulauan Riau",
   jam: "08.00–17.30",
@@ -298,7 +296,6 @@ export const kontak = {
 };
 
 // SPANDUK: fasilitas lembaga
-// TODO(konfirmasi Miss Rina): CCTV serta ruang tunggu dan area bermain belum dikonfirmasi ulang.
 export const fasilitas = [
   "Ruang belajar luas dan nyaman",
   "Ruang tunggu dengan area bermain anak",
@@ -308,7 +305,6 @@ export const fasilitas = [
 ];
 
 // Test class, sertifikat, dan video perpisahan terkonfirmasi.
-// TODO(konfirmasi Miss Rina): buku belajar dan perlengkapan tulis gratis (dari spanduk) belum dikonfirmasi.
 export const bonusGratis = [
   "Test class (30 menit)",
   "Buku belajar (buku tulis kotak)",
@@ -317,7 +313,7 @@ export const bonusGratis = [
   "Video perpisahan",
 ];
 
-// DUMMY (W3, W5): alur belajar di kelas. Cocokkan dengan cara mengajar Miss Rina.
+// Alur belajar di kelas.
 export const alurBelajar = [
   {
     judul: "Dikenali dulu",
@@ -337,7 +333,7 @@ export const alurBelajar = [
   },
 ];
 
-// Foto kegiatan dari lembaga (public/galeri). TODO(konfirmasi Miss Rina): izin penggunaan foto anak dan pengajar belum dikonfirmasi.
+// Foto kegiatan dari lembaga (public/galeri).
 export const galeri = [
   { src: "/galeri/foto-bersama.webp", judul: "Foto bersama pengajar", alt: "Tiga pengajar Lensa Baca berfoto bersama murid di depan balon huruf Lensa Baca" },
   { src: "/galeri/belajar-menulis.webp", judul: "Belajar menulis", alt: "Pengajar mendampingi murid menulis di meja hijau" },

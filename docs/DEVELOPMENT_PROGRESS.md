@@ -17,6 +17,14 @@ Dosen merevisi judul menjadi **Pengembangan Sistem Pendaftaran dan Rapot Digital
 | R3 — PDF, WA, grafik, kelulusan | 🟨 kode selesai dan diuji lokal; tabel `sertifikat` sudah di Supabase produksi (10 Des); deploy Vercel belum |
 | R4 — Impor, uji, rilis | ⬜ |
 
+### Log 22 Desember 2026 — Chiko bicara di landing page, tulisan "Prototipe" dihapus
+- Maskot punya nama: **Chiko**. Ia mengenalkan isi landing page lewat balon obrolan dan menyebut dirinya "Chiko", bukan "aku" (permintaan user). Komponennya
+  `src/components/Chiko.tsx` (`ChikoBicara`, `Balon`, `Maskot`). Di berita, testimoni, galeri, dan pengajar, balon menggantikan kalimat pengantar lama.
+  Bagian Kontak sengaja tanpa Chiko.
+- Lima pose baru di `public/maskot`: `tulis`, `pamer`, `ajak`, `sambut`, `malu`.
+- Tulisan "Prototipe: sebagian besar isi masih data contoh." dihapus dari kedua footer. Menurut user, jawaban Miss Rina untuk isi website sudah oke,
+  jadi penanda DUMMY dan TODO konfirmasi di `lembaga.ts` dihapus. Hari buka tetap tidak ditampilkan karena isinya belum disebutkan.
+
 ### Log 22 Desember 2026 — Landing page: maskot di tiap bagian, ungu dikurangi
 - Sempat dicoba rombak total (latar polos, lembar menebalkan huruf, tangga belajar). User memilih kembali ke desain awal, jadi rombakan itu tidak
   dipakai. Kodenya disimpan di `git stash` lokal, tidak ikut ter-push.
@@ -599,7 +607,7 @@ menganggap semua anak non-pendaftaran terhapus (penyimpanan sudah benar).
 - **UI**: tetap palet "Permen" (violet/pink/mint/lemon, Baloo 2 + DM Sans), ditambah kedalaman: tombol 3D tebal (`.chunky`), kartu berlapis (`.lapis`), bagian slot latar gelap, hero latar buku tulis bergaris (`.kertas`) dengan bentuk melayang, footer 4 kolom. Wave pembatas dicoba lalu dihapus (permintaan user).
 - **FAQ** jadi tab per topik (Slot, Pendaftaran, Belajar) lewat `src/components/FaqTabs.tsx`, tanpa tombol chat. Tombol WhatsApp dikurangi jadi satu per bagian.
 - **Review agen UI/UX** diterapkan: warna tepi tombol (bug urutan CSS), tilt kartu kembali saat hover, tombol sentuh 44px, pita berhenti saat disorot/difokus, kontras tab.
-- **Hosting prototipe**: https://bimbel-lensa-baca.vercel.app (Vercel, akun nairajie, deploy manual). Footer menulis "Prototipe: sebagian besar isi masih data contoh".
+- **Hosting prototipe**: https://bimbel-lensa-baca.vercel.app (Vercel, akun nairajie, deploy manual). Tulisan "Prototipe" di footer sudah dihapus dari kode 22 Des 2026 (yang live masih versi lama sampai di-deploy ulang).
 - **Berikutnya:** isi data DUMMY dari lembaga; putuskan database dan auth; formulir pendaftaran yang memilih sesi (cek kapasitas di server); dashboard admin dengan tandai lulus/keluar.
 
 ### 20 November 2026 (data dari foto spanduk lembaga)

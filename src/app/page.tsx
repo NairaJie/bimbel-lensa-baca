@@ -11,7 +11,7 @@ import PastelBackdrop from "@/components/PastelBackdrop";
 import BottomNav from "@/components/BottomNav";
 import SiteHeader from "@/components/SiteHeader";
 import SlotBoard from "@/components/SlotBoard";
-import { MASKOT, type NamaMaskot } from "@/lib/maskot";
+import ChikoBicara, { Balon, Maskot } from "@/components/Chiko";
 import { formatRupiah, teksSpp, urutBeritaTerbaru } from "@/lib/konten";
 import { getKonten } from "@/lib/kontenCache";
 import { DiperbaruiText, HeroSlotCard, JamSesiText, SisaSlotTile, SlotProvider } from "@/components/SlotLive";
@@ -102,12 +102,6 @@ function Pita({ bonus }: { bonus: string[] }) {
   );
 }
 
-// Maskot gajah sebagai bagian dari tata letak: berdiri di tepi kartu atau di depan bentuk warna.
-function Maskot({ nama, className }: { nama: NamaMaskot; className: string }) {
-  const m = MASKOT[nama];
-  return <Image src={m.src} alt="" width={m.lebar} height={m.tinggi} className={`pointer-events-none w-auto ${className}`} />;
-}
-
 type JenisDekor = "buku" | "pensil" | "penghapus" | "tas";
 
 // Hiasan kecil bertema belajar. Hanya tampil di layar lebar dan diletakkan di tepi, supaya isi tetap jadi pusat perhatian.
@@ -168,12 +162,6 @@ function IlustrasiMaskot() {
       <svg viewBox="0 0 520 540" className="block h-auto w-full" aria-hidden>
         <circle cx="260" cy="290" r="232" fill="var(--lilac)" />
         <circle cx="478" cy="262" r="11" fill="var(--pink)" />
-        <g transform="translate(34 48) rotate(-10)">
-          <rect width="76" height="76" rx="18" fill="var(--mint)" />
-          <text x="38" y="56" textAnchor="middle" fontSize="48" fontWeight="700" fill="var(--ink)" style={fontSvg}>
-            7
-          </text>
-        </g>
         <g transform="translate(398 24) rotate(9)">
           <rect width="84" height="84" rx="20" fill="var(--pink)" />
           <text x="42" y="62" textAnchor="middle" fontSize="58" fontWeight="700" fill="var(--violet)" style={fontSvg}>
@@ -189,7 +177,7 @@ function IlustrasiMaskot() {
       </svg>
       <Image
         src="/maskot/gajah-belajar.webp"
-        alt="Gajah kecil berkacamata sedang menulis di meja belajar"
+        alt="Chiko, gajah kecil berkacamata, sedang menulis di meja belajar"
         width={556}
         height={750}
         preload
@@ -239,6 +227,9 @@ export default async function Home() {
             </div>
 
             <div className="relative mx-auto w-full max-w-md md:col-start-2 md:row-span-2 md:row-start-1 md:max-w-[30rem]">
+              <Balon arah="bawah" className="mx-auto mb-4 w-fit md:absolute md:-left-8 md:top-0 md:z-10 md:mb-0 md:w-48">
+                Halo, ini Chiko! Yuk, keliling Lensa Baca bareng Chiko.
+              </Balon>
               <IlustrasiMaskot />
               <HeroSlotCard />
             </div>
@@ -282,10 +273,9 @@ export default async function Home() {
             <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
               <h2 className={`${judul} text-white`}>Slot kosong per pengajar</h2>
               <ul className="mt-3 space-y-4 text-base leading-relaxed text-white/80 md:mt-6 md:text-lg">
-                <li className="hidden md:list-item">
+                <li>
                   Anak belajar setiap <strong>Senin – Jumat</strong> pada jam sesi &amp; bersama pengajar yang sama (maks. 6 anak per sesi).
                 </li>
-                <li>Sesi yang penuh tetap bisa dipilih dan masuk daftar tunggu.</li>
               </ul>
               <p className="mt-3 rounded-panel bg-white/10 px-3.5 py-2.5 text-xs leading-relaxed text-white/90 md:mt-6 md:px-4 md:py-3 md:text-sm">
                 {biaya.kuota}. Ketersediaan bersifat perkiraan, kursi dikonfirmasi admin.
@@ -303,6 +293,9 @@ export default async function Home() {
                   Kosong
                 </span>
               </div>
+              <ChikoBicara nama="sapa" sisi="kiri" className="mt-5 md:mt-10" ukuran="h-28 md:h-44">
+                Cari bulatan kuning, itu kursi kosong! Kalau penuh, masuk daftar tunggu dulu, ya.
+              </ChikoBicara>
             </div>
             <SlotBoard />
           </div>
@@ -316,9 +309,11 @@ export default async function Home() {
             <Bintang className="melayang absolute right-[14%] bottom-16 h-8 w-8 text-lemon [--r:10deg]" />
           </div>
           <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
-            <div className="flex items-end justify-between gap-4">
-              <h2 className={`${judul} max-md:self-center`}>Tiga kemampuan dasar</h2>
-              <Maskot nama="papan" className="relative z-10 -mb-5 h-28 shrink-0 md:-mb-16 md:mr-10 md:h-52" />
+            <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
+              <h2 className={`${judul} lg:mb-4`}>Tiga kemampuan dasar</h2>
+              <ChikoBicara nama="papan" className="mt-3 lg:mt-0 lg:shrink-0" ukuran="-mb-5 h-28 md:-mb-16 md:h-52">
+                Di sini Chiko belajar membaca, menulis, dan berhitung. Seru banget!
+              </ChikoBicara>
             </div>
             {/* Mobile: kartu bisa digeser menyamping. Desktop: tiga kolom. */}
             <GeserSamping
@@ -350,7 +345,12 @@ export default async function Home() {
             <Dekor jenis="penghapus" className="left-[3%] bottom-20 -rotate-12" />
           </div>
           <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
-            <h2 className={judul}>Kelas</h2>
+            <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
+              <h2 className={`${judul} lg:mb-4`}>Kelas</h2>
+              <ChikoBicara nama="tulis" className="mt-3 lg:mt-0 lg:shrink-0">
+                Ini kelas Chiko! Temannya sedikit, jadi Chiko lebih gampang fokus.
+              </ChikoBicara>
+            </div>
             <ul className="mt-4 md:mt-10">
               {program.map((p) => {
                 const tile = "rounded-xl p-3 md:rounded-panel md:p-4";
@@ -418,12 +418,14 @@ export default async function Home() {
           <div className="pointer-events-none absolute inset-0" aria-hidden>
             <Dekor jenis="tas" className="right-[4%] top-16 rotate-6" />
             <Dekor jenis="penghapus" className="left-[3%] bottom-16 -rotate-12" />
-            <svg viewBox="0 0 40 40" className="melayang absolute left-[6%] top-20 hidden h-7 w-7 text-violet [--r:8deg] md:block"><path d="M20 4v32M4 20h32" stroke="currentColor" strokeWidth="7" strokeLinecap="round" /></svg>
+            <svg viewBox="0 0 40 40" className="melayang absolute left-[6%] top-20 hidden h-7 w-7 text-violet [--r:8deg] lg:block"><path d="M20 4v32M4 20h32" stroke="currentColor" strokeWidth="7" strokeLinecap="round" /></svg>
           </div>
           <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
-            <div className="flex items-end justify-between gap-4">
-              <h2 className={`${judul} max-md:self-center`}>Begini anak belajar di sini</h2>
-              <Maskot nama="lompat" className="relative z-10 -mb-5 h-28 shrink-0 md:-mb-14 md:mr-8 md:h-48" />
+            <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
+              <h2 className={`${judul} lg:mb-4`}>Begini anak belajar di sini</h2>
+              <ChikoBicara nama="lompat" className="mt-3 lg:mt-0 lg:shrink-0">
+                Kita naik pelan-pelan. Belum paham? Diulang lagi sampai bisa!
+              </ChikoBicara>
             </div>
             <ol className="mt-4 grid gap-2 sm:grid-cols-2 md:mt-12 md:gap-6 lg:grid-cols-4">
               {alurBelajar.map((l, i) => (
@@ -452,7 +454,12 @@ export default async function Home() {
             <Bintang className="melayang absolute right-[8%] top-16 h-8 w-8 text-lemon [--r:-12deg]" />
           </div>
           <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
-            <h2 className={judul}>Fasilitas dan bonus</h2>
+            <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
+              <h2 className={`${judul} lg:mb-4`}>Fasilitas dan bonus</h2>
+              <ChikoBicara nama="rayakan" className="mt-3 lg:mt-0 lg:shrink-0">
+                Tempat belajar Chiko nyaman, dan banyak yang gratis. Hore!
+              </ChikoBicara>
+            </div>
             <div className="mt-4 grid items-start gap-3 md:mt-12 md:grid-cols-2 md:gap-8">
               <div className="lapis rounded-2xl bg-white p-4 [--edge:#bba8f2] md:rounded-card md:p-7">
                 <h3 className="font-display text-lg font-bold md:text-2xl">Fasilitas</h3>
@@ -488,7 +495,7 @@ export default async function Home() {
         {/* Manfaat */}
         <section id="manfaat" className="relative scroll-mt-24 overflow-hidden">
           <div className="pointer-events-none absolute inset-0" aria-hidden>
-            <Bintang className="melayang absolute left-[46%] top-12 h-9 w-9 text-lemon [--r:-8deg]" />
+            <Bintang className="melayang absolute left-[46%] top-12 h-9 w-9 max-md:hidden text-lemon [--r:-8deg]" />
             <Dekor jenis="buku" className="left-[3%] top-20 -rotate-6" />
             <Dekor jenis="tas" className="right-[4%] bottom-14 rotate-6" />
             <svg viewBox="0 0 40 40" className="melayang absolute bottom-16 right-[6%] h-8 w-8 text-violet [--r:8deg]">
@@ -501,7 +508,13 @@ export default async function Home() {
                 Manfaat belajar di <span className="gelombang">Lensa Baca</span>
               </h2>
               <p className="mt-2 max-w-md text-sm leading-snug text-muted md:mt-5 md:text-base md:text-lg">{manfaat.tagline}</p>
-              <div className="mt-10 hidden items-end gap-3 md:flex" aria-hidden>
+              <ChikoBicara nama="baca" className="mt-3 lg:hidden" ukuran="h-28">
+                Sejak rajin membaca, Chiko jadi makin percaya diri!
+              </ChikoBicara>
+              <div className="relative mt-8 hidden items-end gap-3 lg:flex">
+                <div className="absolute left-0 top-4 w-72">
+                  <Balon arah="kanan">Sejak rajin membaca, Chiko jadi makin percaya diri!</Balon>
+                </div>
                 <Balok huruf="B" warna="bg-pink text-violet" className="h-16 w-16 -rotate-6 text-4xl" />
                 <Balok huruf="A" warna="bg-mint text-ink" className="h-20 w-20 rotate-3 text-5xl" />
                 <Balok huruf="C" warna="bg-lemon text-ink" className="h-16 w-16 -rotate-3 text-4xl" />
@@ -530,7 +543,7 @@ export default async function Home() {
 
         {/* Rapot digital untuk orang tua (fitur sistem, bukan data lembaga) */}
         <section id="rapot-digital" className="scroll-mt-24 px-3 pb-6 sm:px-6 md:pb-16">
-          <div className="lapis mx-auto grid max-w-6xl gap-5 rounded-card bg-lilac p-6 [--edge:#bba8f2] md:grid-cols-[1.2fr_1fr] md:items-center md:p-12">
+          <div className="lapis mx-auto grid max-w-6xl gap-5 rounded-card bg-lilac p-6 [--edge:#bba8f2] md:p-12 lg:grid-cols-[1.2fr_1fr] lg:items-center">
             <div>
               <p className="text-sm font-bold text-violet">Untuk orang tua siswa</p>
               <h2 className="mt-1 font-display text-2xl font-bold leading-tight sm:text-4xl">Pantau perkembangan anak lewat rapot digital</h2>
@@ -547,7 +560,9 @@ export default async function Home() {
               <p className="mt-2 text-xs text-muted">Akun dibuat oleh admin dan dikirim lewat WhatsApp saat anak mulai belajar.</p>
             </div>
             <div>
-              <Maskot nama="catat" className="relative z-10 mx-auto -mb-3 h-40 md:h-60" />
+              <ChikoBicara nama="catat" className="justify-center!" ukuran="-mb-3 h-36 md:h-56">
+                Psst, rapot Chiko bisa dibuka dari HP Ayah Bunda, lho!
+              </ChikoBicara>
             <ul className="grid grid-cols-2 gap-2 text-sm font-bold text-ink sm:gap-3">
               {["Rapot tiap periode", "Grafik perkembangan", "Catatan guru", "Unduh PDF & sertifikat"].map((t, i) => (
                 <li key={t} className={`flex items-center justify-center rounded-2xl px-3 py-4 text-center ${["bg-mint", "bg-lemon", "bg-pink", "bg-white"][i]}`}>
@@ -564,16 +579,16 @@ export default async function Home() {
           <div className="pointer-events-none absolute inset-0" aria-hidden>
             <Dekor jenis="tas" className="left-[3%] bottom-16 -rotate-6" />
             <Dekor jenis="pensil" className="bottom-8 right-[3%] -rotate-[24deg]" />
-            <Bintang className="melayang absolute left-[8%] top-14 h-8 w-8 text-violet [--r:8deg]" />
+            <Bintang className="melayang absolute left-[8%] top-14 h-8 w-8 max-md:hidden text-violet [--r:8deg]" />
           </div>
           <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
-            <div className="flex flex-wrap items-end justify-between gap-2 md:gap-4">
-              <h2 className={judul}>
+            <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
+              <h2 className={`${judul} lg:mb-4`}>
                 Suasana <span className="gelombang">belajar</span>
               </h2>
-              <p className="max-w-sm text-sm leading-snug text-muted md:text-lg md:leading-relaxed">
-                Sekilas keseruan anak-anak belajar membaca, menulis, dan berhitung bersama pengajar di Lensa Baca.
-              </p>
+              <ChikoBicara nama="sambut" className="mt-3 lg:mt-0 lg:shrink-0" ukuran="-mb-3 h-28 md:-mb-8 md:h-48">
+                Ini foto teman-teman Chiko waktu belajar. Kelihatan serunya, kan?
+              </ChikoBicara>
             </div>
             <GeserSamping
               as="ul"
@@ -627,7 +642,9 @@ export default async function Home() {
         {/* Pendaftaran */}
         <section id="daftar" className="scroll-mt-24 px-3 pb-6 pt-32 sm:px-6 md:pb-16 md:pt-40">
           <div className="on-violet lapis relative mx-auto max-w-6xl rounded-2xl bg-violet px-5 py-7 text-white [--edge:#3b2594] sm:px-10 md:rounded-card md:py-14">
-            <Maskot nama="jalan" className="absolute bottom-full right-6 -mb-1.5 h-32 md:right-14 md:h-48" />
+            <ChikoBicara nama="jalan" className="absolute bottom-full left-3 right-4 -mb-1.5 md:right-14" ukuran="h-28 md:h-48">
+              Mau belajar bareng Chiko? Cuma {alurDaftar.length} langkah, kok!
+            </ChikoBicara>
             <h2 className="font-display text-2xl font-bold sm:text-4xl">
               Cara <span className="gelombang">mendaftar</span>
             </h2>
@@ -706,9 +723,13 @@ export default async function Home() {
         {/* FAQ */}
         <section id="tanya" className="scroll-mt-24">
           <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
-            <Maskot nama="gemas" className="mx-auto mb-2 h-28 lg:absolute lg:left-6 lg:top-28 lg:mb-0 lg:h-52" />
-            <h2 className={`${judul} text-center`}>Pertanyaan orang tua</h2>
-            <div className="mt-4 md:mt-10">
+            <div className="mx-auto max-w-3xl lg:flex lg:items-end lg:justify-between lg:gap-8">
+              <h2 className={`${judul} lg:mb-4`}>Pertanyaan orang tua</h2>
+              <ChikoBicara nama="gemas" className="mt-3 lg:mt-0 lg:shrink-0" ukuran="h-28 md:h-40">
+                Ayah Bunda masih penasaran? Chiko bantu jawab, ya!
+              </ChikoBicara>
+            </div>
+            <div className="mt-4 md:mt-6">
               <FaqTabs kelompok={tanyaKelompokDengan(teksBiaya)} />
             </div>
           </div>
@@ -721,11 +742,11 @@ export default async function Home() {
         {beritaBeranda.length > 0 && (
           <section id="berita" className="relative scroll-mt-24 overflow-hidden">
             <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-20">
-              <div className="mx-auto max-w-2xl text-center">
-                <h2 className={judul}>Berita &amp; Update</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base md:mt-3 md:text-lg">
-                  Rilis berita, pengumuman, dan informasi kegiatan terbaru Bimbel Lensa Baca.
-                </p>
+              <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
+                <h2 className={`${judul} lg:mb-4`}>Berita &amp; Update</h2>
+                <ChikoBicara nama="ajak" className="mt-3 lg:mt-0 lg:shrink-0" ukuran="-mb-5 h-28 md:-mb-10 md:h-48">
+                  Ada kabar baru di Lensa Baca! Sini, Chiko ceritain.
+                </ChikoBicara>
               </div>
 
               {/* Mobile: kartu ringkas digeser menyamping. Tablet/desktop: grid. */}
@@ -762,8 +783,9 @@ export default async function Home() {
             <div className="relative mx-auto flex max-w-xl flex-col items-center gap-2.5 md:gap-4">
               <span className="rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-violet">{biaya.kuota}</span>
               <h2 className="text-balance font-display text-2xl font-bold leading-tight text-ink sm:text-4xl">
-                Belajar ceria bersama <span className="gelombang">Lensa Baca</span>
+                Chiko tunggu di <span className="gelombang">Lensa Baca</span>, ya!
               </h2>
+              <Maskot nama="sorak" className="order-first h-28 lg:hidden" />
               <p className="text-sm leading-snug text-ink/80 md:text-lg">Pilih sesi yang masih kosong, lalu daftar.</p>
               <a href="#slot" className={`${tombolUtama} mt-1`}>
                 Cek slot kosong
@@ -878,7 +900,6 @@ export default async function Home() {
             <p>
               © <Tahun /> {lembaga.namaLengkap}
             </p>
-            <p>Prototipe: sebagian besar isi masih data contoh.</p>
           </div>
         </div>
       </footer>
