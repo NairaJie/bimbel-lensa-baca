@@ -4,11 +4,12 @@ import { useRouter } from "next/navigation";
 import { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
 import JumlahBulan from "@/components/JumlahBulan";
 import TabPil from "@/components/TabPil";
-import { IkonWa } from "@/components/TombolIkon";
+import TombolIkon, { IkonUnduh, IkonWa } from "@/components/TombolIkon";
 import { pesanGalat } from "@/components/gayaAdmin";
 import { CentangGambar } from "@/components/CentangGambar";
 import { kecilkanGambar } from "@/lib/kecilkanGambar";
 import { formatRupiah } from "@/lib/konten";
+import { unduhKwitansiSpp } from "@/lib/kwitansiSpp";
 import { linkWaLembaga, pesanKabariSpp } from "@/lib/pesanWa";
 import { LABEL_METODE, MAKS_BULAN_SEKALIGUS, METODE, type MetodeBayar, namaBulan, rentangBulan, type Tagihan, tglSpp } from "@/lib/spp";
 import type { DataSppOrtu } from "@/lib/sppStore";
@@ -264,6 +265,31 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
   const [buka, setBuka] = useState<string | null>(null);
   const [filterDetail, setFilterDetail] = useState<FilterDetailSpp>("semua");
   const [galat, setGalat] = useState("");
+  const [unduhId, setUnduhId] = useState<string | null>(null);
+
+  async function cetakKwitansi(t: Tagihan) {
+    setUnduhId(t.id);
+    setGalat("");
+    try {
+      const sekaligus = t.kelompok
+        ? data.items.filter((x) => x.kelompok === t.kelompok).map(({ bulan, nominal }) => ({ bulan, nominal }))
+        : [];
+      await unduhKwitansiSpp({
+        id: t.id,
+        bulan: t.bulan,
+        nominal: t.nominal,
+        status: t.status,
+        metode: t.metode,
+        dibayarPada: t.dibayarPada,
+        namaAnak,
+        sekaligus,
+      });
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : "Gagal membuat kwitansi PDF. Coba lagi ya.");
+    } finally {
+      setUnduhId(null);
+    }
+  }
 
   // Yang paling lama didahulukan, supaya tunggakan terlihat lebih dulu. Bulan yang dibayar sekaligus tampil jadi satu.
   const terbuka = data.items
@@ -460,9 +486,20 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
                       </div>
                     </div>
                     {t.status === "lunas" && t.dibayarPada && (
-                      <p className="mt-2 text-xs text-muted">
-                        Dibayar {tglSpp(t.dibayarPada)} via {t.metode ? LABEL_METODE[t.metode] : "-"}
-                      </p>
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs text-muted">
+                          Dibayar {tglSpp(t.dibayarPada)} via {t.metode ? LABEL_METODE[t.metode] : "-"}
+                        </p>
+                        <button
+                          type="button"
+                          disabled={unduhId === t.id}
+                          onClick={() => void cetakKwitansi(t)}
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-violet shadow-sm hover:bg-lemon hover:text-ink disabled:opacity-60"
+                        >
+                          <IkonUnduh />
+                          {unduhId === t.id ? "Menyiapkan..." : "Kwitansi"}
+                        </button>
+                      </div>
                     )}
                     {t.alasan && <p className="mt-1 text-xs text-muted">Catatan: {t.alasan}</p>}
                   </li>
@@ -504,7 +541,23 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
                         <td className={`${sel} text-right font-semibold ${row.pembayaranHijau ? "text-ok" : "text-muted"}`}>
                           {row.pembayaran}
                         </td>
-                        <td className={`${sel} text-right`}>{row.tag ? <Chip t={row.tag} /> : null}</td>
+                        <td className={`${sel} text-right`}>
+                          {row.tag ? (
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              <Chip t={row.tag} />
+                              {row.tag.status === "lunas" && (
+                                <TombolIkon
+                                  label="Unduh kwitansi PDF"
+                                  warna="lembut"
+                                  disabled={unduhId === row.tag.id}
+                                  onClick={() => void cetakKwitansi(row.tag!)}
+                                >
+                                  <IkonUnduh />
+                                </TombolIkon>
+                              )}
+                            </div>
+                          ) : null}
+                        </td>
                       </tr>
                     );
                   })}

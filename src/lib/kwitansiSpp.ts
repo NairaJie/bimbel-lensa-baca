@@ -4,8 +4,20 @@ import { kontak, lembaga } from "@/content/lembaga";
 import { formatRupiah } from "@/lib/konten";
 import { pdfDariJpeg, unduhBlob } from "@/lib/pdfGambar";
 import { muatGambar, siapkanFont } from "@/lib/rapotGambar";
-import { LABEL_METODE, namaBulan, rentangBulan, tglSpp } from "@/lib/spp";
-import type { TagihanStaf } from "@/lib/sppStore";
+import { LABEL_METODE, type MetodeBayar, namaBulan, rentangBulan, type StatusTagihan, tglSpp } from "@/lib/spp";
+
+export type DataKwitansiSpp = {
+  id: string;
+  bulan: string;
+  nominal: number;
+  status: StatusTagihan;
+  metode: MetodeBayar | null;
+  dibayarPada: string | null;
+  namaAnak: string;
+  namaOrtu?: string | null;
+  sesi?: string | null;
+  sekaligus: { bulan: string; nominal: number }[];
+};
 
 const LEBAR_PX = 1754;
 const TINGGI_PX = 1240;
@@ -43,12 +55,12 @@ function potongTeks(c: CanvasRenderingContext2D, teks: string, maksLebar: number
   return `${t}…`;
 }
 
-function nomorKwitansi(t: TagihanStaf): string {
+function nomorKwitansi(t: DataKwitansiSpp): string {
   const kode = t.id.replace(/-/g, "").slice(0, 8).toUpperCase();
   return `KWT/${t.bulan}/${kode}`;
 }
 
-export async function unduhKwitansiSpp(t: TagihanStaf): Promise<void> {
+export async function unduhKwitansiSpp(t: DataKwitansiSpp): Promise<void> {
   if (t.status !== "lunas") throw new Error("Kwitansi hanya tersedia untuk tagihan yang sudah lunas.");
   const [font] = await Promise.all([siapkanFont()]);
   const logoImg = font.logo ?? (await muatGambar("/logo/lensa-baca.png"));
