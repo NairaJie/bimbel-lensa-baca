@@ -61,21 +61,36 @@ export function ContohSertifikat({ nama, teks, tanggalLulus }: { nama: string; t
   );
 }
 
-// Setelah terbit: kedua halaman sertifikat asli milik anak.
-export function ModalSertifikat({ siswaId, nama, onTutup, onTidakSah }: { siswaId: string; nama: string; onTutup: () => void; onTidakSah: () => void }) {
+// Setelah terbit: kedua halaman sertifikat asli milik anak (dipakai admin dan orang tua).
+export function ModalSertifikat({
+  siswaId,
+  dataUrl,
+  ttdUrl,
+  nama,
+  onTutup,
+  onTidakSah,
+}: {
+  siswaId?: string;
+  dataUrl?: string;
+  ttdUrl?: string;
+  nama: string;
+  onTutup: () => void;
+  onTidakSah: () => void;
+}) {
   const [halaman, setHalaman] = useState<string[] | null>(null);
   const [galat, setGalat] = useState("");
+  const urlData = dataUrl ?? `/api/admin/sertifikat/${siswaId}`;
+  const urlTtd = ttdUrl ?? `${urlData}/ttd`;
 
   useEffect(() => {
     let batal = false;
     async function muat() {
       try {
-        const url = `/api/admin/sertifikat/${siswaId}`;
-        const res = await fetch(url, { cache: "no-store" });
+        const res = await fetch(urlData, { cache: "no-store" });
         if (res.status === 401) return onTidakSah();
         const data = (await res.json().catch(() => ({}))) as { sertifikat?: DataSertifikat; error?: string };
         if (!res.ok || !data.sertifikat) throw new Error(data.error || "Gagal memuat sertifikat.");
-        const [font, ttd] = await Promise.all([siapkanFont(), muatGambar(`${url}/ttd`)]);
+        const [font, ttd] = await Promise.all([siapkanFont(), muatGambar(urlTtd)]);
         if (batal) return;
         setHalaman(gambarSertifikat(data.sertifikat, ttd, font, `${window.location.origin}/sertifikat/cek/${data.sertifikat.kodeVerifikasi}`));
       } catch (e) {
@@ -86,7 +101,7 @@ export function ModalSertifikat({ siswaId, nama, onTutup, onTidakSah }: { siswaI
     return () => {
       batal = true;
     };
-  }, [siswaId, onTidakSah]);
+  }, [urlData, urlTtd, onTidakSah]);
 
   return (
     <ModalAdmin judul={`Sertifikat ${nama}`} subjudul="Sama dengan isi PDF" lebar="max-w-3xl" onTutup={onTutup}>

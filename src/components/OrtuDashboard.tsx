@@ -16,7 +16,9 @@ import { KartuAngka } from "@/components/RingkasanRapot";
 import { scrollKeAtasInstan } from "@/components/SmoothScroll";
 import SppOrtu from "@/components/SppOrtu";
 import TabPil from "@/components/TabPil";
+import { ModalSertifikat } from "@/components/PratinjauSertifikat";
 import { TombolUnduhSertifikat } from "@/components/TombolRapot";
+import { IkonMata } from "@/components/TombolIkon";
 import { kartu, pesanGalat } from "@/components/gayaAdmin";
 import {
   batasBulan,
@@ -1214,21 +1216,41 @@ function KartuSertifikat({
   namaPanggilan: string;
   sertifikat: NonNullable<BerandaOrtu["sertifikat"]>;
 }) {
+  const router = useRouter();
+  const [lihat, setLihat] = useState(false);
+  const onTidakSah = useCallback(() => router.replace("/masuk"), [router]);
   return (
     <section className="lapis rounded-card bg-lemon p-6 sm:p-8">
       <p className="text-xs font-semibold uppercase tracking-wide text-ink/70">Selamat!</p>
       <h2 className="font-display text-2xl font-semibold text-ink">{namaPanggilan} sudah lulus</h2>
       <p className="mt-1 text-sm text-ink">
         Lulus pada {tgl(sertifikat.tanggalLulus)} · Sertifikat nomor <b>{sertifikat.nomor}</b>. Sertifikat dan ringkasan belajar bisa
-        diunduh dalam bentuk PDF.
+        dilihat pratinjaunya atau diunduh dalam bentuk PDF.
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setLihat(true)}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink shadow-sm hover:bg-lilac-soft"
+        >
+          <IkonMata />
+          Lihat pratinjau
+        </button>
         <TombolUnduhSertifikat
           dataUrl="/api/ortu/sertifikat"
           ttdUrl="/api/ortu/sertifikat/ttd"
           className="inline-flex cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-dark disabled:opacity-60"
         />
       </div>
+      {lihat && (
+        <ModalSertifikat
+          dataUrl="/api/ortu/sertifikat"
+          ttdUrl="/api/ortu/sertifikat/ttd"
+          nama={namaPanggilan}
+          onTutup={() => setLihat(false)}
+          onTidakSah={onTidakSah}
+        />
+      )}
     </section>
   );
 }

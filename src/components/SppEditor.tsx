@@ -8,11 +8,12 @@ import PilihBulan, { type TandaBulan } from "@/components/PilihBulan";
 import RekapSpp from "@/components/RekapSpp";
 import TabPil from "@/components/TabPil";
 import { CentangGambar } from "@/components/CentangGambar";
-import TombolIkon, { IkonMata, IkonSilang, IkonUbah, IkonWa } from "@/components/TombolIkon";
+import TombolIkon, { IkonMata, IkonSilang, IkonUbah, IkonUnduh, IkonWa } from "@/components/TombolIkon";
 import { inputIsi, kartu, pesanGalat, tombolKecil, tombolUtamaKecil } from "@/components/gayaAdmin";
 import { keNomorWa } from "@/lib/formatPendaftar";
 import { sekarangWib, tambahHari } from "@/lib/konsultasi";
 import { formatRupiah } from "@/lib/konten";
+import { unduhKwitansiSpp } from "@/lib/kwitansiSpp";
 import { linkWa, pesanPengingatSpp } from "@/lib/pesanWa";
 import {
   deretBulan,
@@ -46,8 +47,18 @@ type Aksi =
   | { jenis: "batal"; t: TagihanStaf; alasan: string }
   | { jenis: "bukti"; t: TagihanStaf };
 
-// Catat pembayaran satu atau banyak anak, boleh beberapa bulan sekaligus (UC-B07, B08). ditagih: tagihannya sudah ada.
-type Catat = { bulan: string; anak: BelumDicatat[]; ditagih: boolean; jumlah: number; status: "lunas" | "belum"; metode: MetodeBayar; tanggal: string; nominal: string };
+// Catat pembayaran satu atau banyak anak, boleh beberapa bulan sekaligus atau di luar bulan aktif (UC-B07, B08).
+type Catat = {
+  bulan: string;
+  anak: BelumDicatat[];
+  ditagih: boolean;
+  pilihBebas?: boolean;
+  jumlah: number;
+  status: "lunas" | "belum";
+  metode: MetodeBayar;
+  tanggal: string;
+  nominal: string;
+};
 
 const JUDUL: Record<Aksi["jenis"], string> = {
   cek: "Cek bukti pembayaran",
@@ -93,6 +104,22 @@ export default function SppEditor({ onTidakSah, onBerubah, onAtur }: { onTidakSa
   const [aksi, setAksi] = useState<Aksi | null>(null);
   const [pilih, setPilih] = useState<string[]>([]);
   const [catat, setCatat] = useState<Catat | null>(null);
+  const [unduhId, setUnduhId] = useState<string | null>(null);
+
+  async function cetakKwitansi(t: TagihanStaf) {
+    setUnduhId(t.id);
+    setGalat("");
+    setGalatModal("");
+    try {
+      await unduhKwitansiSpp(t);
+    } catch (e) {
+      const pesan = e instanceof Error ? e.message : "Gagal membuat kwitansi PDF.";
+      if (aksi?.jenis === "bukti") setGalatModal(pesan);
+      else setGalat(pesan);
+    } finally {
+      setUnduhId(null);
+    }
+  }
 
   const muat = useCallback(async (bulan?: string | null) => {
     setGalat("");
@@ -277,11 +304,37 @@ export default function SppEditor({ onTidakSah, onBerubah, onAtur }: { onTidakSa
     void muat(b);
   };
   const dicekLain = data.perluDicek.filter((x) => x.bulan !== data.bulan && hitung("menunggu") === 0);
-  const bukaCatat = (anak: BelumDicatat[], sudahDitagih = false, bulan = data.bulan!) => {
+  const bukaCatat = (anak: BelumDicatat[], sudahDitagih = false, bulan = data.bulan!, pilihBebas = false) => {
     setGalatModal("");
     const jt = jatuhTempoBulan(bulan, p.tanggal);
-    setCatat({ bulan, anak, ditagih: sudahDitagih, jumlah: 1, status: "lunas", metode: "cash", tanggal: sudahDitagih || jt > hari ? hari : jt, nominal: "" });
+    setCatat({
+      bulan,
+      anak,
+      ditagih: sudahDitagih,
+      pilihBebas,
+      jumlah: 1,
+      status: "lunas",
+      metode: "cash",
+      tanggal: sudahDitagih || jt > hari ? hari : jt,
+      nominal: "",
+    });
   };
+  const semuaAnakAktif: BelumDicatat[] = (() => {
+    const map = new Map<string, BelumDicatat>();
+    for (const a of data.belumDicatat) map.set(a.siswaId, a);
+    for (const t of data.items) {
+      if (t.aktif && !map.has(t.siswaId)) {
+        map.set(t.siswaId, {
+          siswaId: t.siswaId,
+          namaAnak: t.namaAnak,
+          sesi: t.sesi,
+          nominal: t.sppKhusus ?? data.sppBiasa,
+          sppAnak: t.sppKhusus ?? data.sppBiasa,
+        });
+      }
+    }
+    return [...map.values()].sort((a, b) => a.namaAnak.localeCompare(b.namaAnak, "id"));
+  })();
   const lunas = data.items.filter((t) => t.status === "lunas");
   const ditagih = [...data.items, ...(data.otomatis ? [] : data.belumDicatat)];
 
@@ -308,7 +361,18 @@ export default function SppEditor({ onTidakSah, onBerubah, onAtur }: { onTidakSa
             { id: "tahunan", label: "Tahunan" },
           ]}
         />
-        <button type="button" className={tombolKecil} onClick={onAtur}>⚙ Pengaturan SPP</button>
+        <div className="flex flex-wrap items-center gap-2">
+          {semuaAnakAktif.length > 0 && (
+            <button
+              type="button"
+              className={tombolUtamaKecil}
+              onClick={() => bukaCatat([semuaAnakAktif[0]], false, data.bulan!, true)}
+            >
+              + Catat bulan lain
+            </button>
+          )}
+          <button type="button" className={tombolKecil} onClick={onAtur}>⚙ Pengaturan SPP</button>
+        </div>
       </div>
 
       {tampilan === "tahunan" ? (
@@ -383,6 +447,8 @@ export default function SppEditor({ onTidakSah, onBerubah, onAtur }: { onTidakSa
                 ]}
               />
               <input
+                id="spp-cari"
+                name="spp-cari"
                 type="search"
                 aria-label="Cari anak"
                 placeholder="Cari nama anak atau orang tua"
@@ -540,6 +606,16 @@ export default function SppEditor({ onTidakSah, onBerubah, onAtur }: { onTidakSa
                                   <IkonUbah />
                                 </TombolIkon>
                               )}
+                              {t.status === "lunas" && (
+                                <TombolIkon
+                                  label="Unduh kwitansi PDF"
+                                  warna="lembut"
+                                  disabled={unduhId === t.id}
+                                  onClick={() => void cetakKwitansi(t)}
+                                >
+                                  <IkonUnduh />
+                                </TombolIkon>
+                              )}
                               {t.status === "lunas" && t.adaBukti && (
                                 <TombolIkon label="Lihat bukti" warna="lembut" onClick={() => buka({ jenis: "bukti", t })}>
                                   <IkonMata />
@@ -576,6 +652,46 @@ export default function SppEditor({ onTidakSah, onBerubah, onAtur }: { onTidakSa
           onTutup={() => setCatat(null)}
         >
           <form onSubmit={simpanCatat} className="space-y-3">
+            {catat.pilihBebas && semuaAnakAktif.length > 0 && (
+              <label className="block text-xs font-semibold text-ink">
+                Siswa
+                <select
+                  className={inputIsi}
+                  value={catat.anak[0]?.siswaId ?? ""}
+                  onChange={(e) => {
+                    const terpilihAnak = semuaAnakAktif.find((a) => a.siswaId === e.target.value);
+                    if (terpilihAnak) setCatat({ ...catat, anak: [terpilihAnak], ditagih: false });
+                  }}
+                >
+                  {semuaAnakAktif.map((a) => (
+                    <option key={a.siswaId} value={a.siswaId}>
+                      {a.namaAnak}{a.sesi ? ` — ${a.sesi}` : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className="block text-xs font-semibold text-ink">
+              Bulan tagihan (boleh pilih di luar bulan ini)
+              <input
+                type="month"
+                required
+                min="2015-01"
+                max={`${Number(hari.slice(0, 4)) + 3}-12`}
+                className={inputIsi}
+                value={catat.bulan}
+                onChange={(e) => {
+                  const bulanBaru = e.target.value;
+                  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(bulanBaru)) return;
+                  setCatat({
+                    ...catat,
+                    bulan: bulanBaru,
+                    ditagih: bulanBaru === catat.bulan ? catat.ditagih : false,
+                    status: bulanBaru > bulanIni ? "lunas" : catat.status,
+                  });
+                }}
+              />
+            </label>
             {!catat.ditagih && catat.bulan <= bulanIni && (
               <TabPil
                 label="Status"
@@ -693,6 +809,21 @@ export default function SppEditor({ onTidakSah, onBerubah, onAtur }: { onTidakSa
               </label>
             )}
             {galatModal && <p className={pesanGalat} role="alert">{galatModal}</p>}
+            {aksi.jenis === "bukti" && (
+              <div className="flex flex-wrap justify-end gap-2 pt-1">
+                {aksi.t.status === "lunas" && (
+                  <button
+                    type="button"
+                    disabled={unduhId === aksi.t.id}
+                    className={tombolUtamaKecil}
+                    onClick={() => void cetakKwitansi(aksi.t)}
+                  >
+                    {unduhId === aksi.t.id ? "Menyiapkan PDF..." : "Unduh kwitansi PDF"}
+                  </button>
+                )}
+                <button type="button" className={tombolKecil} onClick={() => setAksi(null)}>Tutup</button>
+              </div>
+            )}
             {aksi.jenis !== "bukti" && (
               <div className="flex flex-wrap justify-end gap-2 pt-1">
                 {aksi.jenis === "cek" ? (

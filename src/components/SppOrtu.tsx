@@ -91,13 +91,35 @@ function FormBayar({ t, kelompok, data, onTutup, onTerkirim, onUsang }: { t: Pic
 
   // Mengganti bukti berlaku untuk bulan yang sama dengan kiriman sebelumnya; jumlah bulan hanya bisa dipilih di kiriman pertama.
   const ganti = t.status === "menunggu";
-  const bisa = data.bisaDibayar.slice(Math.max(0, data.bisaDibayar.findIndex((x) => x.bulan === t.bulan))).slice(0, MAKS_BULAN_SEKALIGUS);
+  const bebasBulan = t.id === BARU;
+  const [bulanMulai, setBulanMulai] = useState(t.bulan);
+  const awalIdx = Math.max(0, data.bisaDibayar.findIndex((x) => x.bulan === (bebasBulan ? bulanMulai : t.bulan)));
+  const bisa = data.bisaDibayar.slice(awalIdx).slice(0, MAKS_BULAN_SEKALIGUS);
   const dibayar = ganti ? kelompok : bisa.slice(0, jumlah);
   const total = jumlahkan(dibayar);
 
   const pilihan = METODE.filter((m) => m === "cash" || (m === "transfer" ? data.rekening : data.adaQris));
   return (
     <form onSubmit={kirim} className="mt-4 space-y-4 rounded-card bg-paper p-4">
+      {bebasBulan && data.bisaDibayar.length > 1 && (
+        <label className="block text-sm font-semibold text-ink">
+          Pilih bulan yang mau dibayar
+          <select
+            className="mt-1.5 w-full rounded-xl border border-lilac bg-white px-3 py-2 text-sm font-normal text-ink focus:border-violet focus:outline-none"
+            value={bulanMulai}
+            onChange={(e) => {
+              setBulanMulai(e.target.value);
+              setJumlah(1);
+            }}
+          >
+            {data.bisaDibayar.map((b) => (
+              <option key={b.bulan} value={b.bulan}>
+                {namaBulan(b.bulan)} — {formatRupiah(b.nominal)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {!ganti && bisa.length > 1 && (
         <JumlahBulan jumlah={jumlah} maks={bisa.length} bulan={dibayar.map((x) => x.bulan)} total={jumlah > 1 ? total : null} onUbah={setJumlah} />
       )}
@@ -263,8 +285,8 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
         : riwayat;
   const ledger = bangunLedgerSpp(itemTersaring);
 
-  // Tidak ada tagihan yang belum selesai, tapi orang tua boleh membayar bulan depan lebih awal.
-  const muka = data.berjalan && terbuka.length === 0 ? data.bisaDibayar[0] : undefined;
+  // Orang tua tetap bisa membayar bulan lain / di muka selama ada pilihan bulan tersedia.
+  const muka = data.berjalan ? data.bisaDibayar.find((b) => !data.items.some((x) => x.bulan === b.bulan && x.status === "menunggu")) : undefined;
 
   const terkirim = (d: DataSppOrtu) => {
     onData(d);
@@ -382,7 +404,7 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
                 setBuka(BARU);
               }}
             >
-              Bayar SPP lebih awal
+              Bayar SPP bulan lain / lebih awal
             </button>
           ))}
       </section>

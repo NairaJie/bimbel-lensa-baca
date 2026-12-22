@@ -6,8 +6,8 @@ export type StatusKonsultasi = "menunggu_guru" | "menunggu_ortu" | "disetujui" |
 export type PihakKonsultasi = "ortu" | "guru";
 
 export const LAMA_MENIT = 30;
-// Di antara Sesi 2 dan Sesi 3, dan setelah sesi terakhir. Jam yang bentrok dengan sesi pengajar disaring oleh jamPengajar().
-export const JAM_KONSULTASI = ["11.30", "12.00", "17.30", "18.00"];
+// Slot konsultasi 30 menit (11.30–13.30).
+export const JAM_KONSULTASI = ["11.30", "12.00", "12.30", "13.00"];
 // Pilihan "hal yang ingin dibahas" (guru dan orang tua). Di luar ini lewat "Lainnya".
 export const TOPIK_KONSULTASI = [
   "Hasil rapot",
@@ -87,13 +87,11 @@ export function jamSelesai(jam: string): string {
   return `${String(Math.floor(t / 60)).padStart(2, "0")}.${String(t % 60).padStart(2, "0")}`;
 }
 
-// Jam konsultasi yang tidak bertabrakan dengan sesi belajar pengajar itu.
+// Daftar slot jam konsultasi yang tersedia untuk pengajar.
 export function jamPengajar(config: JadwalConfig, pengajar: string): string[] {
-  const sesi = config.sesi.filter((s) => s.pengajar === pengajar);
-  return JAM_KONSULTASI.filter((jam) => {
-    const a = keMenit(jam);
-    return !sesi.some((s) => a < keMenit(s.selesai) && keMenit(s.mulai) < a + LAMA_MENIT);
-  });
+  void config;
+  void pengajar;
+  return [...JAM_KONSULTASI];
 }
 
 export function tglKonsultasi(tanggal: string, pendek = false): string {
