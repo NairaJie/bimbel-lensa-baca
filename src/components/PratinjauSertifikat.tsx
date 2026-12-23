@@ -70,20 +70,18 @@ export function ContohSertifikat({ nama, teks, tanggalLulus }: { nama: string; t
   );
 }
 
-// Setelah terbit: kedua halaman sertifikat asli milik anak (dipakai admin dan orang tua).
-export function ModalSertifikat({
+// Setelah terbit: kedua halaman sertifikat asli milik anak, tampil langsung di halaman (dipakai orang tua).
+export function PratinjauSertifikatLangsung({
   siswaId,
   dataUrl,
   ttdUrl,
   nama,
-  onTutup,
   onTidakSah,
 }: {
   siswaId?: string;
   dataUrl?: string;
   ttdUrl?: string;
   nama: string;
-  onTutup: () => void;
   onTidakSah: () => void;
 }) {
   const [halaman, setHalaman] = useState<string[] | null>(null);
@@ -112,18 +110,35 @@ export function ModalSertifikat({
     };
   }, [urlData, urlTtd, onTidakSah]);
 
+  if (galat) return <p className={pesanGalat} role="alert">{galat}</p>;
+  if (!halaman) return <Memuat />;
+  return (
+    <div className="space-y-4">
+      <Lembar src={halaman[0]} alt={`Sertifikat kelulusan ${nama}`} />
+      <Lembar src={halaman[1]} alt={`Ringkasan belajar ${nama}`} />
+    </div>
+  );
+}
+
+// Setelah terbit: kedua halaman sertifikat asli milik anak di dalam modal (dipakai admin).
+export function ModalSertifikat({
+  siswaId,
+  dataUrl,
+  ttdUrl,
+  nama,
+  onTutup,
+  onTidakSah,
+}: {
+  siswaId?: string;
+  dataUrl?: string;
+  ttdUrl?: string;
+  nama: string;
+  onTutup: () => void;
+  onTidakSah: () => void;
+}) {
   return (
     <ModalAdmin judul={`Sertifikat ${nama}`} subjudul="Sama dengan isi PDF" lebar="max-w-3xl" onTutup={onTutup}>
-      {galat ? (
-        <p className={pesanGalat} role="alert">{galat}</p>
-      ) : halaman ? (
-        <div className="space-y-4">
-          <Lembar src={halaman[0]} alt={`Sertifikat kelulusan ${nama}`} />
-          <Lembar src={halaman[1]} alt={`Ringkasan belajar ${nama}`} />
-        </div>
-      ) : (
-        <Memuat />
-      )}
+      <PratinjauSertifikatLangsung siswaId={siswaId} dataUrl={dataUrl} ttdUrl={ttdUrl} nama={nama} onTidakSah={onTidakSah} />
     </ModalAdmin>
   );
 }
