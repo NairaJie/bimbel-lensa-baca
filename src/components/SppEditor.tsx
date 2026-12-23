@@ -294,7 +294,14 @@ export default function SppEditor({ onTidakSah, onBerubah, onAtur }: { onTidakSa
   const q = cari.trim().toLowerCase();
   const daftar = data.items
     .filter((t) => (tabAktif === "semua" || keadaan(t) === tabAktif) && (!q || `${t.namaAnak} ${t.namaOrtu ?? ""}`.toLowerCase().includes(q)))
-    .sort((a, b) => URUTAN.indexOf(keadaan(a)) - URUTAN.indexOf(keadaan(b)));
+    .sort((a, b) => {
+      const selisihStatus = URUTAN.indexOf(keadaan(a)) - URUTAN.indexOf(keadaan(b));
+      if (selisihStatus !== 0) return selisihStatus;
+      const tglA = a.dibayarPada ?? "";
+      const tglB = b.dibayarPada ?? "";
+      if (tglA !== tglB) return tglB.localeCompare(tglA);
+      return a.namaAnak.localeCompare(b.namaAnak, "id");
+    });
   const kosong = data.belumDicatat.filter((a) => (tabAktif === "semua" || tabAktif === "kosong") && (!q || a.namaAnak.toLowerCase().includes(q)));
   const terpilih = kosong.filter((a) => pilih.includes(a.siswaId));
   const bulanIni = hari.slice(0, 7);
@@ -502,38 +509,6 @@ export default function SppEditor({ onTidakSah, onBerubah, onAtur }: { onTidakSa
                     </tr>
                   </thead>
                   <tbody className="block divide-y divide-garis overflow-hidden rounded-panel border border-garis @2xl:table-row-group @2xl:divide-y-0 @2xl:rounded-none @2xl:border-0">
-                    {kosong.map((a) => (
-                      <tr key={a.siswaId} className={barisHp}>
-                        <td className={posNama}>
-                          <label className="flex cursor-pointer items-start gap-2.5">
-                            <input
-                              type="checkbox"
-                              className="mt-1 h-4 w-4 shrink-0 accent-violet"
-                              checked={pilih.includes(a.siswaId)}
-                              onChange={(e) => setPilih(e.target.checked ? [...pilih, a.siswaId] : pilih.filter((x) => x !== a.siswaId))}
-                            />
-                            <span>
-                              <span className="block truncate text-sm font-semibold leading-snug text-ink">{a.namaAnak}</span>
-                              <span className="block truncate text-[11px] text-muted @2xl:text-xs">{a.sesi || "Belum ada sesi"}</span>
-                            </span>
-                          </label>
-                        </td>
-                        <td className={posNominal}>
-                          <p className="whitespace-nowrap text-[13px] font-semibold text-muted @2xl:text-sm">{formatRupiah(a.nominal)}</p>
-                        </td>
-                        <td className={`${posStatus} pl-[26px] @2xl:pl-2.5`}>
-                          <span className="inline-block whitespace-nowrap rounded-full bg-lilac-soft px-2 py-0.5 text-[11px] font-semibold text-muted @2xl:px-2.5 @2xl:py-1 @2xl:text-xs">{labelKosong}</span>
-                        </td>
-                        <td className="hidden @2xl:table-cell" />
-                        <td className={posAksi}>
-                          <div className="flex justify-end">
-                            <button type="button" className={`${tombolKecil} whitespace-nowrap hover:!bg-lemon`} onClick={() => bukaCatat([a])}>
-                              Catat
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
                     {daftar.map((t) => {
                       const k = keadaan(t);
                       return (
@@ -644,6 +619,38 @@ export default function SppEditor({ onTidakSah, onBerubah, onAtur }: { onTidakSa
                         </tr>
                       );
                     })}
+                    {kosong.map((a) => (
+                      <tr key={a.siswaId} className={barisHp}>
+                        <td className={posNama}>
+                          <label className="flex cursor-pointer items-start gap-2.5">
+                            <input
+                              type="checkbox"
+                              className="mt-1 h-4 w-4 shrink-0 accent-violet"
+                              checked={pilih.includes(a.siswaId)}
+                              onChange={(e) => setPilih(e.target.checked ? [...pilih, a.siswaId] : pilih.filter((x) => x !== a.siswaId))}
+                            />
+                            <span>
+                              <span className="block truncate text-sm font-semibold leading-snug text-ink">{a.namaAnak}</span>
+                              <span className="block truncate text-[11px] text-muted @2xl:text-xs">{a.sesi || "Belum ada sesi"}</span>
+                            </span>
+                          </label>
+                        </td>
+                        <td className={posNominal}>
+                          <p className="whitespace-nowrap text-[13px] font-semibold text-muted @2xl:text-sm">{formatRupiah(a.nominal)}</p>
+                        </td>
+                        <td className={`${posStatus} pl-[26px] @2xl:pl-2.5`}>
+                          <span className="inline-block whitespace-nowrap rounded-full bg-lilac-soft px-2 py-0.5 text-[11px] font-semibold text-muted @2xl:px-2.5 @2xl:py-1 @2xl:text-xs">{labelKosong}</span>
+                        </td>
+                        <td className="hidden @2xl:table-cell" />
+                        <td className={posAksi}>
+                          <div className="flex justify-end">
+                            <button type="button" className={`${tombolKecil} whitespace-nowrap hover:!bg-lemon`} onClick={() => bukaCatat([a])}>
+                              Catat
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
