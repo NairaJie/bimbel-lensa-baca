@@ -1038,7 +1038,7 @@ export default function OrtuDashboard({
               )}
 
               {data.sertifikat && (
-                <KartuSertifikat namaPanggilan={data.namaPanggilan} sertifikat={data.sertifikat} />
+                <KartuSertifikat namaPanggilan={data.namaPanggilan} sertifikat={data.sertifikat} onLihat={() => pilihMenu("sertifikat")} />
               )}
 
               {terbaru && (
@@ -1141,7 +1141,7 @@ export default function OrtuDashboard({
           {/* VIEW 4: SERTIFIKAT KELULUSAN */}
           {menuAktif === "sertifikat" && (
             data.sertifikat ? (
-              <KartuSertifikat namaPanggilan={data.namaPanggilan} sertifikat={data.sertifikat} />
+              <KartuSertifikat namaPanggilan={data.namaPanggilan} sertifikat={data.sertifikat} tampilkanPratinjau />
             ) : (
               <section className="lapis rounded-card bg-white p-6 sm:p-8">
                 <h2 className="font-display text-2xl font-semibold text-ink">Belum ada sertifikat kelulusan</h2>
@@ -1211,9 +1211,13 @@ export default function OrtuDashboard({
 function KartuSertifikat({
   namaPanggilan,
   sertifikat,
+  tampilkanPratinjau = false,
+  onLihat,
 }: {
   namaPanggilan: string;
   sertifikat: NonNullable<BerandaOrtu["sertifikat"]>;
+  tampilkanPratinjau?: boolean;
+  onLihat?: () => void;
 }) {
   const router = useRouter();
   const onTidakSah = useCallback(() => router.replace("/masuk"), [router]);
@@ -1227,20 +1231,34 @@ function KartuSertifikat({
             Lulus pada {tgl(sertifikat.tanggalLulus)} · Sertifikat nomor <b>{sertifikat.nomor}</b>.
           </p>
         </div>
-        <TombolUnduhSertifikat
-          dataUrl="/api/ortu/sertifikat"
-          ttdUrl="/api/ortu/sertifikat/ttd"
-          className="inline-flex shrink-0 cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-dark disabled:opacity-60"
-        />
+        {tampilkanPratinjau ? (
+          <TombolUnduhSertifikat
+            dataUrl="/api/ortu/sertifikat"
+            ttdUrl="/api/ortu/sertifikat/ttd"
+            className="inline-flex shrink-0 cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-dark disabled:opacity-60"
+          />
+        ) : (
+          onLihat && (
+            <button
+              type="button"
+              onClick={onLihat}
+              className="inline-flex shrink-0 cursor-pointer rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-dark"
+            >
+              Lihat sertifikat ›
+            </button>
+          )
+        )}
       </div>
-      <div className="mt-5 rounded-2xl bg-white p-3 shadow-sm sm:p-4">
-        <PratinjauSertifikatLangsung
-          dataUrl="/api/ortu/sertifikat"
-          ttdUrl="/api/ortu/sertifikat/ttd"
-          nama={namaPanggilan}
-          onTidakSah={onTidakSah}
-        />
-      </div>
+      {tampilkanPratinjau && (
+        <div className="mt-5 rounded-2xl bg-white p-3 shadow-sm sm:p-4">
+          <PratinjauSertifikatLangsung
+            dataUrl="/api/ortu/sertifikat"
+            ttdUrl="/api/ortu/sertifikat/ttd"
+            nama={namaPanggilan}
+            onTidakSah={onTidakSah}
+          />
+        </div>
+      )}
     </section>
   );
 }
