@@ -22,7 +22,7 @@ export default function TestimoniSection({ testimoni }: { testimoni: Testimoni[]
             Kata <span className="gelombang">orang tua</span>
           </h2>
           <ChikoBicara nama="malu" className="mt-3 lg:mt-0 lg:shrink-0" ukuran="-mb-6 h-28 md:-mb-10 md:h-48">
-            Ini cerita Ayah Bunda teman-teman Chiko. Chiko jadi malu, hihi!
+            Ini cerita Ayah Bunda teman-teman Gabi. Gabi jadi malu, hihi!
           </ChikoBicara>
         </div>
 

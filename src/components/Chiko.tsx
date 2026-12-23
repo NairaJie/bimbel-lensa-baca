@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { MASKOT, type NamaMaskot } from "@/lib/maskot";
 
-// Chiko, maskot gajah Lensa Baca. Ia mengenalkan tiap bagian landing page dan menyebut dirinya "Chiko", bukan "aku".
+// Gabi, maskot gajah Lensa Baca. Ia mengenalkan tiap bagian landing page dan menyebut dirinya "Gabi", bukan "aku".
 
 export function Maskot({ nama, className }: { nama: NamaMaskot; className: string }) {
   const m = MASKOT[nama];
@@ -15,20 +15,20 @@ const ekor = {
   bawah: "-bottom-[9px] left-1/2 -translate-x-1/2 border-b-2 border-r-2",
 };
 
-// Balon obrolan. `arah` = sisi tempat Chiko berada.
+// Balon obrolan. `arah` = sisi tempat Gabi berada.
 export function Balon({ arah, className = "", children }: { arah: keyof typeof ekor; className?: string; children: ReactNode }) {
   return (
     <p
       className={`relative rounded-2xl border-2 border-[#bba8f2] bg-white px-3.5 py-2.5 text-left font-display text-[15px] font-bold leading-snug text-ink md:px-5 md:py-3.5 md:text-lg ${className}`}
     >
-      <span className="sr-only">Kata Chiko: </span>
+      <span className="sr-only">Kata Gabi: </span>
       {children}
       <span className={`absolute h-4 w-4 rotate-45 border-[#bba8f2] bg-white ${ekor[arah]}`} aria-hidden />
     </p>
   );
 }
 
-// Chiko dan balonnya berdampingan. Kakinya sedikit menimpa kartu di bawahnya, jadi ia tampak berdiri di situ.
+// Gabi dan balonnya berdampingan. Kakinya sedikit menimpa kartu di bawahnya, jadi ia tampak berdiri di situ.
 export default function ChikoBicara({
   nama,
   sisi = "kanan",

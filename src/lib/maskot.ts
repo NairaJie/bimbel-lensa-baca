@@ -1,4 +1,4 @@
-// Chiko, maskot gajah Lensa Baca (dari user, 22 Des 2026). Angka = nomor file asli "Maskot N.png". Dipakai di PDF, poster, dan halaman web.
+// Gabi, maskot gajah Lensa Baca (dari user, 22 Des 2026). Angka = nomor file asli "Maskot N.png". Dipakai di PDF, poster, dan halaman web.
 export const MASKOT = {
   wisuda: { src: "/maskot/wisuda.webp", lebar: 614, tinggi: 720 }, // 18
   rayakan: { src: "/maskot/rayakan.webp", lebar: 572, tinggi: 720 }, // 4

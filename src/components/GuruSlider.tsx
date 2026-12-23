@@ -114,7 +114,7 @@ export default function GuruSlider({ guru, dekorasi }: { guru: Guru[]; dekorasi?
             Kenalan dengan <span className="gelombang whitespace-nowrap">pengajar kami</span>
           </h2>
           <ChikoBicara nama="pamer" className="mt-3 lg:mt-0 lg:shrink-0" ukuran="-mb-5 h-28 md:-mb-11 md:h-48">
-            Kenalin, ini guru-guru Chiko di Lensa Baca! Sabar dan asyik semua, lho.
+            Kenalin, ini guru-guru Gabi di Lensa Baca! Sabar dan asyik semua, lho.
           </ChikoBicara>
         </div>
 

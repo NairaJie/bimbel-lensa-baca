@@ -177,7 +177,7 @@ function IlustrasiMaskot() {
       </svg>
       <Image
         src="/maskot/gajah-belajar.webp"
-        alt="Chiko, gajah kecil berkacamata, sedang menulis di meja belajar"
+        alt="Gabi, gajah kecil berkacamata, sedang menulis di meja belajar"
         width={556}
         height={750}
         preload
@@ -228,7 +228,7 @@ export default async function Home() {
 
             <div className="relative mx-auto w-full max-w-md md:col-start-2 md:row-span-2 md:row-start-1 md:max-w-[30rem]">
               <Balon arah="bawah" className="mx-auto mb-4 w-fit md:absolute md:-left-8 md:top-0 md:z-10 md:mb-0 md:w-48">
-                Halo, ini Chiko! Yuk, keliling Lensa Baca bareng Chiko.
+                Halo, ini Gabi! Yuk, keliling Lensa Baca bareng Gabi.
               </Balon>
               <IlustrasiMaskot />
               <HeroSlotCard />
@@ -312,7 +312,7 @@ export default async function Home() {
             <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
               <h2 className={`${judul} lg:mb-4`}>Tiga kemampuan dasar</h2>
               <ChikoBicara nama="papan" className="mt-3 lg:mt-0 lg:shrink-0" ukuran="-mb-5 h-28 md:-mb-16 md:h-52">
-                Di sini Chiko belajar membaca, menulis, dan berhitung. Seru banget!
+                Di sini Gabi belajar membaca, menulis, dan berhitung. Seru banget!
               </ChikoBicara>
             </div>
             {/* Mobile: kartu bisa digeser menyamping. Desktop: tiga kolom. */}
@@ -348,7 +348,7 @@ export default async function Home() {
             <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
               <h2 className={`${judul} lg:mb-4`}>Kelas</h2>
               <ChikoBicara nama="tulis" className="mt-3 lg:mt-0 lg:shrink-0">
-                Ini kelas Chiko! Temannya sedikit, jadi Chiko lebih gampang fokus.
+                Ini kelas Gabi! Temannya sedikit, jadi Gabi lebih gampang fokus.
               </ChikoBicara>
             </div>
             <ul className="mt-4 md:mt-10">
@@ -457,7 +457,7 @@ export default async function Home() {
             <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
               <h2 className={`${judul} lg:mb-4`}>Fasilitas dan bonus</h2>
               <ChikoBicara nama="rayakan" className="mt-3 lg:mt-0 lg:shrink-0">
-                Tempat belajar Chiko nyaman, dan banyak yang gratis. Hore!
+                Tempat belajar Gabi nyaman, dan banyak yang gratis. Hore!
               </ChikoBicara>
             </div>
             <div className="mt-4 grid items-start gap-3 md:mt-12 md:grid-cols-2 md:gap-8">
@@ -509,11 +509,11 @@ export default async function Home() {
               </h2>
               <p className="mt-2 max-w-md text-sm leading-snug text-muted md:mt-5 md:text-base md:text-lg">{manfaat.tagline}</p>
               <ChikoBicara nama="baca" className="mt-3 lg:hidden" ukuran="h-28">
-                Sejak rajin membaca, Chiko jadi makin percaya diri!
+                Sejak rajin membaca, Gabi jadi makin percaya diri!
               </ChikoBicara>
               <div className="relative mt-8 hidden items-end gap-3 lg:flex">
                 <div className="absolute left-0 top-4 w-72">
-                  <Balon arah="kanan">Sejak rajin membaca, Chiko jadi makin percaya diri!</Balon>
+                  <Balon arah="kanan">Sejak rajin membaca, Gabi jadi makin percaya diri!</Balon>
                 </div>
                 <Balok huruf="B" warna="bg-pink text-violet" className="h-16 w-16 -rotate-6 text-4xl" />
                 <Balok huruf="A" warna="bg-mint text-ink" className="h-20 w-20 rotate-3 text-5xl" />
@@ -561,7 +561,7 @@ export default async function Home() {
             </div>
             <div>
               <ChikoBicara nama="catat" className="justify-center!" ukuran="-mb-3 h-36 md:h-56">
-                Psst, rapot Chiko bisa dibuka dari HP Ayah Bunda, lho!
+                Psst, rapot Gabi bisa dibuka dari HP Ayah Bunda, lho!
               </ChikoBicara>
             <ul className="grid grid-cols-2 gap-2 text-sm font-bold text-ink sm:gap-3">
               {["Rapot tiap periode", "Grafik perkembangan", "Catatan guru", "Unduh PDF & sertifikat"].map((t, i) => (
@@ -587,7 +587,7 @@ export default async function Home() {
                 Suasana <span className="gelombang">belajar</span>
               </h2>
               <ChikoBicara nama="sambut" className="mt-3 lg:mt-0 lg:shrink-0" ukuran="-mb-3 h-28 md:-mb-8 md:h-48">
-                Ini foto teman-teman Chiko waktu belajar. Kelihatan serunya, kan?
+                Ini foto teman-teman Gabi waktu belajar. Kelihatan serunya, kan?
               </ChikoBicara>
             </div>
             <GeserSamping
@@ -643,7 +643,7 @@ export default async function Home() {
         <section id="daftar" className="scroll-mt-24 px-3 pb-6 pt-32 sm:px-6 md:pb-16 md:pt-40">
           <div className="on-violet lapis relative mx-auto max-w-6xl rounded-2xl bg-violet px-5 py-7 text-white [--edge:#3b2594] sm:px-10 md:rounded-card md:py-14">
             <ChikoBicara nama="jalan" className="absolute bottom-full left-3 right-4 -mb-1.5 md:right-14" ukuran="h-28 md:h-48">
-              Mau belajar bareng Chiko? Cuma {alurDaftar.length} langkah, kok!
+              Mau belajar bareng Gabi? Cuma {alurDaftar.length} langkah, kok!
             </ChikoBicara>
             <h2 className="font-display text-2xl font-bold sm:text-4xl">
               Cara <span className="gelombang">mendaftar</span>
@@ -726,7 +726,7 @@ export default async function Home() {
             <div className="mx-auto max-w-3xl lg:flex lg:items-end lg:justify-between lg:gap-8">
               <h2 className={`${judul} lg:mb-4`}>Pertanyaan orang tua</h2>
               <ChikoBicara nama="gemas" className="mt-3 lg:mt-0 lg:shrink-0" ukuran="h-28 md:h-40">
-                Ayah Bunda masih penasaran? Chiko bantu jawab, ya!
+                Ayah Bunda masih penasaran? Gabi bantu jawab, ya!
               </ChikoBicara>
             </div>
             <div className="mt-4 md:mt-6">
@@ -745,7 +745,7 @@ export default async function Home() {
               <div className="lg:flex lg:items-end lg:justify-between lg:gap-8">
                 <h2 className={`${judul} lg:mb-4`}>Berita &amp; Update</h2>
                 <ChikoBicara nama="ajak" className="mt-3 lg:mt-0 lg:shrink-0" ukuran="-mb-5 h-28 md:-mb-10 md:h-48">
-                  Ada kabar baru di Lensa Baca! Sini, Chiko ceritain.
+                  Ada kabar baru di Lensa Baca! Sini, Gabi ceritain.
                 </ChikoBicara>
               </div>
 
@@ -783,7 +783,7 @@ export default async function Home() {
             <div className="relative mx-auto flex max-w-xl flex-col items-center gap-2.5 md:gap-4">
               <span className="rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-violet">{biaya.kuota}</span>
               <h2 className="text-balance font-display text-2xl font-bold leading-tight text-ink sm:text-4xl">
-                Chiko tunggu di <span className="gelombang">Lensa Baca</span>, ya!
+                Gabi tunggu di <span className="gelombang">Lensa Baca</span>, ya!
               </h2>
               <Maskot nama="sorak" className="order-first h-28 lg:hidden" />
               <p className="text-sm leading-snug text-ink/80 md:text-lg">Pilih sesi yang masih kosong, lalu daftar.</p>

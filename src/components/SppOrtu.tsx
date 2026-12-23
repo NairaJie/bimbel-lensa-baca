@@ -102,22 +102,25 @@ function FormBayar({ t, kelompok, data, onTutup, onTerkirim, onUsang }: { t: Pic
   const pilihan = METODE.filter((m) => m === "cash" || (m === "transfer" ? data.rekening : data.adaQris));
   return (
     <form onSubmit={kirim} className="mt-4 space-y-4 rounded-card bg-paper p-4">
-      {bebasBulan && data.bisaDibayar.length > 1 && (
+      {bebasBulan && data.bisaDibayar.length > 0 && (
         <label className="block text-sm font-semibold text-ink">
           Pilih bulan yang mau dibayar
           <select
-            className="mt-1.5 w-full rounded-xl border border-lilac bg-white px-3 py-2 text-sm font-normal text-ink focus:border-violet focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-lilac bg-white px-3 py-2.5 text-sm font-medium text-ink focus:border-violet focus:outline-none"
             value={bulanMulai}
             onChange={(e) => {
               setBulanMulai(e.target.value);
               setJumlah(1);
             }}
           >
-            {data.bisaDibayar.map((b) => (
-              <option key={b.bulan} value={b.bulan}>
-                {namaBulan(b.bulan)} — {formatRupiah(b.nominal)}
-              </option>
-            ))}
+            {data.bisaDibayar.map((b) => {
+              const aktif = data.items.some((x) => x.bulan === b.bulan && x.status === "belum");
+              return (
+                <option key={b.bulan} value={b.bulan}>
+                  {namaBulan(b.bulan)} ({aktif ? "Tagihan aktif" : "Bayar di muka"}) — {formatRupiah(b.nominal)}
+                </option>
+              );
+            })}
           </select>
         </label>
       )}
@@ -311,8 +314,11 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
         : riwayat;
   const ledger = bangunLedgerSpp(itemTersaring);
 
-  // Orang tua tetap bisa membayar bulan lain / di muka selama ada pilihan bulan tersedia.
-  const muka = data.berjalan ? data.bisaDibayar.find((b) => !data.items.some((x) => x.bulan === b.bulan && x.status === "menunggu")) : undefined;
+  // Utamakan bulan depan yang belum punya tagihan terbuka agar langsung terasa "bayar di luar bulan".
+  const muka = data.berjalan
+    ? (data.bisaDibayar.find((b) => !data.items.some((x) => x.bulan === b.bulan && (x.status === "belum" || x.status === "menunggu"))) ??
+      data.bisaDibayar.find((b) => !data.items.some((x) => x.bulan === b.bulan && x.status === "menunggu")))
+    : undefined;
 
   const terkirim = (d: DataSppOrtu) => {
     onData(d);
@@ -413,25 +419,35 @@ export default function SppOrtu({ data, onData, namaAnak }: { data: DataSppOrtu;
 
         {muka &&
           (buka === BARU ? (
-            <FormBayar
-              t={{ id: BARU, status: "belum", bulan: muka.bulan, versi: 0 }}
-              kelompok={[]}
-              data={data}
-              onTutup={() => setBuka(null)}
-              onTerkirim={terkirim}
-              onUsang={usang}
-            />
+            <div className="mt-5 border-t border-lilac/80 pt-4">
+              <p className="text-sm font-bold text-ink">Bayar SPP di luar bulan aktif</p>
+              <p className="mt-0.5 text-xs text-muted">Pilih bulan depan atau beberapa bulan sekaligus, lalu kirim bukti pembayaran.</p>
+              <FormBayar
+                t={{ id: BARU, status: "belum", bulan: muka.bulan, versi: 0 }}
+                kelompok={[]}
+                data={data}
+                onTutup={() => setBuka(null)}
+                onTerkirim={terkirim}
+                onUsang={usang}
+              />
+            </div>
           ) : (
-            <button
-              type="button"
-              className={`${kedua} mt-4`}
-              onClick={() => {
-                setGalat("");
-                setBuka(BARU);
-              }}
-            >
-              Bayar SPP bulan lain / lebih awal
-            </button>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-lilac bg-lilac-soft/55 p-4">
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-ink">Ingin bayar SPP untuk bulan lain?</p>
+                <p className="text-xs text-muted">Kamu bisa bayar lebih awal untuk bulan depan atau beberapa bulan sekaligus.</p>
+              </div>
+              <button
+                type="button"
+                className={`${kedua} shrink-0 !bg-white shadow-sm`}
+                onClick={() => {
+                  setGalat("");
+                  setBuka(BARU);
+                }}
+              >
+                Bayar bulan lain
+              </button>
+            </div>
           ))}
       </section>
 

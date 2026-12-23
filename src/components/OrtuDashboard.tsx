@@ -1262,39 +1262,49 @@ function KartuRapotTerbaru({
   namaPanggilan: string;
   rapot: BerandaOrtu["rapot"][number];
 }) {
+  const persen = rapot.ringkas.total ? Math.round((rapot.ringkas.tercapai / rapot.ringkas.total) * 100) : 0;
   return (
-    <section className="lapis rounded-card bg-white p-6 sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Rapot terbaru</p>
-          <h2 className="font-display text-2xl font-semibold text-ink">{rapot.periode}</h2>
+    <section className="lapis overflow-hidden rounded-card bg-white p-0">
+      <div className="bg-gradient-to-br from-[#ede7ff] via-[#f7f4ff] to-[#fff9e6] px-6 py-5 sm:px-8">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-violet">Rapot terbaru</p>
+            <h2 className="mt-0.5 font-display text-2xl font-bold text-ink">{rapot.periode}</h2>
+          </div>
+          {rapot.baru && <span className="rounded-full bg-violet px-3 py-1 text-xs font-bold text-white shadow-sm">Baru</span>}
         </div>
-        {rapot.baru && <span className="rounded-full bg-violet px-3 py-1 text-xs font-semibold text-white">Baru</span>}
-      </div>
-      <div className="mt-4 flex items-center gap-4">
-        <div className="rounded-panel border border-garis px-4 py-3 text-center">
-          <p className="font-display text-3xl font-semibold text-ok">
-            {rapot.ringkas.tercapai}
-            <span className="text-lg text-ok/70">/{rapot.ringkas.total}</span>
-          </p>
-          <p className="text-[11px] font-semibold text-ok">tercapai</p>
+        <div className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border border-white/90 bg-white/95 p-4 shadow-sm">
+          <div className="rounded-xl bg-mint px-4 py-2.5 text-center">
+            <p className="font-display text-2xl font-bold leading-none text-ok sm:text-3xl">
+              {rapot.ringkas.tercapai}
+              <span className="text-base text-ok/70">/{rapot.ringkas.total}</span>
+            </p>
+            <p className="mt-0.5 text-[11px] font-bold text-ok">tercapai ({persen}%)</p>
+          </div>
+          <div className="min-w-[12rem] flex-1 space-y-2">
+            <p className="text-sm leading-relaxed text-ink">
+              {namaPanggilan} sudah menguasai <b>{rapot.ringkas.tercapai}</b> dari {rapot.ringkas.total} kemampuan yang dinilai di periode ini.
+            </p>
+            <div className="h-2.5 overflow-hidden rounded-full bg-lilac-soft">
+              <div className="h-full rounded-full bg-gradient-to-r from-violet to-[#22a06b]" style={{ width: `${persen}%` }} />
+            </div>
+          </div>
         </div>
-        <p className="text-sm leading-relaxed text-ink">
-          {namaPanggilan} sudah menguasai <b>{rapot.ringkas.tercapai}</b> dari {rapot.ringkas.total} kemampuan yang dinilai di periode ini.
-        </p>
       </div>
-      {rapot.catatanGuru && (
-        <blockquote className="mt-4 rounded-card bg-lilac-soft p-4 text-sm leading-relaxed text-ink">
-          <p className="whitespace-pre-line">&ldquo;{rapot.catatanGuru}&rdquo;</p>
-          <footer className="mt-1 text-xs font-semibold text-muted">— {rapot.guru}</footer>
-        </blockquote>
-      )}
-      <Link
-        href={`/ortu/rapot/${rapot.id}`}
-        className="mt-5 inline-flex rounded-full bg-violet px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-dark"
-      >
-        Lihat rapot lengkap
-      </Link>
+      <div className="p-6 sm:px-8 sm:py-5">
+        {rapot.catatanGuru && (
+          <blockquote className="rounded-2xl border border-lilac border-l-4 border-l-violet/60 bg-lilac-soft/65 p-4 text-sm leading-relaxed text-ink">
+            <p className="whitespace-pre-line">&ldquo;{rapot.catatanGuru}&rdquo;</p>
+            <footer className="mt-1.5 text-xs font-bold text-violet-dark">— {rapot.guru}</footer>
+          </blockquote>
+        )}
+        <Link
+          href={`/ortu/rapot/${rapot.id}`}
+          className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-violet px-5 py-2.5 text-sm font-bold text-white shadow-[0_3px_0_0_#3b2594] transition-transform hover:-translate-y-0.5 hover:bg-violet-dark"
+        >
+          Lihat rapot lengkap
+        </Link>
+      </div>
     </section>
   );
 }
