@@ -614,14 +614,15 @@ export default function SppEditor({ onTidakSah, onBerubah, onAtur }: { onTidakSa
                                 </TombolIkon>
                               )}
                               {t.status === "lunas" && (
-                                <TombolIkon
-                                  label="Unduh kwitansi PDF"
-                                  warna="lembut"
+                                <button
+                                  type="button"
                                   disabled={unduhId === t.id}
+                                  className={`${tombolKecil} inline-flex items-center gap-1.5 whitespace-nowrap !text-violet hover:!bg-lemon hover:!text-ink`}
                                   onClick={() => void cetakKwitansi(t)}
                                 >
                                   <IkonUnduh />
-                                </TombolIkon>
+                                  {unduhId === t.id ? "Menyiapkan..." : "Kwitansi"}
+                                </button>
                               )}
                               {t.status === "lunas" && t.adaBukti && (
                                 <TombolIkon label="Lihat bukti" warna="lembut" onClick={() => buka({ jenis: "bukti", t })}>

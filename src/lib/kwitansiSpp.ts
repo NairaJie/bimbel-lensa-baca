@@ -1,4 +1,4 @@
-// Generator kwitansi pembayaran SPP berbentuk PDF (A5 mendatar), digambar lewat kanvas di browser tanpa pustaka tambahan.
+// Generator kwitansi pembayaran SPP berbentuk PDF (A5 mendatar, 300 DPI), digambar lewat kanvas di browser tanpa pustaka tambahan.
 
 import { kontak, lembaga } from "@/content/lembaga";
 import { formatRupiah } from "@/lib/konten";
@@ -19,8 +19,9 @@ export type DataKwitansiSpp = {
   sekaligus: { bulan: string; nominal: number }[];
 };
 
-const LEBAR_PX = 1754;
-const TINGGI_PX = 1240;
+// A5 mendatar pada 300 DPI agar tulisan sangat tajam di layar HP maupun hasil cetak.
+const LEBAR_PX = 2480;
+const TINGGI_PX = 1754;
 const KERTAS_A5_MENDATAR = { lebar: 595.28, tinggi: 420.94 };
 
 const SATUAN = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas"];
@@ -48,11 +49,29 @@ function bulat(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: 
   c.roundRect(x, y, w, h, r);
 }
 
-function potongTeks(c: CanvasRenderingContext2D, teks: string, maksLebar: number): string {
-  if (c.measureText(teks).width <= maksLebar) return teks;
-  let t = teks;
-  while (t.length > 3 && c.measureText(`${t}…`).width > maksLebar) t = t.slice(0, -1);
-  return `${t}…`;
+function pecahBaris(c: CanvasRenderingContext2D, teks: string, maksLebar: number, maksBaris = 2): string[] {
+  const kata = teks.split(/\s+/).filter(Boolean);
+  const baris: string[] = [];
+  let kini = "";
+  for (const k of kata) {
+    const calon = kini ? `${kini} ${k}` : k;
+    if (c.measureText(calon).width <= maksLebar || !kini) kini = calon;
+    else {
+      baris.push(kini);
+      kini = k;
+      if (baris.length === maksBaris - 1) break;
+    }
+  }
+  const sisaIdx = baris.reduce((n, b) => n + b.split(/\s+/).length, 0);
+  const sisa = kata.slice(sisaIdx).join(" ");
+  if (sisa) {
+    let akhir = sisa;
+    while (akhir.length > 3 && c.measureText(`${akhir}…`).width > maksLebar) akhir = akhir.slice(0, -1);
+    baris.push(akhir === sisa ? akhir : `${akhir}…`);
+  } else if (kini) {
+    baris.push(kini);
+  }
+  return baris;
 }
 
 function nomorKwitansi(t: DataKwitansiSpp): string {
@@ -85,173 +104,269 @@ export async function unduhKwitansiSpp(t: DataKwitansiSpp): Promise<void> {
     timeZone: "Asia/Jakarta",
   }).format(new Date());
 
-  // Latar lembut
-  c.fillStyle = "#f4f1fd";
+  // Warna kontras tinggi untuk hasil baca/cetak jernih
+  const TINTA = "#1b1533";
+  const TINTA_SEKUNDER = "#443b63";
+  const UNGU = "#4c32bf";
+  const GARIS = "#cfc6ee";
+  const LATAR_BARIS = "#f6f4fd";
+  const HIJAU = "#14532d";
+  const HIJAU_BG = "#dcfce7";
+  const HIJAU_GARIS = "#16a34a";
+
+  // Latar kertas putih bersih + bingkai ganda tegas
+  c.fillStyle = "#ffffff";
   c.fillRect(0, 0, LEBAR_PX, TINGGI_PX);
 
-  // Kartu utama
-  const padX = 72;
-  const padY = 64;
-  const cw = LEBAR_PX - padX * 2;
-  const ch = TINGGI_PX - padY * 2;
-  c.fillStyle = "#ffffff";
-  bulat(c, padX, padY, cw, ch, 36);
-  c.fill();
-  c.strokeStyle = "#dfd7f8";
-  c.lineWidth = 4;
+  const m = 64;
+  const cw = LEBAR_PX - m * 2;
+  const ch = TINGGI_PX - m * 2;
+  c.strokeStyle = UNGU;
+  c.lineWidth = 6;
+  bulat(c, m, m, cw, ch, 28);
   c.stroke();
 
-  // Pita atas ungu
+  c.strokeStyle = "#d9d1f2";
+  c.lineWidth = 2.5;
+  bulat(c, m + 16, m + 16, cw - 32, ch - 32, 20);
+  c.stroke();
+
+  // Pita header lembut di dalam bingkai
+  const ix = m + 84;
+  const rx = m + cw - 84;
+  const lebarIsi = rx - ix;
+
   c.save();
-  bulat(c, padX, padY, cw, ch, 36);
+  bulat(c, m + 16, m + 16, cw - 32, ch - 32, 20);
   c.clip();
-  c.fillStyle = "#5b3fd6";
-  c.fillRect(padX, padY, cw, 22);
+  c.fillStyle = "#f4f1fd";
+  c.fillRect(m + 16, m + 16, cw - 32, 276);
+  c.fillStyle = UNGU;
+  c.fillRect(m + 16, m + 16, cw - 32, 22);
   c.restore();
 
-  // Logo & alamat lembaga
-  const ix = padX + 72;
-  const rx = padX + cw - 72;
-  let y = padY + 68;
+  // Header kiri: logo + identitas lembaga
+  let hy = m + 76;
   if (logoImg) {
-    const lw = 210;
+    const lw = 285;
     const lh = (lw * logoImg.naturalHeight) / logoImg.naturalWidth;
-    c.drawImage(logoImg, ix, y, lw, lh);
-    c.fillStyle = "#2b2350";
-    c.font = `600 22px "${font.isi}", sans-serif`;
+    c.drawImage(logoImg, ix, hy + 4, lw, lh);
+    const tx = ix + lw + 36;
     c.textAlign = "left";
-    c.fillText(lembaga.namaLengkap, ix + lw + 32, y + 28);
-    c.fillStyle = "#625a82";
-    c.font = `400 18px "${font.isi}", sans-serif`;
-    c.fillText(potongTeks(c, kontak.alamat, 760), ix + lw + 32, y + 58);
-    c.fillText(`WhatsApp: ${kontak.telepon}`, ix + lw + 32, y + 86);
+    c.fillStyle = TINTA;
+    c.font = `700 32px "${font.judul}", sans-serif`;
+    c.fillText(lembaga.namaLengkap, tx, hy + 38);
+    c.fillStyle = TINTA_SEKUNDER;
+    c.font = `500 24px "${font.isi}", sans-serif`;
+    const barisAlamat = pecahBaris(c, kontak.alamat, 920, 2);
+    barisAlamat.forEach((b, i) => c.fillText(b, tx, hy + 76 + i * 32));
+    c.fillStyle = TINTA;
+    c.font = `600 24px "${font.isi}", sans-serif`;
+    c.fillText(`WhatsApp: ${kontak.telepon}`, tx, hy + 76 + barisAlamat.length * 32 + 4);
   } else {
-    c.fillStyle = "#5b3fd6";
-    c.font = `700 42px "${font.judul}", sans-serif`;
     c.textAlign = "left";
-    c.fillText(lembaga.namaLengkap, ix, y + 42);
-    c.fillStyle = "#625a82";
-    c.font = `400 19px "${font.isi}", sans-serif`;
-    c.fillText(potongTeks(c, kontak.alamat, 920), ix, y + 76);
+    c.fillStyle = UNGU;
+    c.font = `700 48px "${font.judul}", sans-serif`;
+    c.fillText(lembaga.namaLengkap, ix, hy + 50);
+    c.fillStyle = TINTA_SEKUNDER;
+    c.font = `500 26px "${font.isi}", sans-serif`;
+    c.fillText(`${kontak.alamat} · WA ${kontak.telepon}`, ix, hy + 94);
   }
 
-  // Judul kanan: KWITANSI
+  // Header kanan: judul KWITANSI + badge nomor kwitansi
   c.textAlign = "right";
-  c.fillStyle = "#2b2350";
-  c.font = `700 40px "${font.judul}", sans-serif`;
-  c.fillText("KWITANSI SPP", rx, y + 40);
-  c.fillStyle = "#625a82";
-  c.font = `600 20px "${font.isi}", sans-serif`;
-  c.fillText(`No. ${noKwt}`, rx, y + 74);
+  c.fillStyle = UNGU;
+  c.font = `700 54px "${font.judul}", sans-serif`;
+  c.fillText("KWITANSI SPP", rx, hy + 58);
+  c.fillStyle = TINTA_SEKUNDER;
+  c.font = `600 24px "${font.isi}", sans-serif`;
+  c.fillText("BUKTI PEMBAYARAN RESMI", rx, hy + 96);
 
-  // Garis pemisah header
-  y += 136;
-  c.strokeStyle = "#e6e0f7";
+  c.font = `700 26px "${font.isi}", sans-serif`;
+  const pilNoTeks = `No: ${noKwt}`;
+  const pilNoW = c.measureText(pilNoTeks).width + 44;
+  c.fillStyle = "#ffffff";
+  bulat(c, rx - pilNoW, hy + 114, pilNoW, 48, 12);
+  c.fill();
+  c.strokeStyle = GARIS;
+  c.lineWidth = 3;
+  c.stroke();
+  c.fillStyle = TINTA;
+  c.textAlign = "center";
+  c.fillText(pilNoTeks, rx - pilNoW / 2, hy + 147);
+
+  // Garis pemisah header tegas
+  hy = m + 292;
+  c.strokeStyle = UNGU;
   c.lineWidth = 3;
   c.beginPath();
-  c.moveTo(ix, y);
-  c.lineTo(rx, y);
+  c.moveTo(m + 16, hy);
+  c.lineTo(m + cw - 16, hy);
   c.stroke();
 
-  // Tabel informasi pembayaran
-  y += 58;
+  // Tabel informasi pembayaran (baris bergaris tegas & font besar)
+  let y = hy + 56;
   const barisInfo: [string, string][] = [
-    ["Telah diterima dari", t.namaOrtu?.trim() ? t.namaOrtu : `Orang tua ${t.namaAnak}`],
-    ["Nama siswa", t.sesi ? `${t.namaAnak}  (${t.sesi})` : t.namaAnak],
+    ["Telah diterima dari", t.namaOrtu?.trim() ? t.namaOrtu : `Orang tua / Wali ${t.namaAnak}`],
+    ["Nama siswa", t.sesi ? `${t.namaAnak}  •  ${t.sesi}` : t.namaAnak],
     [
       "Untuk pembayaran",
-      semuaBulan.length > 1 ? `SPP ${semuaBulan.length} bulan (${labelBulan})` : `SPP ${labelBulan}`,
+      semuaBulan.length > 1 ? `SPP ${semuaBulan.length} bulan (${labelBulan})` : `SPP Bulan ${labelBulan}`,
     ],
-    ["Cara bayar", t.metode ? LABEL_METODE[t.metode] : "–"],
+    ["Metode pembayaran", t.metode ? LABEL_METODE[t.metode] : "–"],
     ["Tanggal bayar", t.dibayarPada ? tglSpp(t.dibayarPada) : "–"],
   ];
 
-  const kolNilaiX = ix + 340;
-  for (const [label, nilai] of barisInfo) {
-    c.textAlign = "left";
-    c.fillStyle = "#625a82";
-    c.font = `500 24px "${font.isi}", sans-serif`;
-    c.fillText(label, ix, y);
-    c.fillStyle = "#2b2350";
-    c.font = `600 26px "${font.isi}", sans-serif`;
-    c.fillText(`:  ${potongTeks(c, nilai, rx - kolNilaiX - 30)}`, kolNilaiX, y);
-    y += 58;
-  }
-
-  // Rincian bulan bila lebih dari 1 bulan sekaligus
-  if (semuaBulan.length > 1) {
-    y += 6;
-    const rincian = semuaBulan.map((x) => `${namaBulan(x.bulan)} (${formatRupiah(x.nominal)})`).join(" · ");
-    c.fillStyle = "#f4f1fd";
-    bulat(c, ix, y - 28, rx - ix, 52, 14);
-    c.fill();
-    c.fillStyle = "#4b4172";
-    c.font = `500 18px "${font.isi}", sans-serif`;
-    c.fillText(potongTeks(c, `Rincian: ${rincian}`, rx - ix - 36), ix + 18, y + 4);
-    y += 58;
-  } else {
-    y += 28;
-  }
-
-  // Kotak total nominal & stamp LUNAS
-  const kotakH = 148;
-  c.fillStyle = "#f4f1fd";
-  bulat(c, ix, y, rx - ix, kotakH, 24);
-  c.fill();
-  c.strokeStyle = "#d5cbf4";
-  c.lineWidth = 3;
+  const tinggiBaris = 86;
+  const lebarLabel = 450;
+  c.strokeStyle = GARIS;
+  c.lineWidth = 2.5;
+  bulat(c, ix, y, lebarIsi, barisInfo.length * tinggiBaris, 18);
   c.stroke();
 
-  c.textAlign = "left";
-  c.fillStyle = "#625a82";
-  c.font = `600 20px "${font.isi}", sans-serif`;
-  c.fillText("JUMLAH DIBAYAR", ix + 36, y + 42);
-  c.fillStyle = "#5b3fd6";
-  c.font = `700 50px "${font.judul}", sans-serif`;
-  c.fillText(formatRupiah(totalNominal), ix + 36, y + 98);
-  c.fillStyle = "#4b4172";
-  c.font = `italic 20px "${font.isi}", sans-serif`;
-  c.fillText(potongTeks(c, `Terbilang: ${terbilang(totalNominal)}`, rx - ix - 360), ix + 36, y + 130);
+  barisInfo.forEach(([label, nilai], idx) => {
+    const ry = y + idx * tinggiBaris;
+    if (idx % 2 === 0) {
+      c.save();
+      bulat(c, ix, y, lebarIsi, barisInfo.length * tinggiBaris, 18);
+      c.clip();
+      c.fillStyle = LATAR_BARIS;
+      c.fillRect(ix, ry, lebarIsi, tinggiBaris);
+      c.restore();
+    }
+    if (idx > 0) {
+      c.strokeStyle = GARIS;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(ix, ry);
+      c.lineTo(rx, ry);
+      c.stroke();
+    }
+    const midY = ry + tinggiBaris / 2 + 12;
+    c.textAlign = "left";
+    c.fillStyle = TINTA_SEKUNDER;
+    c.font = `600 30px "${font.isi}", sans-serif`;
+    c.fillText(label, ix + 34, midY);
 
-  // Stempel LUNAS
-  const sw = 230;
-  const sh = 74;
-  const sx = rx - sw - 36;
-  const sy = y + (kotakH - sh) / 2;
-  c.fillStyle = "#dcfce7";
-  bulat(c, sx, sy, sw, sh, 999);
+    c.fillStyle = TINTA;
+    c.font = `700 34px "${font.isi}", sans-serif`;
+    c.fillText(":", ix + lebarLabel - 24, midY);
+    const teksNilai = pecahBaris(c, nilai, lebarIsi - lebarLabel - 46, 1)[0] ?? nilai;
+    c.fillText(teksNilai, ix + lebarLabel + 10, midY);
+  });
+
+  y += barisInfo.length * tinggiBaris + 28;
+
+  // Rincian bulan jika pembayaran gabungan lebih dari 1 bulan
+  if (semuaBulan.length > 1) {
+    const rincian = semuaBulan.map((x) => `${namaBulan(x.bulan)} ${formatRupiah(x.nominal)}`).join("  •  ");
+    c.font = `600 24px "${font.isi}", sans-serif`;
+    const barisRincian = pecahBaris(c, `Rincian: ${rincian}`, lebarIsi - 64, 2);
+    const boxH = barisRincian.length * 36 + 34;
+    c.fillStyle = "#fff9e6";
+    bulat(c, ix, y, lebarIsi, boxH, 16);
+    c.fill();
+    c.strokeStyle = "#e6ca5c";
+    c.lineWidth = 2.5;
+    c.stroke();
+    c.textAlign = "left";
+    c.fillStyle = TINTA;
+    barisRincian.forEach((b, i) => c.fillText(b, ix + 32, y + 40 + i * 36));
+    y += boxH + 28;
+  } else {
+    y += 18;
+  }
+
+  // Kotak Total Dibayar + Stempel LUNAS kontras tinggi
+  const totalH = 224;
+  c.fillStyle = "#efeafc";
+  bulat(c, ix, y, lebarIsi, totalH, 24);
   c.fill();
-  c.strokeStyle = "#16a34a";
+  c.strokeStyle = UNGU;
   c.lineWidth = 4;
   c.stroke();
-  c.fillStyle = "#15803d";
-  c.font = `700 32px "${font.judul}", sans-serif`;
-  c.textAlign = "center";
-  c.fillText("LUNAS", sx + sw / 2, sy + 48);
 
-  // Footer
-  const fy = padY + ch - 110;
   c.textAlign = "left";
-  c.fillStyle = "#625a82";
-  c.font = `400 18px "${font.isi}", sans-serif`;
-  c.fillText("Kwitansi ini merupakan bukti pembayaran resmi yang diterbitkan secara elektronik.", ix, fy + 46);
-  c.fillText(`Dicetak pada: ${tanggalCetak}`, ix, fy + 74);
+  c.fillStyle = UNGU;
+  c.font = `700 26px "${font.isi}", sans-serif`;
+  c.fillText("TOTAL YANG DIBAYAR", ix + 44, y + 54);
 
-  c.textAlign = "center";
-  c.fillStyle = "#625a82";
-  c.font = `500 20px "${font.isi}", sans-serif`;
-  c.fillText(`Batam, ${t.dibayarPada ? tglSpp(t.dibayarPada) : tanggalCetak}`, rx - 150, fy - 12);
-  c.fillStyle = "#2b2350";
-  c.font = `700 22px "${font.isi}", sans-serif`;
-  c.fillText("Admin Bimbel Lensa Baca", rx - 150, fy + 66);
-  c.strokeStyle = "#b8aee0";
-  c.lineWidth = 2;
-  c.beginPath();
-  c.moveTo(rx - 280, fy + 38);
-  c.lineTo(rx - 20, fy + 38);
+  c.fillStyle = TINTA;
+  c.font = `700 84px "${font.judul}", sans-serif`;
+  c.fillText(formatRupiah(totalNominal), ix + 44, y + 142);
+
+  c.fillStyle = TINTA_SEKUNDER;
+  c.font = `italic 600 28px "${font.isi}", sans-serif`;
+  const barisTerbilang = pecahBaris(c, `Terbilang: ${terbilang(totalNominal)}`, lebarIsi - 470, 1)[0];
+  c.fillText(barisTerbilang, ix + 44, y + 190);
+
+  // Stempel LUNAS dengan bingkai ganda + ikon centang
+  const sw = 330;
+  const sh = 114;
+  const sx = rx - sw - 46;
+  const sy = y + (totalH - sh) / 2;
+  c.fillStyle = HIJAU_BG;
+  bulat(c, sx, sy, sw, sh, 20);
+  c.fill();
+  c.strokeStyle = HIJAU_GARIS;
+  c.lineWidth = 6;
+  c.stroke();
+  c.strokeStyle = "#86efac";
+  c.lineWidth = 3;
+  bulat(c, sx + 10, sy + 10, sw - 20, sh - 20, 14);
   c.stroke();
 
-  const jpeg = canvas.toDataURL("image/jpeg", 0.92);
+  c.strokeStyle = HIJAU;
+  c.lineWidth = 9;
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  c.beginPath();
+  c.moveTo(sx + 48, sy + 59);
+  c.lineTo(sx + 68, sy + 79);
+  c.lineTo(sx + 106, sy + 37);
+  c.stroke();
+
+  c.fillStyle = HIJAU;
+  c.font = `700 50px "${font.judul}", sans-serif`;
+  c.textAlign = "left";
+  c.fillText("LUNAS", sx + 124, sy + 75);
+
+  // Footer: keterangan elektronik & tanda tangan admin
+  const fy = m + ch - 230;
+  c.strokeStyle = GARIS;
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(ix, fy);
+  c.lineTo(rx, fy);
+  c.stroke();
+
+  c.textAlign = "left";
+  c.fillStyle = TINTA_SEKUNDER;
+  c.font = `500 24px "${font.isi}", sans-serif`;
+  c.fillText("Kwitansi ini merupakan bukti pembayaran resmi elektronik", ix, fy + 66);
+  c.fillText(`dari ${lembaga.namaLengkap}.`, ix, fy + 100);
+  c.fillStyle = TINTA;
+  c.font = `600 24px "${font.isi}", sans-serif`;
+  c.fillText(`Dicetak pada: ${tanggalCetak}`, ix, fy + 146);
+
+  const cx = rx - 230;
+  c.textAlign = "center";
+  c.fillStyle = TINTA_SEKUNDER;
+  c.font = `600 26px "${font.isi}", sans-serif`;
+  c.fillText(`Batam, ${t.dibayarPada ? tglSpp(t.dibayarPada) : tanggalCetak}`, cx, fy + 48);
+
+  c.strokeStyle = "#8c82b0";
+  c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(cx - 210, fy + 126);
+  c.lineTo(cx + 210, fy + 126);
+  c.stroke();
+
+  c.fillStyle = TINTA;
+  c.font = `700 28px "${font.judul}", sans-serif`;
+  c.fillText("Admin Bimbel Lensa Baca", cx, fy + 166);
+
+  const jpeg = canvas.toDataURL("image/jpeg", 0.96);
   const blob = pdfDariJpeg([{ jpegDataUrl: jpeg, lebarPx: LEBAR_PX, tinggiPx: TINGGI_PX }], KERTAS_A5_MENDATAR);
   const namaBersih = t.namaAnak
     .toLowerCase()
