@@ -66,8 +66,8 @@ function pecahBaris(c: CanvasRenderingContext2D, teks: string, maksLebar: number
   const sisa = kata.slice(sisaIdx).join(" ");
   if (sisa) {
     let akhir = sisa;
-    while (akhir.length > 3 && c.measureText(`${akhir}…`).width > maksLebar) akhir = akhir.slice(0, -1);
-    baris.push(akhir === sisa ? akhir : `${akhir}…`);
+    while (akhir.length > 3 && c.measureText(`${akhir}â€¦`).width > maksLebar) akhir = akhir.slice(0, -1);
+    baris.push(akhir === sisa ? akhir : `${akhir}â€¦`);
   } else if (kini) {
     baris.push(kini);
   }
@@ -154,35 +154,35 @@ export async function unduhKwitansiSpp(t: DataKwitansiSpp): Promise<void> {
     const tx = ix + lw + 36;
     c.textAlign = "left";
     c.fillStyle = TINTA;
-    c.font = `700 32px "${font.judul}", sans-serif`;
+    c.font = `700 32px ${font.judul}, sans-serif`;
     c.fillText(lembaga.namaLengkap, tx, hy + 38);
     c.fillStyle = TINTA_SEKUNDER;
-    c.font = `500 24px "${font.isi}", sans-serif`;
+    c.font = `500 24px ${font.isi}, sans-serif`;
     const barisAlamat = pecahBaris(c, kontak.alamat, 920, 2);
     barisAlamat.forEach((b, i) => c.fillText(b, tx, hy + 76 + i * 32));
     c.fillStyle = TINTA;
-    c.font = `600 24px "${font.isi}", sans-serif`;
+    c.font = `600 24px ${font.isi}, sans-serif`;
     c.fillText(`WhatsApp: ${kontak.telepon}`, tx, hy + 76 + barisAlamat.length * 32 + 4);
   } else {
     c.textAlign = "left";
     c.fillStyle = UNGU;
-    c.font = `700 48px "${font.judul}", sans-serif`;
+    c.font = `700 48px ${font.judul}, sans-serif`;
     c.fillText(lembaga.namaLengkap, ix, hy + 50);
     c.fillStyle = TINTA_SEKUNDER;
-    c.font = `500 26px "${font.isi}", sans-serif`;
-    c.fillText(`${kontak.alamat} · WA ${kontak.telepon}`, ix, hy + 94);
+    c.font = `500 26px ${font.isi}, sans-serif`;
+    c.fillText(`${kontak.alamat} Â· WA ${kontak.telepon}`, ix, hy + 94);
   }
 
   // Header kanan: judul KWITANSI + badge nomor kwitansi
   c.textAlign = "right";
   c.fillStyle = UNGU;
-  c.font = `700 54px "${font.judul}", sans-serif`;
+  c.font = `700 54px ${font.judul}, sans-serif`;
   c.fillText("KWITANSI SPP", rx, hy + 58);
   c.fillStyle = TINTA_SEKUNDER;
-  c.font = `600 24px "${font.isi}", sans-serif`;
+  c.font = `600 24px ${font.isi}, sans-serif`;
   c.fillText("BUKTI PEMBAYARAN RESMI", rx, hy + 96);
 
-  c.font = `700 26px "${font.isi}", sans-serif`;
+  c.font = `700 26px ${font.isi}, sans-serif`;
   const pilNoTeks = `No: ${noKwt}`;
   const pilNoW = c.measureText(pilNoTeks).width + 44;
   c.fillStyle = "#ffffff";
@@ -208,13 +208,13 @@ export async function unduhKwitansiSpp(t: DataKwitansiSpp): Promise<void> {
   let y = hy + 56;
   const barisInfo: [string, string][] = [
     ["Telah diterima dari", t.namaOrtu?.trim() ? t.namaOrtu : `Orang tua / Wali ${t.namaAnak}`],
-    ["Nama siswa", t.sesi ? `${t.namaAnak}  •  ${t.sesi}` : t.namaAnak],
+    ["Nama siswa", t.sesi ? `${t.namaAnak}  â€¢  ${t.sesi}` : t.namaAnak],
     [
       "Untuk pembayaran",
       semuaBulan.length > 1 ? `SPP ${semuaBulan.length} bulan (${labelBulan})` : `SPP Bulan ${labelBulan}`,
     ],
-    ["Metode pembayaran", t.metode ? LABEL_METODE[t.metode] : "–"],
-    ["Tanggal bayar", t.dibayarPada ? tglSpp(t.dibayarPada) : "–"],
+    ["Metode pembayaran", t.metode ? LABEL_METODE[t.metode] : "â€“"],
+    ["Tanggal bayar", t.dibayarPada ? tglSpp(t.dibayarPada) : "â€“"],
   ];
 
   const tinggiBaris = 86;
@@ -245,11 +245,11 @@ export async function unduhKwitansiSpp(t: DataKwitansiSpp): Promise<void> {
     const midY = ry + tinggiBaris / 2 + 12;
     c.textAlign = "left";
     c.fillStyle = TINTA_SEKUNDER;
-    c.font = `600 30px "${font.isi}", sans-serif`;
+    c.font = `600 30px ${font.isi}, sans-serif`;
     c.fillText(label, ix + 34, midY);
 
     c.fillStyle = TINTA;
-    c.font = `700 34px "${font.isi}", sans-serif`;
+    c.font = `700 34px ${font.isi}, sans-serif`;
     c.fillText(":", ix + lebarLabel - 24, midY);
     const teksNilai = pecahBaris(c, nilai, lebarIsi - lebarLabel - 46, 1)[0] ?? nilai;
     c.fillText(teksNilai, ix + lebarLabel + 10, midY);
@@ -259,8 +259,8 @@ export async function unduhKwitansiSpp(t: DataKwitansiSpp): Promise<void> {
 
   // Rincian bulan jika pembayaran gabungan lebih dari 1 bulan
   if (semuaBulan.length > 1) {
-    const rincian = semuaBulan.map((x) => `${namaBulan(x.bulan)} ${formatRupiah(x.nominal)}`).join("  •  ");
-    c.font = `600 24px "${font.isi}", sans-serif`;
+    const rincian = semuaBulan.map((x) => `${namaBulan(x.bulan)} ${formatRupiah(x.nominal)}`).join("  â€¢  ");
+    c.font = `600 24px ${font.isi}, sans-serif`;
     const barisRincian = pecahBaris(c, `Rincian: ${rincian}`, lebarIsi - 64, 2);
     const boxH = barisRincian.length * 36 + 34;
     c.fillStyle = "#fff9e6";
@@ -288,15 +288,15 @@ export async function unduhKwitansiSpp(t: DataKwitansiSpp): Promise<void> {
 
   c.textAlign = "left";
   c.fillStyle = UNGU;
-  c.font = `700 26px "${font.isi}", sans-serif`;
+  c.font = `700 26px ${font.isi}, sans-serif`;
   c.fillText("TOTAL YANG DIBAYAR", ix + 44, y + 54);
 
   c.fillStyle = TINTA;
-  c.font = `700 84px "${font.judul}", sans-serif`;
+  c.font = `700 84px ${font.judul}, sans-serif`;
   c.fillText(formatRupiah(totalNominal), ix + 44, y + 142);
 
   c.fillStyle = TINTA_SEKUNDER;
-  c.font = `italic 600 28px "${font.isi}", sans-serif`;
+  c.font = `italic 600 28px ${font.isi}, sans-serif`;
   const barisTerbilang = pecahBaris(c, `Terbilang: ${terbilang(totalNominal)}`, lebarIsi - 470, 1)[0];
   c.fillText(barisTerbilang, ix + 44, y + 190);
 
@@ -327,7 +327,7 @@ export async function unduhKwitansiSpp(t: DataKwitansiSpp): Promise<void> {
   c.stroke();
 
   c.fillStyle = HIJAU;
-  c.font = `700 50px "${font.judul}", sans-serif`;
+  c.font = `700 50px ${font.judul}, sans-serif`;
   c.textAlign = "left";
   c.fillText("LUNAS", sx + 124, sy + 75);
 
@@ -342,17 +342,17 @@ export async function unduhKwitansiSpp(t: DataKwitansiSpp): Promise<void> {
 
   c.textAlign = "left";
   c.fillStyle = TINTA_SEKUNDER;
-  c.font = `500 24px "${font.isi}", sans-serif`;
+  c.font = `500 24px ${font.isi}, sans-serif`;
   c.fillText("Kwitansi ini merupakan bukti pembayaran resmi elektronik", ix, fy + 66);
   c.fillText(`dari ${lembaga.namaLengkap}.`, ix, fy + 100);
   c.fillStyle = TINTA;
-  c.font = `600 24px "${font.isi}", sans-serif`;
+  c.font = `600 24px ${font.isi}, sans-serif`;
   c.fillText(`Dicetak pada: ${tanggalCetak}`, ix, fy + 146);
 
   const cx = rx - 230;
   c.textAlign = "center";
   c.fillStyle = TINTA_SEKUNDER;
-  c.font = `600 26px "${font.isi}", sans-serif`;
+  c.font = `600 26px ${font.isi}, sans-serif`;
   c.fillText(`Batam, ${t.dibayarPada ? tglSpp(t.dibayarPada) : tanggalCetak}`, cx, fy + 48);
 
   c.strokeStyle = "#8c82b0";
@@ -363,7 +363,7 @@ export async function unduhKwitansiSpp(t: DataKwitansiSpp): Promise<void> {
   c.stroke();
 
   c.fillStyle = TINTA;
-  c.font = `700 28px "${font.judul}", sans-serif`;
+  c.font = `700 28px ${font.judul}, sans-serif`;
   c.fillText("Admin Bimbel Lensa Baca", cx, fy + 166);
 
   const jpeg = canvas.toDataURL("image/jpeg", 0.96);
