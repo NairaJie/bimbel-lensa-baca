@@ -66,8 +66,8 @@ function pecahBaris(c: CanvasRenderingContext2D, teks: string, maksLebar: number
   const sisa = kata.slice(sisaIdx).join(" ");
   if (sisa) {
     let akhir = sisa;
-    while (akhir.length > 3 && c.measureText(`${akhir}â€¦`).width > maksLebar) akhir = akhir.slice(0, -1);
-    baris.push(akhir === sisa ? akhir : `${akhir}â€¦`);
+    while (akhir.length > 3 && c.measureText(`${akhir}…`).width > maksLebar) akhir = akhir.slice(0, -1);
+    baris.push(akhir === sisa ? akhir : `${akhir}…`);
   } else if (kini) {
     baris.push(kini);
   }
@@ -170,7 +170,7 @@ export async function unduhKwitansiSpp(t: DataKwitansiSpp): Promise<void> {
     c.fillText(lembaga.namaLengkap, ix, hy + 50);
     c.fillStyle = TINTA_SEKUNDER;
     c.font = `500 26px ${font.isi}, sans-serif`;
-    c.fillText(`${kontak.alamat} Â· WA ${kontak.telepon}`, ix, hy + 94);
+    c.fillText(`${kontak.alamat} · WA ${kontak.telepon}`, ix, hy + 94);
   }
 
   // Header kanan: judul KWITANSI + badge nomor kwitansi
@@ -205,19 +205,20 @@ export async function unduhKwitansiSpp(t: DataKwitansiSpp): Promise<void> {
   c.stroke();
 
   // Tabel informasi pembayaran (baris bergaris tegas & font besar)
-  let y = hy + 56;
+  let y = hy + 44;
   const barisInfo: [string, string][] = [
     ["Telah diterima dari", t.namaOrtu?.trim() ? t.namaOrtu : `Orang tua / Wali ${t.namaAnak}`],
-    ["Nama siswa", t.sesi ? `${t.namaAnak}  â€¢  ${t.sesi}` : t.namaAnak],
+    ["Nama siswa", t.namaAnak],
+    ...(t.sesi?.trim() ? ([["Guru / Sesi", t.sesi.trim()]] as [string, string][]) : []),
     [
       "Untuk pembayaran",
       semuaBulan.length > 1 ? `SPP ${semuaBulan.length} bulan (${labelBulan})` : `SPP Bulan ${labelBulan}`,
     ],
-    ["Metode pembayaran", t.metode ? LABEL_METODE[t.metode] : "â€“"],
-    ["Tanggal bayar", t.dibayarPada ? tglSpp(t.dibayarPada) : "â€“"],
+    ["Metode pembayaran", t.metode ? LABEL_METODE[t.metode] : "–"],
+    ["Tanggal bayar", t.dibayarPada ? tglSpp(t.dibayarPada) : "–"],
   ];
 
-  const tinggiBaris = 86;
+  const tinggiBaris = 80;
   const lebarLabel = 450;
   c.strokeStyle = GARIS;
   c.lineWidth = 2.5;
@@ -255,11 +256,11 @@ export async function unduhKwitansiSpp(t: DataKwitansiSpp): Promise<void> {
     c.fillText(teksNilai, ix + lebarLabel + 10, midY);
   });
 
-  y += barisInfo.length * tinggiBaris + 28;
+  y += barisInfo.length * tinggiBaris + 24;
 
   // Rincian bulan jika pembayaran gabungan lebih dari 1 bulan
   if (semuaBulan.length > 1) {
-    const rincian = semuaBulan.map((x) => `${namaBulan(x.bulan)} ${formatRupiah(x.nominal)}`).join("  â€¢  ");
+    const rincian = semuaBulan.map((x) => `${namaBulan(x.bulan)} ${formatRupiah(x.nominal)}`).join("  •  ");
     c.font = `600 24px ${font.isi}, sans-serif`;
     const barisRincian = pecahBaris(c, `Rincian: ${rincian}`, lebarIsi - 64, 2);
     const boxH = barisRincian.length * 36 + 34;
@@ -272,7 +273,7 @@ export async function unduhKwitansiSpp(t: DataKwitansiSpp): Promise<void> {
     c.textAlign = "left";
     c.fillStyle = TINTA;
     barisRincian.forEach((b, i) => c.fillText(b, ix + 32, y + 40 + i * 36));
-    y += boxH + 28;
+    y += boxH + 24;
   } else {
     y += 18;
   }
