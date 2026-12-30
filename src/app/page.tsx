@@ -12,6 +12,7 @@ import BottomNav from "@/components/BottomNav";
 import SiteHeader from "@/components/SiteHeader";
 import SlotBoard from "@/components/SlotBoard";
 import ChikoBicara, { Balon, Maskot } from "@/components/Chiko";
+import FilosofiGabi from "@/components/FilosofiGabi";
 import { formatRupiah, teksSpp, urutBeritaTerbaru } from "@/lib/konten";
 import { getKonten } from "@/lib/kontenCache";
 import { DiperbaruiText, HeroSlotCard, JamSesiText, SisaSlotTile, SlotProvider } from "@/components/SlotLive";
@@ -260,6 +261,8 @@ export default async function Home() {
         </section>
 
         <Pita bonus={konten.bonus} />
+
+        <FilosofiGabi />
 
         {/* Slot */}
         <section id="slot" className="titik on-violet relative scroll-mt-24 bg-ink text-white">
